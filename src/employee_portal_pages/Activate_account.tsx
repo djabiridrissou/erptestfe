@@ -7,6 +7,7 @@ import * as Yup from "yup";
 import { useNavigate } from "react-router-dom";
 import { useEmployeeRequestOTPMutation } from "../redux/features/employee-portal-api/authApi";
 import Loader from "../components/Loader";
+import Swal from "sweetalert2";
 
 const schema = Yup.object().shape({
   staff_id: Yup.string().required("Staff ID is required"),
@@ -30,15 +31,30 @@ const Activate_account = () => {
   useEffect(() => {
     if (isSuccess) {
       const message = `${data?.message}` || "OTP sent to your email!";
-      toast.success(message);
-      setTimeout(() => {
-        navigate("/employee/verify-otp");
-      }, 2000);
+      Swal.fire({
+        title: message,
+        icon: "success",
+        timer: 5000,
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      }).then((result) => {
+        if (result.isConfirmed || result.isDismissed) {
+          navigate("/employee/verify-otp");
+        }
+      });
+      localStorage.setItem("activation_staff_id", values.staff_id);
     }
     if (error) {
       if ("data" in error) {
         const errorData = error as any;
-        toast.error(errorData.data.error);
+        Swal.fire({
+          title: "Oops...",
+          text: errorData?.data?.error || "Something went wrong!",
+          icon: "error",
+          // timer: 5000,
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
       }
     }
   }, [isSuccess, error]);

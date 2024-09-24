@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { PageTitle } from "../../utils/PageTitle";
 import { styles } from "../../styles";
-import { toast } from "react-hot-toast";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useNavigate } from "react-router-dom";
@@ -31,13 +30,6 @@ const Activate_account = () => {
   });
 
   useEffect(() => {
-    // if (isSuccess) {
-    //   const message = `${data?.message}` || "OTP sent to your email!";
-    //   toast.success(message);
-    //   setTimeout(() => {
-    //     navigate("/user/verify-otp");
-    //   }, 2000);
-    // }
     if (isSuccess) {
       const message = `${data?.message}` || "Completed";
       Swal.fire({
@@ -48,10 +40,7 @@ const Activate_account = () => {
         showConfirmButton: true,
       }).then((result) => {
         if (result.isConfirmed || result.isDismissed) {
-          setTimeout(() => {
-            navigate("/user/verify-otp");
-          }, 2000);
-          window.location.reload();
+          navigate("/user/verify-otp");
         }
       });
       localStorage.setItem("activation_email", values.email);
@@ -59,7 +48,14 @@ const Activate_account = () => {
     if (error) {
       if ("data" in error) {
         const errorData = error as any;
-        toast.error(errorData.data.error);
+        Swal.fire({
+          title: "Oops...",
+          text: errorData?.data?.error || "Something went wrong!",
+          icon: "error",
+          // timer: 5000,
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
       }
     }
   }, [isSuccess, error]);

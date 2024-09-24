@@ -7,6 +7,7 @@ import * as Yup from "yup";
 import { useNavigate } from "react-router-dom";
 import { useEmployeeVerifyOTPMutation } from "../redux/features/employee-portal-api/authApi";
 import Loader from "../components/Loader";
+import Swal from "sweetalert2";
 
 const schema = Yup.object().shape({
   staff_id: Yup.string().required("Staff ID is required"),
@@ -16,11 +17,13 @@ const Verify_otp = () => {
   PageTitle("Verify OTP | Employee Activation");
   const navigate = useNavigate();
 
+  const activation_staff_id = localStorage.getItem("activation_staff_id");
+
   const [verifyOTP, { data, isLoading, isSuccess, error }] =
     useEmployeeVerifyOTPMutation();
 
   const formik = useFormik({
-    initialValues: { staff_id: "", otp: "" },
+    initialValues: { staff_id: activation_staff_id || "", otp: "" },
     validationSchema: schema,
     onSubmit: async ({ staff_id, otp }) => {
       await verifyOTP({ staff_id, otp });
@@ -29,16 +32,30 @@ const Verify_otp = () => {
 
   useEffect(() => {
     if (isSuccess) {
-      const message = `${data?.message}` || "OTP sent to your email!";
-      toast.success(message);
-      setTimeout(() => {
-        navigate("/employee/set-password");
-      }, 2000);
+      const message = `${data?.message}` || "Verified";
+      Swal.fire({
+        title: message,
+        icon: "success",
+        timer: 5000,
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      }).then((result) => {
+        if (result.isConfirmed || result.isDismissed) {
+          navigate("/employee/set-password");
+        }
+      });
     }
     if (error) {
       if ("data" in error) {
         const errorData = error as any;
-        toast.error(errorData.data.error);
+        Swal.fire({
+          title: "Oops...",
+          text: errorData?.data?.error || "Something went wrong!",
+          icon: "error",
+          // timer: 5000,
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
       }
     }
   }, [isSuccess, error]);
@@ -57,9 +74,7 @@ const Verify_otp = () => {
         </div>
 
         <div className="sm:mx-auto sm:w-full sm:max-w-sm flex flex-col justify-center items-center">
-          <p className="text-xl text-[#000] font-semibold">
-            Activate Your Account
-          </p>
+          <p className="text-xl text-[#000] font-semibold">Verify OTP</p>
         </div>
 
         <div className="mx-auto sm:mx-auto sm:w-full sm:max-w-md max-sm:w-[80%]">

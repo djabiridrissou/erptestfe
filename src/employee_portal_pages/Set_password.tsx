@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { PageTitle } from "../utils/PageTitle";
 import { styles } from "../styles";
 import { toast } from "react-hot-toast";
@@ -7,20 +7,22 @@ import * as Yup from "yup";
 import { useNavigate } from "react-router-dom";
 import { useEmployeeSetPasswordMutation } from "../redux/features/employee-portal-api/authApi";
 import Loader from "../components/Loader";
-import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
+import { EyeInvisibleOutlined, EyeTwoTone } from "@ant-design/icons";
+import { Input } from "antd";
+import Swal from "sweetalert2";
 
 const schema = Yup.object().shape({
   staff_id: Yup.string().required("Staff ID is required"),
-  password: Yup.string().required("Password is required").min(6),
+  password: Yup.string().required("Password is required").min(8),
+  confirm_password: Yup.string()
+    .oneOf([Yup.ref("password"), ""], "Passwords must match!")
+    .required("Confirm password is required!"),
 });
 
 const Set_password = () => {
   PageTitle("Set Password | Employee Activation");
-  const [passwordVisible, setPasswordVisible] = useState(false);
 
-  const visible = {
-    display: passwordVisible ? "block" : "none",
-  };
+  const activation_staff_id = localStorage.getItem("activation_staff_id");
 
   const navigate = useNavigate();
 
@@ -28,7 +30,11 @@ const Set_password = () => {
     useEmployeeSetPasswordMutation();
 
   const formik = useFormik({
-    initialValues: { staff_id: "", password: "" },
+    initialValues: {
+      staff_id: activation_staff_id || "",
+      password: "",
+      confirm_password: "",
+    },
     validationSchema: schema,
     onSubmit: async ({ staff_id, password }) => {
       await setPassword({ staff_id, password });
@@ -37,16 +43,31 @@ const Set_password = () => {
 
   useEffect(() => {
     if (isSuccess) {
-      const message = `${data?.message}` || "Password set, Login to continue!";
-      toast.success(message);
-      setTimeout(() => {
-        navigate("/employee");
-      }, 2000);
+      const message = `${data?.message}` || "Password set, Login to continue";
+      Swal.fire({
+        title: message,
+        icon: "success",
+        timer: 5000,
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      }).then((result) => {
+        if (result.isConfirmed || result.isDismissed) {
+          navigate("/employee");
+        }
+      });
+      localStorage.removeItem("activation_staff_id");
     }
     if (error) {
       if ("data" in error) {
         const errorData = error as any;
-        toast.error(errorData.data.error);
+        Swal.fire({
+          title: "Oops...",
+          text: errorData?.data?.error || "Something went wrong!",
+          icon: "error",
+          // timer: 5000,
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
       }
     }
   }, [isSuccess, error]);
@@ -65,9 +86,7 @@ const Set_password = () => {
         </div>
 
         <div className="sm:mx-auto sm:w-full sm:max-w-sm flex flex-col justify-center items-center">
-          <p className="text-xl text-[#000] font-semibold">
-            Activate Your Account
-          </p>
+          <p className="text-xl text-[#000] font-semibold">Set Your Password</p>
         </div>
 
         <div className="mx-auto sm:mx-auto sm:w-full sm:max-w-md max-sm:w-[80%]">
@@ -96,42 +115,48 @@ const Set_password = () => {
                   </span>
                 )}
               </div>
-
-              <div className="w-full mb-3 relative">
-                <label htmlFor="password" className={`${styles.label}`}>
+              <div className="w-full mb-3">
+                <label htmlFor="password" className={`${styles.label} !mb-4`}>
                   Password
                 </label>
-                <input
-                  type={!passwordVisible ? "password" : "text"}
+                <Input.Password
+                  id="password"
                   name="password"
+                  className={`${styles.input}`}
+                  style={{ backgroundColor: "rgba(255, 255, 255, 0.75)" }}
+                  placeholder="Enter Password"
+                  iconRender={(visible: any) =>
+                    visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />
+                  }
                   value={values.password}
                   onChange={handleChange}
-                  id="password"
-                  placeholder="Enter your password"
-                  className={`${
-                    errors.password &&
-                    touched.password &&
-                    "border-red-500 fade-in"
-                  }  ${styles.input}`}
                 />
-                {!passwordVisible ? (
-                  <AiOutlineEyeInvisible
-                    style={visible}
-                    className="absolute bottom-[10px] right-2 z-1 cursor-pointer"
-                    size={20}
-                    onClick={() => setPasswordVisible(true)}
-                  />
-                ) : (
-                  <AiOutlineEye
-                    style={visible}
-                    className="absolute bottom-[10px] right-2 z-1 cursor-pointer"
-                    size={20}
-                    onClick={() => setPasswordVisible(false)}
-                  />
-                )}
                 {errors.password && touched.password && (
                   <span className="text-red-500 pt-2 block fade-in">
                     {errors.password}
+                  </span>
+                )}
+              </div>
+
+              <div className="w-full mb-3">
+                <label htmlFor="password" className={`${styles.label} !mb-4`}>
+                  Confirm Password
+                </label>
+                <Input.Password
+                  id="confirm_password"
+                  name="confirm_password"
+                  className={`${styles.input}`}
+                  style={{ backgroundColor: "rgba(255, 255, 255, 0.75)" }}
+                  placeholder="Confirm Password"
+                  iconRender={(visible: any) =>
+                    visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />
+                  }
+                  value={values.confirm_password}
+                  onChange={handleChange}
+                />
+                {errors.confirm_password && touched.confirm_password && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.confirm_password}
                   </span>
                 )}
               </div>
