@@ -18,6 +18,6 @@
     "strict": false, // Disable strict mode
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"],
+  "include": ["src", "src/server.ts"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }
