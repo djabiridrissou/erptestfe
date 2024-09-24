@@ -1,7 +1,6 @@
 import { styles } from "../../styles";
 import { Select } from "antd";
 const { Option } = Select;
-import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useEffect, useState } from "react";
@@ -19,31 +18,11 @@ const schema = Yup.object().shape({
     .email("Invalid email!")
     .required("Please enter your email"),
   phone: Yup.string().required("Phone number is required!"),
-  // password: Yup.string().required("Please enter your password!").min(6),
   type: Yup.string().required("Please select user type"),
 });
 
 const AddUser = ({ setOpen, refetch }: any) => {
-  const [passwordVisible, setPasswordVisible] = useState(false);
-  const [privilege_ids, setPrivilege_ids] = useState([
-    // "6581bd8c266af61af9c92120",
-    // "6581bd8c266af61af9c920fc",
-    // "6581bd8c266af61af9c92103",
-    // "6581bd8c266af61af9c92100",
-    // "6581bd8c266af61af9c92110",
-    // "6581bd8c266af61af9c92113",
-    // "6581bd8c266af61af9c9210d",
-    // "6581bd8c266af61af9c92106",
-    // "6581bd8c266af61af9c92109",
-    // "6581bd8b266af61af9c920f5",
-    // "6581bd8c266af61af9c92117",
-    // "6581bd8c266af61af9c9211a",
-    // "6581bd8c266af61af9c9211d",
-  ]);
-
-  const visible = {
-    display: passwordVisible ? "block" : "none",
-  };
+  const [privilege_ids, setPrivilege_ids] = useState([]);
 
   const { data: userPrivileges } = useUserPrivilegesQuery({});
 
@@ -195,42 +174,7 @@ const AddUser = ({ setOpen, refetch }: any) => {
             </span>
           )}
         </div>
-        {/* <div className="w-full mb-3 relative">
-          <label htmlFor="password" className={`${styles.label}`}>
-            Password
-          </label>
-          <input
-            type={!passwordVisible ? "password" : "text"}
-            name="password"
-            value={values.password}
-            onChange={handleChange}
-            id="password"
-            placeholder="Enter you password"
-            className={`${
-              errors.password && touched.password && "border-red-500 fade-in"
-            }  ${styles.input}`}
-          />
-          {!passwordVisible ? (
-            <AiOutlineEyeInvisible
-              style={visible}
-              className="absolute bottom-[10px] right-2 z-1 cursor-pointer"
-              size={20}
-              onClick={() => setPasswordVisible(true)}
-            />
-          ) : (
-            <AiOutlineEye
-              style={visible}
-              className="absolute bottom-[10px] right-2 z-1 cursor-pointer"
-              size={20}
-              onClick={() => setPasswordVisible(false)}
-            />
-          )}
-          {errors.password && touched.password && (
-            <span className="text-red-500 pt-2 block fade-in">
-              {errors.password}
-            </span>
-          )}
-        </div> */}
+
         <div>
           <label htmlFor="phone" className={`${styles.label}`}>
             Phone Number
