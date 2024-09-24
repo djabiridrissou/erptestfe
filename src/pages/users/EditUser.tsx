@@ -29,13 +29,13 @@ const EditUser = ({ setOpen, itemData, refetch }: any) => {
 
   const formik = useFormik({
     initialValues: {
-      firstname: itemData?.firstname as string,
-      other_names: itemData?.other_names as string,
-      lastname: itemData?.lastname as string,
-      email: itemData?.email as string,
-      phone: itemData?.phone as string,
-      password: itemData?.password as string,
-      type: itemData?.type as string,
+      firstname: (itemData?.firstname as string) || "",
+      other_names: (itemData?.other_names as string) || "",
+      lastname: (itemData?.lastname as string) || "",
+      email: (itemData?.email as string) || "",
+      phone: (itemData?.phone as string) || "",
+      password: (itemData?.password as string) || "",
+      type: (itemData?.type as string) || "",
     },
     validationSchema: schema,
     onSubmit: async ({
