@@ -15,7 +15,7 @@ const ChangeLog = () => {
               <div>
                 <span className="text-sm text-green-600">Version 1.0.0</span>{" "}
                 <span>- 27th March 2024</span>
-                <p className="text-sm mt-2">
+                <div className="text-sm mt-2">
                   <ul className="list-disc ml-6">
                     <li>
                       <strong>Initial Release:</strong> Introduced core
@@ -54,7 +54,7 @@ const ChangeLog = () => {
                       </ul>
                     </li>
                   </ul>
-                </p>
+                </div>
               </div>
             </div>
           </div>
