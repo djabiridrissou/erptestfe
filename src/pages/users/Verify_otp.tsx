@@ -5,40 +5,59 @@ import { toast } from "react-hot-toast";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useNavigate } from "react-router-dom";
-import { useEmployeeVerifyOTPMutation } from "../../redux/features/employee-portal-api/authApi";
 import Loader from "../../components/Loader";
+import { useUserVerifyOTPMutation } from "../../redux/features/users/userApi";
+import Swal from "sweetalert2";
 
 const schema = Yup.object().shape({
-  staff_id: Yup.string().required("Staff ID is required"),
+  email: Yup.string()
+    .email("Invalid email!")
+    .required("Please enter your email"),
+  otp: Yup.string().required("OTP is required"),
 });
 
 const Verify_otp = () => {
   PageTitle("Verify OTP | User Activation");
   const navigate = useNavigate();
+  const activation_email = localStorage.getItem("activation_email");
 
   const [verifyOTP, { data, isLoading, isSuccess, error }] =
-    useEmployeeVerifyOTPMutation();
+    useUserVerifyOTPMutation();
 
   const formik = useFormik({
-    initialValues: { staff_id: "", otp: "" },
+    initialValues: { email: activation_email || "", otp: "" },
     validationSchema: schema,
-    onSubmit: async ({ staff_id, otp }) => {
-      await verifyOTP({ staff_id, otp });
+    onSubmit: async ({ email, otp }) => {
+      await verifyOTP({ email, otp });
     },
   });
 
   useEffect(() => {
     if (isSuccess) {
-      const message = `${data?.message}` || "OTP sent to your email!";
-      toast.success(message);
-      setTimeout(() => {
-        navigate("/employee/set-password");
-      }, 2000);
+      const message = `${data?.message}` || "Verified";
+      Swal.fire({
+        title: message,
+        icon: "success",
+        timer: 5000,
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      }).then((result) => {
+        if (result.isConfirmed || result.isDismissed) {
+          navigate("/user/set-password");
+        }
+      });
     }
     if (error) {
       if ("data" in error) {
         const errorData = error as any;
-        toast.error(errorData.data.error);
+        Swal.fire({
+          title: "Oops...",
+          text: errorData?.data?.error || "Something went wrong!",
+          icon: "error",
+          // timer: 5000,
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
       }
     }
   }, [isSuccess, error]);
@@ -57,9 +76,7 @@ const Verify_otp = () => {
         </div>
 
         <div className="sm:mx-auto sm:w-full sm:max-w-sm flex flex-col justify-center items-center">
-          <p className="text-xl text-[#000] font-semibold">
-            Activate Your Account
-          </p>
+          <p className="text-xl text-[#000] font-semibold">Verify OTP</p>
         </div>
 
         <div className="mx-auto sm:mx-auto sm:w-full sm:max-w-md max-sm:w-[80%]">
@@ -67,27 +84,26 @@ const Verify_otp = () => {
             <form onSubmit={handleSubmit}>
               <div className="w-full mb-3">
                 <label htmlFor="email" className={`${styles.label}`}>
-                  Staff ID
+                  Email
                 </label>
                 <input
-                  type="text"
-                  name="staff_id"
-                  value={values.staff_id}
+                  type="email"
+                  name="email"
+                  value={values.email}
                   onChange={handleChange}
-                  id="staff_id"
-                  placeholder="Enter Staff ID"
+                  id="email"
+                  placeholder="Enter your email"
                   className={`${
-                    errors.staff_id &&
-                    touched.staff_id &&
-                    "border-red-500 fade-in"
+                    errors.email && touched.email && "border-red-500 fade-in"
                   } ${styles.input}`}
                 />
-                {errors.staff_id && touched.staff_id && (
+                {errors.email && touched.email && (
                   <span className="text-red-500 pt-2 block fade-in">
-                    {errors.staff_id}
+                    {errors.email}
                   </span>
                 )}
               </div>
+
               <div className="w-full mb-3">
                 <label htmlFor="email" className={`${styles.label}`}>
                   OTP
