@@ -145,10 +145,6 @@ const Ranks = () => {
     setEdit(true);
   };
 
-  if (isRankListLoading) {
-    return <Loader />;
-  }
-
   const handleSort = (field: any) => {
     if (field === sortField) {
       setSortOrder(sortOrder === "asc" ? "desc" : "asc");
@@ -158,6 +154,9 @@ const Ranks = () => {
     }
   };
 
+  // if (isRankListLoading) {
+  //   return <Loader />;
+  // }
   return (
     <>
       {add && (

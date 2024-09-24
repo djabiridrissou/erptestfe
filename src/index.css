@@ -5,7 +5,7 @@
 
 :root {
   font-family: "Nunito", sans-serif;
-  color: #6c757d; /* 000000E6 */
+  color: #6c757d;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -110,24 +110,6 @@ textarea {
   }
 }
 
-/* .loader {
-  border: 3px solid gray;
-  border-top: 3px solid #39afd1;
-  border-radius: 50%;
-  width: 30px;
-  height: 30px;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-} */
-
 .loader-container {
   display: flex;
   justify-content: center;
@@ -140,18 +122,18 @@ textarea {
 }
 
 .logo {
-  width: 130px; /* Set the initial size of the logo */
+  width: 80px;
   height: 50px;
-  transition: transform 0.5s ease-in-out; /* Add smooth transition for the size change */
+  transition: transform 0.5s ease-in-out;
 }
 
 @keyframes logoAnimation {
   0%,
   100% {
-    transform: scale(1); /* Start and end with the normal size */
+    transform: scale(1);
   }
   50% {
-    transform: scale(1.5); /* Grow bigger in the middle of the animation */
+    transform: scale(1.5);
   }
 }
 
@@ -218,8 +200,8 @@ textarea {
 
 /* Customize the scrollbar for webkit-based browsers (Chrome, Safari) */
 .table-wrapper::-webkit-scrollbar {
-  width: 3px; /* width for vertical scrollbar */
-  height: 5px; /* height for horizontal scrollbar */
+  width: 3px;
+  height: 5px;
 }
 
 .table-wrapper::-webkit-scrollbar-track {
@@ -239,17 +221,63 @@ textarea {
 /* Define the keyframes for the movement */
 @keyframes moveLeftRight {
   0% {
-    transform: translateX(0); /* Start position */
+    transform: translateX(0);
   }
   50% {
-    transform: translateX(10px); /* Move to the right */
+    transform: translateX(10px);
   }
   100% {
-    transform: translateX(0); /* Return to the start */
+    transform: translateX(0);
   }
 }
 
 /* Apply the animation */
 .animate-icon {
   animation: moveLeftRight 2s ease-in-out infinite;
+}
+
+/* Loader.css */
+.email_loader-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.5); /* Transparent background */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.email_loader {
+  text-align: center;
+  background: #fff;
+  padding: 20px 40px;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.email_spinner {
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #3498db; /* Change this to match your theme */
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+  margin-bottom: 10px;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.email_loader p {
+  font-size: 1rem;
+  color: #333;
 }

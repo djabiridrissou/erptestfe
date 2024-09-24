@@ -3,12 +3,10 @@ const { Option } = Select;
 import { styles } from "../../../styles";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { useEmployeeListByDepartmentQuery } from "../../../redux/features/sections/departmentApi";
 import { useEffect, useState } from "react";
 import CustomModal from "../../../utils/CustomModal";
 import { formatDate } from "../../../utils/helperFunction";
 import Swal from "sweetalert2";
-import { useEmployeeFullListQuery } from "../../../redux/features/employee/employeeApi";
 import {
   useAppointEntityHeadMutation,
   useEmployeeListByEntityQuery,

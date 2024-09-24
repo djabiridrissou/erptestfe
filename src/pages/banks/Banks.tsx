@@ -91,10 +91,6 @@ const Banks = () => {
     setEdit(true);
   };
 
-  if (isBankListLoading) {
-    return <Loader />;
-  }
-
   const handleSort = (field: any) => {
     if (field === sortField) {
       setSortOrder(sortOrder === "asc" ? "desc" : "asc");
@@ -103,6 +99,11 @@ const Banks = () => {
       setSortOrder("asc");
     }
   };
+
+
+  // if (isBankListLoading) {
+  //   return <Loader />;
+  // }
 
   return (
     <>

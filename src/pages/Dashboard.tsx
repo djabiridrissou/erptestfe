@@ -14,7 +14,6 @@ import ApexCharts from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
 import DashboardSummarizedReports from "../components/DashboardSummarizedReports";
 import ExpiredTrainings from "../components/ExpiredTrainings";
-import { useEffect, useState } from "react";
 
 var colorPalette = [
   "#01BFD6",
@@ -160,18 +159,11 @@ const Dashboard = () => {
     colors: colorPalette,
   };
 
-  // console.log("data", data);
-  // console.log("report data", reportsData.data);
-
   //assign privileges
   const hasHRAccess = privileges?.includes("HR_ACCESS");
   const hasPayrollAccess = privileges?.includes("PAYROLL_ACCESS");
   const hasEmployeeAccess = privileges?.includes("EMPLOYEE_ACCESS");
   const userAdmin = privileges?.includes("USERS_ADMINISTRATION");
-
-  if (isLoading) {
-    return <Loader />;
-  }
 
   return (
     <>
@@ -305,24 +297,26 @@ const Dashboard = () => {
         </Link>
       </section>
 
-      <section className="flex justify-between gap-3 max-md:block mt-5">
-        <div className="md:w-1/2 md:h-[608p] max-md:mb-4">
-          <ApexCharts
-            options={polarOptions}
-            series={polarOptions.series}
-            type="polarArea"
-            height={350}
-          />
-        </div>
-        <div className="md:w-1/2 md:h-[608p] max-md:mb-4">
-          <ApexCharts
-            options={donutOptions}
-            series={donutOptions.series}
-            type="donut"
-            height={350}
-          />
-        </div>
-      </section>
+      {data && (
+        <section className="flex justify-between gap-3 max-md:block mt-5">
+          <div className="md:w-1/2 md:h-[608p] max-md:mb-4">
+            <ApexCharts
+              options={polarOptions}
+              series={polarOptions?.series}
+              type="polarArea"
+              height={350}
+            />
+          </div>
+          <div className="md:w-1/2 md:h-[608p] max-md:mb-4">
+            <ApexCharts
+              options={donutOptions}
+              series={donutOptions?.series}
+              type="donut"
+              height={350}
+            />
+          </div>
+        </section>
+      )}
 
       {hasHRAccess && (
         <section className="flex justify-between gap-3 max-md:block mt-5">
