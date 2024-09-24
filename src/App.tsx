@@ -10,6 +10,9 @@ import Loader from "./components/Loader";
 import { Routes, Route, useNavigate, Navigate } from "react-router-dom";
 import {
   Login,
+  Activate_account,
+  Verify_otp,
+  Set_password,
   Register,
   Users,
   Dashboard,
@@ -79,6 +82,9 @@ const App = () => {
     <>
       <Routes>
         {/* Redirect to dashboard if user is logged in */}
+        <Route path="/user/activate-account" element={<Activate_account />} />
+        <Route path="/user/verify-otp" element={<Verify_otp />} />
+        <Route path="/user/set-password" element={<Set_password />} />
         <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
         {/* <Route
           path="/register"

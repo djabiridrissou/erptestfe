@@ -1,4 +1,7 @@
 // this routes are for the hr, payroll, login, dashboard
+import Activate_account from "../pages/users/Activate_account.tsx";
+import Verify_otp from "../pages/users/Verify_otp.tsx";
+import Set_password from "../pages/users/Set_password.tsx";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
 import MainLayout from "../layout/MainLayout.tsx";
@@ -45,6 +48,9 @@ import Pending_overtime from "../pages/payroll_processing/overtime/Pending_overt
 import Rejected_overtime from "../pages/payroll_processing/overtime/Rejected_overtime.tsx";
 
 export {
+  Activate_account,
+  Verify_otp,
+  Set_password,
   Login,
   Register,
   MainLayout,
