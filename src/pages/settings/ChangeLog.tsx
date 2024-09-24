@@ -1,42 +1,70 @@
-
-import { FaUser, FaClock } from "react-icons/fa";
 import { PageTitle } from "../../utils/PageTitle";
 
 const ChangeLog = () => {
-    PageTitle("Change Log | Payroll");
+  PageTitle("Change Log | Payroll");
 
-    return (
-        <>
-            <div className="pt-4 px-2 w-full  flex">
-
-                <div className="w-1/2 mx-8">
-                    <h1 className="underline text-xl mb-3 mt-6 font-medium">CHANGES LOG</h1>
-                    <div className=" bg-gray-100 p-4 overflow-y-auto">
-                        <div className="mb-8">
-                            <div>
-                                <span className="text-sm text-green-600">Version 1.0.0</span> <span>- 13th March 2024</span>
-                                <p className="text-sm mt-2">
-                                    <ul className="list-disc">
-                                        <li>Initial Release</li>
-                                        <li>User Interface</li>
-                                    </ul>
-                                </p>
-                            </div>
-                            <div className=" flex items-center mt-2">
-                                <FaUser size={8} className=" text-gray-500 mr-2" />
-                                <span className="text-[10px] text-gray-500">John Doe</span>
-                                <FaClock size={8} className=" text-gray-500 ml-4 mr-2" />
-                                <span className="text-[10px] text-gray-500">13th March 2024</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div className="w-1/2 flex h-[800px] lg:h-[700px] overflow-hidden justify-center items-center">
-                    <img src="/images/jodi-logo.png" alt="LOGO" />
-                </div>
+  return (
+    <>
+      <div className="pt-4 px-2 w-full  flex flex-wrap">
+        <div className="w-1/2 max-md:w-full mx-8">
+          <h1 className="underline text-xl mb-3 mt-6 font-medium">
+            CHANGES LOG
+          </h1>
+          <div className=" bg-gray-100 p-4 overflow-y-auto">
+            <div className="mb-8">
+              <div>
+                <span className="text-sm text-green-600">Version 1.0.0</span>{" "}
+                <span>- 27th March 2024</span>
+                <p className="text-sm mt-2">
+                  <ul className="list-disc ml-6">
+                    <li>
+                      <strong>Initial Release:</strong> Introduced core
+                      functionalities, including:
+                      <ul className="list-disc ml-6 space-y-1.5">
+                        <li>
+                          HR Model: Manage employee records and track HR
+                          metrics.
+                          <ul className="list-disc ml-6 space-y-1.5">
+                            <li>Leave application management</li>
+                            <li>Employee Portal</li>
+                          </ul>
+                        </li>
+                        <li>
+                          Payroll Model:
+                          <ul className="list-disc ml-6 space-y-1.5">
+                            <li>
+                              Hourly rate calculations for accurate payroll
+                              runs.
+                            </li>
+                            <li>
+                              Upload attendance Excel files to calculate working
+                              hours automatically.
+                            </li>
+                            <li>Overtime application management</li>
+                            <li>
+                              Generate payroll reports for analysis and
+                              compliance.
+                            </li>
+                          </ul>
+                        </li>
+                        <li>
+                          User Management: Control access and manage user roles
+                          effectively.
+                        </li>
+                      </ul>
+                    </li>
+                  </ul>
+                </p>
+              </div>
             </div>
-        </>
-    )
+          </div>
+        </div>
+        <div className="flex justify-center items-center">
+          <img src="/images/jodi-logo.png" alt="LOGO" />
+        </div>
+      </div>
+    </>
+  );
 };
 
 export default ChangeLog;

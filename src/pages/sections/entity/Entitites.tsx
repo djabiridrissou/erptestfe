@@ -101,10 +101,6 @@ const Entities = () => {
     setSelectHead(true);
   };
 
-  if (isDepartmentListLoading) {
-    return <Loader />;
-  }
-
   const handleSort = (field: any) => {
     if (field === sortField) {
       setSortOrder(sortOrder === "asc" ? "desc" : "asc");
@@ -113,6 +109,10 @@ const Entities = () => {
       setSortOrder("asc");
     }
   };
+
+  // if (isDepartmentListLoading) {
+  //   return <Loader />;
+  // }
 
   return (
     <>
@@ -288,9 +288,7 @@ const Entities = () => {
                         <td className={`${styles.td}`}>
                           {(page - 1) * limit + index + 1}
                         </td>
-                        <td className={`${styles.td}`}>
-                          {department.name}
-                        </td>
+                        <td className={`${styles.td}`}>{department.name}</td>
                         <td className={`${styles.td}`}>
                           {capitalizeFirstLetter(department?.designation) || ""}
                         </td>

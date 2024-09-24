@@ -13,7 +13,7 @@ import Swal from "sweetalert2";
 const schema = Yup.object().shape({
   firstname: Yup.string().required("Please enter first name"),
   lastname: Yup.string().required("Please enter last name"),
-  other_names: Yup.string(),
+  other_names: Yup.string(), 
   email: Yup.string()
     .email("Invalid email!")
     .required("Please enter your email"),

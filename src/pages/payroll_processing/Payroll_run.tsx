@@ -5,7 +5,6 @@ import { PageTitle } from "../../utils/PageTitle";
 import { usePayrollRunMutation } from "../../redux/features/reports/payrollRun";
 import Loader from "../../components/Loader";
 import { useEffect, useState } from "react";
-import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 
@@ -169,6 +168,8 @@ const Payroll_run = () => {
                       type="checkbox"
                       checked={isAttendanceOn}
                       onChange={toggleAttendance}
+                      className=""
+                      disabled
                     />
                     <span className="toggle-slider"></span>
                   </label>

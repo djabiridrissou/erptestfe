@@ -108,10 +108,6 @@ const ListEmployees = () => {
     SetQualification([]);
   };
 
-  if (isEmployeeListLoading) {
-    return <Loader />;
-  }
-
   const handleSort = (field: any) => {
     if (field === sortField) {
       setSortOrder(sortOrder === "asc" ? "desc" : "asc");
@@ -120,6 +116,10 @@ const ListEmployees = () => {
       setSortOrder("asc");
     }
   };
+
+  // if (isEmployeeListLoading) {
+  //   return <Loader />;
+  // }
 
   return (
     <>

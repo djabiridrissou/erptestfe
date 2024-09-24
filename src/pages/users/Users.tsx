@@ -155,10 +155,6 @@ const Users = () => {
     setEdit(true);
   };
 
-  if (isUserListLoading) {
-    return <Loader />;
-  }
-
   const handleSort = (field: any) => {
     if (field === sortField) {
       setSortOrder(sortOrder === "asc" ? "desc" : "asc");
@@ -168,6 +164,9 @@ const Users = () => {
     }
   };
 
+  // if (isUserListLoading) {
+  //   return <Loader />;
+  // }
   return (
     <>
       {add && (

@@ -101,10 +101,6 @@ const PME = () => {
     setEdit(true);
   };
 
-  if (isPmeListLoading) {
-    return <Loader />;
-  }
-
   const handleSort = (field: any) => {
     if (field === sortField) {
       setSortOrder(sortOrder === "asc" ? "desc" : "asc");
@@ -113,6 +109,10 @@ const PME = () => {
       setSortOrder("asc");
     }
   };
+
+  // if (isPmeListLoading) {
+  //   return <Loader />;
+  // }
 
   return (
     <>

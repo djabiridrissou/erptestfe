@@ -6,7 +6,6 @@ import { Pagination } from "antd";
 import { AiOutlineSearch } from "react-icons/ai";
 import { SiMinutemailer } from "react-icons/si";
 import { BsSendFill } from "react-icons/bs";
-import { usePaySlipReportQuery } from "../../redux/features/reports/paySlipApi";
 import Loader from "../../components/Loader";
 import { useSummaryPayReportQuery } from "../../redux/features/reports/summaryPayApi";
 import EmailConfirmationDialog from "../../components/EmailConfirmationDialog";
@@ -76,18 +75,6 @@ const PaySlipReport = () => {
   if (monthNo == "12") {
     month = "December";
   }
-
-  const { data: PaySlipReportData, isLoading: paySlipLoading } =
-    usePaySlipReportQuery({
-      page,
-      limit,
-      searchTerm,
-      sortField,
-      sortOrder,
-      month,
-      year,
-      forecast,
-    });
 
   const { data: SummaryReportData, isLoading } = useSummaryPayReportQuery({
     page,
@@ -193,7 +180,18 @@ const PaySlipReport = () => {
     }
   };
 
-  if (individualLoading || paySlipLoading || isLoading) {
+  if (individualLoading || isSendingSuccess) {
+    return (
+      <div className="email_loader-overlay">
+        <div className="email_loader">
+          <div className="email_spinner"></div>
+          <p>Sending email...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (isLoading) {
     return <Loader />;
   }
 

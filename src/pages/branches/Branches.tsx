@@ -91,10 +91,6 @@ const Branches = () => {
     setEdit(true);
   };
 
-  if (isBranchListLoading) {
-    return <Loader />;
-  }
-
   const handleSort = (field: any) => {
     if (field === sortField) {
       setSortOrder(sortOrder === "asc" ? "desc" : "asc");
@@ -103,6 +99,10 @@ const Branches = () => {
       setSortOrder("asc");
     }
   };
+
+  // if (isBranchListLoading) {
+  //   return <Loader />;
+  // }
 
   return (
     <>
