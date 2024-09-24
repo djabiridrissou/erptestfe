@@ -1,0 +1,400 @@
+import Payroll from "./Apps/Payroll";
+import Hr from "./Apps/Hr";
+import Inventory from "./Apps/Inventory";
+import EmployeePortal from "./Apps/EmployeePortal";
+import { Toaster } from "react-hot-toast";
+import { useSelector } from "react-redux";
+import { RootState } from "./redux/store";
+import { useLoadUserQuery } from "./redux/features/api/apiSlice";
+import Loader from "./components/Loader";
+import { Routes, Route, useNavigate, Navigate } from "react-router-dom";
+import {
+  Login,
+  Register,
+  Users,
+  Dashboard,
+  MainLayout,
+  Notifications,
+
+  //HR module routes
+  Departments,
+  Entities,
+  Units,
+  Ranks,
+  Banks,
+  Branches,
+  CreateEmployee,
+  EditEmployee,
+  ListEmployees,
+  FinancialDetails,
+  Pending_leaves,
+  Approved_leaves,
+  Rejected_leaves,
+
+  ///payroll module routes
+  Attendants,
+  Payroll_run,
+  Payroll_test_run,
+  PME,
+  PayslipEmailBody,
+  Status,
+  BankReport,
+  PaySlipReport,
+  SummaryReport,
+  TaxReport,
+  SummaryPayReport,
+  SsnitReport1,
+  SsnitReport2,
+  SsnitReport3,
+  BackupAndRestore,
+  ChangeLog,
+  TaxConfiguration,
+  SsnitConfiguration,
+  OvertimeConfig,
+  AddRankIncrement,
+  //overtime
+  Rejected_overtime,
+  Pending_overtime,
+  Approved_overtime,
+} from "./routes/routes";
+import ProtectedRoute from "./protectedRoutes/ProtectedRoute";
+
+const App = () => {
+  const { isLoading } = useLoadUserQuery({});
+  const { user } = useSelector((state: RootState) => state.auth) as any;
+
+  const { privileges } = useSelector((state: RootState) => state.auth);
+
+  //assign privileges
+  const hasHRAccess = privileges?.includes("HR_ACCESS");
+  const hasPayrollAccess = privileges?.includes("PAYROLL_ACCESS");
+  const hasUserAdminAccess = privileges?.includes("USERS_ADMINISTRATION");
+  const hasInventoryAccess = privileges?.includes("INVENTORY_ACCESS");
+
+  if (isLoading) {
+    return <Loader />;
+  }
+
+  return (
+    <>
+      <Routes>
+        {/* Redirect to dashboard if user is logged in */}
+        <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
+        {/* <Route
+          path="/register"
+          element={user ? <Navigate to="/" /> : <Register />}
+        /> */}
+        <Route
+          path="/"
+          element={user ? <MainLayout /> : <Navigate to="/login" />}
+        >
+          <Route index element={<Dashboard />} />
+          <Route path="notifications" element={<Notifications />} />
+          <Route
+            path="users"
+            element={
+              <ProtectedRoute hasAccess={hasUserAdminAccess}>
+                <Users />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="change-log" element={<ChangeLog />} />
+          {/* ===============================hr routes ================================*/}
+          {/* HR routes with access control */}
+          <Route
+            path="departments"
+            element={
+              <ProtectedRoute hasAccess={hasHRAccess}>
+                <Departments />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="entities"
+            element={
+              <ProtectedRoute hasAccess={hasHRAccess}>
+                <Entities />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="units"
+            element={
+              <ProtectedRoute hasAccess={hasHRAccess}>
+                <Units />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="ranks"
+            element={
+              <ProtectedRoute hasAccess={hasHRAccess}>
+                <Ranks />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="banks"
+            element={
+              <ProtectedRoute hasAccess={hasHRAccess}>
+                <Banks />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="branches"
+            element={
+              <ProtectedRoute hasAccess={hasHRAccess}>
+                <Branches />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="employees"
+            element={
+              <ProtectedRoute hasAccess={hasHRAccess}>
+                <ListEmployees />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="create-employee"
+            element={
+              <ProtectedRoute hasAccess={hasHRAccess}>
+                <CreateEmployee />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="edit-employee/:id"
+            element={
+              <ProtectedRoute hasAccess={hasHRAccess}>
+                <EditEmployee />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="financial-details"
+            element={
+              <ProtectedRoute hasAccess={hasHRAccess}>
+                <FinancialDetails />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="pending-leaves"
+            element={
+              <ProtectedRoute hasAccess={hasHRAccess}>
+                <Pending_leaves />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="approved-leaves"
+            element={
+              <ProtectedRoute hasAccess={hasHRAccess}>
+                <Approved_leaves />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="rejected-leaves"
+            element={
+              <ProtectedRoute hasAccess={hasHRAccess}>
+                <Rejected_leaves />
+              </ProtectedRoute>
+            }
+          />
+          {/* ===============================payroll routes ================================*/}
+          {/* Payroll routes with access control */}
+          <Route
+            path="pending-overtime"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <Pending_overtime />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="approved-overtime"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <Approved_overtime />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="rejected-overtime"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <Rejected_overtime />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="attendants"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <Attendants />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="payroll-run"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <Payroll_run />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="payroll-test-run"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <Payroll_test_run />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="payroll-monetary"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <PME />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="email-body"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <PayslipEmailBody />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="employee-status"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <Status />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="bank-report"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <BankReport />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="payslip-report"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <PaySlipReport />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="summary-report"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <SummaryReport />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="summary-pay-report"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <SummaryPayReport />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="tax-report"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <TaxReport />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="ssnit-tier1-report"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <SsnitReport1 />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="ssnit-tier2-report"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <SsnitReport2 />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="ssnit-tier3-report"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <SsnitReport3 />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="backup-restore"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <BackupAndRestore />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="tax"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <TaxConfiguration />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="overtime-config"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <OvertimeConfig />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="ssnit"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <SsnitConfiguration />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="rank-increments"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <AddRankIncrement />
+              </ProtectedRoute>
+            }
+          />
+        </Route>
+        {/* Redirect any unknown route to login */}
+        {/* <Route path="*" element={<Navigate to="/login" />} /> */}
+      </Routes>
+
+      {/* {hasInventoryAccess && <Inventory />}  */}
+
+      <EmployeePortal />
+
+      <Toaster position="top-right" reverseOrder={false} />
+    </>
+  );
+};
+
+export default App;

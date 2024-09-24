@@ -1,0 +1,255 @@
+@import url("https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap");
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: "Nunito", sans-serif;
+  color: #6c757d; /* 000000E6 */
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: "Nunito", sans-serif;
+}
+
+span,
+table,
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: "Nunito", sans-serif;
+}
+
+/* sidebar css starts */
+.custom-sider {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.custom-sider::-webkit-scrollbar {
+  width: 2px;
+}
+
+.custom-sider::-webkit-scrollbar-thumb {
+  background-color: #0b2230 !important;
+  border-radius: 5px !important;
+}
+
+.dark .custom-sider .ant-menu-submenu-open .ant-menu-sub {
+  background-color: #061a25 !important;
+}
+
+/*  override the default Ant Design styling and apply your custom background color when the menu item is active. */
+.ant-menu-item-selected {
+  background-color: #000 !important;
+  /* color: white !important; */
+}
+
+.dark .ant-menu-item-selected {
+  background-color: #061a25 !important;
+}
+
+.ant-menu-submenu-title {
+  font-size: 1rem !important; /* Equivalent to text-lg */
+  color: white !important;
+  font-weight: 500 !important;
+}
+
+.highlight {
+  background-color: yellow;
+}
+
+.dark .highlight {
+  background-color: #48bdff;
+}
+
+/* sidebar css ends */
+
+select {
+  appearance: none;
+}
+
+input,
+select,
+textarea {
+  outline: none;
+}
+
+.sidebar,
+.content {
+  font-family: "Nunito", sans-serif, system-ui, Helvetica, Arial;
+}
+
+.truncate-25 {
+  max-width: 25ch;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fade-in {
+  opacity: 0;
+  animation: fadeIn 0.5s ease-in-out forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* .loader {
+  border: 3px solid gray;
+  border-top: 3px solid #39afd1;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+} */
+
+.loader-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.loader {
+  animation: logoAnimation 3s infinite;
+}
+
+.logo {
+  width: 130px; /* Set the initial size of the logo */
+  height: 50px;
+  transition: transform 0.5s ease-in-out; /* Add smooth transition for the size change */
+}
+
+@keyframes logoAnimation {
+  0%,
+  100% {
+    transform: scale(1); /* Start and end with the normal size */
+  }
+  50% {
+    transform: scale(1.5); /* Grow bigger in the middle of the animation */
+  }
+}
+
+/* Toggle switch container */
+.toggle-switch-container {
+  display: flex;
+  align-items: center;
+}
+
+/* Toggle switch */
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 60px;
+  height: 30px;
+}
+
+/* Toggle switch input */
+.toggle-switch input {
+  display: none;
+}
+
+/* Toggle slider */
+.toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: 0.4s;
+  border-radius: 33px;
+}
+
+/* Toggle slider round indicator */
+.toggle-slider::before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 4px;
+  bottom: 6px;
+  background-color: white;
+  transition: 0.4s;
+  border-radius: 50%;
+}
+
+/* Adjust toggle switch when input is checked */
+.toggle-switch input:checked + .toggle-slider {
+  background-color: #39afd1; /* Color when switch is on */
+}
+
+/* Adjust slider indicator position when input is checked */
+.toggle-switch input:checked + .toggle-slider::before {
+  transform: translateX(29px); /* Move indicator to the right */
+}
+
+/* Apply to the table wrapper */
+.table-wrapper {
+  overflow-x: auto;
+  overflow-y: auto;
+}
+
+/* Customize the scrollbar for webkit-based browsers (Chrome, Safari) */
+.table-wrapper::-webkit-scrollbar {
+  width: 3px; /* width for vertical scrollbar */
+  height: 5px; /* height for horizontal scrollbar */
+}
+
+.table-wrapper::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.table-wrapper::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 10px;
+}
+
+.table-wrapper::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* Define the keyframes for the movement */
+@keyframes moveLeftRight {
+  0% {
+    transform: translateX(0); /* Start position */
+  }
+  50% {
+    transform: translateX(10px); /* Move to the right */
+  }
+  100% {
+    transform: translateX(0); /* Return to the start */
+  }
+}
+
+/* Apply the animation */
+.animate-icon {
+  animation: moveLeftRight 2s ease-in-out infinite;
+}

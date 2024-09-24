@@ -1,0 +1,683 @@
+import { useEffect, useState } from "react";
+import CustomModal from "../../utils/CustomModal";
+import LoadEmployees from "./LoadEmployees";
+import { PageTitle } from "../../utils/PageTitle";
+import { LiaPlusSquareSolid } from "react-icons/lia";
+import { FaEdit } from "react-icons/fa";
+import { AiFillDelete } from "react-icons/ai";
+import { BiSortAlt2 } from "react-icons/bi";
+import { PiExportBold } from "react-icons/pi";
+import { FaFile } from "react-icons/fa";
+import { Modal, Pagination } from "antd";
+import { AiOutlineSearch } from "react-icons/ai";
+import Loader from "../../components/Loader";
+import {
+  useEmployeeListQuery,
+  useEmployeeDeleteMutation,
+} from "../../redux/features/employee/employeeApi";
+import { useNavigate } from "react-router-dom";
+import { styles } from "../../styles";
+import {
+  capitalizeFirstLetter,
+  exportData,
+  formatDate,
+  formatDate2,
+} from "../../utils/helperFunction";
+import Swal from "sweetalert2";
+import { MdCastForEducation } from "react-icons/md";
+import Qualifications from "./Qualifications";
+
+const ListEmployees = () => {
+  PageTitle("Employees List | HR");
+  const navigate = useNavigate();
+  const [qualification, SetQualification] = useState([]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [add, setAdd] = useState(false);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(25);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortField, setSortField] = useState("");
+  const [sortOrder, setSortOrder] = useState("asc");
+
+  const [
+    deleteEmployee,
+    { data: deletedData, isSuccess: isDeletingSuccess, error: deletionError },
+  ] = useEmployeeDeleteMutation();
+
+  const {
+    data: employeeListData,
+    isLoading: isEmployeeListLoading,
+    refetch,
+  } = useEmployeeListQuery({ page, limit, searchTerm, sortField, sortOrder });
+
+  const handleChangePage = (page: any) => {
+    setPage(page);
+  };
+
+  const handleDeleteButtonClick = async (employee: any) => {
+    const result = await Swal.fire({
+      title: "Delete Employee",
+      text: "Do you want to delete this employee ?",
+      icon: "question", //warning
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#6b6a66",
+      confirmButtonText: "Yes, delete it!",
+      cancelButtonText: "Cancel",
+    });
+
+    if (result.isConfirmed) {
+      await deleteEmployee(employee._id);
+      refetch();
+    }
+  };
+
+  useEffect(() => {
+    if (isDeletingSuccess) {
+      const message = `${deletedData?.message}` || "Completed";
+      Swal.fire({
+        title: message,
+        icon: "success",
+        timer: 5000,
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      });
+    }
+    if (deletionError) {
+      if ("data" in deletionError) {
+        const errorData = deletionError as any;
+        Swal.fire({
+          title: "Oops...",
+          text: errorData?.data?.error || "Something went wrong!",
+          icon: "error",
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
+      }
+    }
+  }, [isDeletingSuccess, deletionError, deletedData]);
+
+  //view qualifications
+  const handleViewQualification = (employee: any) => {
+    SetQualification(employee);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    SetQualification([]);
+  };
+
+  if (isEmployeeListLoading) {
+    return <Loader />;
+  }
+
+  const handleSort = (field: any) => {
+    if (field === sortField) {
+      setSortOrder(sortOrder === "asc" ? "desc" : "asc");
+    } else {
+      setSortField(field);
+      setSortOrder("asc");
+    }
+  };
+
+  return (
+    <>
+      {add && (
+        <CustomModal
+          open={add}
+          setOpen={setAdd}
+          Component={LoadEmployees}
+          refetch={refetch}
+        />
+      )}
+      <Modal open={isModalOpen} onCancel={handleCloseModal} footer={null}>
+        <div className="mt-6">
+          <Qualifications
+            employee={qualification}
+            // data={executivesData}
+            // level={level}
+            // id={id}
+          />
+        </div>
+      </Modal>
+      <div className="pt-4 px-2">
+        <h1 className="text-[18px] mb-3 font-medium">Employees List</h1>
+
+        <div className="bg-white p-4">
+          <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">
+            <div className="flex gap-2 items-center">
+              <span className="max-md:hidden text-gray-700 font-medium">
+                Show
+              </span>
+              <select
+                name="limit"
+                id="limit"
+                value={limit}
+                onChange={(e) => setLimit(parseInt(e.target.value))}
+                className={`${styles.limit_select}`}
+              >
+                <option value={25}>25</option>
+                <option value={50}>50</option>
+                <option value={100}>100</option>
+              </select>
+              <span className="max-md:hidden text-gray-700 font-medium">
+                entries
+              </span>
+            </div>
+
+            <div className="flex relative w-[25%] max-md:w-[55%]">
+              <input
+                type="text"
+                name="search"
+                id="search"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                autoFocus
+                placeholder="Search..."
+                className={`w-full text-[14px] px-[1rem] py-[0.5rem] border border-gray-300 rounded-md shadow-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#39afd1] focus:border-transparent transition duration-200`}
+              />
+              <AiOutlineSearch
+                size={18}
+                className="absolute right-3 top-[50%] transform -translate-y-1/2 text-gray-500"
+              />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                className={`${styles.primary_button}`}
+                onClick={() => navigate("/create-employee")}
+              >
+                <LiaPlusSquareSolid size={15} />
+                <span className="ml-2 max-md:hidden font-medium">New</span>
+              </button>
+              <button
+                className={`${styles.primary_button}`}
+                onClick={() => setAdd(true)}
+              >
+                <FaFile size={15} />
+                <span className="ml-2 max-md:hidden font-medium">Load</span>
+              </button>
+              <button
+                className={`${styles.primary_button}`}
+                onClick={() => exportData("employees/export", "Employee_list")}
+              >
+                <PiExportBold size={15} />
+                <span className="ml-2 max-md:hidden font-medium">Export</span>
+              </button>
+            </div>
+          </div>
+          <div className="table-wrapper max-h-[65vh] overflow-auto bg-white rounded-sm shadow-sm">
+            {/* <div className="overflow-auto"> */}
+            <table className={`${styles.table}`}>
+              <thead className={`${styles.thead}`}>
+                <tr className="">
+                  <th className={`${styles.th}`}>No</th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("staff_id")}
+                    >
+                      <span>Staff ID</span>
+                      {sortField === "staff_id" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("lastname")}
+                    >
+                      Last Name
+                      {sortField === "lastname" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("firstname")}
+                    >
+                      First Name
+                      {sortField === "firstname" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("other_names")}
+                    >
+                      Other Name
+                      {sortField === "other_names" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("date_of_birth")}
+                    >
+                      Date of Birth
+                      {sortField === "date_of_birth" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("gender")}
+                    >
+                      Gender
+                      {sortField === "gender" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("marital_status")}
+                    >
+                      Marital Status
+                      {sortField === "marital_status" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("phone_number_1")}
+                    >
+                      Phone Number
+                      {sortField === "phone_number_1" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span className={`${styles.sort_span}`}>
+                      Qualifications
+                      {sortField === "qualifications" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("email")}
+                    >
+                      Office Email
+                      {sortField === "email" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("personal_email")}
+                    >
+                      Personal Email
+                      {sortField === "personal_email" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("ghana_card_number")}
+                    >
+                      Ghana Card Number
+                      {sortField === "ghana_card_number" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("ssnit_number")}
+                    >
+                      SSNIT Number
+                      {sortField === "ssnit_number" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("tin_number")}
+                    >
+                      TIN
+                      {sortField === "tin_number" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("bank")}
+                    >
+                      Bank Name
+                      {/* {sortField === "bank" &&
+                        (sortOrder === "asc" ? "↑" : "↓")} */}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("bank_branch")}
+                    >
+                      Bank Branch
+                      {/* {sortField === "bank_branch" &&
+                        (sortOrder === "asc" ? "↑" : "↓")} */}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("bank_account_number")}
+                    >
+                      Bank Account Number
+                      {sortField === "bank_account_number" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("bank_account_name")}
+                    >
+                      Bank Account Name
+                      {sortField === "bank_account_name" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("nok_name")}
+                    >
+                      Next of Kin Name
+                      {sortField === "nok_name" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("nok_relationship")}
+                    >
+                      Next of Kin Relationship
+                      {sortField === "nok_relationship" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("nok_phone")}
+                    >
+                      Next of Kin Phone
+                      {sortField === "nok_phone" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("nok_email")}
+                    >
+                      Next of Kin Email
+                      {sortField === "nok_email" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("country")}
+                    >
+                      Country
+                      {sortField === "country" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span className={`${styles.sort_span}`}>Entity</span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span className={`${styles.sort_span}`}>Designation</span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("gra_employment_type")}
+                    >
+                      Employment Type
+                      {/* {sortField === "gra_employment_type" &&
+                        (sortOrder === "asc" ? "↑" : "↓")} */}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("gra_position")}
+                    >
+                      Employee Type (Position)
+                      {/* {sortField === "gra_position" &&
+                        (sortOrder === "asc" ? "↑" : "↓")} */}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("residency")}
+                    >
+                      Residency
+                      {/* {sortField === "residency" &&
+                        (sortOrder === "asc" ? "↑" : "↓")} */}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("hire_start_date")}
+                    >
+                      Hire Date
+                      {sortField === "hire_start_date" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("hire_end_date")}
+                    >
+                      End Date
+                      {sortField === "hire_end_date" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("grade")}
+                    >
+                      Rank
+                      {sortField === "grade" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  {/* <th className={`${styles.wide_tb_th}`}>
+                    <span className={`${styles.sort_span}`}>
+                      Allowable Leave Days
+                    </span>
+                  </th> */}
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("status")}
+                    >
+                      Status
+                      {sortField === "status" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className="text-center p-[15px] min-w-[150px]">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="text-sm">
+                {employeeListData && employeeListData?.data?.length > 0 ? (
+                  employeeListData.data.map((employee: any, i: any) => (
+                    <tr
+                      key={i}
+                      className={`${
+                        i % 2 === 0 ? "bg-white" : "bg-gray-50"
+                      } hover:bg-gray-100`}
+                    >
+                      <td className={`${styles.td}`}>
+                        {(page - 1) * limit + i + 1}
+                      </td>
+                      <td className={`${styles.td}`}>{employee.staff_id}</td>
+
+                      <td className={`${styles.td}`}>{employee.lastname}</td>
+                      <td className={`${styles.td}`}>{employee.firstname}</td>
+                      <td className={`${styles.td}`}>{employee.other_names}</td>
+                      <td className={`${styles.td}`}>
+                        {employee?.date_of_birth &&
+                          formatDate2(employee?.date_of_birth)}
+                      </td>
+                      <td className={`${styles.td}`}>{employee.gender}</td>
+                      <td className={`${styles.td}`}>
+                        {employee.marital_status &&
+                          capitalizeFirstLetter(employee.marital_status)}
+                      </td>
+                      <td className={`${styles.td}`}>
+                        {employee.phone_number_1}
+                      </td>
+                      <td className={`${styles.td}`}>
+                        <span className="flex gap-4">
+                          <span
+                            className="border border-[#1E3A8A] text-[#1E3A8A] hover:text-[#fff] flex items-center py-[5px] px-3 rounded-full hover:bg-[#1E3A8A] transition-all duration-300 cursor-pointer"
+                            title="Edit"
+                            onClick={() => handleViewQualification(employee)}
+                          >
+                            <MdCastForEducation size={14} className="" />
+                          </span>
+                        </span>
+                      </td>
+                      <td className={`${styles.td}`}>{employee.email}</td>
+                      <td className={`${styles.td}`}>
+                        {employee.personal_email}
+                      </td>
+                      <td className={`${styles.td}`}>
+                        {employee.ghana_card_number}
+                      </td>
+                      <td className={`${styles.td}`}>
+                        {employee.ssnit_number}
+                      </td>
+                      <td className={`${styles.td}`}>{employee.tin_number}</td>
+                      <td className={`${styles.td}`}>{employee.bank}</td>
+                      <td className={`${styles.td}`}>{employee.bank_branch}</td>
+                      <td className={`${styles.td}`}>
+                        {employee.bank_account_number}
+                      </td>
+                      <td className={`${styles.td}`}>
+                        {employee.bank_account_name}
+                      </td>
+                      <td className={`${styles.td}`}>{employee.nok_name}</td>
+                      <td className={`${styles.td}`}>
+                        {employee.nok_relationship}
+                      </td>
+                      <td className={`${styles.td}`}>{employee.nok_phone}</td>
+                      <td className={`${styles.td}`}>{employee.nok_email}</td>
+                      <td className={`${styles.td}`}>{employee.country}</td>
+                      <td className={`${styles.td}`}>{employee.entity}</td>
+                      <td className={`${styles.td}`}>
+                        {capitalizeFirstLetter(employee?.entity_designation) ||
+                          ""}
+                      </td>
+                      <td className={`${styles.td}`}>
+                        {employee.gra_employment_type &&
+                          capitalizeFirstLetter(employee.gra_employment_type)}
+                      </td>
+                      <td className={`${styles.td}`}>
+                        {employee.gra_position &&
+                          capitalizeFirstLetter(employee.gra_position)}
+                      </td>
+                      <td className={`${styles.td}`}>
+                        {employee.gra_resident ? "Resident" : "Non-Resident"}
+                      </td>
+                      <td className={`${styles.td}`}>
+                        {employee.hire_start_date &&
+                          formatDate2(employee.hire_start_date)}
+                      </td>
+                      <td className={`${styles.td}`}>
+                        {employee.hire_end_date &&
+                          formatDate2(employee?.hire_end_date)}
+                      </td>
+                      <td className={`${styles.td}`}>{employee.grade}</td>
+                      {/* <td className={`${styles.td}`}>
+                        {employee.allowable_leave_days}
+                      </td> */}
+                      <td className={`${styles.td}`}>{employee.status}</td>
+
+                      <td className="text-center p-[10px]">
+                        <span className="flex items-center justify-center gap-4">
+                          <span
+                            className="border border-yellow-500 text-yellow-500 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer"
+                            title="Edit"
+                            onClick={() =>
+                              navigate(`/edit-employee/${employee._id}`)
+                            }
+                          >
+                            <FaEdit size={14} className="" />
+                          </span>
+                          <span
+                            className="border border-[#f43f5e] text-[#f43f5e] hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#f43f5e] transition-all duration-300 cursor-pointer"
+                            title="Delete"
+                            onClick={() => handleDeleteButtonClick(employee)}
+                          >
+                            <AiFillDelete size={14} />
+                          </span>
+                        </span>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td className="border-y text-center py-2" colSpan={12}>
+                      <span className="text-red-500 font-extrabold">
+                        No data
+                      </span>
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="flex  mt-4 justify-end">
+          <Pagination
+            current={page}
+            pageSize={limit}
+            total={employeeListData && employeeListData.totalCount}
+            onChange={handleChangePage}
+            showSizeChanger={false}
+          />
+        </div>
+      </div>
+      {/* </div> */}
+    </>
+  );
+};
+
+export default ListEmployees;

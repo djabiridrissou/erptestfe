@@ -1,0 +1,396 @@
+import { FaLandmarkFlag, FaRankingStar, FaMoneyBills } from "react-icons/fa6";
+import { AiFillBank } from "react-icons/ai";
+import { FaUserFriends } from "react-icons/fa";
+import { RiCommunityFill } from "react-icons/ri";
+import { HiBuildingStorefront } from "react-icons/hi2";
+import { FaUsersGear } from "react-icons/fa6";
+import { PageTitle } from "../utils/PageTitle";
+import {
+  useDashboardDataQuery,
+  useReportsDashboardDataQuery,
+} from "../redux/features/dashboard/dashboardApi";
+import { useSelector } from "react-redux";
+import { RootState } from "../redux/store";
+import { Link } from "react-router-dom";
+import Loader from "../components/Loader";
+import ApexCharts from "react-apexcharts";
+import { ApexOptions } from "apexcharts";
+import DashboardSummarizedReports from "../components/DashboardSummarizedReports";
+import ExpiredTrainings from "../components/ExpiredTrainings";
+
+var colorPalette = [
+  "#01BFD6",
+  "#5564BE",
+  "#F7A600",
+  "#EDCD24",
+  "#F74F58",
+  "#c05bba",
+  "#88a364",
+  "#c6ec6d",
+  "#0a6ea5",
+  "#567857",
+  "#0c3aa4",
+  "#75a8d5",
+  "#2fdf99",
+  "#1f9e1e",
+  "#349701",
+  "#57adc2",
+  "#2564d1",
+  "#387367",
+  "#b713ae",
+  "#316ea8",
+  "#b54690",
+  "#d2e92f",
+  "#36d9b5",
+  "#ebd348",
+  "#149c07",
+  "#d7a475",
+  "#72ffa1",
+  "#f751a9",
+  "#3051e8",
+  "#5810af",
+  "#00D8B6",
+  "#008FFB",
+  "#FEB019",
+  "#FF4560",
+  "#775DD0",
+  "#90b1e7",
+  "#33d6d1",
+  "#868426",
+  "#eee75b",
+  "#f9f9f9",
+  "#16eecc",
+  "#130e6f",
+  "#e90c7f",
+  "#e9cf33",
+  "#48fd83",
+  "#250be1",
+  "#29e664",
+  "#9a35c7",
+];
+
+const Dashboard = () => {
+  PageTitle("Dashboard | Payroll");
+
+  const year = localStorage.getItem("year");
+  const pay_month = localStorage.getItem("pay_month");
+
+  const { data, isLoading } = useDashboardDataQuery({});
+
+  const { data: reportsData, isLoading: reportLoading } =
+    useReportsDashboardDataQuery({
+      year,
+      pay_month,
+      // forecast: 0,
+    });
+
+  // console.log(data);
+
+  const { privileges } = useSelector((state: RootState) => state.auth);
+
+  const polarOptions: ApexOptions = {
+    series: data?.polarDataSet?.series,
+    labels: data?.polarDataSet?.labels,
+    chart: {
+      type: "polarArea",
+      width: "100%",
+      height: 370,
+    },
+    legend: {
+      position: "bottom",
+    },
+    dataLabels: {
+      enabled: true,
+    },
+    title: {
+      text: "Gender Ratio",
+      style: {
+        fontSize: "16px",
+        fontWeight: "default",
+        color: "#78909c",
+      },
+    },
+    responsive: [
+      {
+        breakpoint: 480,
+        options: {
+          chart: {
+            width: "100%",
+          },
+          legend: {
+            position: "bottom",
+          },
+        },
+      },
+    ],
+    colors: colorPalette,
+  };
+
+  // const donutOptions = {
+  //   series: data?.donutDataSet?.series || [1], // Default series with one value to show a circle
+  //   labels: data?.donutDataSet?.labels || ["No data"], // Default label
+  //   chart: {
+  //     width: "100%",
+  //     height: 400,
+  //   },
+  //   plotOptions: {
+  //     pie: {
+  //       customScale: 0.9,
+  //       donut: {
+  //         size: "72%",
+  //         background: "transparent",
+  //         labels: {
+  //           show: true,
+  //         },
+  //       },
+  //     },
+  //   },
+  //   title: {
+  //     text: "No. of employees by Rank",
+  //     style: {
+  //       fontSize: "16px",
+  //       fontWeight: "default",
+  //       color: "#78909c",
+  //     },
+  //   },
+  //   responsive: [
+  //     {
+  //       breakpoint: 500,
+  //       options: {
+  //         chart: {
+  //           width: "100%",
+  //         },
+  //         legend: {
+  //           position: "bottom",
+  //         },
+  //       },
+  //     },
+  //   ],
+  //   colors: colorPalette,
+  // };
+
+  const donutOptions = {
+    series: data?.donutDataSet?.series || [1], // Default series with one value to show a circle
+    labels: data?.donutDataSet?.labels?.map((label) => label ?? "Unknown") || [
+      "No data",
+    ], // Replace null labels with "Unknown"
+    chart: {
+      width: "100%",
+      height: 400,
+    },
+    plotOptions: {
+      pie: {
+        customScale: 0.9,
+        donut: {
+          size: "72%",
+          background: "transparent",
+          labels: {
+            show: true,
+          },
+        },
+      },
+    },
+    title: {
+      text: "No. of employees by Rank",
+      style: {
+        fontSize: "16px",
+        fontWeight: "default",
+        color: "#78909c",
+      },
+    },
+    responsive: [
+      {
+        breakpoint: 500,
+        options: {
+          chart: {
+            width: "100%",
+          },
+          legend: {
+            position: "bottom",
+          },
+        },
+      },
+    ],
+    colors: colorPalette,
+  };
+
+  // console.log("data", data);
+  // console.log("report data", reportsData.data);
+
+  //assign privileges
+  const hasHRAccess = privileges?.includes("HR_ACCESS");
+  const hasPayrollAccess = privileges?.includes("PAYROLL_ACCESS");
+  const hasEmployeeAccess = privileges?.includes("EMPLOYEE_ACCESS");
+  const userAdmin = privileges?.includes("USERS_ADMINISTRATION");
+
+  if (reportLoading || isLoading) {
+    return <Loader />;
+  }
+
+  return (
+    <>
+      {hasPayrollAccess && (
+        <DashboardSummarizedReports year={year} pay_month={pay_month} />
+      )}
+
+      <section className="mt-8 grid grid-cols-2 gap-[20px] md:grid-cols-3 md:gap-[25px] lg:grid-cols-4 lg:gap-[25px] xl:grid-cols-4 xl:gap-[30px]">
+        <div
+          className={`w-[303px] h-[150px] p-[24px] ${!hasHRAccess && "hidden"}`}
+        >
+          <Link
+            to={"/entities"}
+            className="flex flex-col justify-center items-center gap-[6px]"
+          >
+            <span className="text-[12px] font-extrabold">
+              <FaLandmarkFlag size={24} className="text-[#727cf5]" />
+            </span>
+            <span className="text-[#727cf5] text-[24px] font-semibold">
+              {data ? data?.entities : "0"}
+            </span>
+            <span className="text-[15px]">Entities</span>
+          </Link>
+        </div>
+
+        {/* hidden (not displayed) */}
+        <Link
+          to={"/units"}
+          className={`w-[303px] h-[150px] p-[24px] hidden ${
+            !hasHRAccess && "hidden"
+          } `}
+        >
+          <div className="flex flex-col justify-center items-center gap-[6px]">
+            <span className="text-[12px] font-extrabold">
+              <RiCommunityFill size={24} className="text-[#727cf5]" />
+            </span>
+            <span className="text-[#727cf5] text-[24px] font-semibold">
+              {data ? data?.units : "0"}
+            </span>
+            <span className="text-[15px]">Units</span>
+          </div>
+        </Link>
+        <Link
+          to={"/banks"}
+          className={`w-[303px] h-[150px] p-[24px] ${
+            !hasHRAccess && "hidden"
+          } `}
+        >
+          <div className="flex flex-col justify-center items-center gap-[6px]">
+            <span className="text-[12px] font-extrabold">
+              <AiFillBank size={24} className="text-[#727cf5]" />
+            </span>
+            <span className="text-[#727cf5] text-[24px] font-semibold">
+              {data ? data?.banks : "0"}
+            </span>
+            <span className="text-[15px]">Banks</span>
+          </div>
+        </Link>
+        <Link to={"/branches"} className="w-[303px] h-[150px] p-[24px]">
+          <div className="flex flex-col justify-center items-center gap-[6px]">
+            <span className="text-[12px] font-extrabold">
+              <HiBuildingStorefront size={24} className="text-[#727cf5]" />
+            </span>
+            <span className="text-[#727cf5] text-[24px] font-semibold">
+              {data ? data?.branches : "0"}
+            </span>
+            <span className="text-[15px]">Branches</span>
+          </div>
+        </Link>
+        <Link
+          to={"/ranks"}
+          className={`w-[303px] h-[150px] p-[24px] ${
+            !hasHRAccess && "hidden"
+          } `}
+        >
+          <div className="flex flex-col justify-center items-center gap-[6px]">
+            <span className="text-[12px] font-extrabold">
+              <FaRankingStar size={24} className="text-[#727cf5]" />
+            </span>
+            <span className="text-[#727cf5] text-[24px] font-semibold">
+              {data ? data?.grades : "0"}
+            </span>
+            <span className="text-[15px]">Ranks</span>
+          </div>
+        </Link>
+        <Link
+          to={"/employees"}
+          className={`w-[303px] h-[150px] p-[24px] ${
+            !hasEmployeeAccess && "hidden"
+          } `}
+        >
+          <div className="flex flex-col justify-center items-center gap-[6px]">
+            <span className="text-[12px] font-extrabold">
+              <FaUserFriends size={24} className="text-[#727cf5]" />
+            </span>
+            <span className="text-[#727cf5] text-[24px] font-semibold">
+              {data ? data?.employees : "0"}
+            </span>
+            <span className="text-[15px]">Employees</span>
+          </div>
+        </Link>
+        <Link
+          to={`/payroll-monetary`}
+          className={`w-[303px] h-[150px] p-[24px] ${
+            !hasPayrollAccess && "hidden"
+          } `}
+        >
+          <div className="flex flex-col justify-center items-center gap-[6px]">
+            <span className="text-[12px] font-extrabold">
+              <FaMoneyBills size={24} className="text-[#727cf5]" />
+            </span>
+            <span className="text-[#727cf5] text-[24px] font-semibold">
+              {data ? data?.pme : "0"}
+            </span>
+            <span className="text-[15px]">Payroll Monitory Elements</span>
+          </div>
+        </Link>
+        <Link
+          to={"/users"}
+          className={`w-[303px] h-[150px] p-[24px] ${!userAdmin && "hidden"} `}
+        >
+          <div className="flex flex-col justify-center items-center gap-[6px]">
+            <span className="text-[12px] font-extrabold">
+              <FaUsersGear size={24} className="text-[#727cf5]" />
+            </span>
+            <span className="text-[#727cf5] text-[24px] font-semibold">
+              {data ? data?.users : "0"}
+            </span>
+            <span className="text-[15px]">Users</span>
+          </div>
+        </Link>
+      </section>
+
+      <section className="flex justify-between gap-3 max-md:block mt-5">
+        <div className="md:w-1/2 md:h-[608p] max-md:mb-4">
+          <ApexCharts
+            options={polarOptions}
+            series={polarOptions.series}
+            type="polarArea"
+            height={350}
+          />
+        </div>
+        <div className="md:w-1/2 md:h-[608p] max-md:mb-4">
+          <ApexCharts
+            options={donutOptions}
+            series={donutOptions.series}
+            type="donut"
+            height={350}
+          />
+        </div>
+      </section>
+
+      {hasHRAccess && (
+        <section className="flex justify-between gap-3 max-md:block mt-5">
+          <div className="md:w-1/2 max-md:mb-4">
+            <ExpiredTrainings />
+          </div>
+        </section>
+      )}
+      <br />
+      <br />
+
+      {/* <ExpiredTrainings /> */}
+    </>
+  );
+};
+
+export default Dashboard;
