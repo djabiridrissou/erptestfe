@@ -5,7 +5,7 @@ import { toast } from "react-hot-toast";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useLoginMutation } from "../redux/features/auth/authApi";
 import Swal from "sweetalert2";
 
@@ -142,6 +142,14 @@ const Login = () => {
                 />
               </div>
               <br />
+              <div className="flex justify-end">
+                <Link
+                  to="/user/activate-account"
+                  className="text-blue-500 hover:text-blue-700"
+                >
+                  Activate Account
+                </Link>
+              </div>
             </form>
           </div>
         </div>
