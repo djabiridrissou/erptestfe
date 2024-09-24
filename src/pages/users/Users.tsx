@@ -232,8 +232,8 @@ const Users = () => {
             </button>
           </div>
           <div className="table-wrapper max-h-[65vh] overflow-y-auto bg-white rounded-sm shadow-sm">
-            <table className="table-auto w-full bg-white">
-              <thead className="sticky -top-1 text-[14.4px] z-[9] bg-slate-100">
+            <table className={`${styles.table}`}>
+              <thead className={`${styles.thead}`}>
                 <tr className="">
                   <th className={`${styles.th}`}>No</th>
                   <th className={`${styles.th}`}>
@@ -279,6 +279,16 @@ const Users = () => {
                   <th className={`${styles.th}`}>
                     <span
                       className={`${styles.sort_span}`}
+                      onClick={() => handleSort("phone")}
+                    >
+                      Phone
+                      {sortField === "phone" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
                       onClick={() => handleSort("type")}
                     >
                       Role
@@ -308,6 +318,7 @@ const Users = () => {
                       <td className={`${styles.td}`}>{user?.lastname}</td>
                       <td className={`${styles.td}`}>{user?.other_names}</td>
                       <td className={`${styles.td}`}>{user?.email}</td>
+                      <td className={`${styles.td}`}>{user?.phone}</td>
                       <td className={`${styles.td}`}>{user?.type}</td>
                       <td className={`${styles.td}`}>
                         {user?.enabled ? "Enabled" : "Disabled"}
