@@ -1,18 +1,15 @@
 import { useReportsDashboardDataQuery } from "../redux/features/dashboard/dashboardApi";
 import Loader from "./Loader";
 import {
-  useSsnitEmployerListQuery,
-  useSsnitEmployeeListQuery,
+  useSsnitTier1ListQuery,
+  useSsnitTier2ListQuery,
 } from "../redux/features/configurations/ssnitApi";
 
 const DashboardSummarizedReports = ({ year, pay_month }: any) => {
-  // const year = localStorage.getItem("year");
-  // const pay_month = localStorage.getItem("pay_month");
-
   const { data: employerData, isLoading: isEmployerDataLoading } =
-    useSsnitEmployerListQuery({});
+    useSsnitTier1ListQuery({});
   const { data: employeeData, isLoading: isEmployeeDataLoading } =
-    useSsnitEmployeeListQuery({});
+    useSsnitTier2ListQuery({});
 
   const { data: reportsData, isLoading: reportLoading } =
     useReportsDashboardDataQuery({

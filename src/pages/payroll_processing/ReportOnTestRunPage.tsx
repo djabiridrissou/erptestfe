@@ -171,7 +171,14 @@ const ReportOnTestRunPage = () => {
   };
 
   if (individualLoading || emailsLoading) {
-    return <Loader />;
+    return (
+      <div className="email_loader-overlay">
+        <div className="email_loader">
+          <div className="email_spinner"></div>
+          <p>Sending email...</p>
+        </div>
+      </div>
+    );
   }
 
   return (
