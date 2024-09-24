@@ -1,10 +1,10 @@
+
 module.exports = {
   apps: [
     {
       name: "jodi_fe",
       script: "build/server.cjs",
       cwd: "./",
-      instances: "max",
       autorestart: true,
       watch: false,
       env: {
