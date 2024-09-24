@@ -22,7 +22,7 @@ export const DarkModeProvider: React.FC<{ children: ReactNode }> = ({
 }) => {
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const savedMode = localStorage.getItem("darkMode");
-    return savedMode === "false" ? false : true;
+    return savedMode === "false" ? false : false;
   });
 
   useEffect(() => {
