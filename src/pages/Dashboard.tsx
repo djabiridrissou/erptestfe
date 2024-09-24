@@ -5,10 +5,7 @@ import { RiCommunityFill } from "react-icons/ri";
 import { HiBuildingStorefront } from "react-icons/hi2";
 import { FaUsersGear } from "react-icons/fa6";
 import { PageTitle } from "../utils/PageTitle";
-import {
-  useDashboardDataQuery,
-  useReportsDashboardDataQuery,
-} from "../redux/features/dashboard/dashboardApi";
+import { useDashboardDataQuery } from "../redux/features/dashboard/dashboardApi";
 import { useSelector } from "react-redux";
 import { RootState } from "../redux/store";
 import { Link } from "react-router-dom";
@@ -17,6 +14,7 @@ import ApexCharts from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
 import DashboardSummarizedReports from "../components/DashboardSummarizedReports";
 import ExpiredTrainings from "../components/ExpiredTrainings";
+import { useEffect, useState } from "react";
 
 var colorPalette = [
   "#01BFD6",
@@ -77,15 +75,6 @@ const Dashboard = () => {
 
   const { data, isLoading } = useDashboardDataQuery({});
 
-  const { data: reportsData, isLoading: reportLoading } =
-    useReportsDashboardDataQuery({
-      year,
-      pay_month,
-      // forecast: 0,
-    });
-
-  // console.log(data);
-
   const { privileges } = useSelector((state: RootState) => state.auth);
 
   const polarOptions: ApexOptions = {
@@ -125,49 +114,6 @@ const Dashboard = () => {
     ],
     colors: colorPalette,
   };
-
-  // const donutOptions = {
-  //   series: data?.donutDataSet?.series || [1], // Default series with one value to show a circle
-  //   labels: data?.donutDataSet?.labels || ["No data"], // Default label
-  //   chart: {
-  //     width: "100%",
-  //     height: 400,
-  //   },
-  //   plotOptions: {
-  //     pie: {
-  //       customScale: 0.9,
-  //       donut: {
-  //         size: "72%",
-  //         background: "transparent",
-  //         labels: {
-  //           show: true,
-  //         },
-  //       },
-  //     },
-  //   },
-  //   title: {
-  //     text: "No. of employees by Rank",
-  //     style: {
-  //       fontSize: "16px",
-  //       fontWeight: "default",
-  //       color: "#78909c",
-  //     },
-  //   },
-  //   responsive: [
-  //     {
-  //       breakpoint: 500,
-  //       options: {
-  //         chart: {
-  //           width: "100%",
-  //         },
-  //         legend: {
-  //           position: "bottom",
-  //         },
-  //       },
-  //     },
-  //   ],
-  //   colors: colorPalette,
-  // };
 
   const donutOptions = {
     series: data?.donutDataSet?.series || [1], // Default series with one value to show a circle
@@ -223,7 +169,7 @@ const Dashboard = () => {
   const hasEmployeeAccess = privileges?.includes("EMPLOYEE_ACCESS");
   const userAdmin = privileges?.includes("USERS_ADMINISTRATION");
 
-  if (reportLoading || isLoading) {
+  if (isLoading) {
     return <Loader />;
   }
 
