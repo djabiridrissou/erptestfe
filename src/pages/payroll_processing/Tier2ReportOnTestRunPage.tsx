@@ -50,9 +50,9 @@ const SsnitReport2OnTestRunPage = () => {
     }
   };
 
-  if (reportLoading) {
-    return <Loader />;
-  }
+  // if (reportLoading) {
+  //   return <Loader />;
+  // }
 
   return (
     <>

@@ -131,9 +131,9 @@ const Attendants = () => {
     return daysWithHours?.length || 0;
   };
 
-  if (isEmployeeWorkedHoursListLoading) {
-    return <Loader />;
-  }
+  // if (isEmployeeWorkedHoursListLoading) {
+  //   return <Loader />;
+  // }
 
   return (
     <>

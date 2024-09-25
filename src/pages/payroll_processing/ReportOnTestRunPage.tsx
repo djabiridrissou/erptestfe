@@ -6,7 +6,6 @@ import { Pagination } from "antd";
 import { AiFillDelete, AiOutlineSearch } from "react-icons/ai";
 import { SiMinutemailer } from "react-icons/si";
 import { BsSendFill } from "react-icons/bs";
-import Loader from "../../components/Loader";
 import { useSummaryPayReportQuery } from "../../redux/features/reports/summaryPayApi";
 import { useEmailPaySlipMutation } from "../../redux/features/reports/emailServiceApi";
 import {

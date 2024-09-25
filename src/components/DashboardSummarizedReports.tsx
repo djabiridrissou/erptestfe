@@ -1,5 +1,4 @@
 import { useReportsDashboardDataQuery } from "../redux/features/dashboard/dashboardApi";
-import Loader from "./Loader";
 import {
   useSsnitTier1ListQuery,
   useSsnitTier2ListQuery,
@@ -21,9 +20,9 @@ const DashboardSummarizedReports = ({ year, pay_month }: any) => {
   const tier_1_rate = employerData?.data[0]?.rate;
   const tier_2_rate = employeeData?.data[0]?.rate;
 
-  if (reportLoading || isEmployeeDataLoading || isEmployerDataLoading) {
-    return <Loader />;
-  }
+  // if (reportLoading || isEmployeeDataLoading || isEmployerDataLoading) {
+  //   return <Loader />;
+  // }
 
   return (
     <div>

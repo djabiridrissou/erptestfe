@@ -11,15 +11,18 @@ import SsnitReport1OnTestRunPage from "./Tier1ReportOnTestRunPage";
 import SsnitReport2OnTestRunPage from "./Tier2ReportOnTestRunPage";
 import SsnitReport3OnTestRunPage from "./Tier3ReportOnTestRunPage";
 import TaxReportOnTestRunPage from "./TaxReportOnTestRunPage";
+import { useSelector } from "react-redux";
+import { RootState } from "../../redux/store";
 
 const Payroll_test_run = () => {
   PageTitle("Payroll Test Run | Payroll");
 
+  const { privileges } = useSelector((state: RootState) => state.auth);
+
+  const hasPayrollFinalRun = privileges?.includes("PAYROLL_FINAL_RUN");
+
   const year = localStorage.getItem("year");
   const pay_month = localStorage.getItem("pay_month");
-
-  // console.log("forecast", forecast);
-  // console.log("year", year);
 
   const [payrollTestRun, { data, isLoading, isSuccess, error }] =
     usePayrollTestRunMutation();
@@ -102,10 +105,6 @@ const Payroll_test_run = () => {
       }
     }
   }, [isSuccess, error]);
-
-  if (reportLoading) {
-    return <Loader />;
-  }
 
   if (isLoading) {
     return <Loader />;
@@ -203,16 +202,19 @@ const Payroll_test_run = () => {
             >
               Cancel
             </button>
-            <button
-              className={`${
-                reportsData?.data?.isFinalRunExists &&
-                "border-purple-400 text-purple-300 pointer-events-none"
-              } border border-purple-600 text-purple-500 text-sm px-[14.4px] py-[7.2px] shadow-md rounded-sm focus:ring-2 focus:ring-purple-600 hover:bg-purple-400 hover:text-white transition-all duration-300`}
-              onClick={handlePayrollTestRun}
-              disabled={reportsData?.data?.isFinalRunExists}
-            >
-              Final Run
-            </button>
+
+            {hasPayrollFinalRun && (
+              <button
+                className={`${
+                  reportsData?.data?.isFinalRunExists &&
+                  "border-purple-400 text-purple-300 pointer-events-none"
+                } border border-purple-600 text-purple-500 text-sm px-[14.4px] py-[7.2px] shadow-md rounded-sm focus:ring-2 focus:ring-purple-600 hover:bg-purple-400 hover:text-white transition-all duration-300`}
+                onClick={handlePayrollTestRun}
+                disabled={reportsData?.data?.isFinalRunExists}
+              >
+                Final Run
+              </button>
+            )}
           </div>
         </section>
         <br />

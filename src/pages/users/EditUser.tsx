@@ -17,6 +17,7 @@ const schema = Yup.object().shape({
   email: Yup.string()
     .email("Invalid email!")
     .required("Please enter your email"),
+  phone: Yup.string().required("Phone number is required!"),
   type: Yup.string().required("Please select user type"),
 });
 
