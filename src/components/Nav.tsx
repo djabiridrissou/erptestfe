@@ -128,7 +128,7 @@ const Nav = () => {
             </MenuItems>
           </Menu>
 
-          <Dropdown menu={menu}>
+          <Dropdown overlay={menu}>
             <a
               className="ant-dropdown-link"
               onClick={(e) => e.preventDefault()}
