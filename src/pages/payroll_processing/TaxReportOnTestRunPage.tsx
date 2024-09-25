@@ -50,9 +50,9 @@ const TaxReportOnTestRunPage = () => {
     }
   };
 
-  if (reportLoading) {
-    return <Loader />;
-  }
+  // if (reportLoading) {
+  //   return <Loader />;
+  // }
 
   return (
     <>

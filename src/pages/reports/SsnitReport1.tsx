@@ -96,9 +96,9 @@ const SsnitReport1 = () => {
     }
   };
 
-  if (isLoading) {
-    return <Loader />;
-  }
+  // if (isLoading) {
+  //   return <Loader />;
+  // }
 
   return (
     <>
