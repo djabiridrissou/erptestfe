@@ -106,7 +106,7 @@ const DashboardEP = () => {
               <div className="w-[150px] rounded-full border ring-2 ring-gray-300">
                 <img
                   src={`${
-                    imgUrl ? imgUrl : "../../../public/images/user-avatar.png"
+                    imgUrl ? imgUrl : "/images/user-avatar.png"
                   }`}
                   alt=""
                   className="w-full h-full rounded-full"

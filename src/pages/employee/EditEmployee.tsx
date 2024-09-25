@@ -419,8 +419,6 @@ const EditEmployee = () => {
   const { errors, touched, values, handleChange, setFieldValue, handleSubmit } =
     formik;
 
-  console.log(values.academic_qualifications);
-
   return (
     <>
       {addAcademic && (
@@ -473,9 +471,7 @@ const EditEmployee = () => {
 
               <div className="w-[120px] p-1 border rounded-full mx-auto">
                 <img
-                  src={`${
-                    imgUrl ? imgUrl : "../../../public/images/user-avatar.png"
-                  }`}
+                  src={`${imgUrl ? imgUrl : "/images/user-avatar.png"}`}
                   alt=""
                   className="w-full h-full rounded-full"
                 />
