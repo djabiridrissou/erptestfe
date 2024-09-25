@@ -9,11 +9,19 @@ import { useDashboardDataQuery } from "../redux/features/dashboard/dashboardApi"
 import { useSelector } from "react-redux";
 import { RootState } from "../redux/store";
 import { Link } from "react-router-dom";
-import Loader from "../components/Loader";
 import ApexCharts from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
 import DashboardSummarizedReports from "../components/DashboardSummarizedReports";
 import ExpiredTrainings from "../components/ExpiredTrainings";
+import { useState } from "react";
+import { styles } from "../styles";
+
+const getCurrentMonth = () => {
+  const currentDate = new Date();
+  const year = currentDate.getFullYear();
+  const month = (currentDate.getMonth() + 1).toString().padStart(2, "0");
+  return `${year}-${month}`;
+};
 
 var colorPalette = [
   "#01BFD6",
@@ -69,8 +77,8 @@ var colorPalette = [
 const Dashboard = () => {
   PageTitle("Dashboard | Payroll");
 
-  const year = localStorage.getItem("year");
-  const pay_month = localStorage.getItem("pay_month");
+  // const year = localStorage.getItem("year");
+  // const pay_month = localStorage.getItem("pay_month");
 
   const { data, isLoading } = useDashboardDataQuery({});
 
@@ -159,6 +167,54 @@ const Dashboard = () => {
     colors: colorPalette,
   };
 
+  const [selectedMonth, setSelectedMonth] = useState(getCurrentMonth());
+
+  let monthYear = selectedMonth.split("-");
+  let year = localStorage.getItem("year") || monthYear[0];
+  let month = localStorage.getItem("pay_month") || "March";
+  let monthNo = monthYear[1];
+
+  if (monthNo == "01") {
+    month = "January";
+  }
+  if (monthNo == "02") {
+    month = "February";
+  }
+  if (monthNo == "03") {
+    month = "March";
+  }
+  if (monthNo == "04") {
+    month = "April";
+  }
+  if (monthNo == "05") {
+    month = "May";
+  }
+  if (monthNo == "06") {
+    month = "June";
+  }
+  if (monthNo == "07") {
+    month = "July";
+  }
+  if (monthNo == "08") {
+    month = "August";
+  }
+  if (monthNo == "09") {
+    month = "September";
+  }
+  if (monthNo == "10") {
+    month = "October";
+  }
+  if (monthNo == "11") {
+    month = "November";
+  }
+  if (monthNo == "12") {
+    month = "December";
+  }
+
+  const handleDateChange = (e: any) => {
+    setSelectedMonth(e.target.value);
+  };
+
   //assign privileges
   const hasHRAccess = privileges?.includes("HR_ACCESS");
   const hasPayrollAccess = privileges?.includes("PAYROLL_ACCESS");
@@ -168,7 +224,21 @@ const Dashboard = () => {
   return (
     <>
       {hasPayrollAccess && (
-        <DashboardSummarizedReports year={year} pay_month={pay_month} />
+        <>
+          <div className="flex items-center justify-center py-1 gap-2 bg-gray-50 border">
+            <span className="max-md:hidden text-gray-900 font-bold">
+              Select Month and Year to View Payroll Summary
+            </span>
+            <input
+              type="month"
+              id="month"
+              className={`${styles.period_date_input}`}
+              value={selectedMonth}
+              onChange={handleDateChange}
+            />
+          </div>
+          <DashboardSummarizedReports year={year} pay_month={month} />
+        </>
       )}
 
       <section className="mt-8 grid grid-cols-2 gap-[20px] md:grid-cols-3 md:gap-[25px] lg:grid-cols-4 lg:gap-[25px] xl:grid-cols-4 xl:gap-[30px]">

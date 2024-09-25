@@ -1,22 +1,35 @@
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import { Layout } from "antd";
 import Sidebar from "../components/Sidebar";
 import { useState } from "react";
 import Headers from "../components/Header";
 import { useDarkMode } from "../context/DarkModeProvider";
+import CustomModal from "../utils/CustomModal";
+import ChangePassword from "../pages/users/ChangePassword";
 
 const MainLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [changPsd, setChangePsd] = useState(false);
 
   const { isDarkMode, setIsDarkMode } = useDarkMode();
 
   return (
-    <div>
+    <>
+      {changPsd && (
+        <CustomModal
+          open={changPsd}
+          setOpen={setChangePsd}
+          Component={ChangePassword}
+          // refetch={refetch}
+        />
+      )}
       <Headers
         sidebarOpen={sidebarOpen}
         setSidebarOpen={setSidebarOpen}
         isDarkMode={isDarkMode}
         setIsDarkMode={setIsDarkMode}
+        changPsd={changPsd}
+        setChangePsd={setChangePsd}
       />
       <div
         className={`flex w-full ${
@@ -43,7 +56,7 @@ const MainLayout = () => {
           </Layout>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

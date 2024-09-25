@@ -35,7 +35,6 @@ const Set_password = () => {
     },
     validationSchema: schema,
     onSubmit: async ({ email, password }) => {
-      console.log(email);
       await setPassword({ email, password });
     },
   });
