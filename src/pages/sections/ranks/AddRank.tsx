@@ -147,11 +147,14 @@ const AddRank = ({ setOpen, refetch }: any) => {
             onChange={(selectedOptions) => setAllowances(selectedOptions)}
           >
             {allowancesList &&
-              allowancesList.data !== null &&
+              allowancesList.data?.length > 0 &&
               allowancesList.data
                 .filter(
                   (allowance: any) =>
-                    allowance.type === "allowance" || allowance.type === "bonus"
+                    (allowance.type === "allowance" &&
+                      allowance.level === "General") ||
+                    (allowance.type === "bonus" &&
+                      allowance.level === "General")
                 )
                 .map((allowance: any) => (
                   <Option key={allowance._id} value={allowance._id}>
@@ -172,9 +175,13 @@ const AddRank = ({ setOpen, refetch }: any) => {
             onChange={(selectedOptions) => setDeductions(selectedOptions)}
           >
             {allowancesList &&
-              allowancesList.data !== null &&
+              allowancesList.data?.length > 0 &&
               allowancesList.data
-                .filter((allowance: any) => allowance.type === "deduction")
+                .filter(
+                  (allowance: any) =>
+                    allowance.type === "deduction" &&
+                    allowance.level === "General"
+                )
                 .map((allowance: any) => (
                   <Option key={allowance._id} value={allowance._id}>
                     {allowance.name}
