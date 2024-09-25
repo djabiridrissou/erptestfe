@@ -239,10 +239,10 @@ const SummaryPayReport = () => {
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span} justify-end`}
-                        onClick={() => handleSort("default_salary")}
+                        onClick={() => handleSort("hourly_rate")}
                       >
-                        <span>Default Basic</span>
-                        {sortField === "default_salary" &&
+                        <span>Hourly Rate</span>
+                        {sortField === "hourly_rate" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
@@ -254,6 +254,17 @@ const SummaryPayReport = () => {
                       >
                         <span>Hrs Worked (Inc. Leave)</span>
                         {sortField === "hours_worked" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
+
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span}`}
+                        onClick={() => handleSort("overtime_hours")}
+                      >
+                        <span>Overtime Hrs</span>
+                        {sortField === "overtime_hours" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
@@ -398,7 +409,9 @@ const SummaryPayReport = () => {
                         <td className={`${styles.td} border`}>
                           {employee.full_name}
                         </td>
-                        <td className={`${styles.td} border`}>{employee.grade}</td>
+                        <td className={`${styles.td} border`}>
+                          {employee.grade}
+                        </td>
                         <td className="text-center border hidden">
                           {employee.department}
                         </td>
@@ -409,7 +422,10 @@ const SummaryPayReport = () => {
                           {employee.pay_month} {employee.year}
                         </td>
                         <td className="text-right border">
-                          {formatNumber(employee?.default_salary) || "0.00"}
+                          {formatNumber(employee?.hourly_rate) || "0.00"}
+                        </td>
+                        <td className={`${styles.td} border`}>
+                          {employee?.overtime_hours}
                         </td>
                         <td className={`${styles.td} border`}>
                           {employee.hours_worked?.toLocaleString()}
