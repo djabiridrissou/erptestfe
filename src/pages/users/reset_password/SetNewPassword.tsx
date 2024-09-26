@@ -88,7 +88,9 @@ const SetNewPassword = () => {
         </div>
 
         <div className="sm:mx-auto sm:w-full sm:max-w-sm flex flex-col justify-center items-center">
-          <p className="text-xl text-[#000] font-semibold">Verify OTP</p>
+          <p className="text-xl text-[#000] font-semibold">
+            Verify OTP and Create New Password
+          </p>
         </div>
 
         <div className="mx-auto sm:mx-auto sm:w-full sm:max-w-md max-sm:w-[80%]">

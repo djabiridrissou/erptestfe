@@ -140,12 +140,18 @@ const Login = () => {
                 />
               </div>
               <br />
-              <div className="flex justify-end">
+              <div className="flex justify-between">
                 <Link
                   to="/employee/activate-account"
                   className="text-blue-500 hover:text-blue-700"
                 >
                   Activate Account
+                </Link>
+                <Link
+                  to="/employee/password-reset/request-otp"
+                  className="text-blue-500 hover:text-blue-700"
+                >
+                  Forgot Password
                 </Link>
               </div>
               <br />

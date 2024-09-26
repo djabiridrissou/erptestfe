@@ -16,6 +16,8 @@ import Overtime from "../employee_portal_pages/overtime/Overtime";
 import Pending_overtime from "../employee_portal_pages/overtiime_mgt/EPending_overtime";
 import Approved_overtime from "../employee_portal_pages/overtiime_mgt/EApproved_overtime";
 import Rejected_overtime from "../employee_portal_pages/overtiime_mgt/ERejected_overtime";
+import EmployeeRequestOtpReset from "../employee_portal_pages/reset_password/EmployeeRequestOtpReset";
+import EmployeeSetNewPassword from "../employee_portal_pages/reset_password/EmployeeSetNewPassword";
 
 const EmployeePortal = () => {
   const { isLoading } = useLoadEmployeeQuery({});
@@ -34,6 +36,15 @@ const EmployeePortal = () => {
         />
         <Route path="/employee/verify-otp" element={<Verify_otp />} />
         <Route path="/employee/set-password" element={<Set_password />} />
+
+        <Route
+          path="/employee/password-reset/request-otp"
+          element={<EmployeeRequestOtpReset />}
+        />
+        <Route
+          path="/employee/password-reset/verify-otp-set-password"
+          element={<EmployeeSetNewPassword />}
+        />
 
         <Route path="/employee-portal" element={<EmployeePortalLayout />}>
           <Route index element={<DashboardEP />} />
