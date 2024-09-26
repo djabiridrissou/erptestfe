@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { PageTitle } from "../../utils/PageTitle";
 import { styles } from "../../styles";
-import { toast } from "react-hot-toast";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useNavigate } from "react-router-dom";

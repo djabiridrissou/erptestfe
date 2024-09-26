@@ -137,6 +137,35 @@ export const userApi = apiSlice.injectEndpoints({
         credentials: "include" as const,
       }),
     }),
+
+    //=====change password
+    userChangePassword: builder.mutation({
+      query: ({ old_password, new_password }) => ({
+        url: "/auth/change_password",
+        method: "PATCH",
+        body: { old_password, new_password },
+        credentials: "include" as const,
+      }),
+    }),
+
+    //== request to change password
+    userRequestOTPReset: builder.mutation({
+      query: ({ email }) => ({
+        url: "/auth/request_reset_otp",
+        method: "POST",
+        body: { email },
+        credentials: "include" as const,
+      }),
+    }),
+
+    userVerifyOTPReset: builder.mutation({
+      query: ({ email, otp, new_password }) => ({
+        url: "/auth/verify_password_reset",
+        method: "POST",
+        body: { email, otp, new_password },
+        credentials: "include" as const,
+      }),
+    }),
   }),
 });
 
@@ -153,4 +182,9 @@ export const {
   useUserRequestOTPMutation,
   useUserVerifyOTPMutation,
   useUserSetPasswordMutation,
+  useUserChangePasswordMutation,
+
+  //request password change
+  useUserRequestOTPResetMutation,
+  useUserVerifyOTPResetMutation,
 } = userApi;

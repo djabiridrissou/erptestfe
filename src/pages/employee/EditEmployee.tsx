@@ -18,21 +18,35 @@ import {
 } from "../../redux/features/employee/employeeApi";
 import Swal from "sweetalert2";
 import { useEntityFullListQuery } from "../../redux/features/sections/entityApi";
-import { formatDateMonthYear } from "../../utils/helperFunction";
-import { FaMedal, FaTools } from "react-icons/fa";
-import { GiSkills } from "react-icons/gi";
-import { HiAcademicCap } from "react-icons/hi2";
-import { MdAdd } from "react-icons/md";
-import AddAcademic from "./education/AddAcademic";
-import AddProfessional from "./education/AddProfessional";
-import AddSkill from "./education/AddSkill";
-import AddTrainings from "./education/AddTrainings";
-import CustomModal from "../../utils/CustomModal";
 
 const schema = Yup.object().shape({
   staff_id: Yup.string().required("Staff ID is required"),
   firstname: Yup.string().required("First name is required"),
   lastname: Yup.string().required("Last name is required"),
+  date_of_birth: Yup.string().required("Date of birth is required"),
+  phone_number_1: Yup.string()
+    .required("Phone number is required!")
+    .min(10, "Phone number must be at least 10 digits")
+    .max(15, "Phone number cannot exceed 15 digits"),
+  bank_account_number: Yup.string()
+    .matches(/^\d*$/, "Bank account number must contain only digits")
+    .nullable(), 
+  bank_account_name: Yup.string().matches(
+    /^[A-Za-z\s]+$/,
+    "Bank account name must contain only letters"
+  ),
+  ghana_card_number: Yup.string().matches(
+    /^GHA-\d{9}-\d$/,
+    "Ghana Card Number must be in the format: GHA-716548672-0"
+  ),
+  hire_start_date: Yup.date().nullable().typeError("Invalid date format"),
+  hire_end_date: Yup.date()
+    .nullable()
+    .min(
+      Yup.ref("hire_start_date"),
+      "Hire end date cannot be earlier than the start date"
+    )
+    .typeError("Invalid date format"),
 });
 
 const EditEmployee = () => {
@@ -421,46 +435,6 @@ const EditEmployee = () => {
 
   return (
     <>
-      {addAcademic && (
-        <CustomModal
-          open={addAcademic}
-          setOpen={setAddAcademic}
-          Component={AddAcademic}
-          data={values}
-          refetch={refetchEmployee}
-        />
-      )}
-
-      {addProfessional && (
-        <CustomModal
-          open={addAcademic}
-          setOpen={setAddProfessional}
-          Component={AddProfessional}
-          data={values}
-          refetch={refetchEmployee}
-        />
-      )}
-
-      {addTraining && (
-        <CustomModal
-          open={addTraining}
-          setOpen={setAddTraining}
-          Component={AddTrainings}
-          data={values}
-          refetch={refetchEmployee}
-        />
-      )}
-
-      {addSkill && (
-        <CustomModal
-          open={addSkill}
-          setOpen={setAddSkill}
-          Component={AddSkill}
-          data={values}
-          refetch={refetchEmployee}
-        />
-      )}
-
       <div className="pt-4 px-2">
         <h1 className="text-[18px] mb-3 font-bold">Edit Employee</h1>
 
@@ -667,9 +641,18 @@ const EditEmployee = () => {
                           id="phone_number_1"
                           value={values.phone_number_1}
                           onChange={handleChange}
-                          className={`${styles.form_input}`}
+                          className={`${styles.form_input} ${
+                            errors.phone_number_1 &&
+                            touched.phone_number_1 &&
+                            "border-red-500"
+                          }`}
                           placeholder="Enter Phone Number"
                         />
+                        {errors.phone_number_1 && touched.phone_number_1 && (
+                          <span className="text-red-500 pt-2 block fade-in">
+                            {errors.phone_number_1}
+                          </span>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -728,9 +711,19 @@ const EditEmployee = () => {
                           id="ghana_card_number"
                           value={values.ghana_card_number}
                           onChange={handleChange}
-                          className={`${styles.form_input}`}
+                          className={`${styles.form_input} ${
+                            errors.ghana_card_number &&
+                            touched.ghana_card_number &&
+                            "border-red-500"
+                          }`}
                           placeholder="Ex: GHA-716548672-0"
                         />
+                        {errors.ghana_card_number &&
+                          touched.ghana_card_number && (
+                            <span className="text-red-500 pt-2 block fade-in">
+                              {errors.ghana_card_number}
+                            </span>
+                          )}
                       </div>
                     </td>
                     <td className="w-full md:w-1/2 p-2 border-l-0">
@@ -841,9 +834,19 @@ const EditEmployee = () => {
                           id="bank_account_number"
                           value={values.bank_account_number}
                           onChange={handleChange}
-                          className={`${styles.form_input}`}
+                          className={`${styles.form_input} ${
+                            errors.bank_account_number &&
+                            touched.bank_account_number &&
+                            "border-red-500"
+                          }`}
                           placeholder="Enter Bank Account Number"
                         />
+                        {errors.bank_account_number &&
+                          touched.bank_account_number && (
+                            <span className="text-red-500 pt-2 block fade-in">
+                              {errors.bank_account_number}
+                            </span>
+                          )}
                       </div>
                     </td>
                   </tr>
@@ -864,9 +867,19 @@ const EditEmployee = () => {
                           id="bank_account_name"
                           value={values.bank_account_name}
                           onChange={handleChange}
-                          className={`${styles.form_input}`}
+                          className={`${styles.form_input} ${
+                            errors.bank_account_name &&
+                            touched.bank_account_name &&
+                            "border-red-500"
+                          }`}
                           placeholder="Enter Bank Account Name"
                         />
+                        {errors.bank_account_name &&
+                          touched.bank_account_name && (
+                            <span className="text-red-500 pt-2 block fade-in">
+                              {errors.bank_account_name}
+                            </span>
+                          )}
                       </div>
                     </td>
                     <td className="w-full md:w-1/2 p-2">
@@ -1357,9 +1370,18 @@ const EditEmployee = () => {
                           id="hire_start_date"
                           value={values.hire_start_date}
                           onChange={handleChange}
-                          className={`${styles.form_input}`}
+                          className={`${styles.form_input} ${
+                            errors.hire_start_date &&
+                            touched.hire_start_date &&
+                            "border-red-500"
+                          }`}
                           placeholder=""
                         />
+                        {errors.hire_start_date && touched.hire_start_date && (
+                          <span className="text-red-500 pt-2 block fade-in">
+                            {errors.hire_start_date}
+                          </span>
+                        )}
                       </div>
                     </td>
                     <td className="w-full md:w-1/2 p-2">
@@ -1375,9 +1397,18 @@ const EditEmployee = () => {
                           id="hire_end_date"
                           value={values.hire_end_date}
                           onChange={handleChange}
-                          className={`${styles.form_input}`}
+                          className={`${styles.form_input} ${
+                            errors.hire_end_date &&
+                            touched.hire_end_date &&
+                            "border-red-500"
+                          }`}
                           placeholder=""
                         />
+                        {errors.hire_end_date && touched.hire_end_date && (
+                          <span className="text-red-500 pt-2 block fade-in">
+                            {errors.hire_end_date}
+                          </span>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -1583,7 +1614,7 @@ const EditEmployee = () => {
 
                 <div className="w-full md:w-1/2 p-2">
                   {/* Professional Qualifications Section */}
-                  <p className="font-medium text-xl">Professinal</p>
+                  <p className="font-medium text-xl">Professional</p>
                   <br />
                   {values.professional_qualifications?.map(
                     (qualification, index) => (
@@ -1675,7 +1706,7 @@ const EditEmployee = () => {
               <div className="flex flex-wrap">
                 <div className="w-full md:w-1/2 p-2">
                   {/* Training Qualifications Section */}
-                  <p className="font-medium text-xl">Tranings</p>
+                  <p className="font-medium text-xl">Trainings</p>
                   <br />
                   {values.trainings?.map((qualification, index) => (
                     <div key={index} className="mb-4">

@@ -1,45 +1,45 @@
 import { useEffect } from "react";
-import { PageTitle } from "../../utils/PageTitle";
 import { styles } from "../../styles";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useNavigate } from "react-router-dom";
-import Loader from "../../components/Loader";
 import { EyeInvisibleOutlined, EyeTwoTone } from "@ant-design/icons";
-import { useUserSetPasswordMutation } from "../../redux/features/users/userApi";
+import { useUserChangePasswordMutation } from "../../redux/features/users/userApi";
 import { Input } from "antd";
 import Swal from "sweetalert2";
+import { useLogoutMutation } from "../../redux/features/auth/authApi";
 
 const schema = Yup.object().shape({
   old_password: Yup.string().required("Old password is required").min(8),
   new_password: Yup.string().required("Password is required").min(8),
   confirm_password: Yup.string()
-    .oneOf([Yup.ref("password"), ""], "Passwords must match!")
+    .oneOf([Yup.ref("new_password"), ""], "Passwords must match!")
     .required("Confirm password is required!"),
 });
 
 const ChangePassword = () => {
-  PageTitle("Set Password | User Activation");
+  const [logout] = useLogoutMutation();
 
   const navigate = useNavigate();
 
-  const [setPassword, { data, isLoading, isSuccess, error }] =
-    useUserSetPasswordMutation();
+  const [changePassword, { data, isLoading, isSuccess, error }] =
+    useUserChangePasswordMutation();
 
   const formik = useFormik({
     initialValues: {
-      password: "",
+      old_password: "",
+      new_password: "",
       confirm_password: "",
     },
     validationSchema: schema,
-    onSubmit: async ({ password }) => {
-      await setPassword({ password });
+    onSubmit: async ({ old_password, new_password }) => {
+      await changePassword({ old_password, new_password });
     },
   });
 
   useEffect(() => {
     if (isSuccess) {
-      const message = `${data?.message}` || "Password set, Login to continue";
+      const message = `${data?.message}` || "Password Changed";
       Swal.fire({
         title: message,
         icon: "success",
@@ -48,6 +48,7 @@ const ChangePassword = () => {
         showConfirmButton: true,
       }).then((result) => {
         if (result.isConfirmed || result.isDismissed) {
+          logout({});
           navigate("/login");
         }
       });
@@ -70,13 +71,9 @@ const ChangePassword = () => {
 
   const { errors, touched, values, handleChange, handleSubmit } = formik;
 
-  if (isLoading) {
-    return <Loader />;
-  }
-
   return (
     <>
-      <div className="bg-gray-50 flex flex-col gap-2 items-center justify-center py-12 sm:px-6 lg:px-4 shadow-sm">
+      <div className="bg-white flex flex-col gap-2 items-center justify-center py-12 sm:px-6 lg:px-4 shadow-sm">
         <div className="sm:mx-auto sm:w-full sm:max-w-sm flex justify-center">
           <img src="/images/jodi-logo.png" alt="" className="w-[103px]" />
         </div>
@@ -87,87 +84,84 @@ const ChangePassword = () => {
           </p>
         </div>
 
-        <div className="mx-auto sm:mx-auto sm:w-full sm:max-w-md max-sm:w-[80%]">
-          <div className="bg-white py-6 px-3 shadow sm:rounded-lg sm:px-10">
-            <form onSubmit={handleSubmit}>
-              <div className="w-full mb-3">
-                <label htmlFor="password" className={`${styles.label} !mb-4`}>
-                  Old Password
-                </label>
-                <Input.Password
-                  id="password"
-                  name="password"
-                  className={`${styles.input}`}
-                  style={{ backgroundColor: "rgba(255, 255, 255, 0.75)" }}
-                  placeholder="Enter Old Password"
-                  iconRender={(visible: any) =>
-                    visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />
-                  }
-                  value={values.password}
-                  onChange={handleChange}
-                />
-                {errors.password && touched.password && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.password}
-                  </span>
-                )}
-              </div>
-              <div className="w-full mb-3">
-                <label htmlFor="password" className={`${styles.label} !mb-4`}>
-                  New Password
-                </label>
-                <Input.Password
-                  id="password"
-                  name="password"
-                  className={`${styles.input}`}
-                  style={{ backgroundColor: "rgba(255, 255, 255, 0.75)" }}
-                  placeholder="Enter New  Password"
-                  iconRender={(visible: any) =>
-                    visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />
-                  }
-                  value={values.password}
-                  onChange={handleChange}
-                />
-                {errors.password && touched.password && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.password}
-                  </span>
-                )}
-              </div>
-              <div className="w-full mb-3">
-                <label htmlFor="password" className={`${styles.label} !mb-4`}>
-                  Confirm New Password
-                </label>
-                <Input.Password
-                  id="confirm_password"
-                  name="confirm_password"
-                  className={`${styles.input}`}
-                  style={{ backgroundColor: "rgba(255, 255, 255, 0.75)" }}
-                  placeholder="Confirm New Password"
-                  iconRender={(visible: any) =>
-                    visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />
-                  }
-                  value={values.confirm_password}
-                  onChange={handleChange}
-                />
-                {errors.confirm_password && touched.confirm_password && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.confirm_password}
-                  </span>
-                )}
-              </div>
-
-              <div className="w-full mt-5">
-                <input
-                  type="submit"
-                  value="Change Password"
-                  className={`${styles.button}`}
-                />
-              </div>
-              <br />
-            </form>
+        <form onSubmit={handleSubmit}>
+          <div className="w-full mb-3">
+            <label htmlFor="password" className={`${styles.label} !mb-4`}>
+              Old Password
+            </label>
+            <Input.Password
+              id="old_password"
+              name="old_password"
+              className={`${styles.input}`}
+              style={{ backgroundColor: "rgba(255, 255, 255, 0.75)" }}
+              placeholder="Enter Old Password"
+              iconRender={(visible: any) =>
+                visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />
+              }
+              value={values.old_password}
+              onChange={handleChange}
+            />
+            {errors.old_password && touched.old_password && (
+              <span className="text-red-500 pt-2 block fade-in">
+                {errors.old_password}
+              </span>
+            )}
           </div>
-        </div>
+          <div className="w-full mb-3">
+            <label htmlFor="password" className={`${styles.label} !mb-4`}>
+              New Password
+            </label>
+            <Input.Password
+              id="new_password"
+              name="new_password"
+              className={`${styles.input}`}
+              style={{ backgroundColor: "rgba(255, 255, 255, 0.75)" }}
+              placeholder="Enter New  Password"
+              iconRender={(visible: any) =>
+                visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />
+              }
+              value={values.new_password}
+              onChange={handleChange}
+            />
+            {errors.new_password && touched.new_password && (
+              <span className="text-red-500 pt-2 block fade-in">
+                {errors.new_password}
+              </span>
+            )}
+          </div>
+          <div className="w-full mb-3">
+            <label htmlFor="password" className={`${styles.label} !mb-4`}>
+              Confirm New Password
+            </label>
+            <Input.Password
+              id="confirm_password"
+              name="confirm_password"
+              className={`${styles.input}`}
+              style={{ backgroundColor: "rgba(255, 255, 255, 0.75)" }}
+              placeholder="Confirm New Password"
+              iconRender={(visible: any) =>
+                visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />
+              }
+              value={values.confirm_password}
+              onChange={handleChange}
+            />
+            {errors.confirm_password && touched.confirm_password && (
+              <span className="text-red-500 pt-2 block fade-in">
+                {errors.confirm_password}
+              </span>
+            )}
+          </div>
+
+          <div className="w-full mt-5">
+            <input
+              type="submit"
+              value={`${isLoading ? " Please wait..." : "Change Password"}`}
+              disabled={isLoading}
+              className={`${styles.button}`}
+            />
+          </div>
+          <br />
+        </form>
       </div>
     </>
   );

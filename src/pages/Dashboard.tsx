@@ -226,7 +226,7 @@ const Dashboard = () => {
       {hasPayrollAccess && (
         <>
           <div className="flex items-center justify-center py-1 gap-2 bg-gray-50 border">
-            <span className="max-md:hidden text-red-800 font-bold">
+            <span className="max-md:hidden text-[#727cf5] font-bold">
               Select Month and Year to View Payroll Summary
             </span>
             <input
