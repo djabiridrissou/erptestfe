@@ -343,10 +343,10 @@ const ReportOnTestRunPage = () => {
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span}`}
-                        onClick={() => handleSort("overtime_hours")}
+                        onClick={() => handleSort("overtime_hours_worked")}
                       >
                         <span>Overtime Hrs</span>
-                        {sortField === "overtime_hours" &&
+                        {sortField === "overtime_hours_worked" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
@@ -518,7 +518,7 @@ const ReportOnTestRunPage = () => {
                           {employee.hours_worked}
                         </td>
                         <td className={`${styles.td} border`}>
-                          {employee?.overtime_hours}
+                          {employee?.overtime_hours_worked?.toLocaleString()}
                         </td>
                         <td className="text-right border">
                           {formatNumber(employee?.basic_salary) || "0.00"}

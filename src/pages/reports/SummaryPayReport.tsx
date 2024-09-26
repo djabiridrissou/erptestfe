@@ -261,10 +261,10 @@ const SummaryPayReport = () => {
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span}`}
-                        onClick={() => handleSort("overtime_hours")}
+                        onClick={() => handleSort("overtime_hours_worked")}
                       >
                         <span>Overtime Hrs</span>
-                        {sortField === "overtime_hours" &&
+                        {sortField === "overtime_hours_worked" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
@@ -425,10 +425,10 @@ const SummaryPayReport = () => {
                           {formatNumber(employee?.hourly_rate) || "0.00"}
                         </td>
                         <td className={`${styles.td} border`}>
-                          {employee?.overtime_hours}
+                          {employee.hours_worked?.toLocaleString()}
                         </td>
                         <td className={`${styles.td} border`}>
-                          {employee.hours_worked?.toLocaleString()}
+                          {employee?.overtime_hours_worked?.toLocaleString()}
                         </td>
                         <td className="text-right border">
                           {formatNumber(employee?.basic_salary) || "0.00"}
