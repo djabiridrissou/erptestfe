@@ -90,6 +90,33 @@ export const authApi = employee_portalSlice.injectEndpoints({
         }
       },
     }),
+
+    //change password
+    EmployeeChangePassword: builder.mutation({
+      query: ({ old_password, new_password }) => ({
+        url: "/auth/change_password",
+        method: "PATCH",
+        body: { old_password, new_password },
+        credentials: "include" as const,
+      }),
+    }),
+
+    employeeRequestOTPReset: builder.mutation({
+      query: ({ email }) => ({
+        url: "/auth/request_reset_otp",
+        method: "POST",
+        body: { email },
+        credentials: "include" as const,
+      }),
+    }),
+    employeeVerifyOTPReset: builder.mutation({
+      query: ({ email, otp, new_password }) => ({
+        url: "/auth/verify_password_reset",
+        method: "POST",
+        body: { email, otp, new_password },
+        credentials: "include" as const,
+      }),
+    }),
   }),
 });
 
@@ -100,6 +127,9 @@ export const {
   useEmployeeSetPasswordMutation,
   useEmployeeLoginMutation,
   useEmployeeLogoutMutation,
+  useEmployeeRequestOTPResetMutation,
+  useEmployeeVerifyOTPResetMutation,
+  useEmployeeChangePasswordMutation,
 
   //
   useAttendanceInfoQuery,

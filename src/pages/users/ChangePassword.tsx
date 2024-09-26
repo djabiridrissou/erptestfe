@@ -52,7 +52,6 @@ const ChangePassword = () => {
           navigate("/login");
         }
       });
-      localStorage.removeItem("activation_email");
     }
     if (error) {
       if ("data" in error) {

@@ -9,6 +9,7 @@ import {
   MdAvTimer,
   MdManageHistory,
   MdOutlineNotificationsNone,
+  MdOutlinePassword,
 } from "react-icons/md";
 import { Link, useNavigate } from "react-router-dom";
 import { Dropdown, Space } from "antd";
@@ -21,7 +22,7 @@ import toast from "react-hot-toast";
 import { useEffect } from "react";
 import { useEmployeeLogoutMutation } from "../../redux/features/employee-portal-api/authApi";
 
-const HeaderEP = () => {
+const HeaderEP = ({ changPsd, setChangePsd }: any) => {
   const navigate = useNavigate();
   const { employee } = useSelector((state: RootState) => state.employee_auth);
 
@@ -94,7 +95,7 @@ const HeaderEP = () => {
               </Link>
               <Dropdown
                 overlay={
-                  <ul className="w-40 md:w-48 bg-white border border-gray-200 rounded-md shadow-lg z-[9999]">
+                  <ul className="w-40 md:w-60 bg-white border border-gray-200 rounded-md shadow-lg z-[9999] space-y-2.5">
                     <Link
                       to={"/employee-portal/overtime"}
                       className="p-2 md:p-4 flex items-center hover:bg-gray-100 cursor-pointer"
@@ -135,15 +136,13 @@ const HeaderEP = () => {
                         </Space>
                       </Link>
                     )}
-                    <Link
-                      to={""}
+                    <li
                       className="p-2 md:p-4 flex items-center hover:bg-gray-100 cursor-pointer"
+                      onClick={() => setChangePsd(true)}
                     >
-                      <Space>
-                        <FaUserCog className="mr-2" />
-                        <span>Edit Profile</span>
-                      </Space>
-                    </Link>
+                      <MdOutlinePassword className="mr-2" />
+                      Change Password
+                    </li>
                     <li
                       className="p-2 md:p-4 flex items-center hover:bg-gray-100 cursor-pointer"
                       onClick={logOutHandler}
