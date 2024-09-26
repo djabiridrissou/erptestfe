@@ -5,7 +5,6 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useEffect, useState } from "react";
 import {
-  usePmeStoreMutation,
   usePmeFullListQuery,
   usePmeUpdateMutation,
 } from "../../../redux/features/configurations/pmeApi";
@@ -13,10 +12,15 @@ import { useEmployeeFullListQuery } from "../../../redux/features/employee/emplo
 import Swal from "sweetalert2";
 
 const schema = Yup.object().shape({
-  name: Yup.string().required("Please enter unit name"),
-  level: Yup.string().required("Please select level"),
-  type: Yup.string().required("Please select type"),
+  name: Yup.string().required("PME name is required"),
+  level: Yup.string().required("Level is required"),
+  type: Yup.string().required("Type is required"),
   allowance_uom: Yup.string(),
+  from_date: Yup.date().nullable().typeError("Invalid date format"),
+  to_date: Yup.date()
+    .nullable()
+    .min(Yup.ref("from_date"), "End date cannot be earlier than the start date")
+    .typeError("Invalid date format"),
 });
 
 const EditPME = ({ setOpen, itemData, refetch }: any) => {
@@ -241,6 +245,11 @@ const EditPME = ({ setOpen, itemData, refetch }: any) => {
                   onChange={handleChange}
                   className={styles.input}
                 />
+                {errors.from_date && touched.from_date && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.from_date}
+                  </span>
+                )}
               </div>
               <div className="w-[45%]">
                 <label htmlFor="toDate" className={`${styles.label} `}>
@@ -254,6 +263,11 @@ const EditPME = ({ setOpen, itemData, refetch }: any) => {
                   onChange={handleChange}
                   className={`${styles.input}`}
                 />
+                {errors.to_date && touched.to_date && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.to_date}
+                  </span>
+                )}
               </div>
             </div>
           </>
