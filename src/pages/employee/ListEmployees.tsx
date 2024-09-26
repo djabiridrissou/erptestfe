@@ -5,12 +5,10 @@ import { PageTitle } from "../../utils/PageTitle";
 import { LiaPlusSquareSolid } from "react-icons/lia";
 import { FaEdit } from "react-icons/fa";
 import { AiFillDelete } from "react-icons/ai";
-import { BiSortAlt2 } from "react-icons/bi";
 import { PiExportBold } from "react-icons/pi";
 import { FaFile } from "react-icons/fa";
 import { Modal, Pagination } from "antd";
 import { AiOutlineSearch } from "react-icons/ai";
-import Loader from "../../components/Loader";
 import {
   useEmployeeListQuery,
   useEmployeeDeleteMutation,
@@ -20,7 +18,6 @@ import { styles } from "../../styles";
 import {
   capitalizeFirstLetter,
   exportData,
-  formatDate,
   formatDate2,
 } from "../../utils/helperFunction";
 import Swal from "sweetalert2";

@@ -9,9 +9,7 @@ import { useEmployeeRequestOTPResetMutation } from "../../redux/features/employe
 import Swal from "sweetalert2";
 
 const schema = Yup.object().shape({
-  email: Yup.string()
-    .email("Invalid email!")
-    .required("Please enter your email"),
+  staff_id: Yup.string().required("Staff ID is required"),
 });
 
 const EmployeeRequestOtpReset = () => {
@@ -22,10 +20,10 @@ const EmployeeRequestOtpReset = () => {
     useEmployeeRequestOTPResetMutation();
 
   const formik = useFormik({
-    initialValues: { email: "" },
+    initialValues: { staff_id: "" },
     validationSchema: schema,
-    onSubmit: async ({ email }) => {
-      await requestOTP({ email });
+    onSubmit: async ({ staff_id }) => {
+      await requestOTP({ staff_id });
     },
   });
 
@@ -43,7 +41,7 @@ const EmployeeRequestOtpReset = () => {
           navigate("/employee/password-reset/verify-otp-set-password");
         }
       });
-      localStorage.setItem("activation_email", values.email);
+      localStorage.setItem("activation_staff_id", values.staff_id);
     }
     if (error) {
       if ("data" in error) {
@@ -84,22 +82,24 @@ const EmployeeRequestOtpReset = () => {
             <form onSubmit={handleSubmit}>
               <div className="w-full mb-3">
                 <label htmlFor="email" className={`${styles.label}`}>
-                  Email
+                  Staff ID
                 </label>
                 <input
-                  type="email"
-                  name="email"
-                  value={values.email}
+                  type="text"
+                  name="staff_id"
+                  value={values.staff_id}
                   onChange={handleChange}
-                  id="email"
-                  placeholder="Enter your email"
+                  id="staff_id"
+                  placeholder="Enter Staff ID"
                   className={`${
-                    errors.email && touched.email && "border-red-500 fade-in"
+                    errors.staff_id &&
+                    touched.staff_id &&
+                    "border-red-500 fade-in"
                   } ${styles.input}`}
                 />
-                {errors.email && touched.email && (
+                {errors.staff_id && touched.staff_id && (
                   <span className="text-red-500 pt-2 block fade-in">
-                    {errors.email}
+                    {errors.staff_id}
                   </span>
                 )}
               </div>
