@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import EmployeePortalLayout from "../layout/EmployeePortalLayout";
 import DashboardEP from "../components/EmployeePortal/DashboardEP";
 import Leave from "../employee_portal_pages/Leave";
@@ -18,9 +18,12 @@ import Approved_overtime from "../employee_portal_pages/overtiime_mgt/EApproved_
 import Rejected_overtime from "../employee_portal_pages/overtiime_mgt/ERejected_overtime";
 import EmployeeRequestOtpReset from "../employee_portal_pages/reset_password/EmployeeRequestOtpReset";
 import EmployeeSetNewPassword from "../employee_portal_pages/reset_password/EmployeeSetNewPassword";
+import { useSelector } from "react-redux";
+import { RootState } from "../redux/store";
 
 const EmployeePortal = () => {
   const { isLoading } = useLoadEmployeeQuery({});
+  const { employee } = useSelector((state: RootState) => state.employee_auth);
 
   if (isLoading) {
     return <Loader />;
@@ -29,24 +32,57 @@ const EmployeePortal = () => {
   return (
     <>
       <Routes>
-        <Route path="/employee" element={<Login />} />
+        <Route
+          path="/employee"
+          element={employee ? <Navigate to="/employee-portal" /> : <Login />}
+        />
+
         <Route
           path="/employee/activate-account"
-          element={<Activate_account />}
+          element={
+            employee ? <Navigate to="/employee-portal" /> : <Activate_account />
+          }
         />
-        <Route path="/employee/verify-otp" element={<Verify_otp />} />
-        <Route path="/employee/set-password" element={<Set_password />} />
+        <Route
+          path="/employee/verify-otp"
+          element={
+            employee ? <Navigate to="/employee-portal" /> : <Verify_otp />
+          }
+        />
+        <Route
+          path="/employee/set-password"
+          element={
+            employee ? <Navigate to="/employee-portal" /> : <Set_password />
+          }
+        />
 
         <Route
           path="/employee/password-reset/request-otp"
-          element={<EmployeeRequestOtpReset />}
+          element={
+            employee ? (
+              <Navigate to="/employee-portal" />
+            ) : (
+              <EmployeeRequestOtpReset />
+            )
+          }
         />
         <Route
           path="/employee/password-reset/verify-otp-set-password"
-          element={<EmployeeSetNewPassword />}
+          element={
+            employee ? (
+              <Navigate to="/employee-portal" />
+            ) : (
+              <EmployeeSetNewPassword />
+            )
+          }
         />
 
-        <Route path="/employee-portal" element={<EmployeePortalLayout />}>
+        <Route
+          path="/employee-portal"
+          element={
+            employee ? <EmployeePortalLayout /> : <Navigate to="/employee" />
+          }
+        >
           <Route index element={<DashboardEP />} />
           <Route path="leave-history" element={<Leave />} />
           <Route path="notifications" element={<Notifications />} />

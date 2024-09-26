@@ -103,7 +103,7 @@ const Overtime = () => {
                   <th className={`${styles.th} !text-center`}>Action</th>
                 </tr>
               </thead>
-              <tbody className="text-sm">
+              <tbody className="text-sm max-sm:text-xs">
                 {overtimeListData?.data &&
                 overtimeListData?.data?.overtime_data?.length > 0 ? (
                   overtimeListData?.data?.overtime_data?.map(
@@ -117,7 +117,7 @@ const Overtime = () => {
                         <td className={`${styles.td}`}>
                           {(page - 1) * limit + i + 1}
                         </td>
-                        <td className="text-center p-[10px]">
+                        <td className={`${styles.td}`}>
                           {overtime?.overtime_name}
                         </td>
                         <td className={`${styles.td}`}>

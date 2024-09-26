@@ -10,7 +10,7 @@ import { useEmployeeLoginMutation } from "../redux/features/employee-portal-api/
 
 const schema = Yup.object().shape({
   staff_id: Yup.string().required("Staff ID is required"),
-  password: Yup.string().required("Password is required").min(6),
+  password: Yup.string().required("Password is required").min(8),
 });
 
 const Login = () => {
