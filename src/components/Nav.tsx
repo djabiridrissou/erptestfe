@@ -46,7 +46,7 @@ const Nav = ({ changPsd, setChangePsd }: any) => {
       key: "editProfile",
       label: (
         <button
-          className="flex items-center"
+          className="flex items-center cursor-pointer mb-2.5 w-60"
           onClick={() => setChangePsd(true)}
         >
           <MdOutlinePassword className="mr-2" />
@@ -59,7 +59,7 @@ const Nav = ({ changPsd, setChangePsd }: any) => {
           key: "logout",
           label: (
             <div
-              className="flex items-center cursor-pointer py-1 mb-2"
+              className="flex items-center cursor-pointer mb-2.5"
               onClick={logOutHandler}
             >
               <FaSignOutAlt className="mr-2" />
