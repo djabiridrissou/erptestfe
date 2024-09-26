@@ -11,9 +11,7 @@ import { Input } from "antd";
 import { EyeInvisibleOutlined, EyeTwoTone } from "@ant-design/icons";
 
 const schema = Yup.object().shape({
-  email: Yup.string()
-    .email("Invalid email!")
-    .required("Please enter your email"),
+  staff_id: Yup.string().required("Staff ID is required"),
   otp: Yup.string().required("OTP is required"),
   new_password: Yup.string().required("Password is required").min(8),
   confirm_password: Yup.string()
@@ -24,21 +22,21 @@ const schema = Yup.object().shape({
 const EmployeeSetNewPassword = () => {
   PageTitle("Reset Password");
   const navigate = useNavigate();
-  const activation_email = localStorage.getItem("activation_email");
+  const activation_staff_id = localStorage.getItem("activation_staff_id");
 
   const [verifyOTP, { data, isLoading, isSuccess, error }] =
     useEmployeeVerifyOTPResetMutation();
 
   const formik = useFormik({
     initialValues: {
-      email: activation_email || "",
+      staff_id: activation_staff_id || "",
       otp: "",
       new_password: "",
       confirm_password: "",
     },
     validationSchema: schema,
-    onSubmit: async ({ email, otp, new_password }) => {
-      await verifyOTP({ email, otp, new_password });
+    onSubmit: async ({ staff_id, otp, new_password }) => {
+      await verifyOTP({ staff_id, otp, new_password });
     },
   });
 
@@ -57,7 +55,7 @@ const EmployeeSetNewPassword = () => {
         }
       });
 
-      localStorage.removeItem("activation_email");
+      localStorage.removeItem("activation_staff_id");
     }
     if (error) {
       if ("data" in error) {
@@ -98,22 +96,24 @@ const EmployeeSetNewPassword = () => {
             <form onSubmit={handleSubmit}>
               <div className="w-full mb-3">
                 <label htmlFor="email" className={`${styles.label}`}>
-                  Email
+                  Staff ID
                 </label>
                 <input
-                  type="email"
-                  name="email"
-                  value={values.email}
+                  type="text"
+                  name="staff_id"
+                  value={values.staff_id}
                   onChange={handleChange}
-                  id="email"
-                  placeholder="Enter your email"
+                  id="staff_id"
+                  placeholder="Enter Staff ID"
                   className={`${
-                    errors.email && touched.email && "border-red-500 fade-in"
+                    errors.staff_id &&
+                    touched.staff_id &&
+                    "border-red-500 fade-in"
                   } ${styles.input}`}
                 />
-                {errors.email && touched.email && (
+                {errors.staff_id && touched.staff_id && (
                   <span className="text-red-500 pt-2 block fade-in">
-                    {errors.email}
+                    {errors.staff_id}
                   </span>
                 )}
               </div>

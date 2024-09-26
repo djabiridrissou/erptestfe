@@ -18,7 +18,7 @@ export const styles = {
   wide_tb_th: "min-w-[205px] relative px-3",
   sort_span: "flex justify-start gap-x-3 items-center cursor-pointer",
   thead: `sticky top-0 bg-gray-100 text-left text-gray-600 uppercase font-semibold text-[13px] border-b border-gray-200`,
-  td: `px-4 py-3 text-left`,
-  th: `px-4 py-2 text-left`,
-  table: `table-auto w-full bg-white text-sm text-gray-700`,
+  td: `px-4 py-2 text-left `,
+  th: `px-4 py-2 text-left max-sm:text-xs`,
+  table: `table-auto w-full bg-white text-[13px] text-gray-700`,
 };

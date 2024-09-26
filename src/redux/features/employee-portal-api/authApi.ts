@@ -102,18 +102,18 @@ export const authApi = employee_portalSlice.injectEndpoints({
     }),
 
     employeeRequestOTPReset: builder.mutation({
-      query: ({ email }) => ({
+      query: ({ staff_id }) => ({
         url: "/auth/request_reset_otp",
-        method: "POST",
-        body: { email },
+        method: "PATCH",
+        body: { staff_id },
         credentials: "include" as const,
       }),
     }),
     employeeVerifyOTPReset: builder.mutation({
-      query: ({ email, otp, new_password }) => ({
+      query: ({ staff_id, otp, new_password }) => ({
         url: "/auth/verify_password_reset",
         method: "POST",
-        body: { email, otp, new_password },
+        body: { staff_id, otp, new_password },
         credentials: "include" as const,
       }),
     }),

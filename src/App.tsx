@@ -83,23 +83,28 @@ const App = () => {
     <>
       <Routes>
         {/* Redirect to dashboard if user is logged in */}
-        <Route path="/user/activate-account" element={<Activate_account />} />
-        <Route path="/user/verify-otp" element={<Verify_otp />} />
-        <Route path="/user/set-password" element={<Set_password />} />
+        <Route
+          path="/user/activate-account"
+          element={user ? <Navigate to="/" /> : <Activate_account />}
+        />
+        <Route
+          path="/user/verify-otp"
+          element={user ? <Navigate to="/" /> : <Verify_otp />}
+        />
+        <Route
+          path="/user/set-password"
+          element={user ? <Navigate to="/" /> : <Set_password />}
+        />
         <Route
           path="/user/password-reset/request-otp"
-          element={<RequestOtpReset />}
+          element={user ? <Navigate to="/" /> : <RequestOtpReset />}
         />
         <Route
           path="/user/password-reset/verify-otp-set-password"
-          element={<SetNewPassword />}
+          element={user ? <Navigate to="/" /> : <SetNewPassword />}
         />
 
         <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
-        {/* <Route
-          path="/register"
-          element={user ? <Navigate to="/" /> : <Register />}
-        /> */}
         <Route
           path="/"
           element={user ? <MainLayout /> : <Navigate to="/login" />}

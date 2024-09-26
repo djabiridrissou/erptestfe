@@ -27,11 +27,7 @@ const Payroll_test_run = () => {
   const [payrollTestRun, { data, isLoading, isSuccess, error }] =
     usePayrollTestRunMutation();
 
-  const {
-    data: reportsData,
-    isLoading: reportLoading,
-    refetch,
-  } = useReportsDashboardDataQuery({
+  const { data: reportsData, refetch } = useReportsDashboardDataQuery({
     year,
     pay_month,
     forecast: 1,
