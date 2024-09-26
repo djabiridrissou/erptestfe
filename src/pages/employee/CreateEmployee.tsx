@@ -23,9 +23,30 @@ const schema = Yup.object().shape({
   lastname: Yup.string().required("Last name is required"),
   gender: Yup.string().required("Please select gender"),
   date_of_birth: Yup.string().required("Date of birth is required"),
-  // email: Yup.string()
-  //   .email("Invalid email!")
-  //   .required("Official email is required"),
+  phone_number_1: Yup.string()
+    .required("Phone number is required!")
+    .min(10, "Phone number must be at least 10 digits")
+    .max(15, "Phone number cannot exceed 15 digits"),
+
+  bank_account_number: Yup.string()
+    .matches(/^\d*$/, "Bank account number must contain only digits")
+    .nullable(),
+  bank_account_name: Yup.string().matches(
+    /^[A-Za-z\s]+$/,
+    "Bank account name must contain only letters"
+  ),
+  ghana_card_number: Yup.string().matches(
+    /^GHA-\d{9}-\d$/,
+    "Ghana Card Number must be in the format: GHA-716548672-0"
+  ),
+  hire_start_date: Yup.date().nullable().typeError("Invalid date format"),
+  hire_end_date: Yup.date()
+    .nullable()
+    .min(
+      Yup.ref("hire_start_date"),
+      "Hire end date cannot be earlier than the start date"
+    )
+    .typeError("Invalid date format"),
 });
 
 const CreateEmployee = () => {
@@ -282,8 +303,6 @@ const CreateEmployee = () => {
   const { errors, touched, values, handleChange, setFieldValue, handleSubmit } =
     formik;
 
-  console.log(values.trainings);
-
   return (
     <div className="pt-4 px-2">
       <h1 className="text-[18px] mb-3 font-bold">Create Employee</h1>
@@ -493,9 +512,18 @@ const CreateEmployee = () => {
                         id="phone_number_1"
                         value={values.phone_number_1}
                         onChange={handleChange}
-                        className={`${styles.form_input}`}
+                        className={`${styles.form_input} ${
+                          errors.phone_number_1 &&
+                          touched.phone_number_1 &&
+                          "border-red-500"
+                        }`}
                         placeholder="Enter Phone Number"
                       />
+                      {errors.phone_number_1 && touched.phone_number_1 && (
+                        <span className="text-red-500 pt-2 block fade-in">
+                          {errors.phone_number_1}
+                        </span>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -561,9 +589,19 @@ const CreateEmployee = () => {
                         id="ghana_card_number"
                         value={values.ghana_card_number}
                         onChange={handleChange}
-                        className={`${styles.form_input}`}
+                        className={`${styles.form_input} ${
+                          errors.ghana_card_number &&
+                          touched.ghana_card_number &&
+                          "border-red-500"
+                        }`}
                         placeholder="Ex: GHA-716548672-0"
                       />
+                      {errors.ghana_card_number &&
+                        touched.ghana_card_number && (
+                          <span className="text-red-500 pt-2 block fade-in">
+                            {errors.ghana_card_number}
+                          </span>
+                        )}
                     </div>
                   </td>
                   <td className="w-full md:w-1/2 p-2 border-l-0">
@@ -671,9 +709,19 @@ const CreateEmployee = () => {
                         id="bank_account_number"
                         value={values.bank_account_number}
                         onChange={handleChange}
-                        className={`${styles.form_input}`}
+                        className={`${styles.form_input} ${
+                          errors.bank_account_number &&
+                          touched.bank_account_number &&
+                          "border-red-500"
+                        }`}
                         placeholder="Enter Bank Account Number"
                       />
+                      {errors.bank_account_number &&
+                        touched.bank_account_number && (
+                          <span className="text-red-500 pt-2 block fade-in">
+                            {errors.bank_account_number}
+                          </span>
+                        )}
                     </div>
                   </td>
                 </tr>
@@ -694,9 +742,19 @@ const CreateEmployee = () => {
                         id="bank_account_name"
                         value={values.bank_account_name}
                         onChange={handleChange}
-                        className={`${styles.form_input}`}
+                        className={`${styles.form_input} ${
+                          errors.bank_account_name &&
+                          touched.bank_account_name &&
+                          "border-red-500"
+                        }`}
                         placeholder="Enter Bank Account Name"
                       />
+                      {errors.bank_account_name &&
+                        touched.bank_account_name && (
+                          <span className="text-red-500 pt-2 block fade-in">
+                            {errors.bank_account_name}
+                          </span>
+                        )}
                     </div>
                   </td>
                   <td className="w-full md:w-1/2 p-2">
@@ -1105,6 +1163,7 @@ const CreateEmployee = () => {
                         onChange={handleChange}
                         className={`${styles.form_input}`}
                       >
+                        <option value="">------</option>
                         {rankList &&
                           rankList.data !== null &&
                           rankList.data.map((rank: any, i: number) => (
@@ -1181,9 +1240,18 @@ const CreateEmployee = () => {
                         id="hire_start_date"
                         value={values.hire_start_date}
                         onChange={handleChange}
-                        className={`${styles.form_input}`}
+                        className={`${styles.form_input} ${
+                          errors.hire_start_date &&
+                          touched.hire_start_date &&
+                          "border-red-500"
+                        }`}
                         placeholder=""
                       />
+                      {errors.hire_start_date && touched.hire_start_date && (
+                        <span className="text-red-500 pt-2 block fade-in">
+                          {errors.hire_start_date}
+                        </span>
+                      )}
                     </div>
                   </td>
                   <td className="w-full md:w-1/2 p-2">
@@ -1199,9 +1267,18 @@ const CreateEmployee = () => {
                         id="hire_end_date"
                         value={values.hire_end_date}
                         onChange={handleChange}
-                        className={`${styles.form_input}`}
+                        className={`${styles.form_input} ${
+                          errors.hire_end_date &&
+                          touched.hire_end_date &&
+                          "border-red-500"
+                        }`}
                         placeholder=""
                       />
+                      {errors.hire_end_date && touched.hire_end_date && (
+                        <span className="text-red-500 pt-2 block fade-in">
+                          {errors.hire_end_date}
+                        </span>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -1391,7 +1468,7 @@ const CreateEmployee = () => {
 
               <div className="w-full md:w-1/2 p-2">
                 {/* Professional Qualifications Section */}
-                <p className="font-medium text-xl">Professinal</p>
+                <p className="font-medium text-xl">Professional</p>
                 <br />
                 {values.professional_qualifications?.map(
                   (qualification, index) => (
@@ -1481,7 +1558,7 @@ const CreateEmployee = () => {
             <div className="flex flex-wrap">
               <div className="w-full md:w-1/2 p-2">
                 {/* Training Qualifications Section */}
-                <p className="font-medium text-xl">Tranings</p>
+                <p className="font-medium text-xl">Trainings</p>
                 <br />
                 {values.trainings?.map((qualification, index) => (
                   <div key={index} className="mb-4">
@@ -1557,7 +1634,9 @@ const CreateEmployee = () => {
                         />
                       </div>
                       <div className="flex items-center gap-3 w-[45%]">
-                        <label className={`${styles.label} text-blue-600 font-extrabold`}>
+                        <label
+                          className={`${styles.label} text-blue-600 font-extrabold`}
+                        >
                           Mark as Expiring Training
                         </label>
                         <input

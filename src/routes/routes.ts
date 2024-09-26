@@ -2,6 +2,9 @@
 import Activate_account from "../pages/users/Activate_account.tsx";
 import Verify_otp from "../pages/users/Verify_otp.tsx";
 import Set_password from "../pages/users/Set_password.tsx";
+import RequestOtpReset from "../pages/users/reset_password/RequestOtpReset.tsx";
+import SetNewPassword from "../pages/users/reset_password/SetNewPassword.tsx";
+
 import Login from "../pages/Login";
 import Register from "../pages/Register";
 import MainLayout from "../layout/MainLayout.tsx";
@@ -51,6 +54,8 @@ export {
   Activate_account,
   Verify_otp,
   Set_password,
+  RequestOtpReset,
+  SetNewPassword,
   Login,
   Register,
   MainLayout,

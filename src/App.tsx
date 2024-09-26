@@ -13,7 +13,8 @@ import {
   Activate_account,
   Verify_otp,
   Set_password,
-  Register,
+  RequestOtpReset,
+  SetNewPassword,
   Users,
   Dashboard,
   MainLayout,
@@ -85,6 +86,15 @@ const App = () => {
         <Route path="/user/activate-account" element={<Activate_account />} />
         <Route path="/user/verify-otp" element={<Verify_otp />} />
         <Route path="/user/set-password" element={<Set_password />} />
+        <Route
+          path="/user/password-reset/request-otp"
+          element={<RequestOtpReset />}
+        />
+        <Route
+          path="/user/password-reset/verify-otp-set-password"
+          element={<SetNewPassword />}
+        />
+
         <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
         {/* <Route
           path="/register"
