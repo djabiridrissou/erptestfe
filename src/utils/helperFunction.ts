@@ -52,6 +52,34 @@ export const exportZipData = async (route: string, file_name: string) => {
   }
 };
 
+export const exportGzData = async (route: string, file_name: string) => {
+  try {
+    const response = await axios.get(
+      `${import.meta.env.VITE_PUBLIC_SERVER_URI}${route}`,
+      {
+        withCredentials: true,
+        responseType: "blob", // We expect a blob as the response
+      }
+    );
+
+    // Create a new Blob with the correct MIME type for .gz files
+    const blob = new Blob([response.data], { type: "application/gzip" });
+    console.log("Blob size:", blob.size); // Check size of blob
+
+    // Create a download link
+    const link = document.createElement("a");
+    link.href = window.URL.createObjectURL(blob);
+    link.download = `${file_name}.gz`; // Change extension to .gz
+    link.click();
+
+    // Clean up by revoking the object URL
+    window.URL.revokeObjectURL(link.href);
+  } catch (error) {
+    console.error("Error during export:", error);
+    toast.error("Error during export");
+  }
+};
+
 export function formatDate(dateString: any) {
   const date = new Date(dateString);
   const day = date.getDate().toString().padStart(2, "0");
