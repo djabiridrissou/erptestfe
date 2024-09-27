@@ -14,7 +14,6 @@ import {
   useUserDeleteMutation,
   useDisableUserMutation,
 } from "../../redux/features/users/userApi";
-import Loader from "../../components/Loader";
 import Swal from "sweetalert2";
 import { styles } from "../../styles";
 
