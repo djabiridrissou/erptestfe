@@ -380,6 +380,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                   key: "users",
                   label: <Link to="/users">Users</Link>,
                 },
+                userAdmin && {
+                  key: "backup",
+                  label: <Link to="/backup-restore">Backup & Restore</Link>,
+                },
               ],
             },
 
