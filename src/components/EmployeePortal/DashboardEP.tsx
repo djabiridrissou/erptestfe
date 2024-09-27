@@ -99,15 +99,13 @@ const DashboardEP = () => {
 
       <div className="flex w-full flex-wrap justify-center gap-x-10 gap-y-3 text-[#000000E6]">
         {/* left side of the main */}
-        <div className="mx-auto w-full max-w-[576px] md:w-[40%] space-y-5">
+        <div className="mx-auto w-full max-w-[576px] md:w-[40%] space-y-5 px-3">
           {/* first section */}
           <section className="w-full p-2 rounded-md">
             <div className="flex gap-y-3 gap-x-6 flex-wrap bg-white p-2">
               <div className="w-[150px] rounded-full border ring-2 ring-gray-300">
                 <img
-                  src={`${
-                    imgUrl ? imgUrl : "/images/user-avatar.png"
-                  }`}
+                  src={`${imgUrl ? imgUrl : "/images/user-avatar.png"}`}
                   alt=""
                   className="w-full h-full rounded-full"
                 />
@@ -143,10 +141,10 @@ const DashboardEP = () => {
         </div>
 
         {/* right side of the main */}
-        <div className="mx-auto w-full max-w-[576px] md:w-[40%] space-y-5 py-2">
+        <div className="mx-auto w-full max-w-[576px] md:w-[40%] space-y-5 py-2 px-3">
           {/* educational qualifications */}
           <section className="w-full p-2 rounded-md">
-            <h3 className="font-bold text-xl">Educational Qualifications</h3>
+            <h3 className="font-bold text-xl max-sm:text-lg">Educational Qualifications</h3>
             <div className="bg-white p-2">
               {/* academic  qualification*/}
               <div className="">
@@ -163,6 +161,7 @@ const DashboardEP = () => {
                 </div>
                 {/* map academic array */}
                 {employee?.academic_qualifications &&
+                  employee?.professional_qualifications?.length > 0 &&
                   employee.academic_qualifications.map((info: any, i: any) => (
                     <div key={i} className="flex gap-2 mb-2">
                       <HiAcademicCap
@@ -201,6 +200,7 @@ const DashboardEP = () => {
                 </div>
                 {/* map  array */}
                 {employee?.professional_qualifications &&
+                  employee?.professional_qualifications?.length > 0 &&
                   employee.professional_qualifications.map(
                     (info: any, i: any) => (
                       <div key={i} className="flex gap-2 mb-2">
@@ -238,6 +238,7 @@ const DashboardEP = () => {
                 </div>
                 {/* map  array */}
                 {employee?.trainings &&
+                  employee?.trainings?.length > 0 &&
                   employee.trainings?.map((info: any, i: any) => (
                     <div key={i} className="flex gap-2 mb-3">
                       <FaTools size={25} className="text-[#F97316] mt-1.5" />
@@ -277,6 +278,7 @@ const DashboardEP = () => {
                 </div>
                 {/* map  array */}
                 {employee?.special_skills &&
+                  employee?.special_skills?.length > 0 &&
                   employee.special_skills.map((info: any, i: any) => (
                     <div key={i} className="flex gap-2 mb-3">
                       <GiSkills size={25} className="text-[#7C3AED] mt-1.5" />

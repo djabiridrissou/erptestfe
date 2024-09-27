@@ -86,12 +86,12 @@ const HighlightedCalendar: React.FC = () => {
 
   return (
     <div className="">
-      My attendance
+      <span className="max-sm:text-xs text-sm"> Work Hours and Attendance Overview</span>
       <Calendar
         tileContent={getTileContent}
         tileClassName={tileClassName}
         view="month"
-        className="w-full mx-auto"
+        className="w-full mx-auto text-sm"
         onActiveStartDateChange={handleActiveStartDateChange}
         activeStartDate={new Date(selectedYear, selectedMonthIndex)}
       />
