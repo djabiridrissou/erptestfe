@@ -165,7 +165,8 @@ const BackupAndRestore = () => {
 
             <div className="flex justify-center mt-4 gap-x-8">
               <button
-                className="flex items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
+                className="flex items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] disabled:bg-gray-200 transition-all duration-300"
+               disabled={!selectedFile}
                 onClick={() => handleRestoreBackup(selectedFile)}
               >
                 <span className="max-md:hidden flex">Restore Backup</span>

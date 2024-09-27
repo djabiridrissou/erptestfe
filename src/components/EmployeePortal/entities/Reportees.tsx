@@ -39,7 +39,9 @@ const Reportees = ({ entity_id }: any) => {
     <>
       <div className="px-2 bg-white">
         <div className="p-2">
-          <h1 className="mb-2 font-bold">Subordinate Entities </h1>
+          <h1 className="mb-2 font-bold max-sm:text-xs">
+            Subordinate Entities{" "}
+          </h1>
           <div className="flex justify-end mb-2">
             <div className="flex w-[40%]">
               <input
@@ -55,11 +57,11 @@ const Reportees = ({ entity_id }: any) => {
             </div>
           </div>
           <div className="table-wrapper max-h-[35vh] overflow-y-auto bg-white rounded-sm shadow-sm">
-            <table className="table-auto w-full bg-white">
-              <thead className="sticky">
+            <table className={`${styles.table}`}>
+              <thead className={`${styles.thead} max-sm:text-[13px]`}>
                 <tr className="">
                   <th className="text-center">No</th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.th}`}>
                     <span
                       className={`${styles.sort_span} !gap-1`}
                       onClick={() => handleSort("name")}
@@ -69,7 +71,7 @@ const Reportees = ({ entity_id }: any) => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.th}`}>
                     <span
                       className={`${styles.sort_span} !gap-1`}
                       onClick={() => handleSort("designation")}
@@ -81,18 +83,18 @@ const Reportees = ({ entity_id }: any) => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="text-sm">
+              <tbody className="text-sm max-sm:text-xs">
                 {data && data?.data?.length > 0 ? (
                   data?.data?.map((department: any, index: any) => (
                     <tr
                       key={index}
                       className={index % 2 === 0 ? "bg-white" : "bg-slate-50"}
                     >
-                      <td className="text-center p-[4px]">
+                      <td className={`${styles.td}`}>
                         {(page - 1) * limit + index + 1}
                       </td>
-                      <td className="text-center p-[4px]">{department.name}</td>
-                      <td className="text-center p-[4px]">
+                      <td className={`${styles.td}`}>{department.name}</td>
+                      <td className={`${styles.td}`}>
                         {department.designation}
                       </td>
                     </tr>

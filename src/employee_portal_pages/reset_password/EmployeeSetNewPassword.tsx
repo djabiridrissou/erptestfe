@@ -187,7 +187,7 @@ const EmployeeSetNewPassword = () => {
               <div className="w-full mt-5">
                 <input
                   type="submit"
-                  value="Verify OTP"
+                  value="Verify OTP and Set New Password"
                   className={`${styles.button}`}
                 />
               </div>

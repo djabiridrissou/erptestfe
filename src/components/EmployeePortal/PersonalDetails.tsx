@@ -4,10 +4,10 @@ const PersonalDetails = ({ employee }: any) => {
   return (
     <>
       <section className="px-2">
-        <h3 className="mb-2 font-bold">Personal Information</h3>
+        <h3 className="mb-2 font-bold max-sm:text-sm">Personal Information</h3>
         <div className="overflow-x-auto">
           <table className="min-w-full">
-            <tbody>
+            <tbody className="max-sm:text-xs">
               <tr>
                 <th className="border-[0.1px] border-[#999] text-left p-2 font-extrabold text-black">
                   Surname

@@ -36,7 +36,7 @@ const Staff = ({ entity_id }: any) => {
     <>
       <div className="px-2 bg-white">
         <div className="p-2">
-          <h1 className="mb-2 font-bold">Staff</h1>
+          <h1 className="mb-2 font-bold max-sm:text-sm">Staff</h1>
           <div className="flex justify-end mb-2">
             <div className="flex w-[40%]">
               <input
@@ -53,7 +53,7 @@ const Staff = ({ entity_id }: any) => {
           </div>
           <div className="table-wrapper max-h-[35vh] overflow-y-auto bg-white rounded-sm shadow-sm">
             <table className={`${styles.table}`}>
-              <thead className={`${styles.thead}`}>
+              <thead className={`${styles.thead} max-sm:text-[13px]`}>
                 <tr>
                   <th className={`${styles.th}`}>No</th>
                   <th className={`${styles.th} p-2`}>
@@ -78,7 +78,7 @@ const Staff = ({ entity_id }: any) => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="text-sm">
+              <tbody className="text-sm max-sm:text-xs">
                 {data && data.data.length > 0 ? (
                   data.data.map((staff: any, index: any) => (
                     <tr
