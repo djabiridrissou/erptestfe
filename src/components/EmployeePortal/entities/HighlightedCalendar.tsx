@@ -86,7 +86,9 @@ const HighlightedCalendar: React.FC = () => {
 
   return (
     <div className="">
-      <span className="max-sm:text-xs text-sm"> Work Hours and Attendance Overview</span>
+      <span className="font-bold text-xl max-sm:text-base">
+        Work Hours and Attendance Overview
+      </span>
       <Calendar
         tileContent={getTileContent}
         tileClassName={tileClassName}
