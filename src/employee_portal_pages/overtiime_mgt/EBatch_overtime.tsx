@@ -207,7 +207,7 @@ const EBatch_overtime = () => {
                     <td className={`${styles.td}`}>
                       <span
                         className="cursor-pointer flex"
-                        onClick={() => handleViewRelatedEmployees(overtime?.id)}
+                        onClick={() => handleViewRelatedEmployees(overtime?._id)}
                       >
                         <AiOutlineTeam size={24} color="#6f42c1" />
                         <span className="font-bold">
@@ -313,7 +313,7 @@ const ViewRelatedEmployees = ({ id }: any) => {
             ) : (
               <tr>
                 <td className="border-y text-center py-2" colSpan={3}>
-                  <span className="text-red-500">No subordinates</span>
+                  <span className="text-red-500">No data</span>
                 </td>
               </tr>
             )}
