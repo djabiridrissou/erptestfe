@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { styles } from "../../styles";
 import { Pagination } from "antd";
-import { AiOutlineSearch } from "react-icons/ai";
 import { LiaPlusSquareSolid } from "react-icons/lia";
 import { FaEdit } from "react-icons/fa";
 import EEditOvertime from "./EEditOvertime";
@@ -15,6 +14,7 @@ import {
   usePendingOvertimeQuery,
   useApprovedOvertimeQuery,
   useRejectedOvertimeQuery,
+  useBatchOvertimesQuery,
 } from "../../redux/features/employee-portal-api/overtime";
 import CustomModal from "../../utils/CustomModal";
 
@@ -24,7 +24,6 @@ const Pending_overtime = () => {
   const [edit, setEdit] = useState(false);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
-  const [searchTerm, setSearchTerm] = useState("");
   const [overtime, setOvertime] = useState("");
 
   const {
@@ -35,6 +34,7 @@ const Pending_overtime = () => {
 
   const { data: approvedList } = useApprovedOvertimeQuery({ limit, page });
   const { data: rejectedList } = useRejectedOvertimeQuery({ limit, page });
+  const { data: batchList } = useBatchOvertimesQuery({ limit, page });
 
   const handleChangePage = (page: any) => {
     setPage(page);
@@ -70,6 +70,18 @@ const Pending_overtime = () => {
       )}
 
       <section className="flex gap-6 mt-6 px-4 overflow-x-auto text-black">
+        <div className="w-[260px] min-h-[120px] p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
+          <Link
+            to={"/employee-portal/batch-overtime"}
+            className="flex flex-col items-center"
+          >
+            <span className="text-lg font-bold text-blue-500">Batch</span>
+            <span className="text-gray-500 text-sm">-</span>
+            <span className="text-xl font-semibold">
+              {batchList?.data?.totalCount || 0}
+            </span>
+          </Link>
+        </div>
         <div className="w-[260px] min-h-[120px] p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
           <Link
             to={"/employee-portal/pending-overtime"}
@@ -139,7 +151,7 @@ const Pending_overtime = () => {
           </div>
 
           <button
-            className={`${styles.primary_button}`}
+            className={`${styles.primary_button} hidden`}
             onClick={() => setAdd(true)}
           >
             <LiaPlusSquareSolid size={18} />

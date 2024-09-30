@@ -79,6 +79,46 @@ export const overtimeApi = employee_portalSlice.injectEndpoints({
         credentials: "include" as const,
       }),
     }),
+
+    //batch overtime
+    batchOvertimeRequest: builder.mutation({
+      query: ({ overtime_config_id, overtime_date, employee_ids }) => ({
+        url: "/overtime/create_batch",
+        method: "POST",
+        body: { overtime_config_id, overtime_date, employee_ids },
+        credentials: "include" as const,
+      }),
+    }),
+
+    updateBatchOvertimeRequest: builder.mutation({
+      query: ({
+        overtime_id,
+        overtime_config_id,
+        overtime_date,
+        employee_ids,
+      }) => ({
+        url: "/overtime/update_batch",
+        method: "PATCH",
+        body: { overtime_id, overtime_config_id, overtime_date, employee_ids },
+        credentials: "include" as const,
+      }),
+    }),
+
+    batchOvertimes: builder.query({
+      query: ({ limit, page }) => ({
+        url: `/overtime/fetch_batch?limit=${limit}&page=${page}`,
+        method: "GET",
+        credentials: "include" as const,
+      }),
+    }),
+
+    batchOvertimeEmployees: builder.query({
+      query: ({ id }) => ({
+        url: `/overtime/fetch_batch_employees/${id}`,
+        method: "GET",
+        credentials: "include" as const,
+      }),
+    }),
   }),
 });
 
@@ -92,4 +132,10 @@ export const {
   useOvertimeDecisionMutation,
 
   useFetchOvertimeFullListQuery,
+
+  //batch overtime
+  useBatchOvertimeRequestMutation,
+  useUpdateBatchOvertimeRequestMutation,
+  useBatchOvertimesQuery,
+  useBatchOvertimeEmployeesQuery
 } = overtimeApi;

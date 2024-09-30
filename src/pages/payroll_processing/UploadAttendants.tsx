@@ -44,23 +44,80 @@ const UploadAttendants = ({ setOpen, refetch }: any) => {
     },
   });
 
+  // useEffect(() => {
+  //   if (isSuccess) {
+  //     const message =
+  //       `${data?.message ? data?.message : "Completed"}` || "Completed!";
+
+  //     const invalid_ids = data?.invalid_ids;
+
+  //     Swal.fire({
+  //       title: message,
+  //       icon: "success",
+  //       html: `
+  //       <p>Some employee records could not be processed due to invalid or unrecognized IDs.</p>
+  //       <p><strong>Invalid IDs:</strong> ${invalid_ids.join(", ")}</p>
+  //       <p>Please ensure the employees are properly registered and try again.</p>
+  //     `,
+  //       timer: 5000,
+  //       confirmButtonColor: "#727cf5",
+  //       showConfirmButton: true,
+  //     }).then((result) => {
+  //       if (result.isConfirmed || result.isDismissed) {
+  //         refetch();
+  //         setOpen(false);
+  //       }
+  //     });
+  //   }
+  //   if (error) {
+  //     if ("data" in error) {
+  //       const errorData = error as any;
+  //       Swal.fire({
+  //         title: "Oops...",
+  //         text: errorData?.data?.error || "Something went wrong!",
+  //         icon: "error",
+  //         // timer: 5000,
+  //         confirmButtonColor: "#727cf5",
+  //         showConfirmButton: true,
+  //       });
+  //     }
+  //   }
+  // }, [isSuccess, error]);
+
   useEffect(() => {
     if (isSuccess) {
-      const message =
-        `${data?.message ? data?.message : "Completed"}` || "Completed!";
+      // Get the message from the data or set a default one
+      const message = data?.message || "Processing Complete!";
+
+      // Get the invalid IDs (assuming only invalid IDs are returned if any exist)
+      const invalid_ids = data?.invalid_ids || [];
+
+      // Build the HTML message based on whether there are invalid IDs
+      const invalidIdsMessage =
+        invalid_ids.length > 0
+          ? `
+        <p>Some employee records could not be processed due to invalid or unrecognized IDs.</p>
+        <p><strong>Invalid IDs:</strong> ${invalid_ids.join(", ")}</p>
+        <p>The rest of the employee records have been processed successfully.</p>
+        <p>Please ensure the invalid employees are properly registered and try again.</p>
+        `
+          : `<p>All employee records have been successfully processed.</p>`;
+
       Swal.fire({
         title: message,
-        icon: "success",
-        timer: 5000,
+        icon: invalid_ids.length > 0 ? "warning" : "success", // Warning if invalid IDs exist
+        html: invalidIdsMessage,
+        // timer: 5000,
         confirmButtonColor: "#727cf5",
         showConfirmButton: true,
       }).then((result) => {
         if (result.isConfirmed || result.isDismissed) {
-          refetch();
-          setOpen(false);
+          refetch(); // Optionally refetch the data
+          setOpen(false); // Close the modal or form
         }
       });
     }
+
     if (error) {
       if ("data" in error) {
         const errorData = error as any;
@@ -68,13 +125,12 @@ const UploadAttendants = ({ setOpen, refetch }: any) => {
           title: "Oops...",
           text: errorData?.data?.error || "Something went wrong!",
           icon: "error",
-          // timer: 5000,
           confirmButtonColor: "#727cf5",
           showConfirmButton: true,
         });
       }
     }
-  }, [isSuccess, error]);
+  }, [isSuccess, error, data, refetch, setOpen]);
 
   const { errors, touched, values, setFieldValue, handleChange, handleSubmit } =
     formik;
