@@ -151,7 +151,7 @@ const Pending_overtime = () => {
           </div>
 
           <button
-            className={`${styles.primary_button}`}
+            className={`${styles.primary_button} hidden`}
             onClick={() => setAdd(true)}
           >
             <LiaPlusSquareSolid size={18} />

@@ -1,29 +1,33 @@
 import { useState } from "react";
 import { styles } from "../../styles";
-import { Pagination } from "antd";
+import { Modal, Pagination } from "antd";
 import { LiaPlusSquareSolid } from "react-icons/lia";
 import { FaEdit } from "react-icons/fa";
-import EEditOvertime from "./EEditOvertime";
 import EditModal from "../../utils/EditModal";
-import { capitalizeFirstLetter, formatDate } from "../../utils/helperFunction";
+import { formatDate } from "../../utils/helperFunction";
 import { Link } from "react-router-dom";
 import { PageTitle } from "../../utils/PageTitle";
 import HeadRequestOvertime from "./HeadRequestOvertime";
+import EditHeadRequestOvertime from "./EditHeadRequestOvertime";
 import {
   usePendingOvertimeQuery,
   useApprovedOvertimeQuery,
   useRejectedOvertimeQuery,
   useBatchOvertimesQuery,
+  useBatchOvertimeEmployeesQuery,
 } from "../../redux/features/employee-portal-api/overtime";
 import CustomModal from "../../utils/CustomModal";
+import { AiOutlineTeam } from "react-icons/ai";
 
 const EBatch_overtime = () => {
   PageTitle("Pending Overtime");
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [add, setAdd] = useState(false);
   const [edit, setEdit] = useState(false);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [overtime, setOvertime] = useState("");
+  const [overtimeId, setOvertimeId] = useState("");
 
   const {
     data: batchList,
@@ -44,6 +48,17 @@ const EBatch_overtime = () => {
     setEdit(true);
   };
 
+  //view qualifications
+  const handleViewRelatedEmployees = (id: any) => {
+    setOvertimeId(id);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setOvertimeId("");
+  };
+
   // if (batchLoading) {
   //   return <Loader />;
   // }
@@ -62,11 +77,17 @@ const EBatch_overtime = () => {
         <EditModal
           open={edit}
           setOpen={setEdit}
-          Component={EEditOvertime}
+          Component={EditHeadRequestOvertime}
           itemData={overtime}
           refetch={refetch}
         />
       )}
+
+      <Modal open={isModalOpen} onCancel={handleCloseModal} footer={null}>
+        <div className="mt-6">
+          <ViewRelatedEmployees id={overtimeId} />
+        </div>
+      </Modal>
 
       <section className="flex gap-6 mt-6 px-4 overflow-x-auto text-black">
         <div className="w-[260px] min-h-[120px] p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
@@ -162,13 +183,12 @@ const EBatch_overtime = () => {
             <thead className={`${styles.thead}`}>
               <tr>
                 <th className="px-4 py-2">No</th>
-                <th className="px-4 py-2">Staff ID</th>
-                {/* <th className="px-4 py-2">Employee Name</th> */}
+                <th className="px-4 py-2">Employees</th>
                 <th className="px-4 py-2">Overtime Type</th>
                 <th className="px-4 py-2">Overtime Date</th>
                 <th className="px-4 py-2">Requested Date</th>
                 <th className="px-4 py-2">Status</th>
-                <th className={`${styles.th}`}>Action</th>
+                <th className={`${styles.th} text-center`}>Action</th>
               </tr>
             </thead>
             <tbody>
@@ -184,10 +204,18 @@ const EBatch_overtime = () => {
                     <td className={`${styles.td}`}>
                       {(page - 1) * limit + i + 1}
                     </td>
-                    <td className={`${styles.td}`}>{overtime?.staff_id}</td>
-                    {/* <td className={`${styles.td} !text-left`}>
-                      {overtime?.firstname + " " + overtime?.lastname}
-                    </td> */}
+                    <td className={`${styles.td}`}>
+                      <span
+                        className="cursor-pointer flex"
+                        onClick={() => handleViewRelatedEmployees(overtime?.id)}
+                      >
+                        <AiOutlineTeam size={24} color="#6f42c1" />
+                        <span className="font-bold">
+                          {overtime?.employee_ids?.length}
+                        </span>
+                      </span>
+                    </td>
+
                     <td className={`${styles.td}`}>
                       {overtime?.overtime_name}
                     </td>
@@ -200,9 +228,17 @@ const EBatch_overtime = () => {
                       {overtime?.created_at && formatDate(overtime?.created_at)}
                     </td>
                     <td className={`${styles.td}`}>
-                      <span className="text-yellow-600 font-semibold">
-                        {capitalizeFirstLetter(overtime?.status) || "Pending"}
-                      </span>
+                      {overtime?.status === "approved" ? (
+                        <span className="text-green-700 font-bold">
+                          Approved
+                        </span>
+                      ) : overtime?.status === "rejected" ? (
+                        <span className="text-red-700 font-bold">Rejected</span>
+                      ) : (
+                        <span className="text-yellow-700 font-bold">
+                          Pending
+                        </span>
+                      )}
                     </td>
                     <td className={`${styles.td} !text-center`}>
                       <span className="flex items-center justify-center gap-4">
@@ -241,6 +277,50 @@ const EBatch_overtime = () => {
         </div>
       </div>
     </>
+  );
+};
+
+const ViewRelatedEmployees = ({ id }: any) => {
+  const { data } = useBatchOvertimeEmployeesQuery({ id });
+
+  return (
+    <div>
+      <div className="table-wrapper max-h-[35vh] overflow-y-auto bg-white rounded-sm shadow-sm">
+        <table className={`${styles.table}`}>
+          <thead className={`${styles.thead} max-sm:text-[13px]`}>
+            <tr>
+              <th className={`${styles.th}`}>No</th>
+              <th className={`${styles.th} p-2`}>Staff ID</th>
+              <th className={`${styles.th}`}>Name </th>
+              <th className={`${styles.th}`}>Gender </th>
+            </tr>
+          </thead>
+          <tbody className="text-sm max-sm:text-xs">
+            {data && data.data.length > 0 ? (
+              data.data.map((staff: any, index: any) => (
+                <tr
+                  key={index}
+                  className={index % 2 === 0 ? "bg-white" : "bg-slate-50"}
+                >
+                  <td className={`${styles.td}`}>{index + 1}</td>
+                  <td className={`${styles.td}`}>{staff.staff_id}</td>
+                  <td className={`${styles.td}`}>
+                    {staff?.firstname} {staff?.lastname} {staff?.other_names}
+                  </td>
+                  <td className={`${styles.td}`}>{staff.gender}</td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td className="border-y text-center py-2" colSpan={3}>
+                  <span className="text-red-500">No subordinates</span>
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 };
 

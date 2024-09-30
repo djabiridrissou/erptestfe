@@ -22,12 +22,11 @@ const HeadRequestOvertime = ({ setOpen, refetch }: any) => {
   const { employee } = useSelector((state: RootState) => state.employee_auth);
   const [employee_ids, setEmployeesIDS] = useState([]);
 
-  // const { data: employeeList } = useEmployeeFullListQuery({});
   const { data: overtimeList } = useFetchOvertimeFullListQuery({});
 
   const { data: employeeList } = useEntityStaffsQuery({
     page: 1,
-    limit: 10000,
+    limit: 100000,
     searchTerm: "",
     sortOrder: "asc",
     entity_id: employee?.entity?._id,
@@ -43,6 +42,15 @@ const HeadRequestOvertime = ({ setOpen, refetch }: any) => {
     },
     validationSchema: schema,
     onSubmit: async ({ overtime_config_id, overtime_date }) => {
+      if (employee_ids.length === 0) {
+        Swal.fire({
+          icon: "error",
+          title: "Employee(s) required",
+          text: "Please select at least one employee before submitting.",
+        });
+        return;
+      }
+
       await requestOvertime({
         overtime_config_id,
         overtime_date,
@@ -54,27 +62,9 @@ const HeadRequestOvertime = ({ setOpen, refetch }: any) => {
   useEffect(() => {
     if (isSuccess) {
       const message = `${data?.message}` || "Completed";
-      const { created, failed } = data?.data;
-
-      const failedMessage = failed
-        ?.map(
-          (item) => `${item.staff_id} - ${item.name}, Reason: ${item.reason}`
-        )
-        .join("<br><hr>");
-
-      const detailedMessage = `
-        <strong>Total selection(s): </strong>${
-          created?.length + failed?.length || "0"
-        }<br><br>
-        <strong>Successfully created: </strong>${created?.length || "0"}<br><br>
-        <strong>Failed Records: </strong>${failed?.length}<br>${
-        failedMessage || "None"
-      }
-      `;
 
       Swal.fire({
         title: message,
-        html: detailedMessage,
         icon: "success",
         // timer: 5000,
         confirmButtonColor: "#727cf5",

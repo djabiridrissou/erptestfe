@@ -95,11 +95,11 @@ export const overtimeApi = employee_portalSlice.injectEndpoints({
         overtime_id,
         overtime_config_id,
         overtime_date,
-        employees_ids,
+        employee_ids,
       }) => ({
         url: "/overtime/update_batch",
         method: "PATCH",
-        body: { overtime_id, overtime_config_id, overtime_date, employees_ids },
+        body: { overtime_id, overtime_config_id, overtime_date, employee_ids },
         credentials: "include" as const,
       }),
     }),
