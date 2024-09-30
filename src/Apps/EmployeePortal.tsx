@@ -18,6 +18,8 @@ import Approved_overtime from "../employee_portal_pages/overtiime_mgt/EApproved_
 import Rejected_overtime from "../employee_portal_pages/overtiime_mgt/ERejected_overtime";
 import EmployeeRequestOtpReset from "../employee_portal_pages/reset_password/EmployeeRequestOtpReset";
 import EmployeeSetNewPassword from "../employee_portal_pages/reset_password/EmployeeSetNewPassword";
+import EBatch_overtime from "../employee_portal_pages/overtiime_mgt/EBatch_overtime";
+
 import { useSelector } from "react-redux";
 import { RootState } from "../redux/store";
 
@@ -93,6 +95,7 @@ const EmployeePortal = () => {
           <Route path="pending-overtime" element={<Pending_overtime />} />;
           <Route path="approved-overtime" element={<Approved_overtime />} />;
           <Route path="rejected-overtime" element={<Rejected_overtime />} />;
+          <Route path="batch-overtime" element={<EBatch_overtime />} />;
         </Route>
       </Routes>
     </>

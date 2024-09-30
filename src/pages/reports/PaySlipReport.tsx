@@ -3,7 +3,7 @@ import { PageTitle } from "../../utils/PageTitle";
 import { MdDownload } from "react-icons/md";
 import { useEffect, useState } from "react";
 import { Pagination } from "antd";
-import { AiOutlineSearch } from "react-icons/ai";
+import { AiOutlineFilePdf, AiOutlineSearch } from "react-icons/ai";
 import { SiMinutemailer } from "react-icons/si";
 import { BsSendFill } from "react-icons/bs";
 import Loader from "../../components/Loader";
@@ -13,6 +13,8 @@ import { useEmailPaySlipMutation } from "../../redux/features/reports/emailServi
 import toast from "react-hot-toast";
 import DashboardSummarizedReports from "../../components/DashboardSummarizedReports";
 import { exportData, formatNumber } from "../../utils/helperFunction";
+import Swal from "sweetalert2";
+import axios from "axios";
 
 const getCurrentMonth = () => {
   const currentDate = new Date();
@@ -110,66 +112,101 @@ const PaySlipReport = () => {
     },
   ] = useEmailPaySlipMutation();
 
-  //send bulk payslips
   const handleEmailButtonClick = async () => {
-    EmailConfirmationDialog({
+    const result = await Swal.fire({
       title: "Send Payslips",
-      message:
-        "Do you want to send payslips to corresponding staffs? Please note that this action may take some time to complete",
-      onConfirm: async () => {
-        await sendPayslip({
-          year: year1,
-          month: pay_month,
-          is_single: 0,
-          forecast,
-        });
-      },
+      text: "Do you want to send payslips to corresponding staffs? Please note that this action may take some time to complete",
+      icon: "question", //warning
+      showCancelButton: true,
+      confirmButtonColor: "#0000cc",
+      cancelButtonColor: "#6b6a66",
+      confirmButtonText: "Confirm",
+      cancelButtonText: "Cancel",
     });
+
+    if (result.isConfirmed) {
+      await sendPayslip({
+        year: year1,
+        month: pay_month,
+        is_single: 0,
+        forecast,
+      });
+    }
   };
 
   //send individual payslips
   const handleIndividualEmailButtonClick = async (employee: any) => {
-    EmailConfirmationDialog({
-      title: `Send Payslips`,
-      message: `Do you want to send payslips to ${employee?.full_name}?`,
-      onConfirm: async () => {
-        await sendIndividualPayslip({
-          year: year1,
-          month: pay_month,
-          is_single: 1,
-          forecast,
-          staff_id: employee?.staff_id,
-        });
-      },
+    const result = await Swal.fire({
+      title: "Send Payslip",
+      text: `Do you want to send payslips to ${employee?.full_name}?`,
+      icon: "question", //warning
+      showCancelButton: true,
+      confirmButtonColor: "#0000cc",
+      cancelButtonColor: "#6b6a66",
+      confirmButtonText: "Confirm",
+      cancelButtonText: "Cancel",
     });
+
+    if (result.isConfirmed) {
+      await sendIndividualPayslip({
+        year: year1,
+        month: pay_month,
+        is_single: 1,
+        forecast,
+        staff_id: employee?.staff_id,
+      });
+    }
   };
 
   useEffect(() => {
-    if (isSendingError) {
-      const message = `${sentData?.message}` || "Successful!";
-      toast.success(message, { duration: 5000 });
+    if (isSendingSuccess) {
+      const message = `${sentData?.message}` || "Completed";
+      Swal.fire({
+        title: message,
+        icon: "success",
+        timer: 5000,
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      });
     }
     if (isSendingError) {
       if ("data" in isSendingError) {
         const errorData = isSendingError as any;
-        toast.error(errorData.data.error, { duration: 5000 });
+        Swal.fire({
+          title: "Oops...",
+          text: errorData?.data?.error || "Something went wrong!",
+          icon: "error",
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
       }
     }
   }, [isSendingSuccess, isSendingError, sentData]);
 
   useEffect(() => {
     if (individualSuccess) {
-      const message = `${individualData?.message}` || "Successful!";
-      toast.success(message, { duration: 5000 });
+      const message = `${individualData?.message}` || "Completed";
+      Swal.fire({
+        title: message,
+        icon: "success",
+        timer: 5000,
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      });
     }
     if (individualError) {
       if ("data" in individualError) {
         const errorData = individualError as any;
-        toast.error(errorData.data.error, { duration: 5000 });
+        Swal.fire({
+          title: "Oops...",
+          text: errorData?.data?.error || "Something went wrong!",
+          icon: "error",
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
       }
     }
   }, [individualSuccess, individualError]);
-  individualData;
 
   const handleSort = (field: any) => {
     if (field === sortField) {
@@ -177,6 +214,45 @@ const PaySlipReport = () => {
     } else {
       setSortField(field);
       setSortOrder("asc");
+    }
+  };
+
+  const handleViewPaySlip = async (employee: any) => {
+    try {
+      const response = await axios.get(
+        `${import.meta.env.VITE_PUBLIC_SERVER_URI}/reports/view-pay-slip-pdf`,
+        {
+          params: {
+            month: pay_month,
+            year: year1,
+            forecast,
+            staff_id: employee?.staff_id,
+          },
+          withCredentials: true,
+        }
+      );
+
+      // Open the document in a pop-up window
+      const documentUrl = response?.data?.document_url;
+      if (documentUrl) {
+        window.open(
+          documentUrl,
+          "PaySlipPopup",
+          "width=800,height=600,scrollbars=yes,resizable=yes"
+        );
+      } else {
+        alert("Pay slip not available");
+      }
+    } catch (error) {
+      Swal.fire({
+        title: "Oops...",
+        text: error?.response?.data?.error
+          ? error?.response?.data?.error
+          : "Something went wrong!",
+        icon: "error",
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      });
     }
   };
 
@@ -573,6 +649,14 @@ const PaySlipReport = () => {
                               }
                             >
                               <BsSendFill size={14} />
+                            </span>
+                            {/* New icon for viewing the payslip */}
+                            <span
+                              className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                              title="View Pay Slip"
+                              onClick={() => handleViewPaySlip(employee)}
+                            >
+                              <AiOutlineFilePdf size={14} />
                             </span>
                           </span>
                         </td>
