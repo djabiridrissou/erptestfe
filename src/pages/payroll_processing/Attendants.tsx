@@ -201,11 +201,11 @@ const Attendants = () => {
           </div>
           <div className="table-wrapper max-h-[65vh] overflow-auto bg-white rounded-sm shadow-sm">
             <div className="overflow-auto">
-              <table className="table-auto w-full bg-white">
-                <thead className="sticky -top-1 text-[14.4px] z-[9] bg-slate-100">
+              <table className={`${styles.table}`}>
+                <thead className={`${styles.thead}`}>
                   <tr className="">
-                    <th className={`min-w-[50px]`}>No</th>
-                    <th className={`${styles.wide_tb_th}`}>
+                    <th className={`${styles.th}`}>No</th>
+                    <th className={`${styles.th}`}>
                       <span
                         className={`${styles.sort_span}`}
                         onClick={() => handleSort("staff_id")}
@@ -215,15 +215,12 @@ const Attendants = () => {
                       </span>
                     </th>
 
-                    <th className={`${styles.wide_tb_th}`}>
+                    <th className={`${styles.th}`}>
                       <span>Days Count</span>
                     </th>
 
-                    <th className={`${styles.wide_tb_th}`}>
+                    <th className={`${styles.th}`}>
                       <span>Days Preview</span>
-                    </th>
-                    <th className="text-center p-[15px] min-w-[150px] hidden">
-                      Actions
                     </th>
                   </tr>
                 </thead>
@@ -238,16 +235,18 @@ const Attendants = () => {
                             index % 2 === 0 ? "bg-white" : "bg-slate-50"
                           }
                         >
-                          <td className="text-center p-[10px]">
+                          <td className={`${styles.td}`}>
                             {(page - 1) * limit + index + 1}
                           </td>
-                          <td className="text-center">{employee.staff_id}</td>
-                          <td className="text-center">
+                          <td className={`${styles.td}`}>
+                            {employee.staff_id}
+                          </td>
+                          <td className={`${styles.td}`}>
                             {employee?.days && countDays(employee?.days)}
                           </td>
-                          <td className="text-center">
+                          <td className={`${styles.td}`}>
                             <span
-                              className="flex items-center text-gray-700 justify-center gap-4 cursor-pointer"
+                              className="flex items-center text-gray-700 gap-4 cursor-pointer"
                               onClick={() => handlePreviewDays(employee)}
                             >
                               <BsFillCalendar3WeekFill
@@ -261,8 +260,11 @@ const Attendants = () => {
                     )
                   ) : (
                     <tr>
-                      <td className="border-y text-center py-2" colSpan={12}>
-                        <span className="text-red-500 font-bold">No data</span>
+                      <td
+                        className="text-center py-4 text-red-500 font-bold"
+                        colSpan={9}
+                      >
+                        No data
                       </td>
                     </tr>
                   )}

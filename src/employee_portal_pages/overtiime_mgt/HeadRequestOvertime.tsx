@@ -5,11 +5,13 @@ import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { Select } from "antd";
 const { Option } = Select;
-import { useOvertimeRequestAdminMutation } from "../../redux/features/reports/payrollRun";
 import { RootState } from "../../redux/store";
 import { useSelector } from "react-redux";
 import { useEntityStaffsQuery } from "../../redux/features/employee-portal-api/entityApi";
-import { useFetchOvertimeFullListQuery } from "../../redux/features/employee-portal-api/overtime";
+import {
+  useBatchOvertimeRequestMutation,
+  useFetchOvertimeFullListQuery,
+} from "../../redux/features/employee-portal-api/overtime";
 
 const schema = Yup.object().shape({
   overtime_config_id: Yup.string().required("Overtime type is required"),
@@ -20,28 +22,35 @@ const HeadRequestOvertime = ({ setOpen, refetch }: any) => {
   const { employee } = useSelector((state: RootState) => state.employee_auth);
   const [employee_ids, setEmployeesIDS] = useState([]);
 
-  // const { data: employeeList } = useEmployeeFullListQuery({});
   const { data: overtimeList } = useFetchOvertimeFullListQuery({});
 
   const { data: employeeList } = useEntityStaffsQuery({
     page: 1,
-    limit: 10000,
+    limit: 100000,
     searchTerm: "",
     sortOrder: "asc",
     entity_id: employee?.entity?._id,
   });
 
   const [requestOvertime, { data, isSuccess, isLoading, error }] =
-    useOvertimeRequestAdminMutation();
+    useBatchOvertimeRequestMutation();
 
   const formik = useFormik({
     initialValues: {
       overtime_config_id: "",
       overtime_date: "",
-      decision_note: "",
     },
     validationSchema: schema,
     onSubmit: async ({ overtime_config_id, overtime_date }) => {
+      if (employee_ids.length === 0) {
+        Swal.fire({
+          icon: "error",
+          title: "Employee(s) required",
+          text: "Please select at least one employee before submitting.",
+        });
+        return;
+      }
+
       await requestOvertime({
         overtime_config_id,
         overtime_date,
@@ -53,27 +62,9 @@ const HeadRequestOvertime = ({ setOpen, refetch }: any) => {
   useEffect(() => {
     if (isSuccess) {
       const message = `${data?.message}` || "Completed";
-      const { created, failed } = data?.data;
-
-      const failedMessage = failed
-        .map(
-          (item) => `${item.staff_id} - ${item.name}, Reason: ${item.reason}`
-        )
-        .join("<br><hr>");
-
-      const detailedMessage = `
-        <strong>Total selection(s): </strong>${
-          created?.length + failed?.length || "0"
-        }<br><br>
-        <strong>Successfully created: </strong>${created?.length || "0"}<br><br>
-        <strong>Failed Records: </strong>${failed?.length}<br>${
-        failedMessage || "None"
-      }
-      `;
 
       Swal.fire({
         title: message,
-        html: detailedMessage,
         icon: "success",
         // timer: 5000,
         confirmButtonColor: "#727cf5",
@@ -177,7 +168,7 @@ const HeadRequestOvertime = ({ setOpen, refetch }: any) => {
               if (selectedOptions.includes("")) {
                 setEmployeesIDS(
                   employeeList?.data
-                    ?.map((employee: any) => employee.id)
+                    ?.map((employee: any) => employee._id)
                     .concat("")
                 );
               } else {
@@ -188,19 +179,22 @@ const HeadRequestOvertime = ({ setOpen, refetch }: any) => {
             <Option value="">Select All</Option>
             {employeeList?.data &&
               employeeList?.data?.length > 0 &&
-              employeeList?.data?.map((employee: any, i: number) => (
-                <Option
-                  key={i}
-                  value={employee.id}
-                  label={`${employee.staff_id} - ${employee.firstname} ${employee.lastname}`}
-                >
-                  {employee.staff_id} - {employee.firstname} {employee.lastname}
-                </Option>
-              ))}
+              employeeList?.data
+                ?.filter((emp: any) => emp._id !== employee._id)
+                ?.map((employee: any, i: number) => (
+                  <Option
+                    key={i}
+                    value={employee._id}
+                    label={`${employee.staff_id} - ${employee.firstname} ${employee.lastname}`}
+                  >
+                    {employee.staff_id} - {employee.firstname}{" "}
+                    {employee.lastname}
+                  </Option>
+                ))}
           </Select>
         </div>
 
-        <div>
+        {/* <div>
           <label htmlFor="decision_note" className={`${styles.label}`}>
             Decision Note
           </label>
@@ -216,7 +210,7 @@ const HeadRequestOvertime = ({ setOpen, refetch }: any) => {
               {errors.decision_note}
             </span>
           )}
-        </div>
+        </div> */}
 
         <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
           <button type="submit" className={`${styles.small_btn}`}>

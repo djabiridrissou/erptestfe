@@ -30,7 +30,24 @@ export const paySlipApi = apiSlice.injectEndpoints({
         credentials: "include" as const,
       }),
     }),
+
+    viewPaySlip: builder.query<
+      any,
+      {
+        month: string;
+        year: string;
+        forecast: number | string;
+        staff_id?: string;
+      }
+    >({
+      query: ({ month, year, forecast, staff_id }) => ({
+        url: `/reports/view-pay-slip-pdf?month=${month}&year=${year}&forecast=${forecast}&staff_id=${staff_id}`,
+
+        method: "GET",
+        credentials: "include" as const,
+      }),
+    }),
   }),
 });
 
-export const { usePaySlipReportQuery } = paySlipApi;
+export const { usePaySlipReportQuery, useViewPaySlipQuery } = paySlipApi;
