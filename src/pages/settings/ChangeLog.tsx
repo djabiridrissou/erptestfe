@@ -52,6 +52,22 @@ const ChangeLog = () => {
                           effectively.
                         </li>
                       </ul>
+                      <ul className="list-disc ml-6">
+                        <li>
+                          Added backup and restore functionality:
+                          <ul className="list-disc ml-6 space-y-1.5">
+                            <li>Backup database to ensure data integrity.</li>
+                            <li>
+                              Download backup files in .gz format for secure
+                              storage.
+                            </li>
+                            <li>
+                              Restore system state from previous backups for
+                              business continuity.
+                            </li>
+                          </ul>
+                        </li>
+                      </ul>
                     </li>
                   </ul>
                 </div>
