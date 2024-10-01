@@ -82,7 +82,7 @@ const Leave = () => {
           <div className="flex flex-col items-center">
             <span className="text-[16px] font-extrabold">All</span>
             <span>-</span>
-            <span className="text-[14.4px]">{data?.data?.length || 0}</span>
+            <span className="text-[14.4px]">{data?.data?.totalCount || 0}</span>
           </div>
         </div>
       </section>
