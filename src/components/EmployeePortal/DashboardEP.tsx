@@ -6,7 +6,7 @@ import { useEmployeeImageQuery } from "../../redux/features/employee/employeeApi
 import Loader from "../Loader";
 import { HiAcademicCap } from "react-icons/hi2";
 import CustomModal from "../../utils/CustomModal";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AddAcademic from "./education/AddAcademic";
 import AddProfessional from "./education/AddProfessional";
 import { FaMedal, FaTools } from "react-icons/fa";
@@ -18,6 +18,7 @@ import Staff from "./entities/Staff";
 import PersonalDetails from "./PersonalDetails";
 import { useAttendanceInfoQuery } from "../../redux/features/employee-portal-api/authApi";
 import HighlightedCalendar from "./entities/HighlightedCalendar";
+import { useLoadEmployeeQuery } from "../../redux/features/api/employee-portalSlice";
 
 const DashboardEP = () => {
   PageTitle("Employee Portal Dashboard");
@@ -26,6 +27,12 @@ const DashboardEP = () => {
   const [addProfessional, setAddProfessional] = useState(false);
   const [addTraining, setAddTraining] = useState(false);
   const [addSkill, setAddSkill] = useState(false);
+
+  const { refetch } = useLoadEmployeeQuery({});
+
+  useEffect(() => {
+    refetch();
+  }, []);
 
   let year = 2024;
   let month = "september";
@@ -38,8 +45,6 @@ const DashboardEP = () => {
       hour > 0 ? { day: index + 1, hours: hour } : null
     )
     ?.filter((entry: any) => entry !== null);
-
-  console.log(daysWithHours);
 
   const passport_image = employee?.passport_image
     ? employee?.passport_image
