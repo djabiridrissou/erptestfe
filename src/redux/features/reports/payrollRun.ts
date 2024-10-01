@@ -116,6 +116,27 @@ export const payrollRunApi = apiSlice.injectEndpoints({
       }),
     }),
     //end
+    //batch
+    batchOvertimesAdmin: builder.query({
+      query: ({ limit, page }) => ({
+        url: `/users/fetch_batch?limit=${limit}&page=${page}`,
+        method: "GET",
+        credentials: "include" as const,
+      }),
+    }),
+
+    batchOvertimeDecisionAdmin: builder.mutation({
+      query: ({ overtime_id, status, decision_note }) => ({
+        url: `/users/batch_decision`,
+        method: "PATCH",
+        body: {
+          overtime_id,
+          status,
+          decision_note,
+        },
+        credentials: "include" as const,
+      }),
+    }),
   }),
 });
 
@@ -131,4 +152,6 @@ export const {
   useRejectedOvertimeQuery,
   useOvertimeRequestAdminMutation,
   useOvertimeDecisionAdminMutation,
+  useBatchOvertimesAdminQuery,
+  useBatchOvertimeDecisionAdminMutation,
 } = payrollRunApi;

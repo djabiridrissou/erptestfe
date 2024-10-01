@@ -30,7 +30,7 @@ const schema = Yup.object().shape({
     .max(15, "Phone number cannot exceed 15 digits"),
   bank_account_number: Yup.string()
     .matches(/^\d*$/, "Bank account number must contain only digits")
-    .nullable(), 
+    .nullable(),
   bank_account_name: Yup.string().matches(
     /^[A-Za-z\s]+$/,
     "Bank account name must contain only letters"
@@ -394,8 +394,15 @@ const EditEmployee = () => {
     // If it's a checkbox, use the `checked` property, otherwise use `value`
     const fieldValue = type === "checkbox" ? checked : value;
 
+    // Update the field value for the checkbox or input
     formik.setFieldValue(`trainings[${index}].${name}`, fieldValue);
+
+    // If 'expires' is unchecked, clear the 'end_date'
+    if (name === "expires" && !checked) {
+      formik.setFieldValue(`trainings[${index}].end_date`, ""); // Clear end_date when unchecked
+    }
   };
+
   const addTrainingQualification = () => {
     formik.setFieldValue("trainings", [
       ...formik.values.trainings,
@@ -1758,7 +1765,7 @@ const EditEmployee = () => {
                         </div>
                         <div className="flex flex-col w-[45%]">
                           <label className={`${styles.label}`}>
-                            Start Date
+                            Date Issued
                           </label>
                           <input
                             type="date"
@@ -1773,19 +1780,6 @@ const EditEmployee = () => {
                       </section>
 
                       <section className="flex gap-2 mb-3">
-                        <div className="flex flex-col w-[45%]">
-                          <label className={`${styles.label}`}>End Date</label>
-                          <input
-                            type="date"
-                            name="end_date"
-                            value={qualification.end_date?.substring(0, 10)}
-                            className={`${styles.input}`}
-                            onChange={(e) =>
-                              handleTrainingQualificationChange(index, e)
-                            }
-                          />
-                        </div>
-
                         <div className="flex items-center gap-3 w-[45%]">
                           <label
                             className={`${styles.label} text-blue-600 font-extrabold`}
@@ -1797,6 +1791,33 @@ const EditEmployee = () => {
                             name="expires"
                             className="w-6 h-6 focus:ring-2 focus:ring-blue-500"
                             checked={qualification.expires}
+                            onChange={(e) =>
+                              handleTrainingQualificationChange(index, e)
+                            }
+                          />
+                        </div>
+                        <div
+                          className={`flex flex-col w-[45%] ${
+                            qualification?.expires === false && "hidden"
+                          }`}
+                        >
+                          <label className={`${styles.label}`}>
+                            Expiry Date
+                            <span className="text-[red]">
+                              (Required if the trainings expires*)
+                            </span>
+                          </label>
+                          <input
+                            type="date"
+                            name="end_date"
+                            required={qualification?.expires}
+                            // value={qualification.end_date?.substring(0, 10)}
+                            value={
+                              qualification?.expires
+                                ? qualification.end_date?.substring(0, 10) || ""
+                                : ""
+                            }
+                            className={`${styles.input}`}
                             onChange={(e) =>
                               handleTrainingQualificationChange(index, e)
                             }

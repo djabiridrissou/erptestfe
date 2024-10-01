@@ -207,7 +207,9 @@ const EBatch_overtime = () => {
                     <td className={`${styles.td}`}>
                       <span
                         className="cursor-pointer flex"
-                        onClick={() => handleViewRelatedEmployees(overtime?._id)}
+                        onClick={() =>
+                          handleViewRelatedEmployees(overtime?._id)
+                        }
                       >
                         <AiOutlineTeam size={24} color="#6f42c1" />
                         <span className="font-bold">
@@ -270,7 +272,7 @@ const EBatch_overtime = () => {
           <Pagination
             current={page}
             pageSize={limit}
-            total={(pendingList?.data && pendingList?.data.totalCount) || 1}
+            total={(batchList?.data && batchList?.data.totalCount) || 1}
             onChange={handleChangePage}
             showSizeChanger={false}
           />

@@ -96,7 +96,8 @@ const EditOvertime = ({ setOpen, itemData, refetch }: any) => {
             id="staff_id"
             value={itemData?.staff_id}
             readOnly
-            className={`${styles.input} bg-[#00000005]`}
+            disabled
+            className={`${styles.input} bg-[#00000005] disabled:bg-gray-100`}
           />
         </div>
 

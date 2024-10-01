@@ -53,6 +53,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
   const hasPayrollAccess = privileges?.includes("PAYROLL_ACCESS");
   const hasInventoryAccess = privileges?.includes("INVENTORY_ACCESS");
   const userAdmin = privileges?.includes("USERS_ADMINISTRATION");
+  const hasBackupAccess = privileges?.includes("BACKUP_ACCESS");
 
   return (
     <Layout
@@ -380,7 +381,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                   key: "users",
                   label: <Link to="/users">Users</Link>,
                 },
-                userAdmin && {
+                hasBackupAccess && {
                   key: "backup",
                   label: <Link to="/backup-restore">Backup & Restore</Link>,
                 },

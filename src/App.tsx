@@ -60,6 +60,7 @@ import {
   Rejected_overtime,
   Pending_overtime,
   Approved_overtime,
+  Batch_overtime,
 } from "./routes/routes";
 import ProtectedRoute from "./protectedRoutes/ProtectedRoute";
 
@@ -73,6 +74,7 @@ const App = () => {
   const hasHRAccess = privileges?.includes("HR_ACCESS");
   const hasPayrollAccess = privileges?.includes("PAYROLL_ACCESS");
   const hasUserAdminAccess = privileges?.includes("USERS_ADMINISTRATION");
+  const hasBackupAccess = privileges?.includes("BACKUP_ACCESS");
   const hasInventoryAccess = privileges?.includes("INVENTORY_ACCESS");
 
   if (isLoading) {
@@ -253,6 +255,14 @@ const App = () => {
             }
           />
           <Route
+            path="batch-overtime"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <Batch_overtime />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="attendants"
             element={
               <ProtectedRoute hasAccess={hasPayrollAccess}>
@@ -367,7 +377,7 @@ const App = () => {
           <Route
             path="backup-restore"
             element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
+              <ProtectedRoute hasAccess={hasBackupAccess}>
                 <BackupAndRestore />
               </ProtectedRoute>
             }

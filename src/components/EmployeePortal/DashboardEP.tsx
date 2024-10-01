@@ -144,7 +144,9 @@ const DashboardEP = () => {
         <div className="mx-auto w-full max-w-[576px] md:w-[40%] space-y-5 py-2 px-3">
           {/* educational qualifications */}
           <section className="w-full p-2 rounded-md">
-            <h3 className="font-bold text-xl max-sm:text-lg">Educational Qualifications</h3>
+            <h3 className="font-bold text-xl max-sm:text-lg">
+              Educational Qualifications
+            </h3>
             <div className="bg-white p-2">
               {/* academic  qualification*/}
               <div className="">
@@ -161,7 +163,7 @@ const DashboardEP = () => {
                 </div>
                 {/* map academic array */}
                 {employee?.academic_qualifications &&
-                  employee?.professional_qualifications?.length > 0 &&
+                  employee?.academic_qualifications?.length > 0 &&
                   employee.academic_qualifications.map((info: any, i: any) => (
                     <div key={i} className="flex gap-2 mb-2">
                       <HiAcademicCap
@@ -251,11 +253,29 @@ const DashboardEP = () => {
                         <p className="text-[#000000E6]">
                           {info?.certification}
                         </p>
-                        <p className="text-[#000000E6]">
+                        <p className="text-sm text-[#000000E6]">
                           {info?.start_date &&
-                            formatDateMonthYear(info?.start_date)}
-                          {info?.end_date &&
-                            " - " + formatDateMonthYear(info?.end_date)}
+                            "Issued Date" +
+                              " - " +
+                              formatDateMonthYear(info.start_date)}
+                        </p>
+                        <p
+                          className={`text-sm ${
+                            info?.expires &&
+                            info?.end_date &&
+                            new Date(info.end_date) <= new Date()
+                              ? "text-red-600 font-bold" // Red color for expired dates
+                              : "text-[#000000E6]"
+                          }`}
+                        >
+                          {info?.expires && info?.end_date
+                            ? new Date(info.end_date) <= new Date()
+                              ? "Expiry Date - " +
+                                formatDateMonthYear(info.end_date) +
+                                " (expired)"
+                              : "Expiry Date - " +
+                                formatDateMonthYear(info.end_date)
+                            : ""}
                         </p>
                       </div>
                     </div>
