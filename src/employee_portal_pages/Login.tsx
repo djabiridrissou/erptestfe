@@ -37,10 +37,8 @@ const Login = () => {
       const message = `${data?.message}` || "Login Successful";
       toast.success(message);
       // refetch();
-      setTimeout(() => {
-        navigate("/employee-portal");
-        window.location.reload();
-      }, 2000);
+      navigate("/employee-portal");
+      window.location.reload();
     }
     if (error) {
       if ("data" in error) {
