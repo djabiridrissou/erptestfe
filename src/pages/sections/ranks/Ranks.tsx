@@ -10,6 +10,7 @@ import { Pagination } from "antd";
 import { AiOutlineSearch } from "react-icons/ai";
 import { RxReset } from "react-icons/rx";
 import EditModal from "../../../utils/EditModal";
+import { styles } from "../../../styles";
 import {
   useRankListQuery,
   useRankDeleteMutation,
@@ -361,74 +362,6 @@ const Ranks = () => {
         </div>
       </div>
     </>
-  );
-};
-
-import Calendar from "react-calendar";
-import "react-calendar/dist/Calendar.css"; // Import the calendar's default styles
-import { styles } from "../../../styles";
-
-interface HighlightedCalendarProps {
-  days: number[];
-  hours: number[];
-  month: string;
-  year: number;
-}
-
-const HighlightedCalendar: React.FC<HighlightedCalendarProps> = ({
-  days,
-  hours,
-  month,
-  year,
-}) => {
-  const [selectedDate, setSelectedDate] = useState<Date | any>(null);
-
-  const numericMonth = parseInt(month, 10); // Convert month string to number
-
-  const tileContent = ({ date, view }: any) => {
-    if (view === "month" && date.getMonth() === numericMonth - 1) {
-      const day = date.getDate();
-      const dayIndex = days.indexOf(day); // Find the index of the day in the 'days' array
-      if (dayIndex !== -1) {
-        // Display the hours worked on this day
-        return <div className="hours-worked">{hours[dayIndex]} hours</div>;
-      }
-    }
-    return null;
-  };
-
-  const tileClassName = ({ date, view }: any) => {
-    if (view === "month" && date.getMonth() === numericMonth - 1) {
-      const day = date.getDate();
-      if (days.includes(day)) {
-        return "highlight"; // Apply the highlight class to these days
-      }
-    }
-    return null;
-  };
-
-  return (
-    <div>
-      <Calendar
-        value={selectedDate}
-        onChange={setSelectedDate}
-        tileClassName={tileClassName}
-        tileContent={tileContent}
-        activeStartDate={new Date(year, numericMonth - 1)}
-      />
-      <style>
-        {`
-          .highlight {
-            background-color: #ffa500 !important;
-            color: white !important;
-          }
-          .hours-worked {
-            font-size: 0.8em;
-            color: blue;
-          }
-        `}
-      </style>
-    </div>
   );
 };
 

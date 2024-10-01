@@ -1,13 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import CustomModal from "../../utils/CustomModal";
 import { PageTitle } from "../../utils/PageTitle";
 import { BiSortAlt2 } from "react-icons/bi";
-import { FaFile } from "react-icons/fa";
+import { FaFile, FaTrash } from "react-icons/fa";
 import { Modal, Pagination } from "antd";
-import Loader from "../../components/Loader";
 import { styles } from "../../styles";
 import UploadAttendants from "./UploadAttendants";
-import { useEmployeesWorkedHoursListQuery } from "../../redux/features/reports/payrollRun";
+import {
+  useEmployeesWorkedHoursListQuery,
+  useDeleteAttendanceEntryMutation,
+} from "../../redux/features/reports/payrollRun";
 // import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 import { BsFillCalendar3WeekFill } from "react-icons/bs";
@@ -22,6 +24,7 @@ const getCurrentMonth = () => {
 const Attendants = () => {
   PageTitle("Attendance | Payroll");
   const [add, setAdd] = useState(false);
+  const [remove, setRemove] = useState(false);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
@@ -146,14 +149,17 @@ const Attendants = () => {
         />
       )}
 
+      {remove && (
+        <CustomModal
+          open={remove}
+          setOpen={setRemove}
+          Component={DeleteAttendanceEntry}
+          refetch={refetch}
+        />
+      )}
+
       <Modal open={isModalOpen} onCancel={handleCloseModal} footer={null}>
         <div className="mt-6">
-          {/* <HighlightedCalendar
-            days={calendarData?.days}
-            month={monthNo}
-            year={parseInt(year)}
-          /> */}
-
           <HighlightedCalendar
             daysWithHours={daysWithHours as any}
             month={monthNo}
@@ -196,6 +202,15 @@ const Attendants = () => {
               >
                 <FaFile size={15} />
                 <span className="max-md:hidden">Load</span>
+              </button>
+
+              <button
+                className={`${styles.primary_button} !hidden gap-1 bg-red-500 focus:ring-red-800 hover:bg-red-800`}
+                onClick={() => setRemove(true)}
+                title="Reset Allowable Leave days"
+              >
+                <FaTrash size={14} />
+                <span className="max-md:hidden">Delete Attendance Entry</span>
               </button>
             </div>
           </div>
@@ -307,7 +322,10 @@ const Attendants = () => {
 };
 
 import Calendar from "react-calendar";
-import "react-calendar/dist/Calendar.css"; // Import the styles for the calendar
+import "react-calendar/dist/Calendar.css";
+import { useFormik } from "formik";
+import * as Yup from "yup";
+import Swal from "sweetalert2";
 
 interface HighlightedCalendarProps {
   daysWithHours: { day: number; hours: number }[];
@@ -370,6 +388,99 @@ const HighlightedCalendar: React.FC<HighlightedCalendarProps> = ({
           }
         `}
       </style>
+    </div>
+  );
+};
+
+const schema = Yup.object().shape({
+  date: Yup.string().required("Date is required"),
+});
+
+const DeleteAttendanceEntry = ({ setOpen, refetch }) => {
+  const [removeAttendance, { data, isSuccess, isLoading, error }] =
+    useDeleteAttendanceEntryMutation();
+
+  const formik = useFormik({
+    initialValues: {
+      date: "",
+    },
+    validationSchema: schema,
+    onSubmit: async ({ date }) => {
+      await removeAttendance({
+        date,
+      });
+    },
+  });
+
+  useEffect(() => {
+    if (isSuccess) {
+      const message =
+        `${data?.message ? data?.message : "Completed"}` || "Completed";
+
+      Swal.fire({
+        title: message,
+        icon: "success",
+        timer: 5000,
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      }).then((result) => {
+        if (result.isConfirmed || result.isDismissed) {
+          refetch();
+          setOpen(false);
+        }
+      });
+    }
+    if (error) {
+      if ("data" in error) {
+        const errorData = error as any;
+        Swal.fire({
+          title: "Oops...",
+          text: errorData?.data?.error || "Something went wrong!",
+          icon: "error",
+          // timer: 5000,
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
+      }
+    }
+  }, [isSuccess, error]);
+
+  const { errors, touched, values, handleChange, handleSubmit } = formik;
+
+  return (
+    <div>
+      <div className="flex items-center justify-center fade-in">
+        <img src="/images/jodi-logo.png" alt="" />
+      </div>
+      <br />
+      <form className="space-y-4" onSubmit={handleSubmit}>
+        <div>
+          <label
+            htmlFor="date"
+            className={`${styles.label} text-red-500 font-bold`}
+          >
+            Select Attendance Date to Delete
+          </label>
+          <input
+            type="date"
+            id="date"
+            value={values.date}
+            onChange={handleChange}
+            className={`${styles.input}`}
+          />
+          {errors.date && touched.date && (
+            <span className="text-red-500 pt-2 block fade-in">
+              {errors.date}
+            </span>
+          )}
+        </div>
+
+        <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
+          <button type="submit" className={`${styles.small_btn} `}>
+            {isLoading ? "Please wait" : "Remove"}
+          </button>
+        </div>
+      </form>
     </div>
   );
 };
