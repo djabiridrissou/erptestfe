@@ -17,6 +17,7 @@ import {
   usePendingOvertimeQuery,
   useApprovedOvertimeQuery,
   useRejectedOvertimeQuery,
+  useBatchOvertimesAdminQuery,
 } from "../../../redux/features/reports/payrollRun";
 
 const getCurrentMonth = () => {
@@ -81,6 +82,8 @@ const Rejected_overtime = () => {
     setSelectedMonth(e.target.value);
   };
 
+  const { data: batchList } = useBatchOvertimesAdminQuery({ page, limit });
+
   const { data: pendingList } = usePendingOvertimeQuery({
     page,
     limit,
@@ -123,6 +126,15 @@ const Rejected_overtime = () => {
       )}
 
       <section className="flex gap-6 mt-6 px-4 overflow-x-auto text-black">
+        <div className="w-[260px] min-h-[120px] p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
+          <Link to={"/batch-overtime"} className="flex flex-col items-center">
+            <span className="text-lg font-bold text-blue-500">Batch</span>
+            <span className="text-gray-500 text-sm">-</span>
+            <span className="text-xl font-semibold">
+              {batchList?.data?.totalCount || 0}
+            </span>
+          </Link>
+        </div>
         <div className="w-[260px] min-h-[120px] p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
           <Link to={"/pending-overtime"} className="flex flex-col items-center">
             <span className="text-lg font-bold text-yellow-500">Pending</span>

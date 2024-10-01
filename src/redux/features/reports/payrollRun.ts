@@ -27,6 +27,17 @@ export const payrollRunApi = apiSlice.injectEndpoints({
       },
     }),
 
+    deleteAttendanceEntry: builder.mutation({
+      query: ({ date }) => ({
+        url: "/hours/remove",
+        method: "DELETE",
+        body: {
+          date,
+        },
+        credentials: "include" as const,
+      }),
+    }),
+
     payrollRun: builder.mutation({
       query: ({ year, pay_month, use_hourly }) => ({
         url: "/reports/run",
@@ -143,6 +154,7 @@ export const payrollRunApi = apiSlice.injectEndpoints({
 export const {
   useLoadEmployeesWorkedHoursMutation,
   useEmployeesWorkedHoursListQuery,
+  useDeleteAttendanceEntryMutation,
   usePayrollRunMutation,
   usePayrollTestRunMutation,
 
