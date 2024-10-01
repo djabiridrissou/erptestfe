@@ -55,7 +55,7 @@ const EditHeadRequestOvertime = ({ itemData, setOpen, refetch }: any) => {
       }
 
       await updateOvertime({
-        overtime_id: itemData?.id,
+        overtime_id: itemData?._id,
         overtime_config_id,
         overtime_date,
         employee_ids,

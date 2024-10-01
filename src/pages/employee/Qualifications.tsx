@@ -78,9 +78,28 @@ const Qualifications = ({ employee }: any) => {
                       {info.certification}
                     </p>
                     <p className="text-sm text-[#000000E6]">
-                      {info?.start_date && formatDateMonthYear(info.start_date)}
-                      {info?.end_date &&
-                        " - " + formatDateMonthYear(info.end_date)}
+                      {info?.start_date &&
+                        "Issued Date" +
+                          " - " +
+                          formatDateMonthYear(info.start_date)}
+                    </p>
+                    <p
+                      className={`text-sm ${
+                        info?.expires &&
+                        info?.end_date &&
+                        new Date(info.end_date) <= new Date()
+                          ? "text-red-600 font-bold" // Red color for expired dates
+                          : "text-[#000000E6]"
+                      }`}
+                    >
+                      {info?.expires && info?.end_date
+                        ? new Date(info.end_date) <= new Date()
+                          ? "Expiry Date - " +
+                            formatDateMonthYear(info.end_date) +
+                            " (expired)"
+                          : "Expiry Date - " +
+                            formatDateMonthYear(info.end_date)
+                        : ""}
                     </p>
                   </div>
                 </div>

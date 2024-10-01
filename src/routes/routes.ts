@@ -49,6 +49,7 @@ import Notifications from "../pages/notifications/Notifications.tsx";
 import Approved_overtime from "../pages/payroll_processing/overtime/Approved_overtime.tsx";
 import Pending_overtime from "../pages/payroll_processing/overtime/Pending_overtime.tsx";
 import Rejected_overtime from "../pages/payroll_processing/overtime/Rejected_overtime.tsx";
+import Batch_overtime from "../pages/payroll_processing/overtime/Batch_overtime.tsx";
 
 export {
   Activate_account,
@@ -79,6 +80,7 @@ export {
   Rejected_overtime,
   Pending_overtime,
   Approved_overtime,
+  Batch_overtime,
   PME,
   Users,
   Notifications,
