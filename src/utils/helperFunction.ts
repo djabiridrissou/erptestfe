@@ -1,5 +1,6 @@
 import axios from "axios";
 import toast from "react-hot-toast";
+import Swal from "sweetalert2";
 
 //function to export excel data
 export const exportData = async (route: string, file_name: string) => {
@@ -58,22 +59,41 @@ export const exportGzData = async (route: string, file_name: string) => {
       `${import.meta.env.VITE_PUBLIC_SERVER_URI}${route}`,
       {
         withCredentials: true,
-        responseType: "blob", // We expect a blob as the response
+        responseType: "blob",
       }
     );
 
-    // Create a new Blob with the correct MIME type for .gz files
-    const blob = new Blob([response.data], { type: "application/gzip" });
-    console.log("Blob size:", blob.size); // Check size of blob
+    // Check if the response is JSON (e.g., indicating a message instead of a file)
+    const contentType = response.headers["content-type"];
 
-    // Create a download link
-    const link = document.createElement("a");
-    link.href = window.URL.createObjectURL(blob);
-    link.download = `${file_name}.gz`; // Change extension to .gz
-    link.click();
+    // If response is JSON, don't attempt download, show message instead
+    if (contentType.includes("application/json")) {
+      const reader = new FileReader();
+      reader.onload = function () {
+        const jsonResponse = JSON.parse(reader.result as string);
+        Swal.fire({
+          title: jsonResponse.message,
+          icon: "success",
+          // timer: 5000,
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
+      };
+      reader.readAsText(response.data);
+    } else if (contentType === "application/gzip") {
+      // Otherwise, handle the download of the .gz file
+      const blob = new Blob([response.data], { type: "application/gzip" });
+      console.log("Blob size:", blob.size); // Log size of blob
 
-    // Clean up by revoking the object URL
-    window.URL.revokeObjectURL(link.href);
+      // Create a download link
+      const link = document.createElement("a");
+      link.href = window.URL.createObjectURL(blob);
+      link.download = `${file_name}.gz`; // Use .gz extension
+      link.click();
+
+      // Clean up by revoking the object URL
+      window.URL.revokeObjectURL(link.href);
+    }
   } catch (error) {
     console.error("Error during export:", error);
     toast.error("Error during export");
