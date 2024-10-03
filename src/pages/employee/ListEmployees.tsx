@@ -454,7 +454,7 @@ const ListEmployees = () => {
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("gra_employment_type")}
                     >
-                      Employment Type
+                      Employment Assignment
                       {/* {sortField === "gra_employment_type" &&
                         (sortOrder === "asc" ? "↑" : "↓")} */}
                     </span>

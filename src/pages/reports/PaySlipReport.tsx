@@ -6,11 +6,8 @@ import { Pagination } from "antd";
 import { AiOutlineFilePdf, AiOutlineSearch } from "react-icons/ai";
 import { SiMinutemailer } from "react-icons/si";
 import { BsSendFill } from "react-icons/bs";
-import Loader from "../../components/Loader";
 import { useSummaryPayReportQuery } from "../../redux/features/reports/summaryPayApi";
-import EmailConfirmationDialog from "../../components/EmailConfirmationDialog";
 import { useEmailPaySlipMutation } from "../../redux/features/reports/emailServiceApi";
-import toast from "react-hot-toast";
 import DashboardSummarizedReports from "../../components/DashboardSummarizedReports";
 import { exportData, formatNumber } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
@@ -99,7 +96,12 @@ const PaySlipReport = () => {
 
   const [
     sendPayslip,
-    { data: sentData, isSuccess: isSendingSuccess, error: isSendingError },
+    {
+      data: sentData,
+      isLoading: emailsLoading,
+      isSuccess: isSendingSuccess,
+      error: isSendingError,
+    },
   ] = useEmailPaySlipMutation();
 
   const [
@@ -256,7 +258,7 @@ const PaySlipReport = () => {
     }
   };
 
-  if (individualLoading || isSendingSuccess) {
+  if (individualLoading || emailsLoading) {
     return (
       <div className="email_loader-overlay">
         <div className="email_loader">
