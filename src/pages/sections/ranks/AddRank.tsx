@@ -42,7 +42,7 @@ const AddRank = ({ setOpen, refetch }: any) => {
         allowances_ids,
         deductions_ids,
         hourly_rate,
-        allowable_leave_days,
+        // allowable_leave_days,
       });
     },
   });
@@ -189,7 +189,7 @@ const AddRank = ({ setOpen, refetch }: any) => {
                 ))}
           </Select>
         </div>
-
+{/* 
         <div>
           <label htmlFor="allowable_leave_days" className={`${styles.label}`}>
             Allowable leave days
@@ -202,7 +202,7 @@ const AddRank = ({ setOpen, refetch }: any) => {
             className={`${styles.input}`}
             placeholder="Ex: 15"
           />
-        </div>
+        </div> */}
 
         <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
           <button type="submit" className={`${styles.small_btn}`}>

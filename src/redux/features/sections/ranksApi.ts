@@ -32,7 +32,7 @@ export const rankApi = apiSlice.injectEndpoints({
         allowances_ids,
         deductions_ids,
         hourly_rate,
-        allowable_leave_days,
+        // allowable_leave_days,
       }) => ({
         url: "/grades/store",
         method: "POST",
@@ -42,7 +42,7 @@ export const rankApi = apiSlice.injectEndpoints({
           allowances_ids,
           deductions_ids,
           hourly_rate,
-          allowable_leave_days,
+          // allowable_leave_days,
         },
         credentials: "include" as const,
       }),
@@ -56,7 +56,7 @@ export const rankApi = apiSlice.injectEndpoints({
         allowances_ids: any;
         deductions_ids: any;
         hourly_rate: string | number;
-        allowable_leave_days: string | number;
+        // allowable_leave_days: string | number;
       }
     >({
       query: ({
@@ -66,7 +66,7 @@ export const rankApi = apiSlice.injectEndpoints({
         allowances_ids,
         deductions_ids,
         hourly_rate,
-        allowable_leave_days,
+        // allowable_leave_days,
       }) => ({
         url: `/grades/update/`,
         method: "PATCH",
@@ -77,7 +77,7 @@ export const rankApi = apiSlice.injectEndpoints({
           allowances_ids,
           deductions_ids,
           hourly_rate,
-          allowable_leave_days,
+          // allowable_leave_days,
         },
         credentials: "include" as const,
       }),

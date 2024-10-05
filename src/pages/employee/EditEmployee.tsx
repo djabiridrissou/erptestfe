@@ -4,9 +4,10 @@ import { styles } from "../../styles";
 import { PageTitle } from "../../utils/PageTitle";
 import { useEffect, useState } from "react";
 import { useBankFullListQuery } from "../../redux/features/bank/bankApi";
-import { useBranchFullListQuery } from "../../redux/features/bank/branchApi";
-import { useDepartmentFullListQuery } from "../../redux/features/sections/departmentApi";
-import { useUnitFullListQuery } from "../../redux/features/sections/units";
+import {
+  useBranchFullListQuery,
+  useBranchListByBankIdQuery,
+} from "../../redux/features/bank/branchApi";
 import { useRankFullListQuery } from "../../redux/features/sections/ranksApi";
 import { useStatusFullListQuery } from "../../redux/features/configurations/statusApi";
 import { useNavigate, useParams } from "react-router-dom";
@@ -62,16 +63,8 @@ const EditEmployee = () => {
   const [sortField, setSortField] = useState("");
   const [sortOrder, setSortOrder] = useState("asc");
 
-  const [addAcademic, setAddAcademic] = useState(false);
-  const [addProfessional, setAddProfessional] = useState(false);
-  const [addTraining, setAddTraining] = useState(false);
-  const [addSkill, setAddSkill] = useState(false);
-
   const { data: bankList } = useBankFullListQuery({});
-  const { data: branchList } = useBranchFullListQuery({});
-  const { data: departmentList } = useDepartmentFullListQuery({});
   const { data: entityFullList } = useEntityFullListQuery({});
-  const { data: unitList } = useUnitFullListQuery({});
   const { data: rankList } = useRankFullListQuery({});
   const { data: statusList } = useStatusFullListQuery({});
 
@@ -79,6 +72,7 @@ const EditEmployee = () => {
     useGetEmployeeByIdQuery({
       employeeId,
     });
+  console.log(employeeInfo);
 
   useEffect(() => {
     refetchEmployee();
@@ -112,6 +106,8 @@ const EditEmployee = () => {
         ghana_card_number,
         tin_number,
         ssnit_number,
+        ssnit_tier2_number,
+        ssnit_tier3_number,
         bank_id,
         bank_branch_id,
         bank_account_number,
@@ -135,6 +131,7 @@ const EditEmployee = () => {
         personnal_pme_ids,
         status_id,
         is_head,
+        consultant,
         is_tax_payer,
         is_ssnit_payer,
         exemptions,
@@ -149,6 +146,7 @@ const EditEmployee = () => {
         resident_town,
         marital_status,
         hometown,
+        allowable_leave_days,
 
         // others
         academic_qualifications,
@@ -162,7 +160,7 @@ const EditEmployee = () => {
         lastname: lastname || "",
         firstname: firstname || "",
         other_names: other_names || "",
-        date_of_birth: date_of_birth || "",
+        date_of_birth: (date_of_birth as string) || "",
         gender: gender || "",
         passport_image: passport_image || null,
         phone_number_1: phone_number_1 || "",
@@ -173,6 +171,8 @@ const EditEmployee = () => {
         ghana_card_number: ghana_card_number || "",
         tin_number: tin_number || "",
         ssnit_number: ssnit_number || "",
+        ssnit_tier2_number: ssnit_tier2_number || "",
+        ssnit_tier3_number: ssnit_tier3_number || "",
         bank_id: bank_id || "",
         bank_branch_id: bank_branch_id || "",
         bank_account_number: bank_account_number || "",
@@ -195,6 +195,7 @@ const EditEmployee = () => {
         ghana_post: ghana_post || "",
         personnal_pme_ids: personnal_pme_ids || [],
         status: status_id || "",
+        consultant: consultant ? true : false,
         is_head: is_head ? true : false,
         is_tax_payer: is_tax_payer ? true : false,
         is_ssnit_payer: is_ssnit_payer ? true : false,
@@ -209,8 +210,8 @@ const EditEmployee = () => {
         staff_community: staff_community || "",
         resident_town: resident_town || "",
         marital_status: marital_status ? marital_status?.toLowerCase() : "",
-        hometown: hometown || "",
-
+        hometown: hometown || "0",
+        allowable_leave_days:  allowable_leave_days,
         // other
         academic_qualifications: academic_qualifications || [
           { name: "", institution: "", start_date: "", end_date: "" },
@@ -251,6 +252,8 @@ const EditEmployee = () => {
       ghana_card_number: "",
       tin_number: "",
       ssnit_number: "",
+      ssnit_tier2_number: "",
+      ssnit_tier3_number: "",
       bank_id: "",
       bank_branch_id: "",
       bank_account_number: "",
@@ -274,6 +277,7 @@ const EditEmployee = () => {
       personnal_pme_ids: [],
       status: "",
       is_head: false,
+      consultant: false,
       is_tax_payer: true,
       is_ssnit_payer: true,
 
@@ -287,6 +291,7 @@ const EditEmployee = () => {
       resident_town: "",
       marital_status: "",
       hometown: "",
+      allowable_leave_days: "",
       exemptions: [],
 
       // others
@@ -439,6 +444,11 @@ const EditEmployee = () => {
 
   const { errors, touched, values, handleChange, setFieldValue, handleSubmit } =
     formik;
+
+  const { data: branchList } = useBranchListByBankIdQuery({
+    id: values.bank_id,
+  });
+
 
   return (
     <>
@@ -748,6 +758,47 @@ const EditEmployee = () => {
                           onChange={handleChange}
                           className={`${styles.form_input}`}
                           placeholder="Ex: C018310310039"
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+
+                <tbody className="divide-y">
+                  <tr className="flex flex-col md:flex-row ">
+                    <td className="w-full md:w-1/2 p-2 border-l-0">
+                      <div>
+                        <label
+                          htmlFor="ssnit_tier2_number"
+                          className={`${styles.label}`}
+                        >
+                          Tier 2 Number
+                        </label>
+                        <input
+                          type="text"
+                          id="ssnit_tier2_number"
+                          value={values.ssnit_tier2_number}
+                          onChange={handleChange}
+                          className={`${styles.form_input}`}
+                          placeholder="Ex: C018310310039"
+                        />
+                      </div>
+                    </td>
+                    <td className="w-full md:w-1/2 p-2 border-l-0">
+                      <div>
+                        <label
+                          htmlFor="ssnit_tier2_number"
+                          className={`${styles.label}`}
+                        >
+                          Tier 3 Number
+                        </label>
+                        <input
+                          type="text"
+                          id="ssnit_tier3_number"
+                          value={values.ssnit_tier3_number}
+                          onChange={handleChange}
+                          className={`${styles.form_input}`}
+                          placeholder="Ex: ET2M0571569"
                         />
                       </div>
                     </td>
@@ -1082,7 +1133,7 @@ const EditEmployee = () => {
                           value={values.staff_community}
                           onChange={handleChange}
                           className={`${styles.form_input}`}
-                          placeholder="Enter Staff Community"
+                          placeholder="Enter Staff Community e.g National"
                         />
                       </div>
                     </td>
@@ -1367,6 +1418,24 @@ const EditEmployee = () => {
                     <td className="w-full md:w-1/2 p-2">
                       <div>
                         <label
+                          htmlFor="allowable_leave_days"
+                          className={`${styles.label}`}
+                        >
+                          Allowable leave days
+                        </label>
+                        <input
+                          type="number"
+                          id="allowable_leave_days"
+                          value={values.allowable_leave_days}
+                          onChange={handleChange}
+                          className={`${styles.form_input}`}
+                          placeholder="Ex: 15"
+                        />
+                      </div>
+                    </td>
+                    <td className="w-full md:w-1/2 p-2">
+                      <div>
+                        <label
                           htmlFor="hire_start_date"
                           className={`${styles.label}`}
                         >
@@ -1391,6 +1460,11 @@ const EditEmployee = () => {
                         )}
                       </div>
                     </td>
+                  </tr>
+                </tbody>
+
+                <tbody className="divide-y">
+                  <tr className="flex flex-col md:flex-row ">
                     <td className="w-full md:w-1/2 p-2">
                       <div>
                         <label
@@ -1418,11 +1492,7 @@ const EditEmployee = () => {
                         )}
                       </div>
                     </td>
-                  </tr>
-                </tbody>
 
-                <tbody className="divide-y">
-                  <tr className="flex flex-col md:flex-row ">
                     <td className="w-full md:w-1/2 p-2">
                       <div>
                         <label htmlFor="status" className={`${styles.label}`}>
@@ -1446,6 +1516,34 @@ const EditEmployee = () => {
                         </select>
                       </div>
                     </td>
+                  </tr>
+                </tbody>
+
+                <tbody className="divide-y">
+                  <tr className="flex flex-col md:flex-row ">
+                    {/* <td className="w-full md:w-1/2 p-2">
+                      <div>
+                        <label htmlFor="status" className={`${styles.label}`}>
+                          Status
+                        </label>
+                        <select
+                          name="status"
+                          id="status"
+                          value={values.status}
+                          onChange={handleChange}
+                          className={`${styles.form_input}`}
+                        >
+                          <option value="">------</option>
+                          {statusList &&
+                            statusList.data !== null &&
+                            statusList.data.map((status: any, i: number) => (
+                              <option key={i} value={status.id}>
+                                {status.name}
+                              </option>
+                            ))}
+                        </select>
+                      </div>
+                    </td> */}
                     {/* <td className="w-full md:w-1/2 p-2">
                     <div>
                       <label htmlFor="grade_id" className={`${styles.label}`}>
@@ -1487,6 +1585,23 @@ const EditEmployee = () => {
                         A Head
                       </label>
                     </div> */}
+
+                      <div className="flex items-center gap-2 mt-2">
+                        <input
+                          type="checkbox"
+                          name="consultant"
+                          id="consultant"
+                          checked={values.consultant}
+                          onChange={handleChange}
+                          className="w-4 h-4 checked:border-transparent rounded focus:outline-none"
+                        />
+                        <label
+                          htmlFor="consultant"
+                          className={`${styles.label}`}
+                        >
+                          A Consultant
+                        </label>
+                      </div>
 
                       <div className="flex items-center gap-2 mt-3">
                         <input
@@ -1804,7 +1919,7 @@ const EditEmployee = () => {
                           <label className={`${styles.label}`}>
                             Expiry Date
                             <span className="text-[red]">
-                              (Required if the trainings expires*)
+                              (Required if the training expires*)
                             </span>
                           </label>
                           <input

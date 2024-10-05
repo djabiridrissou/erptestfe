@@ -205,9 +205,9 @@ const Attendants = () => {
               </button>
 
               <button
-                className={`${styles.primary_button} !hidden gap-1 bg-red-500 focus:ring-red-800 hover:bg-red-800`}
+                className={`${styles.primary_button} gap-1 bg-red-500 focus:ring-red-800 hover:bg-red-800`}
                 onClick={() => setRemove(true)}
-                title="Reset Allowable Leave days"
+                title="Delete Attendance Entry"
               >
                 <FaTrash size={14} />
                 <span className="max-md:hidden">Delete Attendance Entry</span>
@@ -326,6 +326,7 @@ import "react-calendar/dist/Calendar.css";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import Swal from "sweetalert2";
+import { formatDate2 } from "../../utils/helperFunction";
 
 interface HighlightedCalendarProps {
   daysWithHours: { day: number; hours: number }[];
@@ -414,8 +415,11 @@ const DeleteAttendanceEntry = ({ setOpen, refetch }) => {
 
   useEffect(() => {
     if (isSuccess) {
-      const message =
-        `${data?.message ? data?.message : "Completed"}` || "Completed";
+      const message = `${
+        data?.message
+          ? data?.message
+          : `${formatDate2(values.date)} Attendance Removed Successfully`
+      }`;
 
       Swal.fire({
         title: message,

@@ -168,6 +168,7 @@ const Dashboard = () => {
   };
 
   const [selectedMonth, setSelectedMonth] = useState(getCurrentMonth());
+  console.log(selectedMonth)
 
   let monthYear = selectedMonth.split("-");
   let year = localStorage.getItem("year") || monthYear[0];
@@ -260,7 +261,7 @@ const Dashboard = () => {
         </div>
 
         {/* hidden (not displayed) */}
-        <Link
+        {/* <Link
           to={"/units"}
           className={`w-[303px] h-[150px] p-[24px] hidden ${
             !hasHRAccess && "hidden"
@@ -275,12 +276,12 @@ const Dashboard = () => {
             </span>
             <span className="text-[15px]">Units</span>
           </div>
-        </Link>
+        </Link> */}
         <Link
           to={"/banks"}
           className={`w-[303px] h-[150px] p-[24px] ${
-            !hasHRAccess && "hidden"
-          } `}
+            !(hasHRAccess || hasPayrollAccess) && "hidden"
+          }`}
         >
           <div className="flex flex-col justify-center items-center gap-[6px]">
             <span className="text-[12px] font-extrabold">
@@ -292,7 +293,12 @@ const Dashboard = () => {
             <span className="text-[15px]">Banks</span>
           </div>
         </Link>
-        <Link to={"/branches"} className="w-[303px] h-[150px] p-[24px]">
+        <Link
+          to={"/branches"}
+          className={`w-[303px] h-[150px] p-[24px] ${
+            !(hasHRAccess || hasPayrollAccess) && "hidden"
+          }`}
+        >
           <div className="flex flex-col justify-center items-center gap-[6px]">
             <span className="text-[12px] font-extrabold">
               <HiBuildingStorefront size={24} className="text-[#727cf5]" />
@@ -306,8 +312,8 @@ const Dashboard = () => {
         <Link
           to={"/ranks"}
           className={`w-[303px] h-[150px] p-[24px] ${
-            !hasHRAccess && "hidden"
-          } `}
+            !(hasHRAccess || hasPayrollAccess) && "hidden"
+          }`}
         >
           <div className="flex flex-col justify-center items-center gap-[6px]">
             <span className="text-[12px] font-extrabold">
@@ -322,7 +328,7 @@ const Dashboard = () => {
         <Link
           to={"/employees"}
           className={`w-[303px] h-[150px] p-[24px] ${
-            !hasEmployeeAccess && "hidden"
+            !hasHRAccess && "hidden"
           } `}
         >
           <div className="flex flex-col justify-center items-center gap-[6px]">

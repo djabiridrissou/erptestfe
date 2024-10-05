@@ -51,6 +51,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
   //assign privileges
   const hasHRAccess = privileges?.includes("HR_ACCESS");
   const hasPayrollAccess = privileges?.includes("PAYROLL_ACCESS");
+  const hasPayrollProcessingAccess = privileges?.includes(
+    "PAYROLL_PROCESSING_ACCESS"
+  );
   const hasInventoryAccess = privileges?.includes("INVENTORY_ACCESS");
   const userAdmin = privileges?.includes("USERS_ADMINISTRATION");
   const hasBackupAccess = privileges?.includes("BACKUP_ACCESS");
@@ -260,6 +263,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                       ),
                     },
                   ],
+                  // className: `${!hasPayrollProcessingAccess && "hidden"}`,
                 },
 
                 // Payroll Reports

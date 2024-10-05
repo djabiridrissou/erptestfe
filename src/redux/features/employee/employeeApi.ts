@@ -55,6 +55,8 @@ export const employeeApi = apiSlice.injectEndpoints({
         ghana_card_number,
         tin_number,
         ssnit_number,
+        ssnit_tier2_number,
+        ssnit_tier3_number,
         bank_id,
         bank_branch_id,
         bank_account_number,
@@ -78,6 +80,7 @@ export const employeeApi = apiSlice.injectEndpoints({
         personnal_pme_ids,
         status,
         is_head,
+        consultant,
         is_tax_payer,
         is_ssnit_payer,
         exemptions,
@@ -92,7 +95,7 @@ export const employeeApi = apiSlice.injectEndpoints({
         resident_town,
         marital_status,
         hometown,
-
+        allowable_leave_days,
         //other
         academic_qualifications,
         professional_qualifications,
@@ -114,6 +117,8 @@ export const employeeApi = apiSlice.injectEndpoints({
         formData.append("ghana_card_number", ghana_card_number);
         formData.append("tin_number", tin_number);
         formData.append("ssnit_number", ssnit_number);
+        formData.append("ssnit_tier2_number", ssnit_tier2_number);
+        formData.append("ssnit_tier3_number", ssnit_tier3_number);
         formData.append("bank_id", bank_id);
         formData.append("bank_branch_id", bank_branch_id);
         formData.append("bank_account_number", bank_account_number);
@@ -140,6 +145,7 @@ export const employeeApi = apiSlice.injectEndpoints({
         formData.append("personnal_pme_ids", JSON.stringify(personnal_pme_ids));
         formData.append("status", status);
         formData.append("is_head", is_head);
+        formData.append("consultant", consultant);
         formData.append("is_tax_payer", is_tax_payer);
         formData.append("is_ssnit_payer", is_ssnit_payer);
         formData.append("exemptions", JSON.stringify(exemptions));
@@ -154,6 +160,7 @@ export const employeeApi = apiSlice.injectEndpoints({
         formData.append("resident_town", resident_town);
         formData.append("marital_status", marital_status);
         formData.append("hometown", hometown);
+        formData.append("allowable_leave_days", allowable_leave_days);
 
         //other
         formData.append(
@@ -206,6 +213,8 @@ export const employeeApi = apiSlice.injectEndpoints({
         ghana_card_number,
         tin_number,
         ssnit_number,
+        ssnit_tier2_number,
+        ssnit_tier3_number,
         bank_id,
         bank_branch_id,
         bank_account_number,
@@ -229,6 +238,7 @@ export const employeeApi = apiSlice.injectEndpoints({
         personnal_pme_ids,
         status,
         is_head,
+        consultant,
         is_tax_payer,
         is_ssnit_payer,
         exemptions,
@@ -243,6 +253,7 @@ export const employeeApi = apiSlice.injectEndpoints({
         resident_town,
         marital_status,
         hometown,
+        allowable_leave_days,
 
         //other
         academic_qualifications,
@@ -265,6 +276,8 @@ export const employeeApi = apiSlice.injectEndpoints({
         formData.append("ghana_card_number", ghana_card_number);
         formData.append("tin_number", tin_number);
         formData.append("ssnit_number", ssnit_number);
+        formData.append("ssnit_tier2_number", ssnit_tier2_number);
+        formData.append("ssnit_tier3_number", ssnit_tier3_number);
         formData.append("bank_id", bank_id);
         formData.append("bank_branch_id", bank_branch_id);
         formData.append("bank_account_number", bank_account_number);
@@ -291,6 +304,7 @@ export const employeeApi = apiSlice.injectEndpoints({
         formData.append("personnal_pme_ids", JSON.stringify(personnal_pme_ids));
         formData.append("status", status);
         formData.append("is_head", is_head);
+        formData.append("consultant", consultant);
         formData.append("is_tax_payer", is_tax_payer);
         formData.append("is_ssnit_payer", is_ssnit_payer);
         formData.append("exemptions", JSON.stringify(exemptions));
@@ -305,6 +319,7 @@ export const employeeApi = apiSlice.injectEndpoints({
         formData.append("resident_town", resident_town);
         formData.append("marital_status", marital_status);
         formData.append("hometown", hometown);
+        formData.append("allowable_leave_days", allowable_leave_days);
 
         //other
         formData.append(
