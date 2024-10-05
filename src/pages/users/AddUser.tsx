@@ -13,7 +13,7 @@ import Swal from "sweetalert2";
 const schema = Yup.object().shape({
   firstname: Yup.string().required("Please enter first name"),
   lastname: Yup.string().required("Please enter last name"),
-  other_names: Yup.string(), 
+  other_names: Yup.string(),
   email: Yup.string()
     .email("Invalid email!")
     .required("Please enter your email"),
@@ -208,6 +208,26 @@ const AddUser = ({ setOpen, refetch }: any) => {
             <option value="">------</option>
             <option value="Admin">Admin</option>
             <option value="User">User</option>
+            <option value="CHIEF EXECUTIVE OFFICER">
+              CHIEF EXECUTIVE OFFICER
+            </option>
+            <option value="FINANCIAL CONTROLLER">FINANCIAL CONTROLLER</option>
+            <option value="PROCUREMENT MANAGER">PROCUREMENT MANAGER</option>
+            <option value="CONSTRUCTION MANAGER">CONSTRUCTION MANAGER</option>
+            <option value="WORK SHOP SUPERVISOR">WORK SHOP SUPERVISOR</option>
+            <option value="CONSTRUCTION SUPERVISOR">
+              CONSTRUCTION SUPERVISOR
+            </option>
+            <option value="QA/QC INSPECTOR">QA/QC INSPECTOR</option>
+            <option value="HEALTH & SAFETY OFFICER">
+              HEALTH & SAFETY OFFICER
+            </option>
+            <option value="FABRICATION SUPERVISOR">
+              FABRICATION SUPERVISOR
+            </option>
+            <option value="STRUCTURAL SUPERVISOR">STRUCTURAL SUPERVISOR</option>
+            <option value="MECHANICAL SUPERVISOR">MECHANICAL SUPERVISOR</option>
+            <option value="PIPING SUPERVISOR">PIPING SUPERVISOR</option>
           </select>
           {errors.type && touched.type && (
             <span className="text-red-500 pt-2 block fade-in">

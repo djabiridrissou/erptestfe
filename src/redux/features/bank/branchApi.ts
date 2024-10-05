@@ -18,6 +18,13 @@ export const branchApi = apiSlice.injectEndpoints({
         credentials: "include",
       }),
     }),
+    branchListByBankId: builder.query({
+      query: ({ id }) => ({
+        url: `/bankbranches/fetch_list/${id}`,
+        method: "GET",
+        credentials: "include",
+      }),
+    }),
     branchFullList: builder.query({
       query: () => ({
         url: `/bankbranches/full_list`,
@@ -60,4 +67,5 @@ export const {
   useBranchStoreMutation,
   useBranchUpdateMutation,
   useBranchDeleteMutation,
+  useBranchListByBankIdQuery,
 } = branchApi;

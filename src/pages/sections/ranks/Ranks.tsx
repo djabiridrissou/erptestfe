@@ -226,7 +226,7 @@ const Ranks = () => {
                 <span className="ml-2 max-md:hidden font-medium">New Rank</span>
               </button>
 
-              <button
+              {/* <button
                 className={`${styles.primary_button} bg-red-500 focus:ring-red-800 hover:bg-red-800`}
                 onClick={handleResetLeaveDays}
                 title="Reset Allowable Leave days"
@@ -235,7 +235,7 @@ const Ranks = () => {
                 <span className="max-md:hidden">
                   Reset Allowable Leave days
                 </span>
-              </button>
+              </button> */}
             </div>
           </div>
           <div className="table-wrapper max-h-[65vh] overflow-y-auto bg-white rounded-sm shadow-sm">
@@ -275,7 +275,7 @@ const Ranks = () => {
                   </th>
                   <th className={`${styles.th}`}>Allowances</th>
                   <th className={`${styles.th}`}>Deduction</th>
-                  <th className={`${styles.th}`}>
+                  {/* <th className={`${styles.th}`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("allowable_leave_days")}
@@ -284,7 +284,7 @@ const Ranks = () => {
                       {sortField === "allowable_leave_days" &&
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
-                  </th>
+                  </th> */}
                   <th className={`${styles.th} !text-center`}>Action</th>
                 </tr>
               </thead>
@@ -313,10 +313,10 @@ const Ranks = () => {
                       <td className={`${styles.td}`}>
                         {formatNames(rank?.deduction_names)}
                       </td>
-
+{/* 
                       <td className={`${styles.td}`}>
                         {rank?.allowable_leave_days}
-                      </td>
+                      </td> */}
                       <td className={`${styles.td}`}>
                         <span className="flex items-center justify-center gap-4">
                           <span
