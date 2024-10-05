@@ -345,6 +345,26 @@ const ListEmployees = () => {
                   <th className={`${styles.wide_tb_th}`}>
                     <span
                       className={`${styles.sort_span}`}
+                      onClick={() => handleSort("ssnit_tier2_number")}
+                    >
+                      Tier 2 Number
+                      {sortField === "ssnit_tier2_number" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("ssnit_tier3_number")}
+                    >
+                      Tier 3 Number
+                      {sortField === "ssnit_tier3_number" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
                       onClick={() => handleSort("tin_number")}
                     >
                       TIN
@@ -510,11 +530,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  {/* <th className={`${styles.wide_tb_th}`}>
-                    <span className={`${styles.sort_span}`}>
-                      Allowable Leave Days
-                    </span>
-                  </th> */}
+
                   <th className={`${styles.wide_tb_th}`}>
                     <span
                       className={`${styles.sort_span}`}
@@ -523,6 +539,18 @@ const ListEmployees = () => {
                       Status
                       {sortField === "status" &&
                         (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span className={`${styles.sort_span}`}>
+                      Allowable Leave Days
+                    </span>
+                  </th>
+
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span className={`${styles.sort_span}`}>
+                      Rem. Leave Days
                     </span>
                   </th>
                   <th className="text-center p-[15px] min-w-[150px]">
@@ -537,13 +565,15 @@ const ListEmployees = () => {
                       key={i}
                       className={`${
                         i % 2 === 0 ? "bg-white" : "bg-gray-50"
-                      } hover:bg-gray-100`}
+                      } hover:bg-gray-100 ${
+                        employee.status === "Separated" &&
+                        "bg-red-200 hover:bg-red-100"
+                      }`}
                     >
                       <td className={`${styles.td}`}>
                         {(page - 1) * limit + i + 1}
                       </td>
                       <td className={`${styles.td}`}>{employee.staff_id}</td>
-
                       <td className={`${styles.td}`}>{employee.lastname}</td>
                       <td className={`${styles.td}`}>{employee.firstname}</td>
                       <td className={`${styles.td}`}>{employee.other_names}</td>
@@ -579,6 +609,12 @@ const ListEmployees = () => {
                       </td>
                       <td className={`${styles.td}`}>
                         {employee.ssnit_number}
+                      </td>
+                      <td className={`${styles.td}`}>
+                        {employee.ssnit_tier2_number}
+                      </td>
+                      <td className={`${styles.td}`}>
+                        {employee.ssnit_tier3_number}
                       </td>
                       <td className={`${styles.td}`}>{employee.tin_number}</td>
                       <td className={`${styles.td}`}>{employee.bank}</td>
@@ -621,11 +657,13 @@ const ListEmployees = () => {
                           formatDate2(employee?.hire_end_date)}
                       </td>
                       <td className={`${styles.td}`}>{employee.grade}</td>
-                      {/* <td className={`${styles.td}`}>
-                        {employee.allowable_leave_days}
-                      </td> */}
                       <td className={`${styles.td}`}>{employee.status}</td>
-
+                      <td className={`${styles.td}`}>
+                        {employee.allowable_leave_days}
+                      </td>
+                      <td className={`${styles.td}`}>
+                        {employee.remaining_leave_days}
+                      </td>
                       <td className="text-center p-[10px]">
                         <span className="flex items-center justify-center gap-4">
                           <span

@@ -73,6 +73,9 @@ const App = () => {
   //assign privileges
   const hasHRAccess = privileges?.includes("HR_ACCESS");
   const hasPayrollAccess = privileges?.includes("PAYROLL_ACCESS");
+  const hasPayrollProcessingAccess = privileges?.includes(
+    "PAYROLL_PROCESSING_ACCESS"
+  );
   const hasUserAdminAccess = privileges?.includes("USERS_ADMINISTRATION");
   const hasBackupAccess = privileges?.includes("BACKUP_ACCESS");
   const hasInventoryAccess = privileges?.includes("INVENTORY_ACCESS");
@@ -273,7 +276,7 @@ const App = () => {
           <Route
             path="payroll-run"
             element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
+              <ProtectedRoute hasAccess={hasPayrollProcessingAccess}>
                 <Payroll_run />
               </ProtectedRoute>
             }
@@ -281,7 +284,7 @@ const App = () => {
           <Route
             path="payroll-test-run"
             element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
+              <ProtectedRoute hasAccess={hasPayrollProcessingAccess}>
                 <Payroll_test_run />
               </ProtectedRoute>
             }

@@ -4,9 +4,7 @@ import { styles } from "../../styles";
 import { PageTitle } from "../../utils/PageTitle";
 import { useEffect, useState } from "react";
 import { useBankFullListQuery } from "../../redux/features/bank/bankApi";
-import { useBranchFullListQuery } from "../../redux/features/bank/branchApi";
-import { useDepartmentFullListQuery } from "../../redux/features/sections/departmentApi";
-import { useUnitFullListQuery } from "../../redux/features/sections/units";
+import { useBranchListByBankIdQuery } from "../../redux/features/bank/branchApi";
 import { useRankFullListQuery } from "../../redux/features/sections/ranksApi";
 import { useStatusFullListQuery } from "../../redux/features/configurations/statusApi";
 import { useNavigate } from "react-router-dom";
@@ -71,10 +69,8 @@ const CreateEmployee = () => {
   });
 
   const { data: bankList } = useBankFullListQuery({});
-  const { data: branchList } = useBranchFullListQuery({});
-  const { data: departmentList } = useDepartmentFullListQuery({});
+  // const { data: branchList } = useBranchFullListQuery({});
   const { data: entityFullList } = useEntityFullListQuery({});
-  const { data: unitList } = useUnitFullListQuery({});
   const { data: rankList } = useRankFullListQuery({});
   const { data: statusList } = useStatusFullListQuery({});
 
@@ -99,6 +95,8 @@ const CreateEmployee = () => {
       ghana_card_number: "",
       tin_number: "",
       ssnit_number: "",
+      ssnit_tier2_number: "",
+      ssnit_tier3_number: "",
       bank_id: "",
       bank_branch_id: "",
       bank_account_number: "",
@@ -122,6 +120,7 @@ const CreateEmployee = () => {
       personnal_pme_ids: [],
       status: "",
       is_head: false,
+      consultant: false,
       is_tax_payer: true,
       is_ssnit_payer: true,
 
@@ -134,6 +133,7 @@ const CreateEmployee = () => {
       staff_community: "",
       resident_town: "",
       marital_status: "",
+      allowable_leave_days: "",
       hometown: "",
       exemptions: [],
 
@@ -308,6 +308,14 @@ const CreateEmployee = () => {
 
   const { errors, touched, values, handleChange, setFieldValue, handleSubmit } =
     formik;
+
+  console.log(values.bank_id);
+
+  const { data: branchList } = useBranchListByBankIdQuery({
+    id: values.bank_id,
+  });
+
+  console.log(branchList);
 
   return (
     <div className="pt-4 px-2">
@@ -633,6 +641,47 @@ const CreateEmployee = () => {
 
               <tbody className="divide-y">
                 <tr className="flex flex-col md:flex-row ">
+                  <td className="w-full md:w-1/2 p-2 border-l-0">
+                    <div>
+                      <label
+                        htmlFor="ssnit_tier2_number"
+                        className={`${styles.label}`}
+                      >
+                        Tier 2 Number
+                      </label>
+                      <input
+                        type="text"
+                        id="ssnit_tier2_number"
+                        value={values.ssnit_tier2_number}
+                        onChange={handleChange}
+                        className={`${styles.form_input}`}
+                        placeholder="Ex: ET2M0571045"
+                      />
+                    </div>
+                  </td>
+                  <td className="w-full md:w-1/2 p-2 border-l-0">
+                    <div>
+                      <label
+                        htmlFor="ssnit_tier3_number"
+                        className={`${styles.label}`}
+                      >
+                        Tier 3 Number
+                      </label>
+                      <input
+                        type="text"
+                        id="ssnit_tier3_number"
+                        value={values.ssnit_tier3_number}
+                        onChange={handleChange}
+                        className={`${styles.form_input}`}
+                        placeholder="Ex: ET2M0571569"
+                      />
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+
+              <tbody className="divide-y">
+                <tr className="flex flex-col md:flex-row ">
                   <td className="w-full md:w-1/2 p-2">
                     <div>
                       <label htmlFor="tin_number" className={`${styles.label}`}>
@@ -950,7 +999,7 @@ const CreateEmployee = () => {
                         value={values.staff_community}
                         onChange={handleChange}
                         className={`${styles.form_input}`}
-                        placeholder="Enter Staff Community"
+                        placeholder="Enter Staff Community e.g National"
                       />
                     </div>
                   </td>
@@ -1236,6 +1285,25 @@ const CreateEmployee = () => {
                   <td className="w-full md:w-1/2 p-2">
                     <div>
                       <label
+                        htmlFor="allowable_leave_days"
+                        className={`${styles.label}`}
+                      >
+                        Allowable leave days
+                      </label>
+                      <input
+                        type="number"
+                        id="allowable_leave_days"
+                        value={values.allowable_leave_days}
+                        onChange={handleChange}
+                        className={`${styles.form_input}`}
+                        placeholder="Ex: 15"
+                      />
+                    </div>
+                  </td>
+
+                  <td className="w-full md:w-1/2 p-2">
+                    <div>
+                      <label
                         htmlFor="hire_start_date"
                         className={`${styles.label}`}
                       >
@@ -1260,6 +1328,38 @@ const CreateEmployee = () => {
                       )}
                     </div>
                   </td>
+                </tr>
+              </tbody>
+
+              <tbody className="divide-y">
+                <tr className="flex flex-col md:flex-row ">
+                  {/* <td className="w-full md:w-1/2 p-2">
+                    <div>
+                      <label
+                        htmlFor="hire_start_date"
+                        className={`${styles.label}`}
+                      >
+                        Hire Date
+                      </label>
+                      <input
+                        type="date"
+                        id="hire_start_date"
+                        value={values.hire_start_date}
+                        onChange={handleChange}
+                        className={`${styles.form_input} ${
+                          errors.hire_start_date &&
+                          touched.hire_start_date &&
+                          "border-red-500"
+                        }`}
+                        placeholder=""
+                      />
+                      {errors.hire_start_date && touched.hire_start_date && (
+                        <span className="text-red-500 pt-2 block fade-in">
+                          {errors.hire_start_date}
+                        </span>
+                      )}
+                    </div>
+                  </td> */}
                   <td className="w-full md:w-1/2 p-2">
                     <div>
                       <label
@@ -1287,11 +1387,7 @@ const CreateEmployee = () => {
                       )}
                     </div>
                   </td>
-                </tr>
-              </tbody>
 
-              <tbody className="divide-y">
-                <tr className="flex flex-col md:flex-row ">
                   <td className="w-full md:w-1/2 p-2">
                     <div>
                       <label htmlFor="status" className={`${styles.label}`}>
@@ -1315,6 +1411,34 @@ const CreateEmployee = () => {
                       </select>
                     </div>
                   </td>
+                </tr>
+              </tbody>
+
+              <tbody className="divide-y">
+                <tr className="flex flex-col md:flex-row ">
+                  {/* <td className="w-full md:w-1/2 p-2">
+                    <div>
+                      <label htmlFor="status" className={`${styles.label}`}>
+                        Status
+                      </label>
+                      <select
+                        name="status"
+                        id="status"
+                        value={values.status}
+                        onChange={handleChange}
+                        className={`${styles.form_input}`}
+                      >
+                        <option value="">------</option>
+                        {statusList &&
+                          statusList.data !== null &&
+                          statusList.data.map((status: any, i: number) => (
+                            <option key={i} value={status.id}>
+                              {status.name}
+                            </option>
+                          ))}
+                      </select>
+                    </div>
+                  </td> */}
                   {/* <td className="w-full md:w-1/2 p-2">
                     <div>
                       <label htmlFor="grade_id" className={`${styles.label}`}>
@@ -1357,6 +1481,20 @@ const CreateEmployee = () => {
                         A Head
                       </label>
                     </div> */}
+
+                    <div className="flex items-center gap-2 mt-2">
+                      <input
+                        type="checkbox"
+                        name="consultant"
+                        id="consultant"
+                        checked={values.consultant}
+                        onChange={handleChange}
+                        className="w-4 h-4 checked:border-transparent rounded focus:outline-none"
+                      />
+                      <label htmlFor="consultant" className={`${styles.label}`}>
+                        A Consultant
+                      </label>
+                    </div>
 
                     <div className="flex items-center gap-2 mt-3">
                       <input
@@ -1651,7 +1789,7 @@ const CreateEmployee = () => {
                         <label className={`${styles.label}`}>
                           Expiry Date
                           <span className="text-[red]">
-                            (Required if the trainings expires*)
+                            (Required if the training expires*)
                           </span>
                         </label>
                         <input
