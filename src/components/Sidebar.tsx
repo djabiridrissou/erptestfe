@@ -1,7 +1,11 @@
 import { Layout } from "antd";
 import { Menu } from "antd";
 const { Sider } = Layout;
-import { FaCalendarAlt, FaUserFriends } from "react-icons/fa";
+import {
+  FaCalendarAlt,
+  FaFileInvoiceDollar,
+  FaUserFriends,
+} from "react-icons/fa";
 import { IoMdSettings, IoMdHome } from "react-icons/io";
 import { GiHumanTarget } from "react-icons/gi";
 import { IoDocumentTextSharp } from "react-icons/io5";
@@ -9,7 +13,11 @@ import { FaSyncAlt } from "react-icons/fa";
 import { TbReport, TbSettingsBolt } from "react-icons/tb";
 import { AiFillBank } from "react-icons/ai";
 import { FaLandmarkFlag, FaMoneyBillTransfer } from "react-icons/fa6";
-import { MdOutlineInventory } from "react-icons/md";
+import {
+  MdAccountBalance,
+  MdAssessment,
+  MdOutlineInventory,
+} from "react-icons/md";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
@@ -374,6 +382,39 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
               ],
               className: "hidden",
             },
+
+            //finance and accounting module
+            // {
+            //   key: "finance",
+            //   icon: <FaFileInvoiceDollar size={17} />,
+            //   label: "Finance",
+            //   children: [
+            //     {
+            //       key: "chart-of-accounts",
+            //       label: <Link to="/chart-of-accounts">Chart of Accounts</Link>,
+            //     },
+            //     {
+            //       key: "general-ledger",
+            //       label: <Link to="/general-ledger">General Ledger</Link>,
+            //     },
+            //     {
+            //       key: "accounts-payable",
+            //       label: <Link to="/accounts-payable">Accounts Payable</Link>,
+            //     },
+            //     {
+            //       key: "accounts-receivable",
+            //       label: (
+            //         <Link to="/accounts-receivable">Accounts Receivable</Link>
+            //       ),
+            //     },
+            //     {
+            //       key: "financial-reports",
+            //       label: (
+            //         <Link to="/financial-reports">Financial Reporting</Link>
+            //       ),
+            //     },
+            //   ],
+            // },
 
             // Settings
             {

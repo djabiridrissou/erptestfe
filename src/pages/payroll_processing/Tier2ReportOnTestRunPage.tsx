@@ -151,13 +151,24 @@ const SsnitReport2OnTestRunPage = () => {
                       </span>
                     </th>
 
-                    <th className={`${styles.wide_tb_th}`}>
+                    {/* <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span}`}
                         onClick={() => handleSort("ssnit_number")}
                       >
                         <span>SSNIT Number</span>
                         {sortField === "ssnit_number" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th> */}
+
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span}`}
+                        onClick={() => handleSort("ssnit_tier2_number")}
+                      >
+                        <span>Tier 2 Number</span>
+                        {sortField === "ssnit_tier2_number" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
@@ -206,8 +217,11 @@ const SsnitReport2OnTestRunPage = () => {
                             capitalizeFirstLetter(employee?.pay_month)}{" "}
                           {employee?.year}{" "}
                         </td>
-                        <td className={`${styles.td} border`}>
+                        {/* <td className={`${styles.td} border`}>
                           {employee.ssnit_number}
+                        </td> */}
+                        <td className={`${styles.td} border`}>
+                          {employee.ssnit_tier2_number}
                         </td>
                         <td className="text-right border">
                           {formatNumber(employee?.basic_salary) || "0.00"}
