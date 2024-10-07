@@ -418,8 +418,9 @@ const App = () => {
             }
           />
         </Route>
-        {/* Redirect any unknown route to login */}
-        {/* <Route path="*" element={<Navigate to="/login" />} /> */}
+
+        {/* ===============================finance routes ================================*/}
+        {/* Finance routes with access control */}
       </Routes>
 
       {/* {hasInventoryAccess && <Inventory />}  */}
