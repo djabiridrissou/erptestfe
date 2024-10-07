@@ -209,6 +209,7 @@ const SsnitReport1OnTestRunPage = () => {
                         <td className={`${styles.td} border`}>
                           {employee.ssnit_number}
                         </td>
+
                         <td className="text-right border">
                           {formatNumber(employee?.basic_salary) || "0.00"}
                         </td>

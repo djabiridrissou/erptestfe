@@ -154,10 +154,10 @@ const SsnitReport3OnTestRunPage = () => {
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span}`}
-                        onClick={() => handleSort("ssnit_number")}
+                        onClick={() => handleSort("ssnit_tier3_number")}
                       >
-                        <span>SSNIT Number</span>
-                        {sortField === "ssnit_number" &&
+                        <span>Tier 3 Number</span>
+                        {sortField === "ssnit_tier3_number" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
@@ -207,7 +207,7 @@ const SsnitReport3OnTestRunPage = () => {
                           {employee?.year}{" "}
                         </td>
                         <td className={`${styles.td} border`}>
-                          {employee.ssnit_number}
+                          {employee.ssnit_tier3_number}
                         </td>
                         <td className="text-right border">
                           {formatNumber(employee?.gross_salary) || "0.00"}
