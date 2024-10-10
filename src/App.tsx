@@ -61,6 +61,12 @@ import {
   Pending_overtime,
   Approved_overtime,
   Batch_overtime,
+
+  //Finance Module
+  SegmentRules,
+  COASegments,
+  GeneralCOA,
+  NaturalAccountsCOA,
 } from "./routes/routes";
 import ProtectedRoute from "./protectedRoutes/ProtectedRoute";
 
@@ -79,6 +85,8 @@ const App = () => {
   const hasUserAdminAccess = privileges?.includes("USERS_ADMINISTRATION");
   const hasBackupAccess = privileges?.includes("BACKUP_ACCESS");
   const hasInventoryAccess = privileges?.includes("INVENTORY_ACCESS");
+
+  const hasFinanceAccess = privileges?.includes("USERS_ADMINISTRATION");
 
   if (isLoading) {
     return <Loader />;
@@ -108,7 +116,6 @@ const App = () => {
           path="/user/password-reset/verify-otp-set-password"
           element={user ? <Navigate to="/" /> : <SetNewPassword />}
         />
-
         <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
         <Route
           path="/"
@@ -417,10 +424,33 @@ const App = () => {
               </ProtectedRoute>
             }
           />
+          {/* ===============================finance routes ================================*/}
+          {/* Finance routes with access control */}
+          <Route
+            path="chart-of-accounts"
+            element={
+              <ProtectedRoute hasAccess={hasFinanceAccess}>
+                <COASegments />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="chart-of-accounts"
+            element={
+              <ProtectedRoute hasAccess={hasFinanceAccess}>
+                <COASegments />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="chart-of-accounts/:segment"
+            element={
+              <ProtectedRoute hasAccess={hasFinanceAccess}>
+                <GeneralCOA />
+              </ProtectedRoute>
+            }
+          />
         </Route>
-
-        {/* ===============================finance routes ================================*/}
-        {/* Finance routes with access control */}
       </Routes>
 
       {/* {hasInventoryAccess && <Inventory />}  */}
