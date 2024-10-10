@@ -75,7 +75,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
       <Sider
         theme="dark"
         width={256}
-        collapsedWidth={0}
+        collapsedWidth={56}
         collapsed={!sidebarOpen}
         trigger={null}
         className="custom-sider h-screen overflow-hidden transition-all duration-500 !bg-[#0B2230] shadow-custom"
@@ -384,37 +384,37 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
             },
 
             //finance and accounting module
-            // {
-            //   key: "finance",
-            //   icon: <FaFileInvoiceDollar size={17} />,
-            //   label: "Finance",
-            //   children: [
-            //     {
-            //       key: "chart-of-accounts",
-            //       label: <Link to="/chart-of-accounts">Chart of Accounts</Link>,
-            //     },
-            //     {
-            //       key: "general-ledger",
-            //       label: <Link to="/general-ledger">General Ledger</Link>,
-            //     },
-            //     {
-            //       key: "accounts-payable",
-            //       label: <Link to="/accounts-payable">Accounts Payable</Link>,
-            //     },
-            //     {
-            //       key: "accounts-receivable",
-            //       label: (
-            //         <Link to="/accounts-receivable">Accounts Receivable</Link>
-            //       ),
-            //     },
-            //     {
-            //       key: "financial-reports",
-            //       label: (
-            //         <Link to="/financial-reports">Financial Reporting</Link>
-            //       ),
-            //     },
-            //   ],
-            // },
+            {
+              key: "finance",
+              icon: <FaFileInvoiceDollar size={17} />,
+              label: "Finance",
+              children: [
+                {
+                  key: "chart-of-accounts",
+                  label: <Link to="/chart-of-accounts">Chart of Accounts</Link>,
+                },
+                // {
+                //   key: "general-ledger",
+                //   label: <Link to="/general-ledger">General Ledger</Link>,
+                // },
+                // {
+                //   key: "accounts-payable",
+                //   label: <Link to="/accounts-payable">Accounts Payable</Link>,
+                // },
+                // {
+                //   key: "accounts-receivable",
+                //   label: (
+                //     <Link to="/accounts-receivable">Accounts Receivable</Link>
+                //   ),
+                // },
+                // {
+                //   key: "financial-reports",
+                //   label: (
+                //     <Link to="/financial-reports">Financial Reporting</Link>
+                //   ),
+                // },
+              ],
+            },
 
             // Settings
             {
