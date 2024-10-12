@@ -134,14 +134,14 @@ const App = () => {
           <Route path="change-log" element={<ChangeLog />} />
           {/* ===============================hr routes ================================*/}
           {/* HR routes with access control */}
-          <Route
+          {/* <Route
             path="departments"
             element={
               <ProtectedRoute hasAccess={hasHRAccess}>
                 <Departments />
               </ProtectedRoute>
             }
-          />
+          /> */}
           <Route
             path="entities"
             element={
@@ -150,14 +150,14 @@ const App = () => {
               </ProtectedRoute>
             }
           />
-          <Route
+          {/* <Route
             path="units"
             element={
               <ProtectedRoute hasAccess={hasHRAccess}>
                 <Units />
               </ProtectedRoute>
             }
-          />
+          /> */}
           <Route
             path="ranks"
             element={

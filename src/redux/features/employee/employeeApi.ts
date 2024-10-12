@@ -65,6 +65,9 @@ export const employeeApi = apiSlice.injectEndpoints({
         nok_relationship,
         nok_phone_number,
         nok_email,
+        emergency_contact_name,
+        emergency_contact_number,
+        emergency_contact_relationship,
         dependants,
         country,
         grade_id,
@@ -127,6 +130,12 @@ export const employeeApi = apiSlice.injectEndpoints({
         formData.append("nok_relationship", nok_relationship);
         formData.append("nok_phone_number", nok_phone_number);
         formData.append("nok_email", nok_email);
+        formData.append("emergency_contact_name", emergency_contact_name);
+        formData.append("emergency_contact_number", emergency_contact_number);
+        formData.append(
+          "emergency_contact_relationship",
+          emergency_contact_relationship
+        );
         formData.append("dependants", JSON.stringify(dependants));
         formData.append("country", country);
         formData.append("grade_id", grade_id);
@@ -223,6 +232,9 @@ export const employeeApi = apiSlice.injectEndpoints({
         nok_relationship,
         nok_phone_number,
         nok_email,
+        emergency_contact_name,
+        emergency_contact_number,
+        emergency_contact_relationship,
         dependants,
         country,
         grade_id,
@@ -286,6 +298,12 @@ export const employeeApi = apiSlice.injectEndpoints({
         formData.append("nok_relationship", nok_relationship);
         formData.append("nok_phone_number", nok_phone_number);
         formData.append("nok_email", nok_email);
+        formData.append("emergency_contact_name", emergency_contact_name);
+        formData.append("emergency_contact_number", emergency_contact_number);
+        formData.append(
+          "emergency_contact_relationship",
+          emergency_contact_relationship
+        );
         formData.append("dependants", JSON.stringify(dependants));
         formData.append("country", country);
         formData.append("grade_id", grade_id);

@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { Select } from "antd";
 const { Option } = Select;
-import { useEmployeeFullListQuery } from "../../../redux/features/employee/employeeApi";
 import {
   useEntityFullListQuery,
   useEntityUpdateMutation,
@@ -44,8 +43,8 @@ const EditEntity = ({ setOpen, itemData, refetch }: any) => {
     onSubmit: async ({
       name,
       designation,
-      email,
-      phone,
+      // email,
+      // phone,
       location,
       head_start_date,
       head_end_date,
@@ -54,8 +53,8 @@ const EditEntity = ({ setOpen, itemData, refetch }: any) => {
         idToEdit: itemData._id,
         name,
         designation,
-        email,
-        phone,
+        // email,
+        // phone,
         location,
         reporting_entity_id,
         head_start_date,
@@ -146,7 +145,7 @@ const EditEntity = ({ setOpen, itemData, refetch }: any) => {
           )}
         </div>
 
-        <div>
+        {/* <div>
           <label htmlFor="email" className={`${styles.label}`}>
             Email Address
           </label>
@@ -163,8 +162,8 @@ const EditEntity = ({ setOpen, itemData, refetch }: any) => {
               {errors.email}
             </span>
           )}
-        </div>
-
+        </div> */}
+{/* 
         <div>
           <label htmlFor="phone" className={`${styles.label}`}>
             Phone Number
@@ -182,7 +181,7 @@ const EditEntity = ({ setOpen, itemData, refetch }: any) => {
               {errors.phone}
             </span>
           )}
-        </div>
+        </div> */}
 
         <div>
           <label htmlFor="location" className={`${styles.label}`}>
