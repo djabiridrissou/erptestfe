@@ -118,6 +118,14 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                       key: "entities",
                       label: <Link to="/entities">Entities</Link>,
                     },
+                    // {
+                    //   key: "departments",
+                    //   label: <Link to="/departments">Departments</Link>,
+                    // },
+                    // {
+                    //   key: "units",
+                    //   label: <Link to="/units">Units</Link>,
+                    // },
                     {
                       key: "ranks",
                       label: <Link to="/ranks">Ranks</Link>,

@@ -17,6 +17,7 @@ import {
 } from "../../../redux/features/sections/units";
 import EditModal from "../../../utils/EditModal";
 import { BiSortAlt2 } from "react-icons/bi";
+import { styles } from "../../../styles";
 
 const Units = () => {
   PageTitle("Units | Payroll");
@@ -168,33 +169,33 @@ const Units = () => {
             </button>
           </div>
           <div className="table-wrapper max-h-[65vh] overflow-y-auto bg-white rounded-sm shadow-sm">
-            <table className="table-auto w-full bg-white">
-              <thead className="sticky -top-1 text-[14.4px] z-[9] bg-slate-100">
+            <table className={`${styles.table}`}>
+              <thead className={`${styles.thead}`}>
                 <tr className="">
-                  <th className="text-center p-[15px]">No</th>
-                  <th className="text-center p-[15px]">
+                  <th className={`${styles.th}`}>No</th>
+                  <th className={`${styles.th}`}>
                     <span
-                      className="flex justify-center relative cursor-pointer"
+                      className={`${styles.sort_span}`}
                       onClick={() => handleSort("name")}
                     >
                       Name
-                      <BiSortAlt2 className=" absolute right-0 text-[18px]" />
+                      {sortField === "name" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
                   <th className="text-center p-[15px]">
                     <span
                       className="flex justify-center relative cursor-pointer"
-                      onClick={() => handleSort("department_id")}
+                      // onClick={() => handleSort("department_id")}
                     >
                       Department
-                      <BiSortAlt2 className=" absolute right-0 text-[18px]" />
                     </span>
                   </th>
                   <th className="text-center p-[15px]">Actions</th>
                 </tr>
               </thead>
               <tbody className="text-sm">
-                {unitListData && unitListData.data !== null ? (
+                {unitListData && unitListData.data?.length > 0 ? (
                   unitListData.data.map((unit: any, index: any) => (
                     <tr
                       key={index}
@@ -229,10 +230,11 @@ const Units = () => {
                   ))
                 ) : (
                   <tr>
-                    <td className="border-y text-center py-2" colSpan={12}>
-                      <span className="text-red-500 font-extrabold">
-                        No results found
-                      </span>
+                    <td
+                      className="text-center py-4 text-red-500 font-bold"
+                      colSpan={9}
+                    >
+                      No data
                     </td>
                   </tr>
                 )}
