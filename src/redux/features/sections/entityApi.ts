@@ -42,8 +42,8 @@ export const entityApi = apiSlice.injectEndpoints({
       query: ({
         name,
         designation,
-        email,
-        phone,
+        // email,
+        // phone,
         location,
         head_start_date,
         head_end_date,
@@ -55,8 +55,8 @@ export const entityApi = apiSlice.injectEndpoints({
         body: {
           name,
           designation,
-          email,
-          phone,
+          // email,
+          // phone,
           location,
           head_start_date,
           head_end_date,
@@ -72,8 +72,8 @@ export const entityApi = apiSlice.injectEndpoints({
         idToEdit: string;
         name: string;
         designation: string;
-        email: string;
-        phone: string;
+        // email: string;
+        // phone: string;
         location: string;
         head_start_date: string;
         head_end_date: string;
@@ -85,8 +85,8 @@ export const entityApi = apiSlice.injectEndpoints({
         idToEdit,
         name,
         designation,
-        email,
-        phone,
+        // email,
+        // phone,
         location,
         head_start_date,
         head_end_date,
@@ -99,8 +99,8 @@ export const entityApi = apiSlice.injectEndpoints({
           _id: idToEdit,
           name,
           designation,
-          email,
-          phone,
+          // email,
+          // phone,
           location,
           head_start_date,
           head_end_date,

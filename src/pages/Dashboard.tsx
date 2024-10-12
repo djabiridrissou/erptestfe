@@ -168,7 +168,6 @@ const Dashboard = () => {
   };
 
   const [selectedMonth, setSelectedMonth] = useState(getCurrentMonth());
-  console.log(selectedMonth)
 
   let monthYear = selectedMonth.split("-");
   let year = localStorage.getItem("year") || monthYear[0];
@@ -261,7 +260,25 @@ const Dashboard = () => {
         </div>
 
         {/* hidden (not displayed) */}
-        {/* <Link
+        <Link
+          to={"/departments"}
+          className={`w-[303px] h-[150px] p-[24px] hidden ${
+            !hasHRAccess && "hidden"
+          } `}
+        >
+          <div className="flex flex-col justify-center items-center gap-[6px]">
+            <span className="text-[12px] font-extrabold">
+              <FaLandmarkFlag size={24} className="text-[#727cf5]" />
+            </span>
+            <span className="text-[#727cf5] text-[24px] font-semibold">
+              {data ? data?.departments : "0"}
+            </span>
+            <span className="text-[15px]">Departments</span>
+          </div>
+        </Link>
+
+        {/* hidden (not displayed) */}
+        <Link
           to={"/units"}
           className={`w-[303px] h-[150px] p-[24px] hidden ${
             !hasHRAccess && "hidden"
@@ -276,7 +293,7 @@ const Dashboard = () => {
             </span>
             <span className="text-[15px]">Units</span>
           </div>
-        </Link> */}
+        </Link>
         <Link
           to={"/banks"}
           className={`w-[303px] h-[150px] p-[24px] ${

@@ -6,11 +6,9 @@ import { PageTitle } from "../../../utils/PageTitle";
 import { LiaPlusSquareSolid } from "react-icons/lia";
 import { FaEdit } from "react-icons/fa";
 import { AiFillDelete } from "react-icons/ai";
-import { BiSortAlt2 } from "react-icons/bi";
 import { HiUserGroup } from "react-icons/hi2";
 import { Pagination } from "antd";
 import { AiOutlineSearch } from "react-icons/ai";
-import Loader from "../../../components/Loader";
 import {
   useEntityListQuery,
   useEntityDeleteMutation,
@@ -218,7 +216,7 @@ const Entities = () => {
                     </span>
                   </th>
 
-                  <th className={`${styles.th}`}>
+                  {/* <th className={`${styles.th}`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("email")}
@@ -237,7 +235,7 @@ const Entities = () => {
                       {sortField === "phone" &&
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
-                  </th>
+                  </th> */}
                   <th className={`${styles.th}`}>
                     <span
                       className={`${styles.sort_span}`}
@@ -292,12 +290,12 @@ const Entities = () => {
                         <td className={`${styles.td}`}>
                           {capitalizeFirstLetter(department?.designation) || ""}
                         </td>
-                        <td className={`${styles.td}`}>
+                        {/* <td className={`${styles.td}`}>
                           {department?.email || ""}
                         </td>
                         <td className={`${styles.td}`}>
                           {department?.phone || ""}
-                        </td>
+                        </td> */}
                         <td className={`${styles.td}`}>
                           {capitalizeFirstLetter(department?.location) || ""}
                         </td>

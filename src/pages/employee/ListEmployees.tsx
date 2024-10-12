@@ -417,7 +417,7 @@ const ListEmployees = () => {
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("nok_name")}
                     >
-                      Next of Kin Name
+                      <span title="Next of King Name">NOK Name</span>
                       {sortField === "nok_name" &&
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
@@ -427,7 +427,9 @@ const ListEmployees = () => {
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("nok_relationship")}
                     >
-                      Next of Kin Relationship
+                      <span title="Next of King Relationship">
+                        NOK Relationship
+                      </span>
                       {sortField === "nok_relationship" &&
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
@@ -438,7 +440,7 @@ const ListEmployees = () => {
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("nok_phone")}
                     >
-                      Next of Kin Phone
+                      <span title="Next of King Phone">NOK Phone</span>
                       {sortField === "nok_phone" &&
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
@@ -448,8 +450,40 @@ const ListEmployees = () => {
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("nok_email")}
                     >
-                      Next of Kin Email
+                      <span title="Next of King Email">NOK Email</span>
                       {sortField === "nok_email" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("emergency_contact_name")}
+                    >
+                      Emergency Name
+                      {sortField === "emergency_contact_name" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("emergency_contact_name")}
+                    >
+                      Emergency Phone
+                      {sortField === "emergency_contact_number" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() =>
+                        handleSort("emergency_contact_relationship")
+                      }
+                    >
+                      Emergency Relationship
+                      {sortField === "emergency_contact_relationship" &&
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
@@ -631,6 +665,17 @@ const ListEmployees = () => {
                       </td>
                       <td className={`${styles.td}`}>{employee.nok_phone}</td>
                       <td className={`${styles.td}`}>{employee.nok_email}</td>
+                      <td className={`${styles.td}`}>
+                        {employee.emergency_contact_name}
+                      </td>
+                      <td className={`${styles.td}`}>
+                        {employee.emergency_contact_number}
+                      </td>
+                      <td className={`${styles.td}`}>
+                        {capitalizeFirstLetter(
+                          employee.emergency_contact_relationship
+                        ) || ""}
+                      </td>
                       <td className={`${styles.td}`}>{employee.country}</td>
                       <td className={`${styles.td}`}>{employee.entity}</td>
                       <td className={`${styles.td}`}>

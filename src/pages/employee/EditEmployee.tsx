@@ -2,7 +2,7 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import { styles } from "../../styles";
 import { PageTitle } from "../../utils/PageTitle";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useBankFullListQuery } from "../../redux/features/bank/bankApi";
 import {
   useBranchFullListQuery,
@@ -19,6 +19,9 @@ import {
 } from "../../redux/features/employee/employeeApi";
 import Swal from "sweetalert2";
 import { useEntityFullListQuery } from "../../redux/features/sections/entityApi";
+import Select from "react-select";
+import countryList from "react-select-country-list";
+import { MdNavigateBefore, MdNavigateNext } from "react-icons/md";
 
 const schema = Yup.object().shape({
   staff_id: Yup.string().required("Staff ID is required"),
@@ -52,8 +55,9 @@ const schema = Yup.object().shape({
 
 const EditEmployee = () => {
   PageTitle("Edit Employee(s) | HR");
+  const options = useMemo(() => countryList().getData(), []);
 
-  const { id: employeeId } = useParams();
+  const { id } = useParams();
 
   const navigate = useNavigate();
   const [isChecked, setIsChecked] = useState(false);
@@ -62,6 +66,9 @@ const EditEmployee = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortField, setSortField] = useState("");
   const [sortOrder, setSortOrder] = useState("asc");
+  const [employeeId, setEmployeeId] = useState<string | null>(id);
+
+  console.log(employeeId);
 
   const { data: bankList } = useBankFullListQuery({});
   const { data: entityFullList } = useEntityFullListQuery({});
@@ -73,6 +80,14 @@ const EditEmployee = () => {
       employeeId,
     });
   console.log(employeeInfo);
+
+  const handleNextButton = () => {
+    setEmployeeId(employeeInfo?.next);
+  };
+
+  const handlePrevButton = () => {
+    setEmployeeId(employeeInfo?.prev);
+  };
 
   useEffect(() => {
     refetchEmployee();
@@ -116,6 +131,9 @@ const EditEmployee = () => {
         nok_relationship,
         nok_phone_number,
         nok_email,
+        emergency_contact_name,
+        emergency_contact_number,
+        emergency_contact_relationship,
         dependants,
         country,
         grade_id,
@@ -181,6 +199,9 @@ const EditEmployee = () => {
         nok_relationship: nok_relationship || "",
         nok_phone_number: nok_phone_number || "",
         nok_email: nok_email || "",
+        emergency_contact_name: emergency_contact_name || "",
+        emergency_contact_number: emergency_contact_number || "",
+        emergency_contact_relationship: emergency_contact_relationship || "",
         dependants: dependants || [],
         country: country || "",
         grade_id: grade_id || "",
@@ -211,7 +232,7 @@ const EditEmployee = () => {
         resident_town: resident_town || "",
         marital_status: marital_status ? marital_status?.toLowerCase() : "",
         hometown: hometown || "0",
-        allowable_leave_days:  allowable_leave_days,
+        allowable_leave_days: allowable_leave_days,
         // other
         academic_qualifications: academic_qualifications || [
           { name: "", institution: "", start_date: "", end_date: "" },
@@ -262,6 +283,9 @@ const EditEmployee = () => {
       nok_relationship: "",
       nok_phone_number: "",
       nok_email: "",
+      emergency_contact_name: "",
+      emergency_contact_number: "",
+      emergency_contact_relationship: "",
       dependants: [],
       country: "",
       grade_id: "",
@@ -448,7 +472,6 @@ const EditEmployee = () => {
   const { data: branchList } = useBranchListByBankIdQuery({
     id: values.bank_id,
   });
-
 
   return (
     <>
@@ -970,15 +993,17 @@ const EditEmployee = () => {
             </div>
 
             <div className="overflow-x-auto mt-6 bg-white p-4">
-              <h1 className="text-[14.4px] font-medium mb-3">NEXT OF KIN</h1>
+              <h1 className="text-[14.4px] font-medium mb-3">
+                NEXT OF KIN & EMERGENCY CONTACT DETAILS
+              </h1>
 
               <table className="table-auto w-full bg-white">
                 <tbody className="divide-y">
                   <tr className="flex flex-col md:flex-row ">
                     <td className="w-full md:w-1/2 p-2">
                       <div>
-                        <label htmlFor="address" className={`${styles.label}`}>
-                          Name
+                        <label htmlFor="nok_name" className={`${styles.label}`}>
+                          NOK Name
                         </label>
                         <input
                           type="text"
@@ -996,7 +1021,7 @@ const EditEmployee = () => {
                           htmlFor="nok_relationship"
                           className={`${styles.label}`}
                         >
-                          Relationship
+                          NOK Relationship
                         </label>
                         <input
                           type="text"
@@ -1019,7 +1044,7 @@ const EditEmployee = () => {
                           htmlFor="nok_phone_number"
                           className={`${styles.label}`}
                         >
-                          Phone Number
+                          NOK Phone Number
                         </label>
                         <input
                           type="text"
@@ -1037,7 +1062,7 @@ const EditEmployee = () => {
                           htmlFor="nok_email"
                           className={`${styles.label}`}
                         >
-                          Email
+                          NOK Email
                         </label>
                         <input
                           type="email"
@@ -1046,6 +1071,70 @@ const EditEmployee = () => {
                           onChange={handleChange}
                           className={`${styles.form_input}`}
                           placeholder="Enter Email"
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+
+                <tbody className="divide-y">
+                  <tr className="flex flex-col md:flex-row ">
+                    <td className="w-full md:w-1/2 p-2">
+                      <div>
+                        <label
+                          htmlFor="emergency_contact_name"
+                          className={`${styles.label}`}
+                        >
+                          Emergency Contact Name
+                        </label>
+                        <input
+                          type="text"
+                          id="emergency_contact_name"
+                          value={values.emergency_contact_name}
+                          onChange={handleChange}
+                          className={`${styles.form_input}`}
+                          placeholder="Enter Name"
+                        />
+                      </div>
+                    </td>
+                    <td className="w-full md:w-1/2 p-2">
+                      <div>
+                        <label
+                          htmlFor="emergency_contact_number"
+                          className={`${styles.label}`}
+                        >
+                          Emergency Phone Number
+                        </label>
+                        <input
+                          type="text"
+                          id="emergency_contact_number"
+                          value={values.emergency_contact_number}
+                          onChange={handleChange}
+                          className={`${styles.form_input}`}
+                          placeholder="Enter Phone Number"
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+
+                <tbody className="divide-y">
+                  <tr className="flex flex-col md:flex-row ">
+                    <td className="w-full md:w-1/2 p-2">
+                      <div>
+                        <label
+                          htmlFor="emergency_contact_relationship"
+                          className={`${styles.label}`}
+                        >
+                          Emergency Contact Relationship
+                        </label>
+                        <input
+                          type="text"
+                          id="emergency_contact_relationship"
+                          value={values.emergency_contact_relationship}
+                          onChange={handleChange}
+                          className={`${styles.form_input}`}
+                          placeholder="Enter Relationship"
                         />
                       </div>
                     </td>
@@ -1215,19 +1304,30 @@ const EditEmployee = () => {
 
               <table className="table-auto w-full bg-white">
                 <tbody className="divide-y">
-                  <tr className="flex flex-col md:flex-row ">
+                  <tr className="flex flex-col md:flex-row items-center">
                     <td className="w-full md:w-1/2 p-2">
                       <div>
                         <label htmlFor="country" className={`${styles.label}`}>
                           Country
                         </label>
-                        <input
-                          type="text"
+                        <Select
                           id="country"
-                          value={values.country}
-                          onChange={handleChange}
-                          className={`${styles.form_input}`}
-                          placeholder="Ex: Ghana"
+                          name="country"
+                          options={options}
+                          value={options.find(
+                            (option) => option.label === formik.values.country
+                          )}
+                          onChange={(selectedOption) =>
+                            formik.setFieldValue(
+                              "country",
+                              selectedOption?.label
+                            )
+                          }
+                          className={`${styles.form_input} !p-0`}
+                          placeholder="Select Country"
+                          isSearchable
+                          getOptionLabel={(option) => option.label}
+                          getOptionValue={(option) => option.label}
                         />
                       </div>
                     </td>
@@ -2033,6 +2133,35 @@ const EditEmployee = () => {
               </div>
             </div>
           </form>
+          {employeeInfo && (
+            <div className="mt-8 bg-white flex justify-between px-5 py-4 mx-auto shadow-custom">
+              <div>
+                <button
+                  className="flex items-center gap-3 hover:text-blue-400"
+                  onClick={handlePrevButton}
+                >
+                  <MdNavigateBefore size={25} className="animate-icon" />
+                  <span className="flex flex-col items-center">
+                    Prev Employee <span>{employeeInfo.prev_slug}</span>
+                  </span>
+                </button>
+              </div>
+              <div>
+                <button
+                  className="flex items-center gap-3 hover:text-blue-400"
+                  onClick={handleNextButton}
+                >
+                  <span className="flex flex-col items-center">
+                    Next Employee <span>{employeeInfo.next_slug}</span>
+                  </span>
+                  <MdNavigateNext size={25} className="animate-icon" />
+                </button>
+              </div>
+            </div>
+          )}
+          <br />
+          <br />
+          <br />
         </div>
       </div>
     </>

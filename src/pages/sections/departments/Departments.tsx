@@ -187,47 +187,48 @@ const Departments = () => {
             </button>
           </div>
           <div className="table-wrapper max-h-[65vh] overflow-y-auto bg-white rounded-sm shadow-sm">
-            <table className="table-auto w-full bg-white">
-              <thead className="sticky -top-1 text-[14.4px] z-[9] bg-slate-100">
+            <table className={`${styles.table}`}>
+              <thead className={`${styles.thead}`}>
                 <tr className="">
-                  <th className="text-center p-[15px]">No</th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.th}`}>No</th>
+                  <th className={`${styles.th}`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("name")}
                     >
                       Name
-                      <BiSortAlt2 className="text-[18px]" />
+                      {sortField === "name" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
                   <th className={`${styles.wide_tb_th}`}>
                     <span
                       className={`${styles.sort_span}`}
-                      onClick={() => handleSort("name")}
+                      onClick={() => handleSort("current_head_name")}
                     >
                       HOD
+                      {sortField === "current_head_name" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>Actions</th>
+                  <th className={`${styles.th} text-center`}>Actions</th>
                 </tr>
               </thead>
               <tbody className="text-sm">
-                {departmentListData && departmentListData.data !== null ? (
+                {departmentListData && departmentListData.data?.length > 0 ? (
                   departmentListData.data.map((department: any, index: any) => (
                     <tr
                       key={index}
                       className={index % 2 === 0 ? "bg-white" : "bg-slate-50"}
                     >
-                      <td className="text-center p-[10px]">
+                      <td className={`${styles.td}`}>
                         {(page - 1) * limit + index + 1}
                       </td>
-                      <td className="text-center p-[10px]">
-                        {department.name}
-                      </td>
-                      <td className="text-center p-[10px]">
+                      <td className={`${styles.td}`}>{department.name}</td>
+                      <td className={`${styles.td}`}>
                         {department?.current_head_name || ""}
                       </td>
-                      <td className="text-center p-[10px]">
+                      <td className={`${styles.td}`}>
                         <span className="flex items-center justify-center gap-4">
                           <span
                             className="border border-yellow-500 text-yellow-500 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer"
@@ -256,10 +257,11 @@ const Departments = () => {
                   ))
                 ) : (
                   <tr>
-                    <td className="border-y text-center py-2" colSpan={12}>
-                      <span className="text-red-500 font-extrabold">
-                        No results found
-                      </span>
+                    <td
+                      className="text-center py-4 text-red-500 font-bold"
+                      colSpan={9}
+                    >
+                      No data
                     </td>
                   </tr>
                 )}

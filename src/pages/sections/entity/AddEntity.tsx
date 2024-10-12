@@ -9,7 +9,6 @@ import {
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { Select } from "antd";
-import { useEmployeeFullListQuery } from "../../../redux/features/employee/employeeApi";
 const { Option } = Select;
 
 const schema = Yup.object().shape({
@@ -54,8 +53,8 @@ const AddEntity = ({ setOpen, refetch }: any) => {
       await entityStore({
         name,
         designation,
-        email,
-        phone,
+        // email,
+        // phone,
         location,
         reporting_entity_id: reporting_entity_id,
         head_id: head,
@@ -99,8 +98,6 @@ const AddEntity = ({ setOpen, refetch }: any) => {
   const { data: entityFullList } = useEntityFullListQuery({});
 
   console.log(entityFullList);
-
-  const { data: employeeList } = useEmployeeFullListQuery({});
 
   const { errors, touched, values, handleChange, handleSubmit } = formik;
 
@@ -150,7 +147,7 @@ const AddEntity = ({ setOpen, refetch }: any) => {
           )}
         </div>
 
-        <div>
+        {/* <div>
           <label htmlFor="email" className={`${styles.label}`}>
             Email Address
           </label>
@@ -167,9 +164,9 @@ const AddEntity = ({ setOpen, refetch }: any) => {
               {errors.email}
             </span>
           )}
-        </div>
+        </div> */}
 
-        <div>
+        {/* <div>
           <label htmlFor="phone" className={`${styles.label}`}>
             Phone Number
           </label>
@@ -186,7 +183,7 @@ const AddEntity = ({ setOpen, refetch }: any) => {
               {errors.phone}
             </span>
           )}
-        </div>
+        </div> */}
 
         <div>
           <label htmlFor="location" className={`${styles.label}`}>
