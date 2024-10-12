@@ -68,8 +68,6 @@ const EditEmployee = () => {
   const [sortOrder, setSortOrder] = useState("asc");
   const [employeeId, setEmployeeId] = useState<string | null>(id);
 
-  console.log(employeeId);
-
   const { data: bankList } = useBankFullListQuery({});
   const { data: entityFullList } = useEntityFullListQuery({});
   const { data: rankList } = useRankFullListQuery({});
@@ -79,7 +77,6 @@ const EditEmployee = () => {
     useGetEmployeeByIdQuery({
       employeeId,
     });
-  console.log(employeeInfo);
 
   const handleNextButton = () => {
     setEmployeeId(employeeInfo?.next);
