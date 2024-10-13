@@ -49,8 +49,8 @@ const FinancialDetails = () => {
               onChange={handleEmployeeChange}
               filterOption={(input, option) =>
                 (option?.label as string)
-                  .toLowerCase()
-                  .includes(input.toLowerCase())
+                  ?.toLowerCase()
+                  ?.includes(input.toLowerCase())
               }
             >
               {employeeList &&
@@ -59,7 +59,7 @@ const FinancialDetails = () => {
                   <Option
                     key={i}
                     value={employee.id}
-                    label={`${employee.staff_id} - ${employee.firstname} ${employee.lastname}`} // Explicitly set label
+                    label={`${employee.staff_id} - ${employee.firstname} ${employee.lastname}`}
                   >
                     {employee.staff_id} - {employee.firstname}{" "}
                     {employee.lastname}

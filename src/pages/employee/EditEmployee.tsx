@@ -20,6 +20,8 @@ import {
 import Swal from "sweetalert2";
 import { useEntityFullListQuery } from "../../redux/features/sections/entityApi";
 import Select from "react-select";
+import { Select as AntdSelect } from "antd";
+const { Option } = AntdSelect;
 import countryList from "react-select-country-list";
 import { MdNavigateBefore, MdNavigateNext } from "react-icons/md";
 
@@ -31,7 +33,7 @@ const schema = Yup.object().shape({
   phone_number_1: Yup.string()
     .required("Phone number is required!")
     .min(10, "Phone number must be at least 10 digits")
-    .max(15, "Phone number cannot exceed 15 digits"),
+    .max(20, "Phone number cannot exceed 15 digits"),
   bank_account_number: Yup.string()
     .matches(/^\d*$/, "Bank account number must contain only digits")
     .nullable(),
@@ -1364,7 +1366,7 @@ const EditEmployee = () => {
                         >
                           Entity
                         </label>
-                        <select
+                        {/* <select
                           name="entity_id"
                           id="entity_id"
                           value={values.entity_id}
@@ -1381,7 +1383,41 @@ const EditEmployee = () => {
                                 </option>
                               )
                             )}
-                        </select>
+                        </select> */}
+                        <AntdSelect
+                          showSearch
+                          placeholder="Select Entity"
+                          optionFilterProp="label"
+                          style={{
+                            width: "100%",
+                            height: "38px",
+                          }}
+                          value={values.entity_id}
+                          onChange={(value) => {
+                            handleChange({
+                              target: { name: "entity_id", value },
+                            }); // Handle change correctly
+                          }}
+                          filterOption={(input, option) =>
+                            (option?.label as string)
+                              ?.toLowerCase()
+                              ?.includes(input.toLowerCase())
+                          }
+                        >
+                          {entityFullList &&
+                            entityFullList.data?.length > 0 &&
+                            entityFullList.data?.map(
+                              (entity: any, i: number) => (
+                                <Option
+                                  key={i}
+                                  value={entity.id}
+                                  label={`${entity.name}`}
+                                >
+                                  {entity.name}
+                                </Option>
+                              )
+                            )}
+                        </AntdSelect>
                       </div>
                     </td>
                   </tr>
