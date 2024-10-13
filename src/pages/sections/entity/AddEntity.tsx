@@ -14,19 +14,35 @@ const { Option } = Select;
 const schema = Yup.object().shape({
   name: Yup.string().required("Entity name is required"),
   designation: Yup.string().required("Designation is required"),
-  email: Yup.string().email("Invalid email address"),
-  // .required("Email is required"),
-  phone: Yup.string()
-    .matches(/^[0-9]+$/, "Phone number must be digits only")
-    .min(10, "Phone number must be at least 10 digits")
-    .max(15, "Phone number can't be longer than 15 digits"),
-  // .required("Phone number is required"),
-  location: Yup.string(),
+
+  from: Yup.string().when("designation", (designation: any, schema) => {
+    if (designation == "department") {
+      return schema.required(
+        "COA Code Start Value is required for departments"
+      );
+    }
+    return schema.notRequired();
+  }),
+
+  to: Yup.string().when("designation", (designation: any, schema) => {
+    if (designation == "department") {
+      return schema
+        .required("COA Code End Value is required for departments")
+        .test(
+          "is-greater-than-from",
+          "COA Code End Value must be greater than Start Value",
+          function (value) {
+            const { from } = this.parent;
+            return value && from ? value >= from : true;
+          }
+        );
+    }
+    return schema.notRequired();
+  }),
 });
 
 const AddEntity = ({ setOpen, refetch }: any) => {
   const [reporting_entity_id, setSetReporting_entity_id] = useState("");
-  const [head, setHead] = useState("");
 
   const [entityStore, { data, isSuccess, isLoading, error }] =
     useEntityStoreMutation();
@@ -34,32 +50,17 @@ const AddEntity = ({ setOpen, refetch }: any) => {
     initialValues: {
       name: "",
       designation: "",
-      email: "",
-      phone: "",
-      location: "",
-      head_start_date: "",
-      head_end_date: "",
+      from: "",
+      to: "",
     },
     validationSchema: schema,
-    onSubmit: async ({
-      name,
-      designation,
-      email,
-      phone,
-      location,
-      head_start_date,
-      head_end_date,
-    }) => {
+    onSubmit: async ({ name, designation, from, to }) => {
       await entityStore({
         name,
         designation,
-        // email,
-        // phone,
-        location,
+        from: from.toString(),
+        to: to.toString(),
         reporting_entity_id: reporting_entity_id,
-        head_id: head,
-        head_start_date,
-        head_end_date,
       });
     },
   });
@@ -95,9 +96,9 @@ const AddEntity = ({ setOpen, refetch }: any) => {
     }
   }, [isSuccess, error]);
 
-  const { data: entityFullList } = useEntityFullListQuery({});
-
-  console.log(entityFullList);
+  const { data: entityFullList } = useEntityFullListQuery({
+    designation: "department",
+  });
 
   const { errors, touched, values, handleChange, handleSubmit } = formik;
 
@@ -107,6 +108,67 @@ const AddEntity = ({ setOpen, refetch }: any) => {
         <img src="/images/jodi-logo.png" alt="" />
       </div>
       <form className="space-y-4" onSubmit={handleSubmit}>
+        <div>
+          <label htmlFor="designation" className={`${styles.label}`}>
+            Designation
+          </label>
+          <select
+            id="designation"
+            value={values.designation}
+            onChange={handleChange}
+            className={`${styles.input}`}
+          >
+            <option value="">- - - - - -</option>
+            <option value="department">Department</option>
+            <option value="unit">Unit</option>
+            {/* <option value="division">Division</option> */}
+          </select>
+          {errors.designation && touched.designation && (
+            <span className="text-red-500 pt-2 block fade-in">
+              {errors.designation}
+            </span>
+          )}
+        </div>
+
+        {values.designation == "unit" && (
+          <div>
+            <label htmlFor="level" className={`${styles.label}`}>
+              Reporting Department
+            </label>
+            <Select
+              showSearch
+              optionFilterProp="label"
+              id="reporting_entity_id"
+              style={{ width: "100%" }}
+              placeholder="Choose..."
+              value={reporting_entity_id}
+              onChange={(selectedValue) =>
+                setSetReporting_entity_id(selectedValue)
+              }
+              filterOption={(input, option) =>
+                (option?.label as string)
+                  ?.toLowerCase()
+                  ?.includes(input.toLowerCase())
+              }
+              // onSearch={(searchValue) => setSearchTerm(searchValue)}
+            >
+              <Option value="">- - - - -</Option>
+              {entityFullList?.data &&
+                entityFullList?.data.length > 0 &&
+                entityFullList.data
+                  .filter(
+                    (entity: any) =>
+                      entity.name != values.name || entity.designation == "unit"
+                  )
+                  .map((entity: any, i: number) => (
+                    <Option key={i} value={entity.id} label={`${entity.name}`}>
+                      {entity.name}
+                    </Option>
+                  ))}
+            </Select>
+          </div>
+        )}
+
         <div>
           <label htmlFor="name" className={`${styles.label}`}>
             Entity Name
@@ -125,163 +187,47 @@ const AddEntity = ({ setOpen, refetch }: any) => {
             </span>
           )}
         </div>
-        <div>
-          <label htmlFor="designation" className={`${styles.label}`}>
-            Designation
-          </label>
-          <select
-            id="designation"
-            value={values.designation}
-            onChange={handleChange}
-            className={`${styles.input}`}
-          >
-            <option value="">- - - - - -</option>
-            <option value="unit">Unit</option>
-            <option value="department">Department</option>
-            <option value="division">Division</option>
-          </select>
-          {errors.designation && touched.designation && (
-            <span className="text-red-500 pt-2 block fade-in">
-              {errors.designation}
-            </span>
-          )}
-        </div>
 
-        {/* <div>
-          <label htmlFor="email" className={`${styles.label}`}>
-            Email Address
-          </label>
-          <input
-            type="email"
-            id="email"
-            value={values.email}
-            onChange={handleChange}
-            className={`${styles.input}`}
-            placeholder="Enter Email Address"
-          />
-          {errors.email && touched.email && (
-            <span className="text-red-500 pt-2 block fade-in">
-              {errors.email}
-            </span>
-          )}
-        </div> */}
-
-        {/* <div>
-          <label htmlFor="phone" className={`${styles.label}`}>
-            Phone Number
-          </label>
-          <input
-            type="tel"
-            id="phone"
-            value={values.phone}
-            onChange={handleChange}
-            className={`${styles.input}`}
-            placeholder="Enter Phone Number"
-          />
-          {errors.phone && touched.phone && (
-            <span className="text-red-500 pt-2 block fade-in">
-              {errors.phone}
-            </span>
-          )}
-        </div> */}
-
-        <div>
-          <label htmlFor="location" className={`${styles.label}`}>
-            Location
-          </label>
-          <input
-            type="text"
-            id="location"
-            value={values.location}
-            onChange={handleChange}
-            className={`${styles.input}`}
-            placeholder="Enter Location"
-          />
-          {errors.location && touched.location && (
-            <span className="text-red-500 pt-2 block fade-in">
-              {errors.location}
-            </span>
-          )}
-        </div>
-
-        <div>
-          <label htmlFor="level" className={`${styles.label}`}>
-            Select Reporting Entity
-          </label>
-          <Select
-            id="reporting_entity_id"
-            style={{ width: "100%" }}
-            placeholder="Choose..."
-            value={reporting_entity_id}
-            onChange={(selectedValue) =>
-              setSetReporting_entity_id(selectedValue)
-            }
-            // onSearch={(searchValue) => setSearchTerm(searchValue)}
-          >
-            <Option value="">- - - - -</Option>
-            {entityFullList?.data &&
-              entityFullList?.data.length > 0 &&
-              entityFullList.data
-                .filter((entity: any) => entity.name != values.name) // Filter out entities with name "ayo"
-                .map((entity: any, i: number) => (
-                  <Option key={i} value={entity.id}>
-                    {entity.name}
-                  </Option>
-                ))}
-          </Select>
-        </div>
-
-        {/* <div>
-          <label htmlFor="level" className={`${styles.label}`}>
-            Select Head
-          </label>
-          <Select
-            id="head"
-            style={{ width: "100%" }}
-            placeholder="Choose..."
-            value={head}
-            onChange={(selectedValue) => setHead(selectedValue)}
-            // showSearch
-          >
-            <Option value="">- - - - -</Option>
-            {employeeList &&
-              employeeList?.length > 0 &&
-              employeeList?.map((employee: any, i: number) => (
-                <Option key={i} value={employee.id}>
-                  {employee.staff_id} - {employee.firstname} {employee.lastname}
-                </Option>
-              ))}
-          </Select>
-        </div> */}
-
-        {/* <div className="flex justify-between">
-          <div className="w-[45%]">
-            <label htmlFor="fromDate" className={`${styles.label}`}>
-              Head Start Date
-            </label>
-            <input
-              type="date"
-              name="head_start_date"
-              id="head_start_date"
-              value={values.head_start_date}
-              onChange={handleChange}
-              className={styles.input}
-            />
-          </div>
-          <div className="w-[45%]">
-            <label htmlFor="toDate" className={`${styles.label} `}>
-              Head End Date
-            </label>
-            <input
-              type="date"
-              name="head_end_date"
-              id="head_end_date"
-              value={values.head_end_date}
-              onChange={handleChange}
-              className={`${styles.input}`}
-            />
-          </div>
-        </div> */}
+        {values.designation == "department" && (
+          <>
+            <div>
+              <label htmlFor="min" className={`${styles.label}`}>
+                COA Code From
+              </label>
+              <input
+                type="number"
+                id="from"
+                value={values.from}
+                onChange={handleChange}
+                className={`${styles.input}`}
+                placeholder="Enter COA code Start Value"
+              />
+              {errors.from && touched.from && (
+                <span className="text-red-500 pt-2 block fade-in">
+                  {errors.from}
+                </span>
+              )}
+            </div>
+            <div>
+              <label htmlFor="max" className={`${styles.label}`}>
+                COA Code To
+              </label>
+              <input
+                type="number"
+                id="to"
+                value={values.to}
+                onChange={handleChange}
+                className={`${styles.input}`}
+                placeholder="Enter COA code End Value"
+              />
+              {errors.to && touched.to && (
+                <span className="text-red-500 pt-2 block fade-in">
+                  {errors.to}
+                </span>
+              )}
+            </div>
+          </>
+        )}
 
         <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
           <button type="submit" className={`${styles.small_btn}`}>
