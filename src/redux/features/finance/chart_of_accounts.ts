@@ -28,7 +28,7 @@ export const coaApi = financeSlice.injectEndpoints({
         return {
           url: "/segment_rules",
           method: "POST",
-          body, 
+          body,
           credentials: "include" as const,
         };
       },
@@ -58,6 +58,14 @@ export const coaApi = financeSlice.injectEndpoints({
         credentials: "include",
       }),
     }),
+
+    departmentSegmentCodes: builder.query({
+      query: ({ page, limit, sortOrder, sortField, searchTerm }) => ({
+        url: `/segment_items/cost_center_coa?page=${page}&limit=${limit}&sortOrder=${sortOrder}&sortField=${sortField}&searchQuery=${searchTerm}`,
+        method: "GET",
+        credentials: "include",
+      }),
+    }),
   }),
 });
 
@@ -66,4 +74,5 @@ export const {
   useSegmentsListQuery,
   useSegmentsCodesQuery,
   useSetSegmentCodeMutation,
+  useDepartmentSegmentCodesQuery,
 } = coaApi;
