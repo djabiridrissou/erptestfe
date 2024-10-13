@@ -27,6 +27,15 @@ export const payrollRunApi = apiSlice.injectEndpoints({
       },
     }),
 
+    awardHours: builder.mutation({
+      query: (data) => ({
+        url: "/hours",
+        method: "PATCH",
+        body: data,
+        credentials: "include" as const,
+      }),
+    }),
+
     deleteAttendanceEntry: builder.mutation({
       query: ({ date }) => ({
         url: "/hours/remove",
@@ -154,6 +163,7 @@ export const payrollRunApi = apiSlice.injectEndpoints({
 export const {
   useLoadEmployeesWorkedHoursMutation,
   useEmployeesWorkedHoursListQuery,
+  useAwardHoursMutation,
   useDeleteAttendanceEntryMutation,
   usePayrollRunMutation,
   usePayrollTestRunMutation,
