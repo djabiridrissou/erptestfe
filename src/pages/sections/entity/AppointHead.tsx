@@ -25,8 +25,6 @@ const AppointEntityHead = ({ setOpen, itemData, refetch }: any) => {
     entityId: itemData?._id,
   });
 
-  console.log("employees", employeeListByEntity);
-
   const headHistory = itemData?.head_history;
   const head_start_date =
     (headHistory && headHistory[headHistory?.length - 1]?.start) || "";

@@ -10,7 +10,7 @@ import Register from "../pages/Register";
 import MainLayout from "../layout/MainLayout.tsx";
 import Dashboard from "../pages/Dashboard.tsx";
 import Departments from "../pages/sections/departments/Departments.tsx";
-import Entities from "../pages/sections/entity/Entitites.tsx";
+import Entities from "../pages/sections/entity/Entities.tsx";
 import Units from "../pages/sections/units/Units.tsx";
 import Ranks from "../pages/sections/ranks/Ranks.tsx";
 import Banks from "../pages/banks/Banks.tsx";

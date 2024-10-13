@@ -28,7 +28,7 @@ export const coaApi = financeSlice.injectEndpoints({
         return {
           url: "/segment_rules",
           method: "POST",
-          body, // Send the dynamically generated body object
+          body, 
           credentials: "include" as const,
         };
       },
@@ -53,7 +53,7 @@ export const coaApi = financeSlice.injectEndpoints({
 
     segmentsCodes: builder.query({
       query: ({ page, limit, segment, searchTerm }) => ({
-        url: `/segment_items?page=${page}&limit=${limit}&segment_item_name=${segment}&searchParam=${searchTerm}`,
+        url: `/segment_items?page=${page}&limit=${limit}&segment_item_name=${segment}&searchQuery=${searchTerm}`,
         method: "GET",
         credentials: "include",
       }),
