@@ -27,10 +27,10 @@ export const leaveApi = apiSlice.injectEndpoints({
     }),
 
     leaveDecision: builder.mutation({
-      query: ({ leave_id, start, end, decision_note, status }) => ({
+      query: ({ leave_id, start, end, decision_note, status, reduction }) => ({
         url: `/users/leave_decision/`,
         method: "PATCH",
-        body: { leave_id, start, end, decision_note, status },
+        body: { leave_id, start, end, decision_note, status, reduction },
         credentials: "include" as const,
       }),
     }),

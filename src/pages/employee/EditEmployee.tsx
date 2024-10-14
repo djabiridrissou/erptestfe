@@ -1548,7 +1548,7 @@ const EditEmployee = () => {
 
                 <tbody className="divide-y">
                   <tr className="flex flex-col md:flex-row ">
-                    <td className="w-full md:w-1/2 p-2">
+                    {/* <td className="w-full md:w-1/2 p-2">
                       <div>
                         <label
                           htmlFor="allowable_leave_days"
@@ -1565,7 +1565,7 @@ const EditEmployee = () => {
                           placeholder="Ex: 15"
                         />
                       </div>
-                    </td>
+                    </td> */}
                     <td className="w-full md:w-1/2 p-2">
                       <div>
                         <label
@@ -1593,11 +1593,7 @@ const EditEmployee = () => {
                         )}
                       </div>
                     </td>
-                  </tr>
-                </tbody>
 
-                <tbody className="divide-y">
-                  <tr className="flex flex-col md:flex-row ">
                     <td className="w-full md:w-1/2 p-2">
                       <div>
                         <label
@@ -1625,7 +1621,11 @@ const EditEmployee = () => {
                         )}
                       </div>
                     </td>
+                  </tr>
+                </tbody>
 
+                <tbody className="divide-y">
+                  <tr className="flex flex-col md:flex-row ">
                     <td className="w-full md:w-1/2 p-2">
                       <div>
                         <label htmlFor="status" className={`${styles.label}`}>

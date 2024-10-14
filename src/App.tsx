@@ -34,6 +34,7 @@ import {
   Pending_leaves,
   Approved_leaves,
   Rejected_leaves,
+  LeaveHoursPerDayConfig,
 
   ///payroll module routes
   Attendants,
@@ -63,10 +64,8 @@ import {
   Batch_overtime,
 
   //Finance Module
-  SegmentRules,
   COASegments,
   GeneralCOA,
-  NaturalAccountsCOA,
 } from "./routes/routes";
 import ProtectedRoute from "./protectedRoutes/ProtectedRoute";
 
@@ -211,6 +210,14 @@ const App = () => {
             element={
               <ProtectedRoute hasAccess={hasHRAccess}>
                 <FinancialDetails />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="hr-config"
+            element={
+              <ProtectedRoute hasAccess={hasHRAccess}>
+                <LeaveHoursPerDayConfig />
               </ProtectedRoute>
             }
           />

@@ -7,8 +7,20 @@ import Swal from "sweetalert2";
 useLeaveDecisionMutation;
 
 const schema = Yup.object().shape({
-  start_date: Yup.string().required("Please select start date"),
-  end_date: Yup.string().required("Please select end date"),
+  // start_date: Yup.string().required("Please select start date"),
+  // end_date: Yup.string().required("Please select end date"),
+  start_date: Yup.date()
+    .nullable()
+    .typeError("Invalid date format")
+    .required("Start date is required"),
+  end_date: Yup.date()
+    .nullable()
+    .min(
+      Yup.ref("start_date"),
+      "To date cannot be earlier than the start date"
+    )
+    .typeError("Invalid date format")
+    .required("End date is required"),
   status: Yup.string().required("Status is required"),
 });
 
@@ -30,17 +42,30 @@ const EditLeave = ({ setOpen, itemData, refetch }: any) => {
       notes: itemData?.reason as string,
       type: itemData?.type as string,
       status: itemData?.status as string,
+      reduction: true,
       decision_note: "",
     },
     validationSchema: schema,
-    onSubmit: async ({ start_date, end_date, decision_note, status }) => {
-      await leaveDecision({
+    onSubmit: async ({
+      start_date,
+      end_date,
+      decision_note,
+      status,
+      reduction,
+    }) => {
+      const leavePayload: any = {
         leave_id: itemData?._id,
         decision_note: decision_note,
         start: start_date,
         end: end_date,
         status: status,
-      });
+      };
+
+      if (status === "approve") {
+        leavePayload.reduction = reduction;
+      }
+
+      await leaveDecision(leavePayload);
     },
   });
 
@@ -237,6 +262,26 @@ const EditLeave = ({ setOpen, itemData, refetch }: any) => {
             </span>
           )}
         </div>
+
+        {values.status === "approve" && (
+          <div className="flex items-center gap-2 mt-4">
+            <input
+              type="checkbox"
+              name="reduction"
+              id="reduction"
+              checked={values.reduction}
+              onChange={handleChange}
+              // required={values.status === "approve"}
+              className="w-4 h-4 checked:border-transparent rounded focus:outline-none"
+            />
+            <label
+              htmlFor="reduction"
+              className={`${styles.label} !text-orange-700`}
+            >
+              Deduct from Remaining Leave Days?
+            </label>
+          </div>
+        )}
 
         <div>
           <label htmlFor="decision_note" className={`${styles.label}`}>

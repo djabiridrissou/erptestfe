@@ -1397,7 +1397,7 @@ const CreateEmployee = () => {
 
               <tbody className="divide-y">
                 <tr className="flex flex-col md:flex-row ">
-                  <td className="w-full md:w-1/2 p-2">
+                  {/* <td className="w-full md:w-1/2 p-2">
                     <div>
                       <label
                         htmlFor="allowable_leave_days"
@@ -1414,7 +1414,7 @@ const CreateEmployee = () => {
                         placeholder="Ex: 15"
                       />
                     </div>
-                  </td>
+                  </td> */}
 
                   <td className="w-full md:w-1/2 p-2">
                     <div>
@@ -1443,38 +1443,7 @@ const CreateEmployee = () => {
                       )}
                     </div>
                   </td>
-                </tr>
-              </tbody>
 
-              <tbody className="divide-y">
-                <tr className="flex flex-col md:flex-row ">
-                  {/* <td className="w-full md:w-1/2 p-2">
-                    <div>
-                      <label
-                        htmlFor="hire_start_date"
-                        className={`${styles.label}`}
-                      >
-                        Hire Date
-                      </label>
-                      <input
-                        type="date"
-                        id="hire_start_date"
-                        value={values.hire_start_date}
-                        onChange={handleChange}
-                        className={`${styles.form_input} ${
-                          errors.hire_start_date &&
-                          touched.hire_start_date &&
-                          "border-red-500"
-                        }`}
-                        placeholder=""
-                      />
-                      {errors.hire_start_date && touched.hire_start_date && (
-                        <span className="text-red-500 pt-2 block fade-in">
-                          {errors.hire_start_date}
-                        </span>
-                      )}
-                    </div>
-                  </td> */}
                   <td className="w-full md:w-1/2 p-2">
                     <div>
                       <label
@@ -1502,7 +1471,11 @@ const CreateEmployee = () => {
                       )}
                     </div>
                   </td>
+                </tr>
+              </tbody>
 
+              <tbody className="divide-y">
+                <tr className="flex flex-col md:flex-row ">
                   <td className="w-full md:w-1/2 p-2">
                     <div>
                       <label htmlFor="status" className={`${styles.label}`}>
