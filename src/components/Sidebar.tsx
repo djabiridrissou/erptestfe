@@ -198,12 +198,18 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                       label: <Link to="/approved-leaves">Approved</Link>,
                     },
                     {
-                      key: "rejected-leaves",
+                      key: "set-leaves-days",
                       label: <Link to="/rejected-leaves">Rejected</Link>,
                     },
                   ],
                 },
+
+                {
+                  key: "hr-config",
+                  label: <Link to="/hr-config">Configuration</Link>,
+                },
               ],
+
               className: `${!hasHRAccess && "hidden"}`,
             },
 

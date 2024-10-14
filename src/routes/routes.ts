@@ -42,6 +42,7 @@ import OvertimeConfig from "../pages/configurations/overtime/OvertimeConfig.tsx"
 import Pending_leaves from "../pages/leaves/Pending_leaves.tsx";
 import Approved_leaves from "../pages/leaves/Approved_leaves.tsx";
 import Rejected_leaves from "../pages/leaves/Rejected_leaves.tsx";
+import LeaveHoursPerDayConfig from "../pages/configurations/LeaveHoursPerDayConfig.tsx";
 import AddRankIncrement from "../pages/configurations/rank/RankIncrement.tsx";
 import Notifications from "../pages/notifications/Notifications.tsx";
 
@@ -86,6 +87,7 @@ export {
   Rejected_overtime,
   Pending_overtime,
   Approved_overtime,
+  LeaveHoursPerDayConfig,
   Batch_overtime,
   PME,
   Users,

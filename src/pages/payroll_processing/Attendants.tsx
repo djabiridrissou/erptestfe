@@ -32,6 +32,14 @@ const Attendants = () => {
   const [sortOrder, setSortOrder] = useState("asc");
   const [selectedMonth, setSelectedMonth] = useState(getCurrentMonth());
 
+  const { privileges } = useSelector((state: RootState) => state.auth);
+
+  const hasAttendanceUploadAccess = privileges?.includes(
+    "ATTENDANCE_UPLOAD_ACCESS"
+  );
+
+  console.log(hasAttendanceUploadAccess);
+
   let monthYear = selectedMonth.split("-");
   let year = monthYear[0];
   let monthNo = monthYear[1];
@@ -164,7 +172,7 @@ const Attendants = () => {
 
   return (
     <>
-      {add && (
+      {add && hasAttendanceUploadAccess && (
         <CustomModal
           open={add}
           setOpen={setAdd}
@@ -173,7 +181,7 @@ const Attendants = () => {
         />
       )}
 
-      {remove && (
+      {remove && hasAttendanceUploadAccess && (
         <CustomModal
           open={remove}
           setOpen={setRemove}
@@ -196,12 +204,14 @@ const Attendants = () => {
         </div>
       </Modal>
 
-      <AwardHours
-        isOpen={awardHoursPopup}
-        calendarData={calendarData}
-        onClose={handleClosAwardHours}
-        refetch={refetch}
-      />
+      {hasAttendanceUploadAccess && (
+        <AwardHours
+          isOpen={awardHoursPopup}
+          calendarData={calendarData}
+          onClose={handleClosAwardHours}
+          refetch={refetch}
+        />
+      )}
 
       <div className="pt-4 px-2">
         <h1 className="text-[18px] mb-3 font-bold">Employee's working hours</h1>
@@ -230,24 +240,29 @@ const Attendants = () => {
                 className={`w-full text-[14px] px-[0.75rem] py-1.5 border border-gray-400 rounded-md shadow-md placeholder-[#8391a2] focus:ring-[0.2px] focus:ring-gray-300 focus:border-gray-400`}
               />
             </div>
-            <div className="flex items-center gap-2">
-              <button
-                className="flex items-center justify-center gap-1 bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
-                onClick={() => setAdd(true)}
-              >
-                <FaFile size={15} />
-                <span className="max-md:hidden">Load</span>
-              </button>
 
-              <button
-                className={`${styles.primary_button} gap-1 bg-red-500 focus:ring-red-800 hover:bg-red-800`}
-                onClick={() => setRemove(true)}
-                title="Delete Attendance Entry"
-              >
-                <FaTrash size={14} />
-                <span className="max-md:hidden">Delete Attendance Entry</span>
-              </button>
-            </div>
+            {hasAttendanceUploadAccess && (
+              <div className="flex items-center gap-2">
+                <button
+                  className="flex items-center justify-center gap-1 bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
+                  onClick={() => setAdd(true)}
+                  disabled={!hasAttendanceUploadAccess}
+                >
+                  <FaFile size={15} />
+                  <span className="max-md:hidden">Load</span>
+                </button>
+
+                <button
+                  className={`${styles.primary_button} gap-1 bg-red-500 focus:ring-red-800 hover:bg-red-800`}
+                  onClick={() => setRemove(true)}
+                  title="Delete Attendance Entry"
+                  disabled={!hasAttendanceUploadAccess}
+                >
+                  <FaTrash size={14} />
+                  <span className="max-md:hidden">Delete Attendance Entry</span>
+                </button>
+              </div>
+            )}
           </div>
           <div className="table-wrapper max-h-[65vh] overflow-auto bg-white rounded-sm shadow-sm">
             <div className="overflow-auto">
@@ -313,10 +328,11 @@ const Attendants = () => {
                             {employee?.days && countDays(employee?.days)}
                           </td>
                           <td className={`${styles.td}`}>
-                            <span
+                            <button
                               className="flex items-center cursor-pointer"
                               onClick={() => handleAwardHours(employee)}
                               title="Click to Award Hours"
+                              disabled={!hasAttendanceUploadAccess}
                             >
                               <FaCheckCircle
                                 size={22}
@@ -339,7 +355,7 @@ const Attendants = () => {
                                   ? "day without clock-out"
                                   : "days without clock-out"}
                               </span>
-                            </span>
+                            </button>
                           </td>
 
                           <td className={`${styles.td}`}>
@@ -415,7 +431,6 @@ const AwardHours = ({ isOpen, refetch, onClose, calendarData }) => {
   const [awardHours, { data, isLoading, isSuccess, error }] =
     useAwardHoursMutation();
 
-  // State to track hours for each day
   const [hoursData, setHoursData] = useState([]);
 
   // Map days without clockout to their corresponding dates and clock-in times
@@ -431,34 +446,58 @@ const AwardHours = ({ isOpen, refetch, onClose, calendarData }) => {
         }
         return null;
       })
-      ?.filter((entry) => entry !== null) || []; // Fallback to empty array if undefined
+      ?.filter((entry) => entry !== null) || [];
 
   // Initialize hoursData when the modal opens and calendarData is provided
   useEffect(() => {
     if (daysWithClockInDetails.length > 0) {
       const initialHoursData = daysWithClockInDetails.map(() => ({
         hours: "",
-      })); // Empty initial hours
+      }));
       setHoursData(initialHoursData);
     }
   }, [calendarData]);
 
   // Handle changes to input values
+  // const handleHoursChange = (index, value) => {
+  //   const parsedValue = value.replace(/\D/g, "");
+  //   setHoursData((prevHours) =>
+  //     prevHours.map((entry, i) =>
+  //       i === index ? { ...entry, hours: parsedValue } : entry
+  //     )
+  //   );
+  // };
   const handleHoursChange = (index, value) => {
-    const parsedValue = value.replace(/\D/g, ""); // Ensure input is numeric
+    const parsedValue = value.replace(/\D/g, "");
+    const numericValue = Number(parsedValue);
+    const finalValue = numericValue > 10 ? 10 : numericValue;
     setHoursData((prevHours) =>
       prevHours.map((entry, i) =>
-        i === index ? { ...entry, hours: parsedValue } : entry
+        i === index ? { ...entry, hours: finalValue } : entry
       )
     );
   };
 
   // Handle form submission
   const onSubmit = () => {
+    // Check if any hours exceed the maximum limit of 10
+    const exceedsLimit = hoursData.some((data) => data.hours > 10);
+
+    if (exceedsLimit) {
+      // Show an alert if any hours exceed 10
+      Swal.fire({
+        title: "Error!",
+        text: "Hours cannot exceed 10. Please correct the input.",
+        icon: "error",
+        confirmButtonColor: "#3085d6",
+      });
+      return; // Stop the submission
+    }
+
     const submissionData = daysWithClockInDetails.map((entry, index) => ({
       date: entry.date,
       staff_id: calendarData.staff_id,
-      hours: hoursData[index]?.hours || 0, // Ensure a fallback value
+      hours: hoursData[index]?.hours || 0,
     }));
 
     // SweetAlert confirmation
@@ -589,6 +628,8 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import Swal from "sweetalert2";
 import { formatDate2, monthMap } from "../../utils/helperFunction";
+import { useSelector } from "react-redux";
+import { RootState } from "../../redux/store";
 
 interface HighlightedCalendarProps {
   daysWithHours: { day: number; hours: number }[];
