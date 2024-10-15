@@ -1,5 +1,7 @@
 import { useEmployeeExpiredTrainingsQuery } from "../redux/features/employee/employeeApi";
 
+
+
 const ExpiredTrainings = () => {
   const { data: expiredTrainings } = useEmployeeExpiredTrainingsQuery({});
 
