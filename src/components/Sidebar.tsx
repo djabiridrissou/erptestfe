@@ -271,6 +271,13 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                       label: <Link to="/attendants">Attendance</Link>,
                     },
                     {
+                      key: "outstanding-leave-pay",
+                      label: (
+                        <Link to="/outstanding-leave-pay">Leave Encashment </Link>
+                      ),
+                    },
+
+                    {
                       key: "overtime",
                       label: <Link to="/pending-overtime">Overtime Mgt</Link>,
                     },

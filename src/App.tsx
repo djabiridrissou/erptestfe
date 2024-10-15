@@ -37,6 +37,7 @@ import {
   LeaveHoursPerDayConfig,
 
   ///payroll module routes
+  OutstandingLeavePay,
   Attendants,
   Payroll_run,
   Payroll_test_run,
@@ -276,6 +277,14 @@ const App = () => {
             element={
               <ProtectedRoute hasAccess={hasPayrollAccess}>
                 <Batch_overtime />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="outstanding-leave-pay"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <OutstandingLeavePay />
               </ProtectedRoute>
             }
           />

@@ -309,7 +309,7 @@ const SummaryPayReport = () => {
                           handleSort("employee_ssnit_contribution")
                         }
                       >
-                        <span>Tier 2 (5%)</span>
+                        <span>Tier 2</span>
                         {sortField === "employee_ssnit_contribution" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>

@@ -35,17 +35,21 @@ const LeaveHoursPerDayConfig = () => {
     onSubmit: async ({ defaultLeaveDays }) => {
       Swal.fire({
         title: "Are you sure?",
-        text: `Do you want to update the allowable leave days to ${defaultLeaveDays}?`,
+        text: `Do you want to update the allowable leave days to ${defaultLeaveDays}? This will affect the employees' allowable leave days and remaining leave balance.`,
         icon: "warning",
         showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
+        confirmButtonColor: "#727cf5",
+        cancelButtonColor: "#6b6a66",
         confirmButtonText: "Yes, update it!",
       }).then(async (result) => {
         if (result.isConfirmed) {
           try {
             await updateDefaultLeaveDays({ data: defaultLeaveDays });
-            Swal.fire("Success!", "Leave days updated successfully!", "success");
+            Swal.fire(
+              "Success!",
+              "Leave days updated successfully!",
+              "success"
+            );
           } catch (error) {
             Swal.fire("Error!", "Failed to update leave days.", "error");
           }
@@ -67,14 +71,18 @@ const LeaveHoursPerDayConfig = () => {
         text: `Do you want to update the hours per day to ${hoursPerDay}?`,
         icon: "warning",
         showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
+        confirmButtonColor: "#727cf5",
+        cancelButtonColor: "#6b6a66",
         confirmButtonText: "Yes, update it!",
       }).then(async (result) => {
         if (result.isConfirmed) {
           try {
             await updateHoursPerDay({ data: hoursPerDay });
-            Swal.fire("Success!", "Hours per day updated successfully!", "success");
+            Swal.fire(
+              "Success!",
+              "Hours per day updated successfully!",
+              "success"
+            );
           } catch (error) {
             Swal.fire("Error!", "Failed to update hours per day.", "error");
           }
