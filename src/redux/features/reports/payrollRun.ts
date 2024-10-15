@@ -157,10 +157,25 @@ export const payrollRunApi = apiSlice.injectEndpoints({
         credentials: "include" as const,
       }),
     }),
+
+    outstandingLeavePay: builder.mutation({
+      query: ({ year, month, staff_ids, num_of_day }) => ({
+        url: "/users/outstanding_leave",
+        method: "POST",
+        body: {
+          year,
+          month,
+          staff_ids,
+          num_of_day,
+        },
+        credentials: "include" as const,
+      }),
+    }),
   }),
 });
 
 export const {
+  useOutstandingLeavePayMutation,
   useLoadEmployeesWorkedHoursMutation,
   useEmployeesWorkedHoursListQuery,
   useAwardHoursMutation,

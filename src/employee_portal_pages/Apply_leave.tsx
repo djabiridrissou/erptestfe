@@ -100,7 +100,7 @@ const Apply_leave = ({ setOpen, refetch }: any) => {
             <option value="Sick Leave">Sick Leave</option>
             <option value="Annual Leave">Annual Leave</option>
             <option value="Offsite">Offsite</option>
-            <option value="Loss Of Pay">Loss Of Pay</option>
+            {/* <option value="Loss Of Pay">Loss Of Pay</option> */}
             <option value="Annual Leave">Annual Leave</option>
           </select>
           {errors.leave_name && touched.leave_name && (

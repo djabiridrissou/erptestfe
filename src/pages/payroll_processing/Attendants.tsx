@@ -38,8 +38,6 @@ const Attendants = () => {
     "ATTENDANCE_UPLOAD_ACCESS"
   );
 
-  console.log(hasAttendanceUploadAccess);
-
   let monthYear = selectedMonth.split("-");
   let year = monthYear[0];
   let monthNo = monthYear[1];
