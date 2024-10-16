@@ -193,11 +193,6 @@ const TaxConfiguration: React.FC = () => {
   );
 };
 
-const Schema = Yup.object({
-  casual_worker_tax: Yup.number().required(
-    "Casual worker tax multiplier is required"
-  ),
-});
 const CasualWorkerTaxConfiguration = () => {
   const { data: casualData } = useCasualWorkerTaxListQuery({});
   const [updateCasualWorkerTax] = useCasualWorkerUpdateMutation();
@@ -215,7 +210,7 @@ const CasualWorkerTaxConfiguration = () => {
     onSubmit: async ({ casual_worker_tax }) => {
       Swal.fire({
         title: "Confirm Update",
-        text: `Do you want to update the casual worker tax multiplier?`,
+        text: `Do you want to update the casual worker tax rate? This change will directly affect tax calculations for all casual workers`,
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#727cf5",
@@ -227,13 +222,13 @@ const CasualWorkerTaxConfiguration = () => {
             await updateCasualWorkerTax({ casual_worker_tax });
             Swal.fire(
               "Success!",
-              "Casual worker tax multiplier updated successfully!",
+              "Casual worker tax rate updated successfully. Tax calculations for casual workers have been adjusted accordingly.",
               "success"
             );
           } catch (error) {
             Swal.fire(
               "Error!",
-              "Failed to update casual worker tax multiplier.",
+              "Failed to update casual worker rate.",
               "error"
             );
           }
