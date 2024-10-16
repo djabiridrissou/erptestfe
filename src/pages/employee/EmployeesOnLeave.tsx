@@ -41,7 +41,8 @@ const EmployeesOnLeave = () => {
   });
 
   return (
-    <div>
+    <div className="pt-4 px-2">
+      <h1 className="text-[18px] mb-3 font-medium">Employees On Leave</h1>
       <div className="bg-white mt-5 p-4">
         <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">
           <div className="flex gap-1 items-center">
