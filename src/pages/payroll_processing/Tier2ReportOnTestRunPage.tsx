@@ -189,7 +189,7 @@ const SsnitReport2OnTestRunPage = () => {
                         className={`${styles.sort_span} justify-end`}
                         onClick={() => handleSort("tier_2_contribution")}
                       >
-                        <span>Tier 2 (5%)</span>
+                        <span>Tier 2</span>
                         {sortField === "tier_2_contribution" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>

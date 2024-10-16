@@ -59,6 +59,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
   //assign privileges
   const hasHRAccess = privileges?.includes("HR_ACCESS");
   const hasPayrollAccess = privileges?.includes("PAYROLL_ACCESS");
+  const hasFinalReportAccess = privileges?.includes("FINAL_REPORTS_ACCESS");
   const hasPayrollProcessingAccess = privileges?.includes(
     "PAYROLL_PROCESSING_ACCESS"
   );
@@ -198,12 +199,18 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                       label: <Link to="/approved-leaves">Approved</Link>,
                     },
                     {
-                      key: "rejected-leaves",
+                      key: "set-leaves-days",
                       label: <Link to="/rejected-leaves">Rejected</Link>,
                     },
                   ],
                 },
+
+                {
+                  key: "hr-config",
+                  label: <Link to="/hr-config">Configuration</Link>,
+                },
               ],
+
               className: `${!hasHRAccess && "hidden"}`,
             },
 
@@ -264,6 +271,15 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                       key: "attendants",
                       label: <Link to="/attendants">Attendance</Link>,
                     },
+                    {
+                      key: "outstanding-leave-pay",
+                      label: (
+                        <Link to="/outstanding-leave-pay">
+                          Leave Encashment{" "}
+                        </Link>
+                      ),
+                    },
+
                     {
                       key: "overtime",
                       label: <Link to="/pending-overtime">Overtime Mgt</Link>,
@@ -326,6 +342,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                       label: <Link to="/ssnit-tier3-report">Tier 3</Link>,
                     },
                   ],
+                  className: `${!hasFinalReportAccess && "hidden"}`,
                 },
               ],
               className: `${!hasPayrollAccess && "hidden"}`,
@@ -422,6 +439,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                 //   ),
                 // },
               ],
+              className: `${
+                import.meta.env.VITE_NODE_ENV !== "development" && "hidden"
+              }`,
             },
 
             // Settings

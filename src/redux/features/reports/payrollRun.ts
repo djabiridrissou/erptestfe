@@ -27,6 +27,15 @@ export const payrollRunApi = apiSlice.injectEndpoints({
       },
     }),
 
+    awardHours: builder.mutation({
+      query: (data) => ({
+        url: "/hours",
+        method: "PATCH",
+        body: data,
+        credentials: "include" as const,
+      }),
+    }),
+
     deleteAttendanceEntry: builder.mutation({
       query: ({ date }) => ({
         url: "/hours/remove",
@@ -148,12 +157,28 @@ export const payrollRunApi = apiSlice.injectEndpoints({
         credentials: "include" as const,
       }),
     }),
+
+    outstandingLeavePay: builder.mutation({
+      query: ({ year, month, staff_ids, num_of_day }) => ({
+        url: "/users/outstanding_leave",
+        method: "POST",
+        body: {
+          year,
+          month,
+          staff_ids,
+          num_of_day,
+        },
+        credentials: "include" as const,
+      }),
+    }),
   }),
 });
 
 export const {
+  useOutstandingLeavePayMutation,
   useLoadEmployeesWorkedHoursMutation,
   useEmployeesWorkedHoursListQuery,
+  useAwardHoursMutation,
   useDeleteAttendanceEntryMutation,
   usePayrollRunMutation,
   usePayrollTestRunMutation,

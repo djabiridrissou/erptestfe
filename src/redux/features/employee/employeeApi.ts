@@ -392,6 +392,20 @@ export const employeeApi = apiSlice.injectEndpoints({
         credentials: "include" as const,
       }),
     }),
+
+    employeesOnLeave: builder.query({
+      query: ({
+        page,
+        limit,
+        searchTerm,
+        sortField = "end_date",
+        sortOrder = "desc",
+      }) => ({
+        url: `/users/employees_on_leave?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}`,
+        method: "GET",
+        credentials: "include" as const,
+      }),
+    }),
   }),
 });
 
@@ -409,4 +423,5 @@ export const {
 
   //
   useEmployeeExpiredTrainingsQuery,
+  useEmployeesOnLeaveQuery,
 } = employeeApi;

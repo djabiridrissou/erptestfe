@@ -1,6 +1,6 @@
 import { FaLandmarkFlag, FaRankingStar, FaMoneyBills } from "react-icons/fa6";
 import { AiFillBank } from "react-icons/ai";
-import { FaUserFriends } from "react-icons/fa";
+import { FaRestroom, FaUserFriends } from "react-icons/fa";
 import { RiCommunityFill } from "react-icons/ri";
 import { HiBuildingStorefront } from "react-icons/hi2";
 import { FaUsersGear } from "react-icons/fa6";
@@ -15,6 +15,10 @@ import DashboardSummarizedReports from "../components/DashboardSummarizedReports
 import ExpiredTrainings from "../components/ExpiredTrainings";
 import { useState } from "react";
 import { styles } from "../styles";
+import {
+  useEmployeeExpiredTrainingsQuery,
+  useEmployeesOnLeaveQuery,
+} from "../redux/features/employee/employeeApi";
 
 const getCurrentMonth = () => {
   const currentDate = new Date();
@@ -80,6 +84,14 @@ const Dashboard = () => {
   // const year = localStorage.getItem("year");
   // const pay_month = localStorage.getItem("pay_month");
 
+  const { data: employeesOnLeave } = useEmployeesOnLeaveQuery({
+    page: 1,
+    limit: 3,
+    sortOrder: "asc",
+    searchTerm: "",
+  });
+
+
   const { data, isLoading } = useDashboardDataQuery({});
 
   const { privileges } = useSelector((state: RootState) => state.auth);
@@ -123,10 +135,10 @@ const Dashboard = () => {
   };
 
   const donutOptions = {
-    series: data?.donutDataSet?.series || [1], // Default series with one value to show a circle
+    series: data?.donutDataSet?.series || [1], 
     labels: data?.donutDataSet?.labels?.map((label) => label ?? "Unknown") || [
       "No data",
-    ], // Replace null labels with "Unknown"
+    ], 
     chart: {
       width: "100%",
       height: 400,
@@ -356,6 +368,22 @@ const Dashboard = () => {
               {data ? data?.employees : "0"}
             </span>
             <span className="text-[15px]">Employees</span>
+          </div>
+        </Link>
+        <Link
+          to={"/employees-on-leave"}
+          className={`w-[303px] h-[150px] p-[24px] ${
+            !hasHRAccess && "hidden"
+          } `}
+        >
+          <div className="flex flex-col justify-center items-center gap-[6px]">
+            <span className="text-[12px] font-extrabold">
+              <FaRestroom size={24} className="text-[#727cf5]" />
+            </span>
+            <span className="text-[#727cf5] text-[24px] font-semibold">
+              {employeesOnLeave ? employeesOnLeave?.totalCount : "0"}
+            </span>
+            <span className="text-[15px]">Employees On Leave</span>
           </div>
         </Link>
         <Link

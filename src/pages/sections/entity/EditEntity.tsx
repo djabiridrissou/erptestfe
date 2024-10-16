@@ -107,11 +107,11 @@ const EditEntity = ({ setOpen, itemData, refetch }: any) => {
     }
   }, [isSuccess, error]);
 
-  const { data: entityFullList } = useEntityFullListQuery({});
+  const { data: entityFullList } = useEntityFullListQuery({
+    designation: "department",
+  });
 
   const { errors, touched, values, handleChange, handleSubmit } = formik;
-
-  console.log(values.from);
 
   return (
     <div className="fade-in">
@@ -148,6 +148,7 @@ const EditEntity = ({ setOpen, itemData, refetch }: any) => {
             </label>
             <Select
               showSearch
+              disabled
               optionFilterProp="label"
               id="reporting_entity_id"
               style={{ width: "100%" }}

@@ -7,8 +7,21 @@ import { useUpdateRequestMutation } from "../redux/features/employee-portal-api/
 
 const schema = Yup.object().shape({
   leave_name: Yup.string().required("Leave name is required"),
-  start_date: Yup.string().required("Start date is required"),
-  end_date: Yup.string().required("End date is required"),
+  // start_date: Yup.string().required("Start date is required"),
+  // end_date: Yup.string().required("End date is required"),
+
+  start_date: Yup.date()
+    .nullable()
+    .typeError("Invalid date format")
+    .required("Start date is required"),
+  end_date: Yup.date()
+    .nullable()
+    .min(
+      Yup.ref("start_date"),
+      "To date cannot be earlier than the start date"
+    )
+    .typeError("Invalid date format")
+    .required("End date is required"),
 });
 
 const transformDateForInput = (mongoDate: any) => {
@@ -97,7 +110,7 @@ const Edit_applied_leave = ({ setOpen, itemData, refetch }: any) => {
             <option value="Sick Leave">Sick Leave</option>
             <option value="Annual Leave">Annual Leave</option>
             <option value="Offsite">Offsite</option>
-            <option value="Loss Of Pay">Loss Of Pay</option>
+            {/* <option value="Loss Of Pay">Loss Of Pay</option> */}
             <option value="Annual Leave">Annual Leave</option>
           </select>
           {errors.leave_name && touched.leave_name && (
