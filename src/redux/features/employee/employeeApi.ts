@@ -393,7 +393,7 @@ export const employeeApi = apiSlice.injectEndpoints({
       }),
     }),
 
-    employeeOnLeave: builder.query({
+    employeesOnLeave: builder.query({
       query: ({
         page,
         limit,
@@ -423,5 +423,5 @@ export const {
 
   //
   useEmployeeExpiredTrainingsQuery,
-  useEmployeeOnLeaveQuery,
+  useEmployeesOnLeaveQuery,
 } = employeeApi;

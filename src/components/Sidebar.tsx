@@ -59,6 +59,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
   //assign privileges
   const hasHRAccess = privileges?.includes("HR_ACCESS");
   const hasPayrollAccess = privileges?.includes("PAYROLL_ACCESS");
+  const hasFinalReportAccess = privileges?.includes("FINAL_REPORTS_ACCESS");
   const hasPayrollProcessingAccess = privileges?.includes(
     "PAYROLL_PROCESSING_ACCESS"
   );
@@ -273,7 +274,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                     {
                       key: "outstanding-leave-pay",
                       label: (
-                        <Link to="/outstanding-leave-pay">Leave Encashment </Link>
+                        <Link to="/outstanding-leave-pay">
+                          Leave Encashment{" "}
+                        </Link>
                       ),
                     },
 
@@ -339,6 +342,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                       label: <Link to="/ssnit-tier3-report">Tier 3</Link>,
                     },
                   ],
+                  className: `${!hasFinalReportAccess && "hidden"}`,
                 },
               ],
               className: `${!hasPayrollAccess && "hidden"}`,
