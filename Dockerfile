@@ -1,6 +1,7 @@
 # Step 1: Use a Node.js image to build the app
 FROM node:18-alpine AS build
 
+ENV NODE_ENV=production
 # Set the working directory
 WORKDIR /app
 
