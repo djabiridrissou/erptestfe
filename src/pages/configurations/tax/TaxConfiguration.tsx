@@ -80,7 +80,8 @@ const TaxConfiguration: React.FC = () => {
     <>
       <div className="pt-4 px-2">
         <h1 className="text-[18px] mb-3 font-bold">Tax Configuration</h1>
-        <div className="max-h-[50vh] overflow-y-auto bg-white rounded-sm shadow-sm mt-12">
+        <div className="max-h-[50vh] overflow-y-auto bg-white rounded-sm shadow-sm mt-12 p-2">
+          <h2 className="text-[18px] mb-4 font-semibold">PAYE Tax Rates </h2>
           <table className={`${styles.table}`}>
             <thead className={`${styles.thead}`}>
               <tr>
@@ -88,8 +89,8 @@ const TaxConfiguration: React.FC = () => {
                 <th className={`${styles.th}`}>Name</th>
                 <th className={`${styles.th}`}>Amount</th>
                 <th className={`${styles.th}`}>Rate</th>
-                <th className={`${styles.th}`}>Start Date</th>
-                <th className={`${styles.th}`}>End Date</th>
+                <th className={`${styles.th} hidden`}>Start Date</th>
+                <th className={`${styles.th} hidden`}>End Date</th>
                 <th className={`${styles.th} text-center`}>Action</th>
               </tr>
             </thead>
@@ -122,7 +123,7 @@ const TaxConfiguration: React.FC = () => {
                         className="border w-[100%] border-gray-300 rounded-md shadow-md placeholder-[#8391a2] focus:ring-[0.3px] p-1 pl-2 focus:ring-gray-300 focus:border-gray-500"
                       />
                     </td>
-                    <td className={`${styles.td}`}>
+                    <td className={`${styles.td} hidden`}>
                       <input
                         type="date"
                         value={row.start_date}
@@ -132,7 +133,7 @@ const TaxConfiguration: React.FC = () => {
                         className="border w-[100%] border-gray-300 rounded-md shadow-md placeholder-[#8391a2] focus:ring-[0.3px] p-1 focus:ring-gray-300 focus:border-gray-500"
                       />
                     </td>
-                    <td className={`${styles.td}`}>
+                    <td className={`${styles.td} hidden`}>
                       <input
                         type="date"
                         value={row.end_date}
