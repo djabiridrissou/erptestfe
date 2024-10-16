@@ -30,6 +30,7 @@ import {
   CreateEmployee,
   EditEmployee,
   ListEmployees,
+  EmployeesOnLeave,
   FinancialDetails,
   Pending_leaves,
   Approved_leaves,
@@ -82,6 +83,9 @@ const App = () => {
   const hasPayrollProcessingAccess = privileges?.includes(
     "PAYROLL_PROCESSING_ACCESS"
   );
+
+  const hasFinalReportAccess = privileges?.includes("FINAL_REPORTS_ACCESS");
+
   const hasUserAdminAccess = privileges?.includes("USERS_ADMINISTRATION");
   const hasBackupAccess = privileges?.includes("BACKUP_ACCESS");
   const hasInventoryAccess = privileges?.includes("INVENTORY_ACCESS");
@@ -190,6 +194,15 @@ const App = () => {
               </ProtectedRoute>
             }
           />
+
+          <Route
+            path="employees-on-leave"
+            element={
+              <ProtectedRoute hasAccess={hasHRAccess}>
+                <EmployeesOnLeave />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="create-employee"
             element={
@@ -203,6 +216,14 @@ const App = () => {
             element={
               <ProtectedRoute hasAccess={hasHRAccess}>
                 <EditEmployee />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="employee-status"
+            element={
+              <ProtectedRoute hasAccess={hasHRAccess}>
+                <Status />
               </ProtectedRoute>
             }
           />
@@ -328,18 +349,11 @@ const App = () => {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="employee-status"
-            element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
-                <Status />
-              </ProtectedRoute>
-            }
-          />
+
           <Route
             path="bank-report"
             element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
+              <ProtectedRoute hasAccess={hasFinalReportAccess}>
                 <BankReport />
               </ProtectedRoute>
             }
@@ -347,7 +361,7 @@ const App = () => {
           <Route
             path="payslip-report"
             element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
+              <ProtectedRoute hasAccess={hasFinalReportAccess}>
                 <PaySlipReport />
               </ProtectedRoute>
             }
@@ -355,7 +369,7 @@ const App = () => {
           <Route
             path="summary-report"
             element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
+              <ProtectedRoute hasAccess={hasFinalReportAccess}>
                 <SummaryReport />
               </ProtectedRoute>
             }
@@ -363,7 +377,7 @@ const App = () => {
           <Route
             path="summary-pay-report"
             element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
+              <ProtectedRoute hasAccess={hasFinalReportAccess}>
                 <SummaryPayReport />
               </ProtectedRoute>
             }
@@ -371,7 +385,7 @@ const App = () => {
           <Route
             path="tax-report"
             element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
+              <ProtectedRoute hasAccess={hasFinalReportAccess}>
                 <TaxReport />
               </ProtectedRoute>
             }
@@ -379,7 +393,7 @@ const App = () => {
           <Route
             path="ssnit-tier1-report"
             element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
+              <ProtectedRoute hasAccess={hasFinalReportAccess}>
                 <SsnitReport1 />
               </ProtectedRoute>
             }
@@ -387,7 +401,7 @@ const App = () => {
           <Route
             path="ssnit-tier2-report"
             element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
+              <ProtectedRoute hasAccess={hasFinalReportAccess}>
                 <SsnitReport2 />
               </ProtectedRoute>
             }
@@ -395,7 +409,7 @@ const App = () => {
           <Route
             path="ssnit-tier3-report"
             element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
+              <ProtectedRoute hasAccess={hasFinalReportAccess}>
                 <SsnitReport3 />
               </ProtectedRoute>
             }
@@ -432,14 +446,14 @@ const App = () => {
               </ProtectedRoute>
             }
           />
-          <Route
+          {/* <Route
             path="rank-increments"
             element={
               <ProtectedRoute hasAccess={hasPayrollAccess}>
                 <AddRankIncrement />
               </ProtectedRoute>
             }
-          />
+          /> */}
           {/* ===============================finance routes ================================*/}
           {/* Finance routes with access control */}
           <Route

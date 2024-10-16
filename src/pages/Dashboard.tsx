@@ -17,7 +17,7 @@ import { useState } from "react";
 import { styles } from "../styles";
 import {
   useEmployeeExpiredTrainingsQuery,
-  useEmployeeOnLeaveQuery,
+  useEmployeesOnLeaveQuery,
 } from "../redux/features/employee/employeeApi";
 
 const getCurrentMonth = () => {
@@ -84,7 +84,7 @@ const Dashboard = () => {
   // const year = localStorage.getItem("year");
   // const pay_month = localStorage.getItem("pay_month");
 
-  const { data: employeesOnLeave } = useEmployeeOnLeaveQuery({
+  const { data: employeesOnLeave } = useEmployeesOnLeaveQuery({
     page: 1,
     limit: 3,
     sortOrder: "asc",
@@ -381,7 +381,7 @@ const Dashboard = () => {
               <FaRestroom size={24} className="text-[#727cf5]" />
             </span>
             <span className="text-[#727cf5] text-[24px] font-semibold">
-              {employeesOnLeave ? employeesOnLeave?.totalCount : "5"}
+              {employeesOnLeave ? employeesOnLeave?.totalCount : "0"}
             </span>
             <span className="text-[15px]">Employees On Leave</span>
           </div>

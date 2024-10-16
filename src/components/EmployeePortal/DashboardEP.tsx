@@ -130,8 +130,10 @@ const DashboardEP = () => {
                   {employee ? employee?.personal_email : "-"}
                 </p>
                 <p className="text-[#000000E6]">{employee?.grade}</p>
-                {employee?.is_head && employee?.entity?.name && (
+                {employee?.is_head && employee?.entity?.name ? (
                   <p className="text-[#000000E6]">{`Head of ${employee?.entity?.name}`}</p>
+                ) : (
+                  <p className="text-[#000000E6]">{`${employee?.entity?.name}`}</p>
                 )}
                 <p className="text-[#000000E6]">
                   {employee?.ghana_card_number}

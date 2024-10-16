@@ -26,6 +26,7 @@ import Status from "../pages/configurations/status/Status.tsx";
 import CreateEmployee from "../pages/employee/CreateEmployee.tsx";
 import EditEmployee from "../pages/employee/EditEmployee.tsx";
 import ListEmployees from "../pages/employee/ListEmployees.tsx";
+import EmployeesOnLeave from "../pages/employee/EmployeesOnLeave.tsx";
 import FinancialDetails from "../pages/employee/FinancialDetails.tsx";
 import BankReport from "../pages/reports/BankReport";
 import PaySlipReport from "../pages/reports/PaySlipReport.tsx";
@@ -59,7 +60,6 @@ import COASegments from "../finance_pages/chart-of-accounts/COASegments.tsx";
 import GeneralCOA from "../finance_pages/chart-of-accounts/GeneralCOA.tsx";
 import NaturalAccountsCOA from "../finance_pages/chart-of-accounts/NaturalAccountsCOA.tsx";
 
-
 export {
   Activate_account,
   Verify_otp,
@@ -79,6 +79,7 @@ export {
   CreateEmployee,
   EditEmployee,
   ListEmployees,
+  EmployeesOnLeave,
   FinancialDetails,
   Pending_leaves,
   Approved_leaves,
