@@ -17,10 +17,29 @@ export const taxApi = apiSlice.injectEndpoints({
         credentials: "include",
       }),
     }),
+
+    casualWorkerTaxList: builder.query({
+      query: () => ({
+        url: `/configs/casual-worker-tax`,
+        method: "GET",
+        credentials: "include" as const,
+      }),
+    }),
+
+    casualWorkerUpdate: builder.mutation({
+      query: ({ casual_worker_tax }) => ({
+        url: "/configs/casual-worker-tax/update",
+        method: "PATCH",
+        body: { casual_worker_tax },
+        credentials: "include",
+      }),
+    }),
   }),
 });
 
 export const {
-    useTaxListQuery,
-    useTaxUpdateMutation
+  useTaxListQuery,
+  useTaxUpdateMutation,
+  useCasualWorkerTaxListQuery,
+  useCasualWorkerUpdateMutation,
 } = taxApi;

@@ -16,6 +16,7 @@ import Ranks from "../pages/sections/ranks/Ranks.tsx";
 import Banks from "../pages/banks/Banks.tsx";
 import Branches from "../pages/branches/Branches.tsx";
 import Attendants from "../pages/payroll_processing/Attendants.tsx";
+import OutstandingLeavePay from "../pages/payroll_processing/OutstandingLeavePay.tsx";
 import Payroll_run from "../pages/payroll_processing/Payroll_run.tsx";
 import Payroll_test_run from "../pages/payroll_processing/Payroll_test_run.tsx";
 import PME from "../pages/configurations/pme/PME.tsx";
@@ -42,6 +43,7 @@ import OvertimeConfig from "../pages/configurations/overtime/OvertimeConfig.tsx"
 import Pending_leaves from "../pages/leaves/Pending_leaves.tsx";
 import Approved_leaves from "../pages/leaves/Approved_leaves.tsx";
 import Rejected_leaves from "../pages/leaves/Rejected_leaves.tsx";
+import LeaveHoursPerDayConfig from "../pages/configurations/LeaveHoursPerDayConfig.tsx";
 import AddRankIncrement from "../pages/configurations/rank/RankIncrement.tsx";
 import Notifications from "../pages/notifications/Notifications.tsx";
 
@@ -56,6 +58,7 @@ import SegmentRules from "../finance_pages/chart-of-accounts/SegmentRules.tsx";
 import COASegments from "../finance_pages/chart-of-accounts/COASegments.tsx";
 import GeneralCOA from "../finance_pages/chart-of-accounts/GeneralCOA.tsx";
 import NaturalAccountsCOA from "../finance_pages/chart-of-accounts/NaturalAccountsCOA.tsx";
+
 
 export {
   Activate_account,
@@ -81,11 +84,13 @@ export {
   Approved_leaves,
   Rejected_leaves,
   Attendants,
+  OutstandingLeavePay,
   Payroll_run,
   Payroll_test_run,
   Rejected_overtime,
   Pending_overtime,
   Approved_overtime,
+  LeaveHoursPerDayConfig,
   Batch_overtime,
   PME,
   Users,

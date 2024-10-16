@@ -27,6 +27,26 @@ export const overtimeApi = apiSlice.injectEndpoints({
         credentials: "include",
       }),
     }),
+
+    overtimeEligibilityCriteriaList: builder.query({
+      query: () => ({
+        url: `/configs/overtime-eligibility`,
+        method: "GET",
+        credentials: "include" as const,
+      }),
+    }),
+
+    overtimeEligibilityCriteriaUpdate: builder.mutation({
+      query: (data) => ({
+        url: "/configs/overtime-eligibility",
+        method: "PATCH",
+        body: data,
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+      }),
+    }),
   }),
 });
 
@@ -34,4 +54,6 @@ export const {
   useOvertimeConfigListQuery,
   useOvertimeConfigUpdateMutation,
   useOvertimeFullListQuery,
+  useOvertimeEligibilityCriteriaListQuery,
+  useOvertimeEligibilityCriteriaUpdateMutation,
 } = overtimeApi;

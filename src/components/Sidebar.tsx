@@ -198,12 +198,18 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                       label: <Link to="/approved-leaves">Approved</Link>,
                     },
                     {
-                      key: "rejected-leaves",
+                      key: "set-leaves-days",
                       label: <Link to="/rejected-leaves">Rejected</Link>,
                     },
                   ],
                 },
+
+                {
+                  key: "hr-config",
+                  label: <Link to="/hr-config">Configuration</Link>,
+                },
               ],
+
               className: `${!hasHRAccess && "hidden"}`,
             },
 
@@ -264,6 +270,13 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                       key: "attendants",
                       label: <Link to="/attendants">Attendance</Link>,
                     },
+                    {
+                      key: "outstanding-leave-pay",
+                      label: (
+                        <Link to="/outstanding-leave-pay">Leave Encashment </Link>
+                      ),
+                    },
+
                     {
                       key: "overtime",
                       label: <Link to="/pending-overtime">Overtime Mgt</Link>,

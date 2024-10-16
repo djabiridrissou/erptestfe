@@ -107,11 +107,11 @@ const EditEntity = ({ setOpen, itemData, refetch }: any) => {
     }
   }, [isSuccess, error]);
 
-  const { data: entityFullList } = useEntityFullListQuery({});
+  const { data: entityFullList } = useEntityFullListQuery({
+    designation: "department",
+  });
 
   const { errors, touched, values, handleChange, handleSubmit } = formik;
-
-  console.log(values.from);
 
   return (
     <div className="fade-in">

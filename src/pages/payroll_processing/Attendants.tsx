@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import CustomModal from "../../utils/CustomModal";
 import { PageTitle } from "../../utils/PageTitle";
-import { BiSortAlt2 } from "react-icons/bi";
-import { FaFile, FaTrash } from "react-icons/fa";
+import { FaCheckCircle, FaFile, FaTrash } from "react-icons/fa";
 import { Modal, Pagination } from "antd";
 import { styles } from "../../styles";
 import UploadAttendants from "./UploadAttendants";
 import {
   useEmployeesWorkedHoursListQuery,
   useDeleteAttendanceEntryMutation,
+  useAwardHoursMutation,
 } from "../../redux/features/reports/payrollRun";
 // import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
@@ -31,6 +31,12 @@ const Attendants = () => {
   const [sortField, setSortField] = useState("");
   const [sortOrder, setSortOrder] = useState("asc");
   const [selectedMonth, setSelectedMonth] = useState(getCurrentMonth());
+
+  const { privileges } = useSelector((state: RootState) => state.auth);
+
+  const hasAttendanceUploadAccess = privileges?.includes(
+    "ATTENDANCE_UPLOAD_ACCESS"
+  );
 
   let monthYear = selectedMonth.split("-");
   let year = monthYear[0];
@@ -78,17 +84,14 @@ const Attendants = () => {
     setSelectedMonth(e.target.value);
   };
 
-  const {
-    data: employeeWorkedHoursListData,
-    isLoading: isEmployeeWorkedHoursListLoading,
-    refetch,
-  } = useEmployeesWorkedHoursListQuery({
-    month,
-    year,
-    page,
-    limit,
-    searchTerm,
-  });
+  const { data: employeeWorkedHoursListData, refetch } =
+    useEmployeesWorkedHoursListQuery({
+      month,
+      year,
+      page,
+      limit,
+      searchTerm,
+    });
 
   const handleChangePage = (page: any) => {
     setPage(page);
@@ -104,9 +107,10 @@ const Attendants = () => {
   };
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [awardHoursPopup, setAwardHoursPopup] = useState(false);
   const [calendarData, setCalendarData] = useState<any>([]);
 
-  //view qualifications
+  //view attendance days
   const handlePreviewDays = (data: any) => {
     setCalendarData(data);
     setIsModalOpen(true);
@@ -114,6 +118,17 @@ const Attendants = () => {
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
+    setCalendarData([]);
+  };
+
+  //view attendance days
+  const handleAwardHours = (data: any) => {
+    setCalendarData(data);
+    setAwardHoursPopup(true);
+  };
+
+  const handleClosAwardHours = () => {
+    setAwardHoursPopup(false);
     setCalendarData([]);
   };
 
@@ -134,13 +149,28 @@ const Attendants = () => {
     return daysWithHours?.length || 0;
   };
 
-  // if (isEmployeeWorkedHoursListLoading) {
-  //   return <Loader />;
-  // }
+  const calculateTotalHours = (days: any) => {
+    const totalHours = days
+      ?.map((hour: any) => (hour > 0 ? hour : 0)) // Include only positive hours
+      ?.reduce((total: number, currentHour: number) => total + currentHour, 0); // Sum the hours
+
+    return totalHours || 0; // Return total or 0 if there are no hours
+  };
+
+  const countAwardableHours = (clock_in, days_present) => {
+    const awardableDays = clock_in.reduce((count, time, index) => {
+      if (time !== "" && days_present[index] === 0) {
+        return count + 1;
+      }
+      return count;
+    }, 0);
+
+    return awardableDays;
+  };
 
   return (
     <>
-      {add && (
+      {add && hasAttendanceUploadAccess && (
         <CustomModal
           open={add}
           setOpen={setAdd}
@@ -149,7 +179,7 @@ const Attendants = () => {
         />
       )}
 
-      {remove && (
+      {remove && hasAttendanceUploadAccess && (
         <CustomModal
           open={remove}
           setOpen={setRemove}
@@ -158,7 +188,11 @@ const Attendants = () => {
         />
       )}
 
-      <Modal open={isModalOpen} onCancel={handleCloseModal} footer={null}>
+      <Modal
+        open={isModalOpen}
+        onCancel={() => handleCloseModal()}
+        footer={null}
+      >
         <div className="mt-6">
           <HighlightedCalendar
             daysWithHours={daysWithHours as any}
@@ -167,6 +201,15 @@ const Attendants = () => {
           />
         </div>
       </Modal>
+
+      {hasAttendanceUploadAccess && (
+        <AwardHours
+          isOpen={awardHoursPopup}
+          calendarData={calendarData}
+          onClose={handleClosAwardHours}
+          refetch={refetch}
+        />
+      )}
 
       <div className="pt-4 px-2">
         <h1 className="text-[18px] mb-3 font-bold">Employee's working hours</h1>
@@ -195,24 +238,29 @@ const Attendants = () => {
                 className={`w-full text-[14px] px-[0.75rem] py-1.5 border border-gray-400 rounded-md shadow-md placeholder-[#8391a2] focus:ring-[0.2px] focus:ring-gray-300 focus:border-gray-400`}
               />
             </div>
-            <div className="flex items-center gap-2">
-              <button
-                className="flex items-center justify-center gap-1 bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
-                onClick={() => setAdd(true)}
-              >
-                <FaFile size={15} />
-                <span className="max-md:hidden">Load</span>
-              </button>
 
-              <button
-                className={`${styles.primary_button} gap-1 bg-red-500 focus:ring-red-800 hover:bg-red-800`}
-                onClick={() => setRemove(true)}
-                title="Delete Attendance Entry"
-              >
-                <FaTrash size={14} />
-                <span className="max-md:hidden">Delete Attendance Entry</span>
-              </button>
-            </div>
+            {hasAttendanceUploadAccess && (
+              <div className="flex items-center gap-2">
+                <button
+                  className="flex items-center justify-center gap-1 bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
+                  onClick={() => setAdd(true)}
+                  disabled={!hasAttendanceUploadAccess}
+                >
+                  <FaFile size={15} />
+                  <span className="max-md:hidden">Load</span>
+                </button>
+
+                <button
+                  className={`${styles.primary_button} gap-1 bg-red-500 focus:ring-red-800 hover:bg-red-800`}
+                  onClick={() => setRemove(true)}
+                  title="Delete Attendance Entry"
+                  disabled={!hasAttendanceUploadAccess}
+                >
+                  <FaTrash size={14} />
+                  <span className="max-md:hidden">Delete Attendance Entry</span>
+                </button>
+              </div>
+            )}
           </div>
           <div className="table-wrapper max-h-[65vh] overflow-auto bg-white rounded-sm shadow-sm">
             <div className="overflow-auto">
@@ -223,17 +271,32 @@ const Attendants = () => {
                     <th className={`${styles.th}`}>
                       <span
                         className={`${styles.sort_span}`}
-                        onClick={() => handleSort("staff_id")}
+                        // onClick={() => handleSort("staff_id")}
                       >
                         Staff ID
-                        <BiSortAlt2 className="text-[18px]" />
+                        {/* <BiSortAlt2 className="text-[18px]" /> */}
+                      </span>
+                    </th>
+
+                    <th className={`${styles.th}`}>
+                      <span
+                        className={`${styles.sort_span}`}
+                        // onClick={() => handleSort("staff_name")}
+                      >
+                        Staff Name
+                        {/* <BiSortAlt2 className="text-[18px]" /> */}
                       </span>
                     </th>
 
                     <th className={`${styles.th}`}>
                       <span>Days Count</span>
                     </th>
-
+                    <th className={`${styles.th}`}>
+                      <span>Awardable Hours (Clocked In Only)</span>
+                    </th>
+                    <th className={`${styles.th}`}>
+                      <span>Total Net Hours</span>
+                    </th>
                     <th className={`${styles.th}`}>
                       <span>Days Preview</span>
                     </th>
@@ -257,8 +320,47 @@ const Attendants = () => {
                             {employee.staff_id}
                           </td>
                           <td className={`${styles.td}`}>
+                            {employee?.staff_name}
+                          </td>
+                          <td className={`${styles.td}`}>
                             {employee?.days && countDays(employee?.days)}
                           </td>
+                          <td className={`${styles.td}`}>
+                            <button
+                              className="flex items-center cursor-pointer"
+                              onClick={() => handleAwardHours(employee)}
+                              title="Click to Award Hours"
+                              disabled={!hasAttendanceUploadAccess}
+                            >
+                              <FaCheckCircle
+                                size={22}
+                                className="text-green-600 mr-2"
+                                title="Award Hours"
+                              />
+                              <span className="text-gray-700 font-semibold">
+                                {employee?.days
+                                  ? countAwardableHours(
+                                      employee?.clock_in,
+                                      employee.days
+                                    )
+                                  : 0}
+                              </span>
+                              <span className="text-gray-500 ml-2">
+                                {countAwardableHours(
+                                  employee?.clock_in,
+                                  employee.days
+                                ) === 1
+                                  ? "day without clock-out"
+                                  : "days without clock-out"}
+                              </span>
+                            </button>
+                          </td>
+
+                          <td className={`${styles.td}`}>
+                            {employee?.days &&
+                              calculateTotalHours(employee?.days)}
+                          </td>
+
                           <td className={`${styles.td}`}>
                             <span
                               className="flex items-center text-gray-700 gap-4 cursor-pointer"
@@ -321,12 +423,211 @@ const Attendants = () => {
   );
 };
 
+import { Dialog } from "@headlessui/react";
+
+const AwardHours = ({ isOpen, refetch, onClose, calendarData }) => {
+  const [awardHours, { data, isLoading, isSuccess, error }] =
+    useAwardHoursMutation();
+
+  const [hoursData, setHoursData] = useState([]);
+
+  // Map days without clockout to their corresponding dates and clock-in times
+  const daysWithClockInDetails =
+    calendarData?.clock_in
+      ?.map((time, index) => {
+        if (time !== "" && calendarData.days[index] === 0) {
+          const monthNumber = monthMap[calendarData.month.toLowerCase()];
+          const date = `${calendarData.year}-${monthNumber
+            .toString()
+            .padStart(2, "0")}-${(index + 1).toString().padStart(2, "0")}`;
+          return { date, clockInTime: time };
+        }
+        return null;
+      })
+      ?.filter((entry) => entry !== null) || [];
+
+  // Initialize hoursData when the modal opens and calendarData is provided
+  useEffect(() => {
+    if (daysWithClockInDetails.length > 0) {
+      const initialHoursData = daysWithClockInDetails.map(() => ({
+        hours: "",
+      }));
+      setHoursData(initialHoursData);
+    }
+  }, [calendarData]);
+
+  // Handle changes to input values
+  // const handleHoursChange = (index, value) => {
+  //   const parsedValue = value.replace(/\D/g, "");
+  //   setHoursData((prevHours) =>
+  //     prevHours.map((entry, i) =>
+  //       i === index ? { ...entry, hours: parsedValue } : entry
+  //     )
+  //   );
+  // };
+  const handleHoursChange = (index, value) => {
+    const parsedValue = value.replace(/\D/g, "");
+    const numericValue = Number(parsedValue);
+    const finalValue = numericValue > 10 ? 10 : numericValue;
+    setHoursData((prevHours) =>
+      prevHours.map((entry, i) =>
+        i === index ? { ...entry, hours: finalValue } : entry
+      )
+    );
+  };
+
+  // Handle form submission
+  const onSubmit = () => {
+    // Check if any hours exceed the maximum limit of 10
+    const exceedsLimit = hoursData.some((data) => data.hours > 10);
+
+    if (exceedsLimit) {
+      // Show an alert if any hours exceed 10
+      Swal.fire({
+        title: "Error!",
+        text: "Hours cannot exceed 10. Please correct the input.",
+        icon: "error",
+        confirmButtonColor: "#3085d6",
+      });
+      return; // Stop the submission
+    }
+
+    const submissionData = daysWithClockInDetails.map((entry, index) => ({
+      date: entry.date,
+      staff_id: calendarData.staff_id,
+      hours: hoursData[index]?.hours || 0,
+    }));
+
+    // SweetAlert confirmation
+    Swal.fire({
+      title: "Are you sure?",
+      text: "This action cannot be undone. Do you want to proceed with awarding these hours?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes, award hours!",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        // Submit the data if confirmed
+        awardHours(submissionData);
+      }
+    });
+  };
+
+  useEffect(() => {
+    if (isSuccess) {
+      const message = data?.message || "Hours awarded successfully.";
+
+      const failedEntries = data?.data?.failed || [];
+      const failedHTML = failedEntries.length
+        ? `<ul style="text-align: left;">
+             ${failedEntries
+               .map(
+                 (fail) =>
+                   `<li><strong>Staff ID:</strong> ${fail.staff_id} - <strong>Date:</strong> ${fail.date} - <strong>Reason:</strong> ${fail.reason}</li>`
+               )
+               .join("")}
+           </ul>`
+        : "";
+
+      Swal.fire({
+        title: message,
+        icon: "success",
+        html: failedHTML || null,
+        timer: 5000,
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      }).then((result) => {
+        if (result.isConfirmed || result.isDismissed) {
+          refetch();
+          onClose();
+        }
+      });
+    }
+
+    // Handle error case
+    if (error) {
+      if ("data" in error) {
+        const errorData = error as any;
+        Swal.fire({
+          title: "Oops...",
+          text: errorData?.data?.error || "Something went wrong!",
+          icon: "error",
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
+      }
+    }
+  }, [isSuccess, error, data, refetch]);
+
+  return (
+    <Dialog open={isOpen} onClose={onClose}>
+      <div className="fixed inset-0 bg-black/30" aria-hidden="true" />
+      <div className="fixed inset-0 flex items-center justify-center p-4">
+        <Dialog.Panel className="mx-auto max-w-md rounded bg-white p-6">
+          <Dialog.Title className="text-lg font-medium leading-6 text-gray-900">
+            Award Hours
+          </Dialog.Title>
+          <Dialog.Description className="mt-2 text-sm text-gray-500">
+            Please enter the hours to award for the following days without
+            clock-out.
+          </Dialog.Description>
+          <div className="mt-4">
+            <p className="text-black font-bold">
+              Staff ID : {calendarData?.staff_id}
+            </p>
+            <br />
+            <br />
+            {daysWithClockInDetails.length > 0 &&
+              daysWithClockInDetails.map((entry, index) => (
+                <div
+                  key={index}
+                  className="flex items-center justify-between mb-4"
+                >
+                  <div className="flex flex-col">
+                    <span className="text-gray-700">{entry.date}</span>
+                    <span className="text-gray-500">{entry.clockInTime}</span>
+                  </div>
+                  <input
+                    type="text" // Make sure this is text for flexibility in numeric parsing
+                    placeholder="Hours to Award"
+                    className="border border-gray-300 rounded px-2 py-1"
+                    style={{ width: "150px" }}
+                    value={hoursData[index]?.hours || ""} // Bind to the hours state
+                    onChange={(e) => handleHoursChange(index, e.target.value)} // Handle input change
+                  />
+                </div>
+              ))}
+          </div>
+          <div className="mt-4 flex justify-end">
+            <button
+              className="mr-2 rounded-md bg-gray-300 px-4 py-2 text-sm text-gray-700"
+              onClick={onClose}
+            >
+              Cancel
+            </button>
+            <button
+              className="rounded-md bg-blue-600 px-4 py-2 text-sm text-white"
+              onClick={onSubmit}
+            >
+              Submit
+            </button>
+          </div>
+        </Dialog.Panel>
+      </div>
+    </Dialog>
+  );
+};
+
 import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import Swal from "sweetalert2";
-import { formatDate2 } from "../../utils/helperFunction";
+import { formatDate2, monthMap } from "../../utils/helperFunction";
+import { useSelector } from "react-redux";
+import { RootState } from "../../redux/store";
 
 interface HighlightedCalendarProps {
   daysWithHours: { day: number; hours: number }[];
