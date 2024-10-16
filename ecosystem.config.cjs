@@ -8,7 +8,7 @@ module.exports = {
       autorestart: true,
       watch: false,
       env: {
-        NODE_ENV: "production",
+        VITE_NODE_ENV: "production",
       },
       out_file: "./logs/out.log",
       error_file: "./logs/error.log",
