@@ -13,7 +13,8 @@ build
 dist-ssr
 *.local
 .env
-
+.env.prod
+vite.config.ts
 
 # Editor directories and files
 .vscode/*
@@ -26,4 +27,7 @@ dist-ssr
 *.sln
 *.sw?
 
+<<<<<<< Updated upstream
 vite.config.ts
+=======
+>>>>>>> Stashed changes
