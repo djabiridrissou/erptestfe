@@ -80,8 +80,8 @@ const TaxConfiguration: React.FC = () => {
     <>
       <div className="pt-4 px-2">
         <h1 className="text-[18px] mb-3 font-bold">Tax Configuration</h1>
-        <div className="max-h-[50vh] overflow-y-auto bg-white rounded-sm shadow-sm mt-12 p-2">
-          <h2 className="text-[18px] mb-4 font-semibold">PAYE Tax Rates </h2>
+        <div className="max-h-[50vh] overflow-y-auto bg-white rounded-sm shadow-sm mt-6 p-2">
+          <h2 className="text-[18px] font-semibold">PAYE Tax Rates </h2>
           <table className={`${styles.table}`}>
             <thead className={`${styles.thead}`}>
               <tr>
