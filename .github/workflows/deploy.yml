@@ -33,6 +33,7 @@ jobs:
             echo VITE_PUBLIC_SERVER_URI_FINANCE=${{ vars.VITE_PUBLIC_SERVER_URI_FINANCE }} >> .env.prod
             echo VITE_PUBLIC_SERVER_URI_HR=${{ vars.VITE_PUBLIC_SERVER_URI_HR }} >> .env.prod
             cp vite.config.ts.example vite.config.ts
+            cp .env.prod .env
             docker-compose down
             docker-compose up -d --build
           EOF
