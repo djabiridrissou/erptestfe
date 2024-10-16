@@ -1,0 +1,39 @@
+name: Deploy to VPS
+
+on:
+  push:
+    branches:
+      - prod
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Set up SSH agent
+        uses: webfactory/ssh-agent@v0.5.3
+        with:
+          ssh-private-key: ${{ secrets.SSH_KEY }}
+
+      - name: Deploy to VPS
+        run: |
+          ssh -o StrictHostKeyChecking=no root@159.223.135.127 << 'EOF'
+            cd /home/jodi/jodi_fe
+            git checkout prod
+            git stash
+            git pull origin prod
+            echo "Creating .env.prod file"
+            rm -r .env.prod || true
+            touch .env.prod
+            echo NODE_ENV=${{ vars.NODE_ENV }} >> .env.prod
+            echo VITE_PUBLIC_SERVER_URI=${{ vars.VITE_PUBLIC_SERVER_URI }} >> .env.prod
+            echo VITE_PUBLIC_SERVER_URI_FINANCE=${{ vars.VITE_PUBLIC_SERVER_URI_FINANCE }} >> .env.prod
+            echo VITE_PUBLIC_SERVER_URI_HR=${{ vars.VITE_PUBLIC_SERVER_URI_HR }} >> .env.prod
+            cp vite.config.ts.example vite.config.ts
+            cp .env.prod .env
+            docker-compose down
+            docker-compose up -d --build
+          EOF
