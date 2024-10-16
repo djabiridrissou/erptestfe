@@ -148,6 +148,7 @@ const EditEntity = ({ setOpen, itemData, refetch }: any) => {
             </label>
             <Select
               showSearch
+              disabled
               optionFilterProp="label"
               id="reporting_entity_id"
               style={{ width: "100%" }}

@@ -180,20 +180,22 @@ const Status = () => {
                       <td className="text-center p-[10px]">{status.name}</td>
                       <td className="text-center p-[10px]">
                         <span className="flex items-center justify-center gap-4">
-                          <span
-                            className="border border-yellow-500 text-yellow-500 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer"
+                          <button
+                            className="border border-yellow-500 text-yellow-500 disabled:bg-yellow-50 disabled:border-yellow-50 pointer-events-none hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer"
                             title="Edit"
+                            disabled
                             onClick={() => handleEditPopUp(status)}
                           >
                             <FaEdit size={14} className="" />
-                          </span>
-                          <span
-                            className="border border-[#f43f5e] text-[#f43f5e] hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#f43f5e] transition-all duration-300 cursor-pointer"
+                          </button>
+                          <button
+                            className="border border-[#f43f5e] text-[#f43f5e] disabled:text-red-300  disabled:bg-red-100 disabled:border-red-100 pointer-events-none hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#f43f5e] transition-all duration-300 cursor-pointer"
                             title="Delete"
+                            disabled
                             onClick={() => handleDeleteButtonClick(status)}
                           >
                             <AiFillDelete size={14} />
-                          </span>
+                          </button>
                         </span>
                       </td>
                     </tr>
