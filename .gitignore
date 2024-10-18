@@ -27,7 +27,3 @@ vite.config.ts
 *.sln
 *.sw?
 
-<<<<<<< Updated upstream
-vite.config.ts
-=======
->>>>>>> Stashed changes

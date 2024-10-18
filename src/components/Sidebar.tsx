@@ -439,6 +439,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                 //   ),
                 // },
               ],
+              className: `${
+                import.meta.env.VITE_NODE_ENV !== "development" && "hidden"
+              }`,
             },
 
             // Settings
