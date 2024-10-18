@@ -5,4 +5,4 @@ services:
       - "8892:8892"
     env_file:
       - .env.prod
-    container_name: jodi_fe_drilling
+    container_name: jodi_drilling_fe
