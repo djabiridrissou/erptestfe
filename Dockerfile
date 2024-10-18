@@ -30,7 +30,7 @@ WORKDIR /app
 COPY --from=build /app .
 
 # Expose the port where the server will run
-EXPOSE 8890
+EXPOSE 8892
 
 # Start the server
 CMD ["npm", "start"]
