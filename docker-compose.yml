@@ -1,5 +1,6 @@
 services:
   frontend:
+    image: jodi_construction_fe
     build: .
     ports:
       - "8890:8890"
