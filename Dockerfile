@@ -29,7 +29,7 @@ WORKDIR /app
 # Copy built files from the build stage
 COPY --from=build /app .
 
-# Expose the port where the server will run
+# Expose the port where the server will rund
 EXPOSE 8890
 
 # Start the server
