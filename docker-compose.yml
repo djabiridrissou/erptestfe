@@ -1,5 +1,6 @@
 services:
   frontend:
+    image: jodi_drilling_fe
     build: .
     ports:
       - "8892:8892"
