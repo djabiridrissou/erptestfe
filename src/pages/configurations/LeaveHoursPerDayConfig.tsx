@@ -68,7 +68,7 @@ const LeaveHoursPerDayConfig = () => {
     onSubmit: async ({ hoursPerDay }) => {
       Swal.fire({
         title: "Are you sure?",
-        text: `Do you want to update the hours per day to ${hoursPerDay}?`,
+        text: `Do you want to update the hours per day to ${hoursPerDay}? This change will affect payroll calculations and related processes.`,
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#727cf5",
