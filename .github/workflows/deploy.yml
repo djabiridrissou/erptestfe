@@ -1,9 +1,10 @@
+# prod drilling
 name: Deploy to VPS
 
 on:
   push:
     branches:
-      - prod
+      - prod_drilling
 
 jobs:
   deploy:
@@ -21,17 +22,17 @@ jobs:
       - name: Deploy to VPS
         run: |
           ssh -o StrictHostKeyChecking=no root@159.223.135.127 << 'EOF'
-            cd /home/jodi/jodi_fe
-            git checkout prod
+            cd /home/jodi_drilling/jodi_fe
+            git checkout prod_drilling
             git stash
-            git pull origin prod
+            git pull origin prod_drilling
             echo "Creating .env.prod file"
             rm -r .env.prod || true
             touch .env.prod
             echo NODE_ENV=${{ vars.NODE_ENV }} >> .env.prod
-            echo VITE_PUBLIC_SERVER_URI=${{ vars.VITE_PUBLIC_SERVER_URI }} >> .env.prod
-            echo VITE_PUBLIC_SERVER_URI_FINANCE=${{ vars.VITE_PUBLIC_SERVER_URI_FINANCE }} >> .env.prod
-            echo VITE_PUBLIC_SERVER_URI_HR=${{ vars.VITE_PUBLIC_SERVER_URI_HR }} >> .env.prod
+            echo VITE_PUBLIC_SERVER_URI=${{ vars.VITE_PUBLIC_SERVER_URI_2 }} >> .env.prod
+            echo VITE_PUBLIC_SERVER_URI_FINANCE=${{ vars.VITE_PUBLIC_SERVER_URI_FINANCE_2 }} >> .env.prod
+            echo VITE_PUBLIC_SERVER_URI_HR=${{ vars.VITE_PUBLIC_SERVER_URI_HR_2 }} >> .env.prod
             cp vite.config.ts.example vite.config.ts
             cp .env.prod .env
             docker-compose down

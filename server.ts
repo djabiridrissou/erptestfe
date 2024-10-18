@@ -2,7 +2,7 @@ import express from "express";
 import path from "path";
 
 const app = express();
-const port = 8890;
+const port = 8892;
 
 // Serve static files from the "build" directory
 app.use(express.static(path.join(__dirname, "../build")));
