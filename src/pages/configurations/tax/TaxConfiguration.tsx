@@ -15,6 +15,7 @@ import { styles } from "../../../styles";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import Swal from "sweetalert2";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 interface TableData {
   name: string;
@@ -314,19 +315,24 @@ const OvertimeTaxRatesConfiguration = () => {
                 : "border-gray-300"
             } focus:outline-none focus:ring-2 focus:ring-gray-300`}
           />
-          {/* {touched.non_resident_overtime_tax_rate && errors.non_resident_overtime_tax_rate ? (
-            <div className="text-red-500 text-sm mt-2">
-              {errors.non_resident_overtime_tax_rate}
-            </div>
-          ) : null} */}
+          {touched.non_resident_overtime_tax_rate &&
+            errors.non_resident_overtime_tax_rate && (
+              <div className="text-red-500 text-sm mt-2">
+                {errors.non_resident_overtime_tax_rate as string}
+              </div>
+            )}
 
           {/* Toggle button for description */}
           <button
             type="button"
             onClick={() => toggleDescription("nonResident")}
-            className="text-blue-500 text-sm mt-2"
+            className="text-blue-500 text-sm m-2 inline-flex items-center"
+            aria-label="Toggle description"
           >
-            {showDescriptions.nonResident ? "Hide" : "Show"} what this does
+            {showDescriptions.nonResident ? <FaEyeSlash /> : <FaEye />}
+            <span className="ml-2">
+              {showDescriptions.nonResident ? "Hide details" : "Show details"}
+            </span>
           </button>
 
           {/* Description for non-resident overtime tax rate */}
@@ -361,19 +367,23 @@ const OvertimeTaxRatesConfiguration = () => {
                 : "border-gray-300"
             } focus:outline-none focus:ring-2 focus:ring-gray-300`}
           />
-          {/* {touched.resident_overtime_tax_rate_low && errors.resident_overtime_tax_rate_low ? (
-            <div className="text-red-500 text-sm mt-2">
-              {errors.resident_overtime_tax_rate_low}
-            </div>
-          )} */}
+          {touched.resident_overtime_tax_rate_low &&
+            errors.resident_overtime_tax_rate_low && (
+              <div className="text-red-500 text-sm mt-2">
+                {errors.resident_overtime_tax_rate_low as string}
+              </div>
+            )}
 
-          {/* Toggle button for description */}
           <button
             type="button"
             onClick={() => toggleDescription("residentLow")}
-            className="text-blue-500 text-sm mt-2"
+            className="text-blue-500 text-sm m-2 inline-flex items-center"
+            aria-label="Toggle description"
           >
-            {showDescriptions.residentLow ? "Hide" : "Show"} what this does
+            {showDescriptions.residentLow ? <FaEyeSlash /> : <FaEye />}
+            <span className="ml-2">
+              {showDescriptions.residentLow ? "Hide details" : "Show details"}
+            </span>
           </button>
 
           {/* Description for resident overtime tax rate (low) */}
@@ -408,19 +418,24 @@ const OvertimeTaxRatesConfiguration = () => {
                 : "border-gray-300"
             } focus:outline-none focus:ring-2 focus:ring-gray-300`}
           />
-          {/* {touched.resident_overtime_tax_rate_high && errors.resident_overtime_tax_rate_high ? (
-            <div className="text-red-500 text-sm mt-2">
-              {errors.resident_overtime_tax_rate_high}
-            </div>
-          )} */}
+          {touched.resident_overtime_tax_rate_high &&
+            errors.resident_overtime_tax_rate_high && (
+              <div className="text-red-500 text-sm mt-2">
+                {errors.resident_overtime_tax_rate_high as string}
+              </div>
+            )}
 
           {/* Toggle button for description */}
           <button
             type="button"
             onClick={() => toggleDescription("residentHigh")}
-            className="text-blue-500 text-sm mt-2"
+            className="text-blue-500 text-sm m-2 inline-flex items-center"
+            aria-label="Toggle description"
           >
-            {showDescriptions.residentHigh ? "Hide" : "Show"} what this does
+            {showDescriptions.residentHigh ? <FaEyeSlash /> : <FaEye />}
+            <span className="ml-2">
+              {showDescriptions.residentHigh ? "Hide details" : "Show details"}
+            </span>
           </button>
 
           {/* Description for resident overtime tax rate (high) */}
@@ -458,20 +473,26 @@ const OvertimeTaxRatesConfiguration = () => {
                 : "border-gray-300"
             } focus:outline-none focus:ring-2 focus:ring-gray-300`}
           />
-          {/* {touched.overtime_basic_threshold_percentage && errors.overtime_basic_threshold_percentage ? (
-            <div className="text-red-500 text-sm mt-2">
-              {errors.overtime_basic_threshold_percentage}
-            </div>
-          )} */}
+          {touched.overtime_basic_threshold_percentage &&
+            errors.overtime_basic_threshold_percentage && (
+              <div className="text-red-500 text-sm mt-2">
+                {errors.overtime_basic_threshold_percentage as string}
+              </div>
+            )}
 
           {/* Toggle button for description */}
           <button
             type="button"
             onClick={() => toggleDescription("overtimeThreshold")}
-            className="text-blue-500 text-sm mt-2"
+            className="text-blue-500 text-sm m-2 inline-flex items-center"
+            aria-label="Toggle description"
           >
-            {showDescriptions.overtimeThreshold ? "Hide" : "Show"} what this
-            does
+            {showDescriptions.overtimeThreshold ? <FaEyeSlash /> : <FaEye />}
+            <span className="ml-2">
+              {showDescriptions.overtimeThreshold
+                ? "Hide details"
+                : "Show details"}
+            </span>
           </button>
 
           {/* Description for overtime basic threshold percentage */}
@@ -599,14 +620,24 @@ const BonusTaxRatesConfiguration = () => {
                 : "border-gray-300"
             } focus:outline-none focus:ring-2 focus:ring-gray-300`}
           />
+          {touched.non_resident_bonus_tax_rate &&
+            errors.non_resident_bonus_tax_rate && (
+              <div className="text-red-500 text-sm mt-2">
+                {errors.non_resident_bonus_tax_rate as string}
+              </div>
+            )}
 
           {/* Toggle button for description */}
           <button
             type="button"
             onClick={() => toggleDescription("nonResident")}
-            className="text-blue-500 text-sm mt-2"
+            className="text-blue-500 text-sm m-2 inline-flex items-center"
+            aria-label="Toggle description"
           >
-            {showDescriptions.nonResident ? "Hide" : "Show"} what this does
+            {showDescriptions.nonResident ? <FaEyeSlash /> : <FaEye />}
+            <span className="ml-2">
+              {showDescriptions.nonResident ? "Hide details" : "Show details"}
+            </span>
           </button>
 
           {/* Description for non-resident bonus tax rate */}
@@ -642,13 +673,24 @@ const BonusTaxRatesConfiguration = () => {
             } focus:outline-none focus:ring-2 focus:ring-gray-300`}
           />
 
+          {touched.resident_bonus_tax_rate_low &&
+            errors.resident_bonus_tax_rate_low && (
+              <div className="text-red-500 text-sm mt-2">
+                {errors.resident_bonus_tax_rate_low as string}
+              </div>
+            )}
+
           {/* Toggle button for description */}
           <button
             type="button"
             onClick={() => toggleDescription("residentLow")}
-            className="text-blue-500 text-sm mt-2"
+            className="text-blue-500 text-sm m-2 inline-flex items-center"
+            aria-label="Toggle description"
           >
-            {showDescriptions.residentLow ? "Hide" : "Show"} what this does
+            {showDescriptions.residentLow ? <FaEyeSlash /> : <FaEye />}
+            <span className="ml-2">
+              {showDescriptions.residentLow ? "Hide details" : "Show details"}
+            </span>
           </button>
 
           {/* Description for resident bonus tax rate (low) */}
@@ -683,14 +725,24 @@ const BonusTaxRatesConfiguration = () => {
                 : "border-gray-300"
             } focus:outline-none focus:ring-2 focus:ring-gray-300`}
           />
+          {touched.resident_bonus_tax_rate_high &&
+            errors.resident_bonus_tax_rate_high && (
+              <div className="text-red-500 text-sm mt-2">
+                {errors.resident_bonus_tax_rate_high as string}
+              </div>
+            )}
 
           {/* Toggle button for description */}
           <button
             type="button"
             onClick={() => toggleDescription("residentHigh")}
-            className="text-blue-500 text-sm mt-2"
+            className="text-blue-500 text-sm m-2 inline-flex items-center"
+            aria-label="Toggle description"
           >
-            {showDescriptions.residentHigh ? "Hide" : "Show"} what this does
+            {showDescriptions.residentHigh ? <FaEyeSlash /> : <FaEye />}
+            <span className="ml-2">
+              {showDescriptions.residentHigh ? "Hide details" : "Show details"}
+            </span>
           </button>
 
           {/* Description for resident bonus tax rate (high) */}
@@ -726,13 +778,26 @@ const BonusTaxRatesConfiguration = () => {
             } focus:outline-none focus:ring-2 focus:ring-gray-300`}
           />
 
+          {touched.bonus_tax_threshold_percentage &&
+            errors.bonus_tax_threshold_percentage && (
+              <div className="text-red-500 text-sm mt-2">
+                {errors.bonus_tax_threshold_percentage as string}
+              </div>
+            )}
+
           {/* Toggle button for description */}
           <button
             type="button"
             onClick={() => toggleDescription("bonusThreshold")}
-            className="text-blue-500 text-sm mt-2"
+            className="text-blue-500 text-sm m-2 inline-flex items-center"
+            aria-label="Toggle description"
           >
-            {showDescriptions.bonusThreshold ? "Hide" : "Show"} what this does
+            {showDescriptions.bonusThreshold ? <FaEyeSlash /> : <FaEye />}
+            <span className="ml-2">
+              {showDescriptions.bonusThreshold
+                ? "Hide details"
+                : "Show details"}
+            </span>
           </button>
 
           {/* Description for bonus tax threshold percentage */}
