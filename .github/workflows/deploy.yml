@@ -30,11 +30,16 @@ jobs:
             rm -r .env.prod || true
             touch .env.prod
             echo NODE_ENV=${{ vars.NODE_ENV }} >> .env.prod
+            echo PORT=${{ vars.PORT_2 }} >> .env.prod
             echo VITE_PUBLIC_SERVER_URI=${{ vars.VITE_PUBLIC_SERVER_URI_2 }} >> .env.prod
             echo VITE_PUBLIC_SERVER_URI_FINANCE=${{ vars.VITE_PUBLIC_SERVER_URI_FINANCE_2 }} >> .env.prod
             echo VITE_PUBLIC_SERVER_URI_HR=${{ vars.VITE_PUBLIC_SERVER_URI_HR_2 }} >> .env.prod
             cp vite.config.ts.example vite.config.ts
             cp .env.prod .env
-             docker rm jodi_drilling_fe
+            rm /home/jodi_drilling/jodi_fe/public/images/jodi-logo.png
+            rm /home/jodi_drilling/jodi_fe/public/images/jodi-logo-no-bg.png
+            cp /home/jodi_drilling/jodi_fe/public/images/jodi-logo-drilling.png /home/jodi_drilling/jodi_fe/public/images/jodi-logo.png
+            cp /home/jodi_drilling/jodi_fe/public/images/jodi-logo-no-bg-drilling.png /home/jodi_drilling/jodi_fe/public/images/jodi-logo-no-bg.png
+            docker rm jodi_drilling_fe
             docker-compose -p jodi_drilling_fe up -d --build
           EOF
