@@ -117,7 +117,7 @@ const EditBranch = ({ setOpen, itemData, refetch }: any) => {
           )}
         </div>
         <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
-          <button type="submit" className={`${styles.small_btn}`}>
+          <button type="submit" className={`${styles.small_btn}`} disabled={isLoading}>
             {isLoading ? "Please wait" : "Submit"}
           </button>
         </div>

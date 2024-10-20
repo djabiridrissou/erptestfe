@@ -173,7 +173,7 @@ const Apply_leave = ({ setOpen, refetch }: any) => {
             className={`${styles.small_btn} ${
               employee?.remaining_leave_days === 0 && "pointer-events-none"
             } `}
-            disabled={employee?.remaining_leave_days === 0}
+            disabled={employee?.remaining_leave_days === 0 || isLoading}
           >
             {isLoading ? "Please wait" : "Submit"}
           </button>
