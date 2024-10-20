@@ -128,6 +128,7 @@ const CreateEmployee = () => {
       ghana_post: "",
       personnal_pme_ids: [],
       status: "",
+      wage_type: "",
       is_head: false,
       consultant: false,
       is_tax_payer: true,
@@ -1152,7 +1153,9 @@ const CreateEmployee = () => {
           </div>
 
           <div className="overflow-x-auto mt-6 bg-white p-4">
-            <h1 className="text-[14.4px] font-medium mb-3">LOCATION</h1>
+            <h1 className="text-[14.4px] font-medium mb-3">
+              EMPLOYMENT & ORGANIZATIONAL DETAILS
+            </h1>
 
             <table className="table-auto w-full bg-white">
               <tbody className="divide-y">
@@ -1496,6 +1499,27 @@ const CreateEmployee = () => {
                               {status.name}
                             </option>
                           ))}
+                      </select>
+                    </div>
+                  </td>
+
+                  <td className="w-full md:w-1/2 p-2">
+                    <div>
+                      <label htmlFor="wage_type" className={`${styles.label}`}>
+                        Wage Type
+                      </label>
+                      <select
+                        name="wage_type"
+                        id="wage_type"
+                        value={values.wage_type}
+                        onChange={handleChange}
+                        className={`${styles.form_input}`}
+                      >
+                        <option value="">------</option>
+
+                        <option value="established">Established</option>
+                        <option value="clock_in">Clock-In</option>
+                        <option value="none">None</option>
                       </select>
                     </div>
                   </td>

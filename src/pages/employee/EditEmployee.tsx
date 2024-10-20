@@ -147,6 +147,7 @@ const EditEmployee = () => {
         ghana_post,
         personnal_pme_ids,
         status_id,
+        wage_type,
         is_head,
         consultant,
         is_tax_payer,
@@ -215,6 +216,8 @@ const EditEmployee = () => {
         ghana_post: ghana_post || "",
         personnal_pme_ids: personnal_pme_ids || [],
         status: status_id || "",
+        wage_type: wage_type || "",
+
         consultant: consultant ? true : false,
         is_head: is_head ? true : false,
         is_tax_payer: is_tax_payer ? true : false,
@@ -299,6 +302,7 @@ const EditEmployee = () => {
       ghana_post: "",
       personnal_pme_ids: [],
       status: "",
+      wage_type: "",
       is_head: false,
       consultant: false,
       is_tax_payer: true,
@@ -1299,8 +1303,9 @@ const EditEmployee = () => {
             </div>
 
             <div className="overflow-x-auto mt-6 bg-white p-4">
-              <h1 className="text-[14.4px] font-medium mb-3">LOCATION</h1>
-
+              <h1 className="text-[14.4px] font-medium mb-3">
+                EMPLOYMENT & ORGANIZATIONAL DETAILS
+              </h1>
               <table className="table-auto w-full bg-white">
                 <tbody className="divide-y">
                   <tr className="flex flex-col md:flex-row items-center">
@@ -1646,6 +1651,29 @@ const EditEmployee = () => {
                                 {status.name}
                               </option>
                             ))}
+                        </select>
+                      </div>
+                    </td>
+                    <td className="w-full md:w-1/2 p-2">
+                      <div>
+                        <label
+                          htmlFor="wage_type"
+                          className={`${styles.label}`}
+                        >
+                          Wage Type
+                        </label>
+                        <select
+                          name="wage_type"
+                          id="wage_type"
+                          value={values.wage_type}
+                          onChange={handleChange}
+                          className={`${styles.form_input}`}
+                        >
+                          <option value="">------</option>
+
+                          <option value="established">Established</option>
+                          <option value="clock_in">Clock-In</option>
+                          <option value="none">None</option>
                         </select>
                       </div>
                     </td>
