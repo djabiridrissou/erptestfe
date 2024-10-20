@@ -103,7 +103,7 @@ const LoadEmployees = ({ setOpen, refetch }: any) => {
             onChange={(event: any) => {
               setFieldValue("doc", event.currentTarget.files[0]);
             }}
-            accept=".xlsx, .csv"
+            accept=".xlsx, .csv, .xls"
             className={`w-full text-[14px] bg-transparent border rounded  text-[#6c757d] px-2 py-[6px] outline-none mt-[4px]`}
           />
           {errors.doc && touched.doc && (

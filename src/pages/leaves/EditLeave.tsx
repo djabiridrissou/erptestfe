@@ -15,10 +15,7 @@ const schema = Yup.object().shape({
     .required("Start date is required"),
   end_date: Yup.date()
     .nullable()
-    .min(
-      Yup.ref("start_date"),
-      "To date cannot be earlier than the start date"
-    )
+    .min(Yup.ref("start_date"), "To date cannot be earlier than the start date")
     .typeError("Invalid date format")
     .required("End date is required"),
   status: Yup.string().required("Status is required"),
@@ -47,6 +44,7 @@ const EditLeave = ({ setOpen, itemData, refetch }: any) => {
     },
     validationSchema: schema,
     onSubmit: async ({
+      type,
       start_date,
       end_date,
       decision_note,
@@ -55,6 +53,7 @@ const EditLeave = ({ setOpen, itemData, refetch }: any) => {
     }) => {
       const leavePayload: any = {
         leave_id: itemData?._id,
+        type,
         decision_note: decision_note,
         start: start_date,
         end: end_date,
@@ -157,7 +156,7 @@ const EditLeave = ({ setOpen, itemData, refetch }: any) => {
             <option value="Sick Leave">Sick Leave</option>
             <option value="Annual Leave">Annual Leave</option>
             <option value="Offsite">Offsite</option>
-            <option value="Loss Of Pay">Loss Of Pay</option>
+            {/* <option value="Loss Of Pay">Loss Of Pay</option> */}
             <option value="Annual Leave">Annual Leave</option>
           </select>
           {errors.leave_name && touched.leave_name && (
@@ -236,8 +235,8 @@ const EditLeave = ({ setOpen, itemData, refetch }: any) => {
             onChange={handleChange}
             className={`${styles.input} !border-orange-700`}
           >
-            <option value="paid">With pay</option>
-            <option value="unpaid">Without pay</option>
+            <option value="paid">Paid</option>
+            <option value="unpaid">Unpaid</option>
           </select>
         </div>
 

@@ -11,6 +11,7 @@ export default defineConfig({
   base: "/",
   build: {
     outDir: "build",
+    sourcemap: false, // Disable source maps in production
   },
   preview: {
     port: port,

@@ -5,25 +5,40 @@ import {
   useHoursPerDayQuery,
   useDefaultLeaveDaysUpdateMutation,
   useHoursPerDayUpdateMutation,
+  useDaysPerMonthQuery,
+  useDaysPerMonthUpdateMutation,
 } from "../../redux/features/configurations/hours_and_leave";
 import * as Yup from "yup";
+import { styles } from "../../styles";
 
 // Schema for validation
 const leaveDaysSchema = Yup.object({
-  defaultLeaveDays: Yup.number().required("Leave days are required"),
+  defaultLeaveDays: Yup.number()
+    .required("Leave leave days required")
+    .min(0, "Allowable leave days cannot be less than 0"),
 });
 
 const hoursPerDaySchema = Yup.object({
-  hoursPerDay: Yup.number().required("Hours per day are required"),
+  hoursPerDay: Yup.number()
+    .required("Hours per day required")
+    .min(0, "Hours per day cannot be less than 0"),
+});
+
+const daysPerMonthSchema = Yup.object({
+  daysPerMonth: Yup.number()
+    .required("Total payroll days per month required")
+    .min(0, "Total payroll days per month cannot be less than 0"),
 });
 
 const LeaveHoursPerDayConfig = () => {
   // Fetch the configuration data
   const { data: defaultLeaveDaysResponse } = useDefaultLeaveDaysQuery({});
   const { data: hoursPerDayResponse } = useHoursPerDayQuery({});
+  const { data: daysPerMonthResponse } = useDaysPerMonthQuery({});
 
   const [updateHoursPerDay] = useHoursPerDayUpdateMutation();
   const [updateDefaultLeaveDays] = useDefaultLeaveDaysUpdateMutation();
+  const [updateDaysPerMonth] = useDaysPerMonthUpdateMutation();
 
   // Formik for Leave Days Configuration
   const leaveDaysFormik = useFormik({
@@ -91,9 +106,69 @@ const LeaveHoursPerDayConfig = () => {
     },
   });
 
+  // Formik for Hours Per Day Configuration
+  const daysPerMonthFormik = useFormik({
+    enableReinitialize: true,
+    initialValues: {
+      daysPerMonth: (daysPerMonthResponse?.data as string) || 20,
+    },
+    validationSchema: daysPerMonthSchema,
+    onSubmit: async ({ daysPerMonth }) => {
+      Swal.fire({
+        title: "Are you sure?",
+        text: `Do you want to update the total payroll days to ${daysPerMonth}? This change will affect payroll calculations and related processes.`,
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#727cf5",
+        cancelButtonColor: "#6b6a66",
+        confirmButtonText: "Yes, update it!",
+      }).then(async (result) => {
+        if (result.isConfirmed) {
+          try {
+            await updateDaysPerMonth({ data: daysPerMonth });
+            Swal.fire(
+              "Success!",
+              "Payroll days updated successfully!",
+              "success"
+            );
+          } catch (error) {
+            Swal.fire("Error!", "Failed to update payroll days.", "error");
+          }
+        }
+      });
+    },
+  });
+
   return (
     <div className="pt-4 px-2">
       <h1 className="text-[18px] mb-3 font-bold">Basic Configurations</h1>
+
+      {/* Form for Hours Per Day Configuration */}
+      <form onSubmit={daysPerMonthFormik.handleSubmit} className="mb-6">
+        <h2 className="text-[16px] mb-2 font-semibold">
+          Payroll Days in Month
+        </h2>
+        <div className="mb-4">
+          <input
+            type="number"
+            id="daysPerMonth"
+            name="daysPerMonth"
+            className="border p-2 w-full"
+            value={daysPerMonthFormik.values.daysPerMonth}
+            onChange={daysPerMonthFormik.handleChange}
+            onBlur={daysPerMonthFormik.handleBlur}
+          />
+          {daysPerMonthFormik.touched.daysPerMonth &&
+          daysPerMonthFormik.errors.daysPerMonth ? (
+            <div className="text-red-500">
+              {daysPerMonthFormik.errors.daysPerMonth}
+            </div>
+          ) : null}
+        </div>
+        <button type="submit" className={`${styles.primary_button}`}>
+          Save Changes
+        </button>
+      </form>
 
       {/* Form for Leave Days Configuration */}
       <form onSubmit={leaveDaysFormik.handleSubmit} className="mb-6">
@@ -115,11 +190,8 @@ const LeaveHoursPerDayConfig = () => {
             </div>
           ) : null}
         </div>
-        <button
-          type="submit"
-          className="bg-[#39afd1] text-white px-3 py-2 rounded-sm shadow-md"
-        >
-          Save Leave Days
+        <button type="submit" className={`${styles.primary_button}`}>
+          Save Changes
         </button>
       </form>
 
@@ -143,11 +215,8 @@ const LeaveHoursPerDayConfig = () => {
             </div>
           ) : null}
         </div>
-        <button
-          type="submit"
-          className="bg-[#39afd1] text-white px-3 py-2 rounded-sm shadow-md"
-        >
-          Save Hours Per Day
+        <button type="submit" className={`${styles.primary_button}`}>
+          Save Changes
         </button>
       </form>
     </div>
