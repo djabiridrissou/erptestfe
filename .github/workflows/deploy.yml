@@ -32,6 +32,7 @@ jobs:
             rm -r .env.prod || true
             touch .env.prod
             echo NODE_ENV=${{ vars.NODE_ENV }} >> .env.prod
+            echo PORT=${{ vars.PORT }} >> .env.prod
             echo VITE_PUBLIC_SERVER_URI=${{ vars.VITE_PUBLIC_SERVER_URI }} >> .env.prod
             echo VITE_PUBLIC_SERVER_URI_FINANCE=${{ vars.VITE_PUBLIC_SERVER_URI_FINANCE }} >> .env.prod
             echo VITE_PUBLIC_SERVER_URI_HR=${{ vars.VITE_PUBLIC_SERVER_URI_HR }} >> .env.prod
