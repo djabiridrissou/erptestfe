@@ -1,4 +1,3 @@
-
 module.exports = {
   apps: [
     {
@@ -20,8 +19,7 @@ module.exports = {
       ref: "origin/prod",
       repo: "git@github.com:Calculus-Solutions/jodi_fe.git",
       path: "/home/jodi/jodi_fe",
-      "post-deploy":
-        "npm install && pm2 reload ecosystem.config.cjs --env production",
+      "post-deploy": "npm install && pm2 reload ecosystem.config.cjs --env production",
       ssh_options: "ForwardAgent=yes",
     },
   },

@@ -21,7 +21,7 @@ jobs:
       - name: Deploy to VPS
         run: |
           ssh -o StrictHostKeyChecking=no root@159.223.135.127 << 'EOF'
-           export NVM_DIR="/root/.nvm"
+            export NVM_DIR="/root/.nvm"
             [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
             [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
             cd /home/jodi/jodi_fe
@@ -29,7 +29,7 @@ jobs:
             git stash
             git pull origin prod
             echo "Creating .env.prod file"
-            rm -r .env.prod || true
+            rm -f .env.prod || true
             touch .env.prod
             echo NODE_ENV=${{ vars.NODE_ENV }} >> .env.prod
             echo PORT=${{ vars.PORT }} >> .env.prod
@@ -38,9 +38,8 @@ jobs:
             echo VITE_PUBLIC_SERVER_URI_HR=${{ vars.VITE_PUBLIC_SERVER_URI_HR }} >> .env.prod
             cp vite.config.ts.example vite.config.ts
             cp .env.prod .env
-            source ~/.nvm/nvm.sh
-            npm install typescript
-            npm i
+            npm install
+            npm install dotenv
             npm run build
             npm run build:server
             pm2 restart ecosystem.config.cjs --env production
