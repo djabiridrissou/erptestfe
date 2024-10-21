@@ -16,6 +16,7 @@ import {
 } from "../../../redux/features/configurations/pmeApi";
 import { styles } from "../../../styles";
 import Swal from "sweetalert2";
+import { capitalizeFirstLetter } from "../../../utils/helperFunction";
 
 function formatNumberToLocaleString(number: any) {
   if (typeof number !== "number" || isNaN(number)) {
@@ -249,7 +250,9 @@ const PME = () => {
                         {(page - 1) * limit + index + 1}
                       </td>
                       <td className={`${styles.td}`}>{pme?.name}</td>
-                      <td className={`${styles.td}`}>{pme?.level}</td>
+                      <td className={`${styles.td}`}>
+                        {capitalizeFirstLetter(pme?.level) || ""}
+                      </td>
                       <td className={`${styles.td}`}>{pme?.type}</td>
                       <td className={`${styles.td} text-right`}>
                         {pme?.bonus_amount ? (

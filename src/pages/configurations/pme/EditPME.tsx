@@ -10,6 +10,7 @@ import {
 } from "../../../redux/features/configurations/pmeApi";
 import { useEmployeeFullListQuery } from "../../../redux/features/employee/employeeApi";
 import Swal from "sweetalert2";
+import { capitalizeFirstLetter } from "../../../utils/helperFunction";
 
 const schema = Yup.object().shape({
   name: Yup.string().required("PME name is required"),
@@ -40,7 +41,9 @@ const EditPME = ({ setOpen, itemData, refetch }: any) => {
   const formik = useFormik({
     initialValues: {
       name: (itemData?.name as string) || "",
-      level: (itemData?.level as string) || "",
+      level: itemData?.level
+        ? (capitalizeFirstLetter(itemData?.level) as string)
+        : "",
       type: (itemData?.type as string) || "",
       from_date: (itemData?.from_date?.substring(0, 10) as string) || "",
       to_date: (itemData?.to_date?.substring(0, 10) as string) || "",
@@ -567,7 +570,11 @@ const EditPME = ({ setOpen, itemData, refetch }: any) => {
         )}
 
         <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
-          <button type="submit" className={`${styles.small_btn}`} disabled={isLoading}>
+          <button
+            type="submit"
+            className={`${styles.small_btn}`}
+            disabled={isLoading}
+          >
             {isLoading ? "Please wait" : "Submit"}
           </button>
         </div>
