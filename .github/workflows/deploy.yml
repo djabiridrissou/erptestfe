@@ -41,6 +41,10 @@ jobs:
             rm /home/jodi_drilling/jodi_fe/public/images/jodi-logo-no-bg.png
             cp /home/jodi_drilling/jodi_fe/public/images/jodi-logo-drilling.png /home/jodi_drilling/jodi_fe/public/images/jodi-logo.png
             cp /home/jodi_drilling/jodi_fe/public/images/jodi-logo-no-bg-drilling.png /home/jodi_drilling/jodi_fe/public/images/jodi-logo-no-bg.png
-            docker rm jodi_drilling_fe
-            docker-compose -p jodi_drilling_fe up -d --build
+            npm install
+            npm install dotenv
+            npm run build
+            npm run build:server
+            pm2 restart ecosystem.config.cjs --env production
+            pm2 save
           EOF
