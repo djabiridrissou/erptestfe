@@ -40,6 +40,25 @@ export const hours_and_leaveApi = apiSlice.injectEndpoints({
         credentials: "include",
       }),
     }),
+
+    daysPerMonth: builder.query({
+      query: () => ({
+        url: `configs/days_per_month`,
+        method: "GET",
+        credentials: "include" as const,
+      }),
+    }),
+    daysPerMonthUpdate: builder.mutation({
+      query: ({ data }) => ({
+        url: "/configs/days_per_month",
+        method: "PATCH",
+        body: { data },
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+      }),
+    }),
   }),
 });
 
@@ -48,4 +67,6 @@ export const {
   useHoursPerDayQuery,
   useDefaultLeaveDaysUpdateMutation,
   useHoursPerDayUpdateMutation,
+  useDaysPerMonthQuery,
+  useDaysPerMonthUpdateMutation
 } = hours_and_leaveApi;

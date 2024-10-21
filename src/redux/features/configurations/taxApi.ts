@@ -34,6 +34,40 @@ export const taxApi = apiSlice.injectEndpoints({
         credentials: "include",
       }),
     }),
+
+    overtimeTaxRateList: builder.query({
+      query: () => ({
+        url: `/configs/overtime-tax-rates`,
+        method: "GET",
+        credentials: "include" as const,
+      }),
+    }),
+
+    overtimeTaxRateUpdate: builder.mutation({
+      query: ({ overtime_tax_rates }) => ({
+        url: "/configs/overtime-tax-rates",
+        method: "PATCH",
+        body: { overtime_tax_rates },
+        credentials: "include",
+      }),
+    }),
+
+    bonusTaxRateList: builder.query({
+      query: () => ({
+        url: `/configs/bonus-tax-rates`,
+        method: "GET",
+        credentials: "include" as const,
+      }),
+    }),
+
+    bonusTaxRateUpdate: builder.mutation({
+      query: ({ bonus_tax_rates }) => ({
+        url: "/configs/bonus-tax-rates",
+        method: "PATCH",
+        body: { bonus_tax_rates },
+        credentials: "include",
+      }),
+    }),
   }),
 });
 
@@ -42,4 +76,9 @@ export const {
   useTaxUpdateMutation,
   useCasualWorkerTaxListQuery,
   useCasualWorkerUpdateMutation,
+
+  useOvertimeTaxRateListQuery,
+  useOvertimeTaxRateUpdateMutation,
+  useBonusTaxRateListQuery,
+  useBonusTaxRateUpdateMutation,
 } = taxApi;

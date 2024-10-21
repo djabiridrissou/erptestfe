@@ -53,10 +53,18 @@ export const leaveApi = employee_portalSlice.injectEndpoints({
     }),
 
     leaveDecision: builder.mutation({
-      query: ({ leave_id, start, end, decision_note, status, reduction }) => ({
+      query: ({
+        leave_id,
+        type,
+        start,
+        end,
+        decision_note,
+        status,
+        reduction,
+      }) => ({
         url: `/leave/decision`,
         method: "PATCH",
-        body: { leave_id, start, end, decision_note, status, reduction },
+        body: { leave_id, type, start, end, decision_note, status, reduction },
         credentials: "include" as const,
       }),
     }),

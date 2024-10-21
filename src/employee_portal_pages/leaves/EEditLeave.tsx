@@ -42,6 +42,7 @@ const EditLeave = ({ setOpen, itemData, refetch }: any) => {
     },
     validationSchema: schema,
     onSubmit: async ({
+      type,
       start_date,
       end_date,
       decision_note,
@@ -50,6 +51,7 @@ const EditLeave = ({ setOpen, itemData, refetch }: any) => {
     }) => {
       await leaveDecision({
         leave_id: itemData?._id,
+        type,
         decision_note: decision_note,
         start: start_date,
         end: end_date,

@@ -82,6 +82,7 @@ export const employeeApi = apiSlice.injectEndpoints({
         ghana_post,
         personnal_pme_ids,
         status,
+        wage_type,
         is_head,
         consultant,
         is_tax_payer,
@@ -153,6 +154,7 @@ export const employeeApi = apiSlice.injectEndpoints({
         formData.append("ghana_post", ghana_post);
         formData.append("personnal_pme_ids", JSON.stringify(personnal_pme_ids));
         formData.append("status", status);
+        formData.append("wage_type", wage_type);
         formData.append("is_head", is_head);
         formData.append("consultant", consultant);
         formData.append("is_tax_payer", is_tax_payer);
@@ -249,6 +251,7 @@ export const employeeApi = apiSlice.injectEndpoints({
         ghana_post,
         personnal_pme_ids,
         status,
+        wage_type,
         is_head,
         consultant,
         is_tax_payer,
@@ -321,6 +324,7 @@ export const employeeApi = apiSlice.injectEndpoints({
         formData.append("ghana_post", ghana_post);
         formData.append("personnal_pme_ids", JSON.stringify(personnal_pme_ids));
         formData.append("status", status);
+        formData.append("wage_type", wage_type);
         formData.append("is_head", is_head);
         formData.append("consultant", consultant);
         formData.append("is_tax_payer", is_tax_payer);

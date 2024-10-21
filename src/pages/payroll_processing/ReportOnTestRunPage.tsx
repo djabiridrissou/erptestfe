@@ -328,13 +328,13 @@ const ReportOnTestRunPage = () => {
                       </span>
                     </th>
 
-                    <th className={`${styles.wide_tb_th} hidden`}>
+                    <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span}`}
-                        onClick={() => handleSort("department")}
+                        onClick={() => handleSort("entity")}
                       >
-                        <span>Department</span>
-                        {sortField === "department" &&
+                        <span>Entity</span>
+                        {sortField === "entity" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
@@ -434,7 +434,7 @@ const ReportOnTestRunPage = () => {
                           handleSort("employee_ssnit_contribution")
                         }
                       >
-                        <span>Tier 2</span>
+                        <span>SSF</span>
                         {sortField === "employee_ssnit_contribution" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
@@ -543,8 +543,8 @@ const ReportOnTestRunPage = () => {
                         <td className={`${styles.td} border`}>
                           {employee.grade}
                         </td>
-                        <td className="text-center border hidden">
-                          {employee.department}
+                        <td className="text-center border">
+                          {employee?.entity}
                         </td>
                         <td className="text-center border hidden">
                           {employee.unit}
