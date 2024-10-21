@@ -575,6 +575,16 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
+                  <th className={`${styles.wide_tb_th}`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("wage_type")}
+                    >
+                      Wage Type
+                      {sortField === "wage_type" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
 
                   <th className={`${styles.wide_tb_th}`}>
                     <span className={`${styles.sort_span}`}>
@@ -703,6 +713,9 @@ const ListEmployees = () => {
                       </td>
                       <td className={`${styles.td}`}>{employee.grade}</td>
                       <td className={`${styles.td}`}>{employee.status}</td>
+                      <td className={`${styles.td}`}>
+                        {capitalizeFirstLetter(employee.wage_type)}
+                      </td>
                       <td className={`${styles.td}`}>
                         {employee.allowable_leave_days}
                       </td>

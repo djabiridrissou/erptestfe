@@ -12,7 +12,7 @@ import {
   useApprovedLeavesQuery,
   useRejectedLeavesQuery,
 } from "../../redux/features/employee-portal-api/leaveApi";
-import { formatDate } from "../../utils/helperFunction";
+import { capitalizeFirstLetter, formatDate } from "../../utils/helperFunction";
 
 const Rejected_leaves = () => {
   PageTitle("Rejected Leaves | HR");
@@ -171,7 +171,9 @@ const Rejected_leaves = () => {
                         {leave?.firstname + " " + leave?.lastname}
                       </td>
                       <td className="text-center py-3">{leave?.leave_name}</td>
-                      <td className="text-center py-3">{leave?.type}</td>
+                      <td className="text-center py-3">
+                        {capitalizeFirstLetter(leave?.type)}
+                      </td>{" "}
                       <td className="text-center py-3">
                         {formatDate(leave?.created_at)}
                       </td>

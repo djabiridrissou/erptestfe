@@ -9,7 +9,10 @@ import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 
 const schema = Yup.object().shape({
-  monthYear: Yup.string().required("Please select month"),
+  monthYear: Yup.string().required("Payroll Period is required"),
+  remaining_days_in_month: Yup.number()
+    .required("Prorated Days Adjustment for Payroll Period is required")
+    .min(0, "Prorated Days Adjustment cannot be less than 0"),
 });
 
 const getCurrentMonth = () => {
@@ -37,15 +40,22 @@ const Payroll_run = () => {
   const formik = useFormik({
     initialValues: {
       monthYear: getCurrentMonth(),
+      remaining_days_in_month: 0,
     },
     validationSchema: schema,
 
-    onSubmit: async () => {
-      await payrollRun({ year, pay_month, use_hourly });
+    onSubmit: async ({ remaining_days_in_month }) => {
+      await payrollRun({
+        year,
+        pay_month,
+        remaining_days_in_month,
+        // use_hourly,
+      });
     },
   });
 
-  const { errors, touched, values, handleChange, handleSubmit } = formik;
+  const { errors, touched, values, handleChange, handleBlur, handleSubmit } =
+    formik;
 
   let monthYear = values.monthYear.split("-");
   let year = monthYear[0];
@@ -139,26 +149,53 @@ const Payroll_run = () => {
               Run Payroll for
             </h1>
             <form
-              className="py-[12px] px-[14px] flex flex-col"
+              className="py-[12px] px-[14px] flex flex-col space-y-6"
               onSubmit={handleSubmit}
             >
-              <label htmlFor="monthYear" className={styles.label}>
-                Chose Month
-              </label>
-              <input
-                type="month"
-                id="monthYear"
-                className={`${styles.input} text-[#6c757d]`}
-                value={values.monthYear}
-                onChange={handleChange}
-              />
-              {errors.monthYear && touched.monthYear && (
-                <span className="text-red-500 pt-2 block fade-in">
-                  {errors.monthYear}
-                </span>
-              )}
+              <div>
+                <label htmlFor="monthYear" className={styles.label}>
+                  Chose Month
+                </label>
+                <input
+                  type="month"
+                  id="monthYear"
+                  className={`${styles.input} text-[#6c757d]`}
+                  value={values.monthYear}
+                  onChange={handleChange}
+                />
+                {errors.monthYear && touched.monthYear && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.monthYear}
+                  </span>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="remaining_days_in_month"
+                  className={styles.label}
+                >
+                  Prorated Days Adjustment
+                </label>
+                <input
+                  type="number"
+                  id="remaining_days_in_month"
+                  name="remaining_days_in_month"
+                  className={`${styles.input} text-[#6c757d]`}
+                  placeholder="Prorated Days Adjustment for Payroll Period"
+                  value={values.remaining_days_in_month}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                />
+                {touched.remaining_days_in_month &&
+                errors.remaining_days_in_month ? (
+                  <div className="text-red-500">
+                    {errors.remaining_days_in_month}
+                  </div>
+                ) : null}
+              </div>
               <br />
-              <div className="">
+              {/* <div className="">
                 <label className={`${styles.label} `}>
                   Use Employee Attendance:
                 </label>
@@ -174,13 +211,10 @@ const Payroll_run = () => {
                     <span className="toggle-slider"></span>
                   </label>
                 </div>
-              </div>
-              <br />
+              </div> */}
               <br />
               <div className="flex justify-center">
-                <button className="bg-[#39afd1] text-[white] text-sm px-[14.4px] py-[7.2px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300">
-                  Submit
-                </button>
+                <button className={`${styles.primary_button} text-lg`}>Submit</button>
               </div>
             </form>
             <br />

@@ -1,8 +1,15 @@
 import express from "express";
 import path from "path";
+import dotenv from "dotenv";
+dotenv.config();
 
 const app = express();
+<<<<<<< HEAD
 const port = 8892;
+=======
+
+const port = process.env.PORT ? parseInt(process.env.PORT, 10) : 8890;
+>>>>>>> d3fe86141f2f08649ce3f0e55913cfbb2c5fd07d
 
 // Serve static files from the "build" directory
 app.use(express.static(path.join(__dirname, "../build")));

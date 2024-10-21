@@ -29,8 +29,13 @@ WORKDIR /app
 # Copy built files from the build stage
 COPY --from=build /app .
 
+<<<<<<< HEAD
 # Expose the port where the server will run
 EXPOSE 8892
+=======
+# Expose the port where the server will rund
+EXPOSE 8890
+>>>>>>> d3fe86141f2f08649ce3f0e55913cfbb2c5fd07d
 
 # Start the server
 CMD ["npm", "start"]
