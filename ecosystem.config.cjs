@@ -1,8 +1,7 @@
-
 module.exports = {
   apps: [
     {
-      name: "jodi_fe",
+      name: "jodi_prod_fe",
       script: "build/server.cjs",
       cwd: "./",
       autorestart: true,
@@ -12,6 +11,9 @@ module.exports = {
       },
       out_file: "./logs/out.log",
       error_file: "./logs/error.log",
+      env: {
+        NODE_ENV: "production", // Assurez-vous que cette ligne est présente
+      },
     },
   ],
 };

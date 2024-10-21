@@ -27,7 +27,7 @@ jobs:
             git stash
             git pull origin prod_drilling
             echo "Creating .env.prod file"
-            rm -r .env.prod || true
+            rm -f .env.prod || true
             touch .env.prod
             echo NODE_ENV=${{ vars.NODE_ENV }} >> .env.prod
             echo PORT=${{ vars.PORT_2 }} >> .env.prod
