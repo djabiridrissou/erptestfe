@@ -4,6 +4,8 @@ module.exports = {
     {
       name: "jodi_drilling_fe",
       script: "build/server.cjs",
+      exec_mode: "cluster",
+      instances: "2",
       cwd: "./",
       autorestart: true,
       watch: false,
@@ -14,4 +16,16 @@ module.exports = {
       error_file: "./logs/error.log",
     },
   ],
+  deploy: {
+    production: {
+      user: "root",
+      host: "159.223.135.127",
+      ref: "origin/prod_drilling",
+      repo: "git@github.com:Calculus-Solutions/jodi_fe.git",
+      path: "/home/jodi_drilling/jodi_fe",
+      "post-deploy":
+        "npm install && pm2 reload ecosystem.config.cjs --env production",
+      ssh_options: "ForwardAgent=yes",
+    },
+  },
 };
