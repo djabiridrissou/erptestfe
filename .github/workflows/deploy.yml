@@ -35,6 +35,7 @@ jobs:
             echo VITE_PUBLIC_SERVER_URI_HR=${{ vars.VITE_PUBLIC_SERVER_URI_HR_2 }} >> .env.prod
             cp vite.config.ts.example vite.config.ts
             cp .env.prod .env
-             docker rm jodi_drilling_fe
-            docker-compose -p jodi_drilling_fe up -d --build
+            npm run build
+            npm run build:server
+            pm2 reload ecosystem.config.cjs --env production
           EOF
