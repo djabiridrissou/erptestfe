@@ -37,6 +37,7 @@ jobs:
             echo VITE_PUBLIC_SERVER_URI_HR=${{ vars.VITE_PUBLIC_SERVER_URI_HR }} >> .env.prod
             cp vite.config.ts.example vite.config.ts
             cp .env.prod .env
+            source ~/.nvm/nvm.sh
             npm run build
             npm run build:server
             pm2 restart ecosystem.config.cjs --env production
