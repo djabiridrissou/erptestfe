@@ -11,6 +11,9 @@ module.exports = {
       },
       out_file: "./logs/out.log",
       error_file: "./logs/error.log",
+      env: {
+        NODE_ENV: "production", // Assurez-vous que cette ligne est présente
+      },
     },
   ],
 };
