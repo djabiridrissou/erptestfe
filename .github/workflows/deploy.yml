@@ -35,10 +35,7 @@ jobs:
             echo VITE_PUBLIC_SERVER_URI_HR=${{ vars.VITE_PUBLIC_SERVER_URI_HR_2 }} >> .env.prod
             cp vite.config.ts.example vite.config.ts
             cp .env.prod .env
-            # rm /home/jodi_drilling/jodi_fe/public/images/jodi-logo.png
-            # rm /home/jodi_drilling/jodi_fe/public/images/jodi-logo-no-bg.png
-            # cp /home/jodi_drilling/jodi_fe/public/images/jodi-drilling-log.png /home/jodi_drilling/jodi_fe/public/images/jodi-logo.png
-            # cp /home/jodi_drilling/jodi_fe/public/images/jodi-drilling-log-no-bg.png /home/jodi_drilling/jodi_fe/public/images/jodi-logo-no-bg.png
+            npm i
             npm run build
             npm run build:server
             pm2 reload ecosystem.config.cjs --env production
