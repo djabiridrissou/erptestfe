@@ -24,7 +24,7 @@ jobs:
             export NVM_DIR="/root/.nvm"
             [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
             [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
-            cd /home/jodi/jodi_fe
+            cd /home/jodi_construction/jodi_fe
             git checkout prod
             git stash
             git pull origin prod
