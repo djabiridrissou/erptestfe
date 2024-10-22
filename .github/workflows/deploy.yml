@@ -1,5 +1,4 @@
-# prod drilling
-name: Deploy JODI DRILLING FE TO VPS
+name: Deploy to VPS
 
 on:
   push:

@@ -70,6 +70,7 @@ import {
   GeneralCOA,
 } from "./routes/routes";
 import ProtectedRoute from "./protectedRoutes/ProtectedRoute";
+import { BudgetCycles } from "./routes/budgets.routes";
 
 const App = () => {
   const { isLoading } = useLoadUserQuery({});
@@ -480,6 +481,12 @@ const App = () => {
               </ProtectedRoute>
             }
           />
+
+          {/* ===============================Budget Modules routes ================================*/}
+          {/* budget routes with access control */}
+          <Route path="budget">
+            <Route path="budget-cycles" element={<BudgetCycles />} />
+          </Route>
         </Route>
       </Routes>
 
