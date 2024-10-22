@@ -4,7 +4,7 @@ module.exports = {
       name: "jodi_drilling_fe",
       script: "build/server.cjs",
       exec_mode: "cluster",
-      instances: "2",
+      instances: "1",
       cwd: "./",
       autorestart: true,
       watch: false,
