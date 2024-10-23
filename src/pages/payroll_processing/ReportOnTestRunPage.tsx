@@ -172,6 +172,46 @@ const ReportOnTestRunPage = () => {
     }
   };
 
+  // const handleViewPaySlip = async (employee: any) => {
+  //   try {
+  //     const response = await axios.get(
+  //       `${import.meta.env.VITE_PUBLIC_SERVER_URI}/reports/view-pay-slip-pdf`,
+  //       {
+  //         params: {
+  //           month: pay_month,
+  //           year: year1,
+  //           forecast,
+  //           staff_id: employee?.staff_id,
+  //         },
+  //         withCredentials: true,
+  //       }
+  //     );
+
+  //     // Open the document in a pop-up window
+  //     const documentUrl = response?.data?.document_url;
+  //     if (documentUrl) {
+  //       window.open(
+  //         documentUrl,
+  //         "PaySlipPopup",
+  //         "width=800,height=600,scrollbars=yes,resizable=yes"
+  //       );
+  //     } else {
+  //       alert("Pay slip not available");
+  //     }
+  //   } catch (error) {
+  //     Swal.fire({
+  //       title: "Oops...",
+  //       text: error?.response?.data?.error
+  //         ? error?.response?.data?.error
+  //         : "Something went wrong!",
+  //       icon: "error",
+  //       confirmButtonColor: "#727cf5",
+  //       showConfirmButton: true,
+  //     });
+  //     console.error("Failed to fetch pay slip:", error);
+  //   }
+  // };
+
   const handleViewPaySlip = async (employee: any) => {
     try {
       const response = await axios.get(
@@ -187,14 +227,10 @@ const ReportOnTestRunPage = () => {
         }
       );
 
-      // Open the document in a pop-up window
+      // Open the document in a new tab
       const documentUrl = response?.data?.document_url;
       if (documentUrl) {
-        window.open(
-          documentUrl,
-          "PaySlipPopup",
-          "width=800,height=600,scrollbars=yes,resizable=yes"
-        );
+        window.open(documentUrl, "_blank");
       } else {
         alert("Pay slip not available");
       }

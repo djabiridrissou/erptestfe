@@ -609,10 +609,12 @@ const ListEmployees = () => {
                       key={i}
                       className={`${
                         i % 2 === 0 ? "bg-white" : "bg-gray-50"
-                      } hover:bg-gray-100 ${
+                      } hover:bg-gray-100 hover:cursor-pointer ${
                         employee.status === "Separated" &&
                         "bg-red-200 hover:bg-red-100"
                       }`}
+                      onClick={() => navigate(`/edit-employee/${employee._id}`)}
+                      title="Click edit employee"
                     >
                       <td className={`${styles.td}`}>
                         {(page - 1) * limit + i + 1}
