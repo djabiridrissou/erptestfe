@@ -326,7 +326,12 @@ const PaySlipReport = () => {
 
         // Create a URL for the Blob and open it in a new tab
         const blobUrl = URL.createObjectURL(blob);
-        window.open(blobUrl, "_blank");
+        // window.open(blobUrl, "_blank");
+        window.open(
+          blobUrl,
+          "PaySlipPopup",
+          "width=800,height=600,scrollbars=yes,resizable=yes"
+        );
       } else {
         alert("Pay slip not available");
       }
