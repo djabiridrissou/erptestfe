@@ -212,6 +212,50 @@ const ReportOnTestRunPage = () => {
   //   }
   // };
 
+  // const handleViewPaySlip = async (employee: any) => {
+  //   try {
+  //     const response = await axios.get(
+  //       `${import.meta.env.VITE_PUBLIC_SERVER_URI}/reports/view-pay-slip-pdf`,
+  //       {
+  //         params: {
+  //           month: pay_month,
+  //           year: year1,
+  //           forecast,
+  //           staff_id: employee?.staff_id,
+  //         },
+  //         withCredentials: true,
+  //       }
+  //     );
+
+  //     // Open the document in a new tab
+  //     const file = response?.data?.file;
+  //     if (file) {
+  //       // Open the PDF file in a new tab
+  //       const newTab = window.open(file, "_blank");
+
+  //       // If the tab was successfully opened, reload it after a short delay
+  //       if (newTab) {
+  //         setTimeout(() => {
+  //           newTab.location.reload(); // Force the tab to reload after opening
+  //         }, 500); // Adjust delay as needed
+  //       }
+  //     } else {
+  //       alert("Pay slip not available");
+  //     }
+  //   } catch (error) {
+  //     Swal.fire({
+  //       title: "Oops...",
+  //       text: error?.response?.data?.error
+  //         ? error?.response?.data?.error
+  //         : "Something went wrong!",
+  //       icon: "error",
+  //       confirmButtonColor: "#727cf5",
+  //       showConfirmButton: true,
+  //     });
+  //     console.error("Failed to fetch pay slip:", error);
+  //   }
+  // };
+
   const handleViewPaySlip = async (employee: any) => {
     try {
       const response = await axios.get(
@@ -227,10 +271,24 @@ const ReportOnTestRunPage = () => {
         }
       );
 
-      // Open the document in a new tab
       const documentUrl = response?.data?.document_url;
-      if (documentUrl) {
-        window.open(documentUrl, "_blank");
+      const fileBase64 = response?.data?.file;
+
+      if (fileBase64) {
+        // Convert base64 string to binary data
+        const byteCharacters = atob(fileBase64.split(",")[1]); // Strip the data URL part
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+          byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+
+        // Create a Blob from the binary data
+        const blob = new Blob([byteArray], { type: "application/pdf" });
+
+        // Create a URL for the Blob and open it in a new tab
+        const blobUrl = URL.createObjectURL(blob);
+        window.open(blobUrl, "_blank");
       } else {
         alert("Pay slip not available");
       }
@@ -646,7 +704,7 @@ const ReportOnTestRunPage = () => {
                             </span>
                             <span
                               className="border border-[#39afd1] text-[#39afd1] hover:text-[white] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#39afd1] transition-all duration-300 cursor-pointer"
-                              title="Delete"
+                              title="Send Payslip"
                               onClick={() =>
                                 handleIndividualEmailButtonClick(employee)
                               }
