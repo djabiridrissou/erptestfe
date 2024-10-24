@@ -33,6 +33,7 @@ const PaySlipReport = () => {
   const year1 = localStorage.getItem("year");
   const pay_month = localStorage.getItem("pay_month");
 
+
   let monthYear = selectedMonth.split("-");
   let year = monthYear[0];
   let monthNo = monthYear[1];
@@ -86,6 +87,8 @@ const PaySlipReport = () => {
     forecast,
   });
 
+
+
   const handleDateChange = (e: any) => {
     setSelectedMonth(e.target.value);
   };
@@ -129,7 +132,7 @@ const PaySlipReport = () => {
     if (result.isConfirmed) {
       await sendPayslip({
         year: year1,
-        month: pay_month,
+        month: month,
         is_single: 0,
         forecast,
       });
@@ -152,7 +155,7 @@ const PaySlipReport = () => {
     if (result.isConfirmed) {
       await sendIndividualPayslip({
         year: year1,
-        month: pay_month,
+        month: month,
         is_single: 1,
         forecast,
         staff_id: employee?.staff_id,
@@ -300,16 +303,17 @@ const PaySlipReport = () => {
         `${import.meta.env.VITE_PUBLIC_SERVER_URI}/reports/view-pay-slip-pdf`,
         {
           params: {
-            month: pay_month,
+            month: month,
             year: year1,
             forecast,
             staff_id: employee?.staff_id,
+            startDate: `${monthNo}/${year}`,
+            endDate:"09/2024",
           },
           withCredentials: true,
         }
       );
 
-      const documentUrl = response?.data?.document_url;
       const fileBase64 = response?.data?.file;
 
       if (fileBase64) {
