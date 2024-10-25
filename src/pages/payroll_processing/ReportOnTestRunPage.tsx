@@ -12,7 +12,6 @@ import { SiMinutemailer } from "react-icons/si";
 import { BsSendFill } from "react-icons/bs";
 import { useSummaryPayReportQuery } from "../../redux/features/reports/summaryPayApi";
 import { useEmailPaySlipMutation } from "../../redux/features/reports/emailServiceApi";
-import { useViewPaySlipQuery } from "../../redux/features/reports/paySlipApi";
 import {
   capitalizeFirstLetter,
   exportData,
@@ -20,6 +19,21 @@ import {
 } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
 import axios from "axios";
+
+const monthNameToNumber = {
+  January: "01",
+  February: "02",
+  March: "03",
+  April: "04",
+  May: "05",
+  June: "06",
+  July: "07",
+  August: "08",
+  September: "09",
+  October: "10",
+  November: "11",
+  December: "12",
+};
 
 const ReportOnTestRunPage = () => {
   PageTitle("Payslip Report | Payroll");
@@ -29,6 +43,7 @@ const ReportOnTestRunPage = () => {
   const [sortField, setSortField] = useState("full_name");
   const [sortOrder, setSortOrder] = useState("asc");
   const [forecast, setForecast] = useState("1");
+  const [loading, setLoading] = useState(false);
 
   const year1 = localStorage.getItem("year");
   const pay_month = localStorage.getItem("pay_month");
@@ -310,12 +325,70 @@ const ReportOnTestRunPage = () => {
     }
   };
 
-  if (individualLoading || emailsLoading) {
+  const handleViewAllPaySlips = async (employee: any) => {
+    setLoading(true); // Show loader
+    try {
+      const response = await axios.get(
+        `${import.meta.env.VITE_PUBLIC_SERVER_URI}/reports//bulk-payslip`,
+        {
+          params: {
+            month: pay_month,
+            year: year1,
+            forecast,
+            startDate: `${monthNameToNumber[pay_month]}/${year1}`,
+            endDate: `${monthNameToNumber[pay_month]}/${year1}`,
+          },
+          withCredentials: true,
+        }
+      );
+
+      const fileBase64 = response?.data?.file;
+
+      if (fileBase64) {
+        // Convert base64 string to binary data
+        const byteCharacters = atob(fileBase64.split(",")[1]); // Strip the data URL part
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+          byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+
+        // Create a Blob from the binary data
+        const blob = new Blob([byteArray], { type: "application/pdf" });
+
+        // Create a URL for the Blob and open it in a new tab
+        const blobUrl = URL.createObjectURL(blob);
+        // window.open(blobUrl, "_blank");
+        window.open(
+          blobUrl,
+          "PaySlipPopup",
+          "width=800,height=900,scrollbars=yes,resizable=yes"
+        );
+      } else {
+        alert("Pay slip not available");
+      }
+    } catch (error) {
+      Swal.fire({
+        title: "Oops...",
+        text: error?.response?.data?.error
+          ? error?.response?.data?.error
+          : "Something went wrong!",
+        icon: "error",
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      });
+      console.error("Failed to fetch pay slip:", error);
+    } finally {
+      setLoading(false); // Hide loader
+    }
+  };
+
+  if (individualLoading || emailsLoading || loading) {
     return (
       <div className="email_loader-overlay">
         <div className="email_loader">
           <div className="email_spinner"></div>
-          <p>Sending email...</p>
+          <p>Please Wait...</p>
         </div>
       </div>
     );
@@ -329,6 +402,14 @@ const ReportOnTestRunPage = () => {
             Summary Pay Report | {pay_month + " " + year1}
           </h1>
           <div className="flex gap-x-4">
+            <button
+              className="flex items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
+              title="Export"
+              onClick={() => handleViewAllPaySlips("")}
+            >
+              <AiOutlineFilePdf size={18} />
+              <span className="max-md:hidden flex">View All Payslips</span>
+            </button>
             <button
               className="flex items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
               title="Export"

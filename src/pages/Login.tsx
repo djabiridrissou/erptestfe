@@ -8,6 +8,8 @@ import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
 import { Link, useNavigate } from "react-router-dom";
 import { useLoginMutation } from "../redux/features/auth/authApi";
 import Swal from "sweetalert2";
+import { Input } from "antd";
+import { EyeInvisibleOutlined, EyeTwoTone } from "@ant-design/icons";
 
 const schema = Yup.object().shape({
   email: Yup.string()
@@ -100,40 +102,26 @@ const Login = () => {
                 <label htmlFor="password" className={`${styles.label}`}>
                   Password
                 </label>
-                <input
-                  type={!passwordVisible ? "password" : "text"}
+                <Input.Password
+                  id="password"
                   name="password"
+                  className={`${styles.input}`}
+                  style={{ backgroundColor: "rgba(255, 255, 255, 0.75)" }}
+                  placeholder="Enter Your Password"
+                  iconRender={(visible: any) =>
+                    visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />
+                  }
                   value={values.password}
                   onChange={handleChange}
-                  id="password"
-                  placeholder="Enter your password"
-                  className={`${
-                    errors.password &&
-                    touched.password &&
-                    "border-red-500 fade-in"
-                  }  ${styles.input}`}
                 />
-                {!passwordVisible ? (
-                  <AiOutlineEyeInvisible
-                    style={visible}
-                    className="absolute bottom-[10px] right-2 z-1 cursor-pointer"
-                    size={20}
-                    onClick={() => setPasswordVisible(true)}
-                  />
-                ) : (
-                  <AiOutlineEye
-                    style={visible}
-                    className="absolute bottom-[10px] right-2 z-1 cursor-pointer"
-                    size={20}
-                    onClick={() => setPasswordVisible(false)}
-                  />
-                )}
+
                 {errors.password && touched.password && (
                   <span className="text-red-500 pt-2 block fade-in">
                     {errors.password}
                   </span>
                 )}
               </div>
+
               <div className="w-full mt-5">
                 <input
                   type="submit"
