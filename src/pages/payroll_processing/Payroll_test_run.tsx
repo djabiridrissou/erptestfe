@@ -231,4 +231,7 @@ const Payroll_test_run = () => {
   );
 };
 
+PageTitle("Payroll Test Run | Payroll");
+
+
 export default Payroll_test_run;

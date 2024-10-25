@@ -22,6 +22,9 @@ const getCurrentMonth = () => {
 
 const PaySlipReport = () => {
   PageTitle("Payslip Report | Payroll");
+  const [accumulationStartMonth, setAccumulationStartMonth] = useState(
+    getCurrentMonth()
+  );
   const [selectedMonth, setSelectedMonth] = useState(getCurrentMonth());
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
@@ -29,10 +32,11 @@ const PaySlipReport = () => {
   const [sortField, setSortField] = useState("full_name");
   const [sortOrder, setSortOrder] = useState("asc");
   const [forecast, setForecast] = useState("0");
+  const [loading, setLoading] = useState(false);
 
-  const year1 = localStorage.getItem("year");
-  const pay_month = localStorage.getItem("pay_month");
 
+  // const year1 = localStorage.getItem("year");
+  // const pay_month = localStorage.getItem("pay_month");
 
   let monthYear = selectedMonth.split("-");
   let year = monthYear[0];
@@ -87,7 +91,16 @@ const PaySlipReport = () => {
     forecast,
   });
 
-
+  const handleStartDateChange = (e) => {
+    const selectedMonth = e.target.value;
+    if (selectedMonth <= selectedMonth) {
+      setAccumulationStartMonth(selectedMonth);
+    } else {
+      alert(
+        "Accumulation Start Month cannot be greater than Payroll End Month"
+      );
+    }
+  };
 
   const handleDateChange = (e: any) => {
     setSelectedMonth(e.target.value);
@@ -131,7 +144,7 @@ const PaySlipReport = () => {
 
     if (result.isConfirmed) {
       await sendPayslip({
-        year: year1,
+        year: year,
         month: month,
         is_single: 0,
         forecast,
@@ -154,7 +167,7 @@ const PaySlipReport = () => {
 
     if (result.isConfirmed) {
       await sendIndividualPayslip({
-        year: year1,
+        year: year,
         month: month,
         is_single: 1,
         forecast,
@@ -222,81 +235,6 @@ const PaySlipReport = () => {
     }
   };
 
-  // const handleViewPaySlip = async (employee: any) => {
-  //   try {
-  //     const response = await axios.get(
-  //       `${import.meta.env.VITE_PUBLIC_SERVER_URI}/reports/view-pay-slip-pdf`,
-  //       {
-  //         params: {
-  //           month: pay_month,
-  //           year: year1,
-  //           forecast,
-  //           staff_id: employee?.staff_id,
-  //         },
-  //         withCredentials: true,
-  //       }
-  //     );
-
-  //     // Open the document in a pop-up window
-  //     const documentUrl = response?.data?.document_url;
-  //     if (documentUrl) {
-  //       window.open(
-  //         documentUrl,
-  //         "PaySlipPopup",
-  //         "width=800,height=600,scrollbars=yes,resizable=yes"
-  //       );
-  //     } else {
-  //       alert("Pay slip not available");
-  //     }
-  //   } catch (error) {
-  //     Swal.fire({
-  //       title: "Oops...",
-  //       text: error?.response?.data?.error
-  //         ? error?.response?.data?.error
-  //         : "Something went wrong!",
-  //       icon: "error",
-  //       confirmButtonColor: "#727cf5",
-  //       showConfirmButton: true,
-  //     });
-  //   }
-  // };
-
-  // const handleViewPaySlip = async (employee: any) => {
-  //   try {
-  //     const response = await axios.get(
-  //       `${import.meta.env.VITE_PUBLIC_SERVER_URI}/reports/view-pay-slip-pdf`,
-  //       {
-  //         params: {
-  //           month: pay_month,
-  //           year: year1,
-  //           forecast,
-  //           staff_id: employee?.staff_id,
-  //         },
-  //         withCredentials: true,
-  //       }
-  //     );
-
-  //     // Open the document in a new tab
-  //     const documentUrl = response?.data?.document_url;
-  //     if (documentUrl) {
-  //       window.open(documentUrl, "_blank");
-  //     } else {
-  //       alert("Pay slip not available");
-  //     }
-  //   } catch (error) {
-  //     Swal.fire({
-  //       title: "Oops...",
-  //       text: error?.response?.data?.error
-  //         ? error?.response?.data?.error
-  //         : "Something went wrong!",
-  //       icon: "error",
-  //       confirmButtonColor: "#727cf5",
-  //       showConfirmButton: true,
-  //     });
-  //     console.error("Failed to fetch pay slip:", error);
-  //   }
-  // };
-
   const handleViewPaySlip = async (employee: any) => {
     try {
       const response = await axios.get(
@@ -304,11 +242,13 @@ const PaySlipReport = () => {
         {
           params: {
             month: month,
-            year: year1,
+            year: year,
             forecast,
             staff_id: employee?.staff_id,
-            startDate: `${monthNo}/${year}`,
-            endDate:"09/2024",
+            startDate: `${accumulationStartMonth.split("-")[1]}/${
+              accumulationStartMonth.split("-")[0]
+            }`,
+            endDate: `${monthNo}/${year}`,
           },
           withCredentials: true,
         }
@@ -334,7 +274,7 @@ const PaySlipReport = () => {
         window.open(
           blobUrl,
           "PaySlipPopup",
-          "width=800,height=600,scrollbars=yes,resizable=yes"
+          "width=800,height=900,scrollbars=yes,resizable=yes"
         );
       } else {
         alert("Pay slip not available");
@@ -353,12 +293,72 @@ const PaySlipReport = () => {
     }
   };
 
-  if (individualLoading || emailsLoading) {
+  const handleViewAllPaySlips = async (employee: any) => {
+    setLoading(true); // Show loader
+    try {
+      const response = await axios.get(
+        `${import.meta.env.VITE_PUBLIC_SERVER_URI}/reports//bulk-payslip`,
+        {
+          params: {
+            month: month,
+            year: year,
+            forecast,
+            startDate: `${accumulationStartMonth.split("-")[1]}/${
+              accumulationStartMonth.split("-")[0]
+            }`,
+            endDate: `${monthNo}/${year}`,
+          },
+          withCredentials: true,
+        }
+      );
+
+      const fileBase64 = response?.data?.file;
+
+      if (fileBase64) {
+        // Convert base64 string to binary data
+        const byteCharacters = atob(fileBase64.split(",")[1]); // Strip the data URL part
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+          byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+
+        // Create a Blob from the binary data
+        const blob = new Blob([byteArray], { type: "application/pdf" });
+
+        // Create a URL for the Blob and open it in a new tab
+        const blobUrl = URL.createObjectURL(blob);
+        // window.open(blobUrl, "_blank");
+        window.open(
+          blobUrl,
+          "PaySlipPopup",
+          "width=800,height=900,scrollbars=yes,resizable=yes"
+        );
+      } else {
+        alert("Pay slip not available");
+      }
+    } catch (error) {
+      Swal.fire({
+        title: "Oops...",
+        text: error?.response?.data?.error
+          ? error?.response?.data?.error
+          : "Something went wrong!",
+        icon: "error",
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      });
+      console.error("Failed to fetch pay slip:", error);
+    } finally {
+      setLoading(false); // Hide loader
+    }
+  };
+
+  if (individualLoading || emailsLoading || loading) {
     return (
       <div className="email_loader-overlay">
         <div className="email_loader">
           <div className="email_spinner"></div>
-          <p>Sending email...</p>
+          <p>Please Wait...</p>
         </div>
       </div>
     );
@@ -375,17 +375,39 @@ const PaySlipReport = () => {
         <DashboardSummarizedReports year={year} pay_month={month} />
         <br />
         <div className="flex justify-between items-center w-full p-4 bg-white rounded-md">
-          <div className="flex items-center gap-1">
-            <span className="max-md:hidden">Period: </span>
-            <input
-              type="month"
-              id="month"
-              className={`${styles.input} text-[#6c757d] border-black border-[1px]`}
-              value={selectedMonth}
-              onChange={handleDateChange}
-            />
+          <div className="flex gap-8">
+            <div className="flex flex-col gap-1">
+              <span className="max-md:hidden">Accumulation Start Month:</span>
+              <input
+                type="month"
+                id="accumulation-start-month"
+                className={`${styles.input} text-[#6c757d] border-black border-[1px]`}
+                value={accumulationStartMonth}
+                onChange={handleStartDateChange}
+              />
+            </div>
+            <div className="flex flex-col  gap-1">
+              <span className="max-md:hidden text-green-600">
+                Payroll End Month:
+              </span>
+              <input
+                type="month"
+                id="month"
+                className={`${styles.input} text-[#6c757d] border-black border-[1px]`}
+                value={selectedMonth}
+                onChange={handleDateChange}
+              />
+            </div>
           </div>
           <div className="flex gap-x-4">
+            <button
+              className="flex items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
+              title="Export"
+              onClick={() => handleViewAllPaySlips("")}
+            >
+              <AiOutlineFilePdf size={18} />
+              <span className="max-md:hidden flex">View All Payslips</span>
+            </button>
             <button
               className="flex items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
               title="Export"
@@ -397,7 +419,7 @@ const PaySlipReport = () => {
               }
             >
               <MdDownload size={18} />
-              <span className="max-md:hidden flex">Export</span>
+              <span className="max-md:hidden flex">Export Excel</span>
             </button>
             <button
               className="flex items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
