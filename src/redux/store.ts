@@ -4,11 +4,13 @@ import { apiSlice } from "./features/api/apiSlice";
 import authSlice from "./features/auth/authSlice";
 import { employee_portalSlice } from "./features/api/employee-portalSlice";
 import employeeAuthSlice from "./features/employee-portal-api/authSlice";
+import { accountSlice } from "./features/api/accountSlice";
 import { financeSlice } from "./features/api/financeSlice";
 
 const store = configureStore({
   reducer: {
     [apiSlice.reducerPath]: apiSlice.reducer,
+    [accountSlice.reducerPath]: accountSlice.reducer,
     [financeSlice.reducerPath]: financeSlice.reducer,
     [employee_portalSlice.reducerPath]: employee_portalSlice.reducer,
     auth: authSlice,
@@ -18,6 +20,7 @@ const store = configureStore({
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware()
       .concat(apiSlice.middleware)
+      .concat(accountSlice.middleware)
       .concat(financeSlice.middleware)
       .concat(employee_portalSlice.middleware),
 });

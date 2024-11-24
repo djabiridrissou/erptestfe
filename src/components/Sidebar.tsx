@@ -18,12 +18,20 @@ import {
   MdAssessment,
   MdOutlineInventory,
 } from "react-icons/md";
+import { TfiEmail } from "react-icons/tfi";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "../redux/store";
+import { useAllTimelineMessagesQuery } from "../redux/features/finance/projects";
 
 const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
+  const { data: inboxData } = useAllTimelineMessagesQuery({
+    category: "inbox",
+    page: 1,
+    limit: 1,
+  });
+
   const { privileges } = useSelector((state: RootState) => state.auth);
 
   const [openKeys, setOpenKeys] = useState([]);
@@ -382,30 +390,30 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
             {
               key: "project-mgt",
               icon: <MdOutlineInventory size={17} />,
-              label: "Project Mgt",
+              label: "Projects",
               children: [
                 {
-                  key: "planning",
-                  label: <Link to="/project-planning">Planning</Link>,
+                  key: "all",
+                  label: <Link to="/project/all">List</Link>,
                 },
-                {
-                  key: "allocation",
-                  label: (
-                    <Link to="/resource-allocation" title="Resource Allocation">
-                      Resource Allocation
-                    </Link>
-                  ),
-                },
-                {
-                  key: "Budgeting",
-                  label: <Link to="/budgeting">Budgeting</Link>,
-                },
-                {
-                  key: "/project-reports",
-                  label: <Link to="/project-reports">Reports</Link>,
-                },
+                // {
+                //   key: "allocation",
+                //   label: (
+                //     <Link to="/resource-allocation" title="Resource Allocation">
+                //       Resource Allocation
+                //     </Link>
+                //   ),
+                // },
+                // {
+                //   key: "Budgeting",
+                //   label: <Link to="/budgeting">Budgeting</Link>,
+                // },
+                // {
+                //   key: "/project-reports",
+                //   label: <Link to="/project-reports">Reports</Link>,
+                // },
               ],
-              className: "hidden",
+              className: "hiddenss",
             },
 
             //finance and accounting module
@@ -464,22 +472,12 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                   ],
                   className: `${!hasFinalReportAccess && "hidden"}`,
                 },
-                // {
-                //   key: "accounts-receivable",
-                //   label: (
-                //     <Link to="/accounts-receivable">Accounts Receivable</Link>
-                //   ),
-                // },
-                // {
-                //   key: "financial-reports",
-                //   label: (
-                //     <Link to="/financial-reports">Financial Reporting</Link>
-                //   ),
-                // },
               ],
-              className: `${
-                import.meta.env.VITE_NODE_ENV !== "development" && "hidden"
-              }`,
+              // className: `${
+              //   import.meta.env.VITE_NODE_ENV !== "development" && "hidden"
+              // }`,
+
+              className: "hidden",
             },
 
             //finance and accounting module
@@ -492,10 +490,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                   key: "chart-of-accounts",
                   label: <Link to="/chart-of-accounts">Chart of Accounts</Link>,
                 },
-                // {
-                //   key: "general-ledger",
-                //   label: <Link to="/general-ledger">General Ledger</Link>,
-                // },
+                {
+                  key: "general-ledger",
+                  label: <Link to="/general-ledger">General Ledger</Link>,
+                },
                 // {
                 //   key: "accounts-payable",
                 //   label: <Link to="/accounts-payable">Accounts Payable</Link>,
@@ -506,12 +504,12 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                 //     <Link to="/accounts-receivable">Accounts Receivable</Link>
                 //   ),
                 // },
-                // {
-                //   key: "financial-reports",
-                //   label: (
-                //     <Link to="/financial-reports">Financial Reporting</Link>
-                //   ),
-                // },
+                {
+                  key: "financial-reports",
+                  label: (
+                    <Link to="/financial-reports">Financial Reporting</Link>
+                  ),
+                },
               ],
               className: `${
                 import.meta.env.VITE_NODE_ENV !== "development" && "hidden"
@@ -542,6 +540,21 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
               label: <Link to="/change-log">Changes Log</Link>,
               className: "!text-base !text-white !font-medium",
             },
+
+            // // Messages
+            // {
+            //   key: "messages",
+            //   icon: <TfiEmail size={17} />,
+            //   label: (
+            //     <div className="relative">
+            //       <Link to="/messages">Messages</Link>
+            //       <span className="absolute text-[12px] bg-red-600 text-white top-0  left-20 w-5 h-5 rounded-full flex items-center justify-center">
+            //         {inboxData?.unreadMessagesCount || 0}
+            //       </span>
+            //     </div>
+            //   ),
+            //   className: "!text-base !text-white !font-medium hidden",
+            // },
           ]}
         />
       </Sider>

@@ -1,13 +1,10 @@
-import Payroll from "./Apps/Payroll";
-import Hr from "./Apps/Hr";
-import Inventory from "./Apps/Inventory";
 import EmployeePortal from "./Apps/EmployeePortal";
 import { Toaster } from "react-hot-toast";
 import { useSelector } from "react-redux";
 import { RootState } from "./redux/store";
 import { useLoadUserQuery } from "./redux/features/api/apiSlice";
 import Loader from "./components/Loader";
-import { Routes, Route, useNavigate, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import {
   Login,
   Activate_account,
@@ -19,6 +16,7 @@ import {
   Dashboard,
   MainLayout,
   Notifications,
+  TimelineMessages,
 
   //HR module routes
   Departments,
@@ -71,6 +69,7 @@ import {
 } from "./routes/routes";
 import ProtectedRoute from "./protectedRoutes/ProtectedRoute";
 import { BudgetCycles } from "./routes/budgets.routes";
+import { Projects, ProjectDetails } from "./routes/projects.routes";
 
 const App = () => {
   const { isLoading } = useLoadUserQuery({});
@@ -128,6 +127,7 @@ const App = () => {
         >
           <Route index element={<Dashboard />} />
           <Route path="notifications" element={<Notifications />} />
+          <Route path="messages" element={<TimelineMessages />} />
           <Route
             path="users"
             element={
@@ -486,6 +486,13 @@ const App = () => {
           {/* budget routes with access control */}
           <Route path="budget">
             <Route path="budget-cycles" element={<BudgetCycles />} />
+          </Route>
+
+          {/* ===============================Project Modules routes ================================*/}
+          {/* project routes with access control */}
+          <Route path="project">
+            <Route path="all" element={<Projects />} />
+            <Route path="details/:id" element={<ProjectDetails />} />
           </Route>
         </Route>
       </Routes>

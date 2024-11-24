@@ -1,10 +1,10 @@
 import { Pagination } from "antd";
 import { useState } from "react";
 import { styles } from "../../styles";
-import { useDepartmentSegmentCodesQuery } from "../../redux/features/finance/chart_of_accounts";
+import { useDepartmentSegmentCodesQuery } from "../../redux/features/accounts/chart_of_accounts";
 import { AiOutlineSearch } from "react-icons/ai";
 
-const DepartmentCodes = ({ segment, segmentParams }: any) => {
+const DepartmentCodes = () => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
@@ -13,7 +13,7 @@ const DepartmentCodes = ({ segment, segmentParams }: any) => {
   const { data, refetch } = useDepartmentSegmentCodesQuery({
     page,
     limit,
-    segment: segmentParams[segment],
+    segment: "costCenter",
     searchTerm,
     sortOrder,
   });
@@ -22,11 +22,8 @@ const DepartmentCodes = ({ segment, segmentParams }: any) => {
     setPage(page);
   };
 
-  console.log(data?.data?.data);
-
   return (
     <>
-    
       <div className="bg-white p-4">
         <div className="flex justify-between mb-2">
           <div className="flex gap-2 items-center">
@@ -77,10 +74,10 @@ const DepartmentCodes = ({ segment, segmentParams }: any) => {
             </thead>
             <tbody className="text-sm">
               {data?.data?.data?.length > 0 ? (
-                data.data?.data?.map((department, departmentIndex) => (
+                data?.data?.data?.map((department, departmentIndex) => (
                   // Map each department
                   <>
-                    {department.units.map((unit, unitIndex) => (
+                    {department?.units.map((unit, unitIndex) => (
                       <tr
                         key={unit._id}
                         className={`${
@@ -98,10 +95,12 @@ const DepartmentCodes = ({ segment, segmentParams }: any) => {
                         {/* Show the department name only in the first row of each department */}
                         {unitIndex === 0 ? (
                           <td
-                            className={`${styles.td} border`}
+                            className={`${styles.td} border font-bold`}
                             rowSpan={department.units.length}
                           >
-                            {department.name}
+                            {department.name +
+                              " " +
+                              `(${department?.naturalCode})`}
                           </td>
                         ) : null}
 

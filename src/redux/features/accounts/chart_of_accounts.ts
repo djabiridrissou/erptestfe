@@ -1,6 +1,6 @@
-import { financeSlice } from "./../api/financeSlice";
+import { accountSlice } from "../api/accountSlice";
 
-export const coaApi = financeSlice.injectEndpoints({
+export const coaApi = accountSlice.injectEndpoints({
   endpoints: (builder) => ({
     setSegmentRule: builder.mutation({
       query: ({ segmentName, type, min, max, maxSize }) => {
@@ -66,6 +66,38 @@ export const coaApi = financeSlice.injectEndpoints({
         credentials: "include",
       }),
     }),
+
+    naturalAccountClass: builder.query({
+      query: ({ page, limit, sortOrder, sortField, searchTerm }) => ({
+        url: `/account_class?page=${page}&limit=${limit}&sortOrder=${sortOrder}&sortField=${sortField}&searchQuery=${searchTerm}`,
+        method: "GET",
+        credentials: "include",
+      }),
+    }),
+
+    naturalAccountSubItems: builder.query({
+      query: ({ page, limit, sortOrder = "asc", sortField, searchTerm }) => ({
+        url: `/account_sub_item?page=${page}&limit=${limit}&sortOrder=${sortOrder}&sortField=${sortField}&searchQuery=${searchTerm}`,
+        method: "GET",
+        credentials: "include",
+      }),
+    }),
+
+    naturalAccountSubSubItems: builder.query({
+      query: ({ page, limit, sortOrder, sortField, searchTerm = "" }) => ({
+        url: `/account_sub_sub_item?page=${page}&limit=${limit}&sortOrder=${sortOrder}&sortField=${sortField}&searchQuery=${searchTerm}`,
+        method: "GET",
+        credentials: "include",
+      }),
+    }),
+
+    fetchNaturalAccounts: builder.query({
+      query: ({ page, limit, sortOrder, sortField, searchTerm }) => ({
+        url: `/account_sub_sub_item/details?page=${page}&limit=${limit}&sortOrder=${sortOrder}&sortField=${sortField}&searchQuery=${searchTerm}`,
+        method: "GET",
+        credentials: "include",
+      }),
+    }),
   }),
 });
 
@@ -75,4 +107,10 @@ export const {
   useSegmentsCodesQuery,
   useSetSegmentCodeMutation,
   useDepartmentSegmentCodesQuery,
+
+  //
+  useNaturalAccountClassQuery,
+  useNaturalAccountSubItemsQuery,
+  useNaturalAccountSubSubItemsQuery,
+  useFetchNaturalAccountsQuery,
 } = coaApi;
