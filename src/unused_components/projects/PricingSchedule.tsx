@@ -4,12 +4,12 @@ import {
   useActivatePricingScheduleMutation,
   useFetchActivatedPricingScheduleListQuery,
   useFetchActivatedPricingScheduleListByProjectIdQuery,
-} from "../redux/features/finance/pricing_estimate_schedule";
+} from "../../redux/features/finance/pricing_estimate_schedule";
 import Swal from "sweetalert2";
 import { useParams } from "react-router-dom";
-import ActivatedPricingSchedules from "./ActivatedPricingSchedules";
+import ActivatedPricingSchedules from "../ActivatedPricingSchedules";
 import { useSelector } from "react-redux";
-import { RootState } from "../redux/store";
+import { RootState } from "../../redux/store";
 
 const PricingSchedule = () => {
   const { id: project_id } = useParams();

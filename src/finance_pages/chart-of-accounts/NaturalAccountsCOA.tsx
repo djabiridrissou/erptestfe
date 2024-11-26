@@ -1,5 +1,12 @@
+import { useFormik } from "formik";
+import { Select } from "antd";
+const { Option } = Select;
 import { useState } from "react";
-import { useFetchNaturalAccountsQuery } from "../../redux/features/accounts/chart_of_accounts";
+import {
+  useFetchNaturalAccountsQuery,
+  useNaturalAccountClassQuery,
+  useNaturalAccountSubItemsQuery,
+} from "../../redux/features/accounts/chart_of_accounts";
 import { Pagination } from "antd";
 import { AiOutlineSearch } from "react-icons/ai";
 import { styles } from "../../styles";
@@ -9,6 +16,8 @@ import CustomModal from "../../utils/CustomModal";
 const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
+  const [sortField, setSortField] = useState("naturalCode");
+  const [sortOrder, setSorOrder] = useState("asc");
   const [searchTerm, setSearchTerm] = useState("");
   const [add, setAdd] = useState(false);
 
@@ -19,6 +28,8 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
   const { data, refetch } = useFetchNaturalAccountsQuery({
     page,
     limit,
+    sortField,
+    sortOrder,
     searchTerm,
   });
 
@@ -52,7 +63,7 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
             />
           </div>
           <button
-            className={`${styles.primary_button} hidden`}
+            className={`${styles.primary_button}`}
             onClick={() => {
               setAdd(true);
             }}
@@ -108,6 +119,114 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
   );
 };
 
-const AddNaturalAccount = () => {};
+const AddNaturalAccount = () => {
+  const { data: accountClassData } = useNaturalAccountClassQuery({limit:10});
+  const { data: accountSubItemsData } = useNaturalAccountSubItemsQuery({});
+
+  console.log("class", accountClassData);
+  console.log("sub items", accountSubItemsData);
+
+  const formik = useFormik({
+    initialValues: { id: "" },
+    onSubmit: async ({ id }) => {
+      //await assignData({ id, items: codes });
+    },
+  });
+
+  const { values, setValues, handleSubmit } = formik;
+
+  return (
+    <>
+      <div className="fade-in">
+        <div className="flex items-center justify-center fade-in">
+          <img src="/images/jodi-logo.png" alt="" />
+        </div>
+        <h1 className="text-center text-lg text-[#000] font-medium my-3">
+          Add a Natural Account Code
+        </h1>
+
+        <form className="space-y-4" onSubmit={handleSubmit}>
+          <div>
+            <label htmlFor="id" className={`${styles.label}`}>
+              Select Estimate Item
+            </label>
+            <Select
+              id="id"
+              showSearch
+              value={values.id}
+              onChange={(value) => {
+                setValues((prev) => ({
+                  ...prev,
+                  id: value,
+                }));
+              }}
+              className="w-full"
+              placeholder="Select Item"
+              optionFilterProp="children" // Enables filtering based on option text
+            >
+              <Option value="" label="choose">
+                - - - -
+              </Option>
+              {accountClassData?.data &&
+                accountClassData?.data.map((item: any, i: number) => (
+                  <Option
+                    key={i}
+                    value={item?._id}
+                    label={`${item.description}`}
+                  >
+                    {item.description}
+                  </Option>
+                ))}
+            </Select>
+          </div>
+
+          <div>
+            <label htmlFor="id" className={`${styles.label}`}>
+              Select Estimate Item
+            </label>
+            <Select
+              id="id"
+              showSearch
+              value={values.id}
+              onChange={(value) => {
+                setValues((prev) => ({
+                  ...prev,
+                  id: value,
+                }));
+              }}
+              className="w-full"
+              placeholder="Select Item"
+              optionFilterProp="children" // Enables filtering based on option text
+            >
+              <Option value="" label="choose">
+                - - - -
+              </Option>
+              {accountSubItemsData?.data &&
+                accountSubItemsData?.data.map((item: any, i: number) => (
+                  <Option
+                    key={i}
+                    value={item?._id}
+                    label={`${item.description}`}
+                  >
+                    {item.description}
+                  </Option>
+                ))}
+            </Select>
+          </div>
+
+          <div className="w-full text-center mt-5 flex justify-center item-center text-[14px] ">
+            <button
+              type="submit"
+              className={`${styles.small_btn} disabled:!bg-gray-200 disabled:pointer-events-none`}
+              // disabled={isLoading || codes?.length < 1 || !values?.id}
+            >
+              {/* {isLoading ? "Please wait" : "Submit"} */}
+            </button>
+          </div>
+        </form>
+      </div>
+    </>
+  );
+};
 
 export default NaturalAccountsCOA;

@@ -11,13 +11,13 @@ import FinalBudget from "./FinalBudget";
 import { RootState } from "../redux/store";
 import { useSelector } from "react-redux";
 import Documents from "./Documents";
-import PricingSchedule from "./PricingSchedule";
-import EstimateSchedule from "./EstimateSchedule";
 import MDApprovals from "./MDApprovals";
 import ProjectsReport from "./ProjectsReport";
 import Requisitions from "./Requisitions/Requisitions";
 import RFQ from "./RFQ/RFQ";
 import Stores from "./Stores/Stores";
+import BreakdownInput from "./BreakdownInput";
+import BreakdownDetails from "./BreakdownDetails";
 
 const ProjectDetails = () => {
   const { id } = useParams();
@@ -26,29 +26,22 @@ const ProjectDetails = () => {
   const { data } = useFetchProjectByIdQuery({ id });
   const tabContainerRef = useRef(null);
 
-  const [activeTab, setActiveTab] = useState("Pricing Schedule");
+  const [activeTab, setActiveTab] = useState("Breakdown Input");
 
   const tabs = [
-    "Actions",
-    "Pricing Schedule",
-    "Estimate Schedule",
-    "Budget",
+   // "Actions",
+    "Breakdown Input",
+    "Breakdown",
+    "Project Budget",
+    "Forecast",
     "Suppl. Budget",
-    "Reports",
+    // "Reports",
     "Documents",
     "Request for Quotes",
     "Purchase Order",
     "Requisitions",
     "Stores",
     "Financials",
-
-    // "Project Details",
-    // "Timelines",
-    // "Project Contract",
-    // "Detailed Draft Budget",
-    // "Assignment Plan",
-    // "Estimate Plan",
-    // "Estimate Costing",
   ];
 
   const scrollTabs = (direction) => {
@@ -102,16 +95,8 @@ const ProjectDetails = () => {
                       : "text-gray-400"
                   }`}
                   hidden={
-                    (user?.type !== "CHIEF EXECUTIVE OFFICER" &&
-                      tab == "Detailed Draft Budget") ||
-                    (user?.type === "CHIEF EXECUTIVE OFFICER" &&
-                      tab == "Estimate Costing") ||
-                    (user?.type == "CHIEF EXECUTIVE OFFICER" &&
-                      tab == "Estimate Plan") ||
                     (user?.type != "CHIEF EXECUTIVE OFFICER" &&
-                      tab == "Actions") ||
-                    (user?.type == "CHIEF EXECUTIVE OFFICER" &&
-                      tab == "Estimate Schedule")
+                      tab == "Actions") 
                   }
                 >
                   {tab}
@@ -127,23 +112,26 @@ const ProjectDetails = () => {
           </div>
         </section>
 
-        {/* <section className="text-base flex gap-4 py-6"></section> */}
       </div>
 
-      {activeTab === "Pricing Schedule" && <PricingSchedule />}
-      {activeTab === "Estimate Schedule" && <EstimateSchedule />}
-      {/* {activeTab === "Detailed Draft Budget" && <DraftBudget />} */}
-      {activeTab === "Actions" && user?.type === "CHIEF EXECUTIVE OFFICER" ? (
-        <MDApprovals />
-      ) : (
-        activeTab === "Actions" && <Approval />
-      )}
-      {activeTab === "Budget" && <FinalBudget />}
+      {activeTab === "Breakdown Input" && <BreakdownInput />}
+      {activeTab === "Breakdown" && <BreakdownDetails />}
+      {activeTab === "Project Budget" && <FinalBudget />}
       {activeTab === "Documents" && <Documents />}
       {activeTab === "Reports" && <ProjectsReport />}
       {activeTab === "Requisitions" && <Requisitions />}
       {activeTab === "Request for Quotes" && <RFQ />}
       {activeTab === "Stores" && <Stores />}
+
+
+
+
+      {activeTab === "Actions" && user?.type === "CHIEF EXECUTIVE OFFICER" ? (
+        <MDApprovals />
+      ) : (
+        activeTab === "Actions" && <Approval />
+      )}
+
     </>
   );
 };

@@ -3,10 +3,10 @@ import {
   useFetchActivatedPricingScheduleListByProjectIdQuery,
   useUpdateItemsForEstimateScheduleMutation,
   useSubmitEstimatePricingScheduleMutation,
-} from "../redux/features/finance/pricing_estimate_schedule";
-import { formatNumber, transformData } from "../utils/helperFunction";
+} from "../../redux/features/finance/pricing_estimate_schedule";
+import { formatNumber, transformData } from "../../utils/helperFunction";
 import { useParams } from "react-router-dom";
-import { styles } from "../styles";
+import { styles } from "../../styles";
 import { LiaPlusSquareSolid } from "react-icons/lia";
 import { MdOutlineModeEditOutline, MdPublish } from "react-icons/md";
 import { Input, Select } from "antd";
@@ -18,7 +18,7 @@ import {
   calculateTotal,
   calculateGrandTotal,
   calculateTenderPriceTotal,
-} from "../utils/estimateFunction";
+} from "../../utils/estimateFunction";
 
 const EstimateSchedule = () => {
   const { id: project_id } = useParams();

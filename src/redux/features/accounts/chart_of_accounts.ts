@@ -61,14 +61,14 @@ export const coaApi = accountSlice.injectEndpoints({
 
     departmentSegmentCodes: builder.query({
       query: ({ page, limit, sortOrder, sortField, searchTerm }) => ({
-        url: `/segment_items/cost_center_coa?page=${page}&limit=${limit}&sortOrder=${sortOrder}&sortField=${sortField}&searchQuery=${searchTerm}`,
+        url: `/segment_items/cost_center_coa?page=${page}&limit=${limit}&sortOrder=${sortOrder}&sortField=${sortField}&searchQuery=${""}`,
         method: "GET",
         credentials: "include",
       }),
     }),
 
     naturalAccountClass: builder.query({
-      query: ({ page, limit, sortOrder, sortField, searchTerm }) => ({
+      query: ({ page=1, limit=-1, sortOrder="asc", sortField="description", searchTerm }) => ({
         url: `/account_class?page=${page}&limit=${limit}&sortOrder=${sortOrder}&sortField=${sortField}&searchQuery=${searchTerm}`,
         method: "GET",
         credentials: "include",

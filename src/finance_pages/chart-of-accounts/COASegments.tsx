@@ -12,7 +12,7 @@ const segmentDisplayNames = {
   naturalAccount: "Natural Account",
   cashPoint: "Cash Point",
   costCenter: "Cost Center",
-  estimateScheduleAssignment: "Estimate Schedule Assignment",
+  // estimateScheduleAssignment: "Estimate Schedule Assignment",
 };
 
 const segmentRoutes = {
@@ -44,7 +44,7 @@ const COASegments = () => {
   const tabs = Array.isArray(data?.data) ? [...data.data] : [];
 
   // Add "Estimate Schedule Assignment" to the array
-  tabs.push("estimateScheduleAssignment");
+  // tabs.push("estimateScheduleAssignment");
 
   return (
     <div className="">
