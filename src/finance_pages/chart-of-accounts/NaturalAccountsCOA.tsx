@@ -1,8 +1,9 @@
 import { useFormik } from "formik";
 import { Select } from "antd";
 const { Option } = Select;
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
+  useCreateAccountSubSubItemMutation,
   useFetchNaturalAccountsQuery,
   useNaturalAccountClassQuery,
   useNaturalAccountSubItemsQuery,
@@ -12,6 +13,7 @@ import { AiOutlineSearch } from "react-icons/ai";
 import { styles } from "../../styles";
 import { LiaPlusSquareSolid } from "react-icons/lia";
 import CustomModal from "../../utils/CustomModal";
+import Swal from "sweetalert2";
 
 const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
   const [page, setPage] = useState(1);
@@ -20,6 +22,20 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
   const [sortOrder, setSorOrder] = useState("asc");
   const [searchTerm, setSearchTerm] = useState("");
   const [add, setAdd] = useState(false);
+
+  const [accountClassId, setAccountClassId] = useState("");
+  const [accountSubItemId, setAccountSubItemId] = useState("");
+
+  const { data: accountClassData } = useNaturalAccountClassQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+  });
+  const { data: accountSubItemsData } = useNaturalAccountSubItemsQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+  });
 
   const handleChangePage = (page: any) => {
     setPage(page);
@@ -31,6 +47,8 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
     sortField,
     sortOrder,
     searchTerm,
+    accountClassId,
+    accountSubItemId,
   });
 
   return (
@@ -46,6 +64,70 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
 
       <div className="bg-white p-4">
         <div className="flex justify-between mb-2">
+          <section className="flex gap-5">
+            <div>
+              <span className="text-gray-500 font-bold text-[11px] mr-2">
+                Account Class:
+              </span>
+              <Select
+                id="accountClassId"
+                style={{ width: "100%" }}
+                placeholder="Choose..."
+                showSearch
+                value={accountClassId}
+                onChange={(selectedValue) => {
+                  setAccountClassId(selectedValue);
+                }}
+                optionFilterProp="children"
+                filterOption={(input: any, option: any) =>
+                  option?.children?.toLowerCase()?.includes(input.toLowerCase())
+                }
+              >
+                <Option value="">All</Option>
+                {accountClassData?.data &&
+                  accountClassData?.data.map((item: any, i: number) => (
+                    <Option
+                      key={i}
+                      value={item?.id}
+                      label={`${item.description}`}
+                    >
+                      {item.description}
+                    </Option>
+                  ))}
+              </Select>
+            </div>
+            <div>
+              <span className="text-gray-500 font-bold text-[11px] mr-2">
+                Account Sub Item:
+              </span>
+              <Select
+                id="accountSubItemId"
+                style={{ width: "100%" }}
+                placeholder="Choose..."
+                showSearch
+                value={accountSubItemId}
+                onChange={(selectedValue) => {
+                  setAccountSubItemId(selectedValue);
+                }}
+                optionFilterProp="children"
+                filterOption={(input: any, option: any) =>
+                  option?.children?.toLowerCase()?.includes(input.toLowerCase())
+                }
+              >
+                <Option value="">All</Option>
+                {accountSubItemsData?.data &&
+                  accountSubItemsData?.data.map((item: any, i: number) => (
+                    <Option
+                      key={i}
+                      value={item?.id}
+                      label={`${item.description}`}
+                    >
+                      {item.description}
+                    </Option>
+                  ))}
+              </Select>
+            </div>
+          </section>
           <div className="flex relative w-[25%] max-md:w-[55%]">
             <input
               type="text"
@@ -84,24 +166,19 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
               </tr>
             </thead>
             <tbody className={`text-[13px]`}>
-              {data?.data?.map((level1, index1) =>
-                level1?.accountSubItems?.map((level2, index2) =>
-                  level2?.accountSubSubItems?.map((level3, index3) => (
-                    <tr
-                      key={`${index1}-${index2}-${index3}`}
-                      className={`${
-                        index3 % 2 === 0 ? "bg-white" : "bg-gray-50"
-                      } hover:bg-gray-100`}
-                    >
-                      {/* <td className={`${styles.td}`}>{index1 + 1}</td> */}
-                      <td className={`${styles.td}`}>{level1.description}</td>
-                      <td className={`${styles.td}`}>{level2.description}</td>
-                      <td className={`${styles.td}`}>{level3.description}</td>
-                      <td className={`${styles.td}`}>{level3.naturalCode}</td>
-                    </tr>
-                  ))
-                )
-              )}
+              {data?.data?.map((item, index) => (
+                <tr key={index}>
+                  {/* <td className={`${styles.td}`}>{index1 + 1}</td> */}
+                  <td className={`${styles.td}`}>
+                    {item?.accountClass?.description}
+                  </td>
+                  <td className={`${styles.td}`}>
+                    {item?.accountSubItem?.description}
+                  </td>
+                  <td className={`${styles.td}`}>{item.description}</td>
+                  <td className={`${styles.td}`}>{item.naturalCode}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -119,21 +196,69 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
   );
 };
 
-const AddNaturalAccount = () => {
-  const { data: accountClassData } = useNaturalAccountClassQuery({limit:10});
-  const { data: accountSubItemsData } = useNaturalAccountSubItemsQuery({});
+const AddNaturalAccount = ({ setOpen, refetch }: any) => {
+  const { data: accountClassData } = useNaturalAccountClassQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+  });
+  const { data: accountSubItemsData } = useNaturalAccountSubItemsQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+  });
 
-  console.log("class", accountClassData);
-  console.log("sub items", accountSubItemsData);
+  const [accountSubSubItemStore, { data, isSuccess, isLoading, error }] =
+    useCreateAccountSubSubItemMutation();
 
   const formik = useFormik({
-    initialValues: { id: "" },
-    onSubmit: async ({ id }) => {
-      //await assignData({ id, items: codes });
+    initialValues: {
+      accountClassId: "",
+      accountSubItemId: "",
+      description: "",
+    },
+    onSubmit: async ({ accountClassId, accountSubItemId, description }) => {
+      await accountSubSubItemStore({
+        accountClassId,
+        accountSubItemId,
+        description,
+      });
     },
   });
 
-  const { values, setValues, handleSubmit } = formik;
+  useEffect(() => {
+    if (isSuccess) {
+      const message = `${data?.message}` || "Completed";
+      Swal.fire({
+        title: message,
+        icon: "success",
+        timer: 5000,
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      }).then((result) => {
+        if (result.isConfirmed || result.isDismissed) {
+          refetch();
+          setOpen(false);
+        }
+      });
+    }
+    if (error) {
+      if ("data" in error) {
+        const errorData = error as any;
+        Swal.fire({
+          title: "Oops...",
+          text: errorData?.data?.error || "Something went wrong!",
+          icon: "error",
+          // timer: 5000,
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
+      }
+    }
+  }, [isSuccess, error]);
+
+  const { errors, touched, values, setValues, handleChange, handleSubmit } =
+    formik;
 
   return (
     <>
@@ -147,21 +272,21 @@ const AddNaturalAccount = () => {
 
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div>
-            <label htmlFor="id" className={`${styles.label}`}>
-              Select Estimate Item
+            <label htmlFor="accountClassId" className={`${styles.label}`}>
+              Select Account Class
             </label>
             <Select
-              id="id"
+              id="accountClassId"
               showSearch
-              value={values.id}
+              value={values.accountClassId}
               onChange={(value) => {
                 setValues((prev) => ({
                   ...prev,
-                  id: value,
+                  accountClassId: value,
                 }));
               }}
               className="w-full"
-              placeholder="Select Item"
+              placeholder="Select Account Class E.g Asset"
               optionFilterProp="children" // Enables filtering based on option text
             >
               <Option value="" label="choose">
@@ -171,7 +296,7 @@ const AddNaturalAccount = () => {
                 accountClassData?.data.map((item: any, i: number) => (
                   <Option
                     key={i}
-                    value={item?._id}
+                    value={item?.id}
                     label={`${item.description}`}
                   >
                     {item.description}
@@ -181,21 +306,21 @@ const AddNaturalAccount = () => {
           </div>
 
           <div>
-            <label htmlFor="id" className={`${styles.label}`}>
-              Select Estimate Item
+            <label htmlFor="accountSubItemId" className={`${styles.label}`}>
+              Select Account Sub Item
             </label>
             <Select
-              id="id"
+              id="accountSubItemId"
               showSearch
-              value={values.id}
+              value={values.accountSubItemId}
               onChange={(value) => {
                 setValues((prev) => ({
                   ...prev,
-                  id: value,
+                  accountSubItemId: value,
                 }));
               }}
               className="w-full"
-              placeholder="Select Item"
+              placeholder="Select Account Sub Item E.g Bank and Cash	"
               optionFilterProp="children" // Enables filtering based on option text
             >
               <Option value="" label="choose">
@@ -205,7 +330,7 @@ const AddNaturalAccount = () => {
                 accountSubItemsData?.data.map((item: any, i: number) => (
                   <Option
                     key={i}
-                    value={item?._id}
+                    value={item?.id}
                     label={`${item.description}`}
                   >
                     {item.description}
@@ -214,13 +339,42 @@ const AddNaturalAccount = () => {
             </Select>
           </div>
 
+          <div className="w-full mb-3">
+            <label htmlFor="description" className={`${styles.label}`}>
+              Account Sub Sub Item Description
+            </label>
+            <input
+              type="text"
+              name="description"
+              value={values.description}
+              onChange={handleChange}
+              id="email"
+              placeholder="Enter sub sub item's description"
+              className={`${
+                errors.description &&
+                touched.description &&
+                "border-red-500 fade-in"
+              } ${styles.input}`}
+            />
+            {errors.description && touched.description && (
+              <span className="text-red-500 pt-2 block fade-in">
+                {errors.description}
+              </span>
+            )}
+          </div>
+
           <div className="w-full text-center mt-5 flex justify-center item-center text-[14px] ">
             <button
               type="submit"
               className={`${styles.small_btn} disabled:!bg-gray-200 disabled:pointer-events-none`}
-              // disabled={isLoading || codes?.length < 1 || !values?.id}
+              disabled={
+                isLoading ||
+                !values.description ||
+                !values?.accountClassId ||
+                !values.accountSubItemId
+              }
             >
-              {/* {isLoading ? "Please wait" : "Submit"} */}
+              {isLoading ? "Please wait" : "Submit"}
             </button>
           </div>
         </form>

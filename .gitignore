@@ -27,3 +27,5 @@ vite.config.ts
 *.sln
 *.sw?
 
+testfile.js
+

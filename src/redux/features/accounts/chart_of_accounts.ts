@@ -68,7 +68,13 @@ export const coaApi = accountSlice.injectEndpoints({
     }),
 
     naturalAccountClass: builder.query({
-      query: ({ page=1, limit=-1, sortOrder="asc", sortField="description", searchTerm }) => ({
+      query: ({
+        page = 1,
+        limit = -1,
+        sortOrder = "asc",
+        sortField = "description",
+        searchTerm,
+      }) => ({
         url: `/account_class?page=${page}&limit=${limit}&sortOrder=${sortOrder}&sortField=${sortField}&searchQuery=${searchTerm}`,
         method: "GET",
         credentials: "include",
@@ -76,7 +82,13 @@ export const coaApi = accountSlice.injectEndpoints({
     }),
 
     naturalAccountSubItems: builder.query({
-      query: ({ page, limit, sortOrder = "asc", sortField, searchTerm }) => ({
+      query: ({
+        page,
+        limit,
+        sortOrder = "asc",
+        sortField = "",
+        searchTerm,
+      }) => ({
         url: `/account_sub_item?page=${page}&limit=${limit}&sortOrder=${sortOrder}&sortField=${sortField}&searchQuery=${searchTerm}`,
         method: "GET",
         credentials: "include",
@@ -92,9 +104,34 @@ export const coaApi = accountSlice.injectEndpoints({
     }),
 
     fetchNaturalAccounts: builder.query({
-      query: ({ page, limit, sortOrder, sortField, searchTerm }) => ({
-        url: `/account_sub_sub_item/details?page=${page}&limit=${limit}&sortOrder=${sortOrder}&sortField=${sortField}&searchQuery=${searchTerm}`,
+      query: ({
+        page,
+        limit,
+        sortOrder,
+        sortField,
+        searchTerm,
+        accountClassId,
+        accountSubItemId,
+      }) => ({
+        url: `/account_sub_sub_item?page=${page}&limit=${limit}&sortOrder=${sortOrder}&sortField=${sortField}&searchQuery=${searchTerm}&accountClassId=${accountClassId}&accountSubItemId=${accountSubItemId}`,
         method: "GET",
+        credentials: "include",
+      }),
+    }),
+
+    createAccountSubSubItem: builder.mutation({
+      query: ({
+        description,
+        accountClassId,
+        accountSubItemId,
+      }) => ({
+        url: "/account_sub_sub_item/create",
+        method: "POST",
+        body: {
+          accountClassId,
+          accountSubItemId,
+          description,
+        },
         credentials: "include",
       }),
     }),
@@ -113,4 +150,5 @@ export const {
   useNaturalAccountSubItemsQuery,
   useNaturalAccountSubSubItemsQuery,
   useFetchNaturalAccountsQuery,
+  useCreateAccountSubSubItemMutation
 } = coaApi;
