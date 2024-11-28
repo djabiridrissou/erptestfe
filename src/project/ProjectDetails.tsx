@@ -31,7 +31,7 @@ const ProjectDetails = () => {
   const tabs = [
    // "Actions",
     "Breakdown Input",
-    "Breakdown",
+    // "Breakdown",
     "Project Budget",
     "Forecast",
     "Suppl. Budget",
@@ -115,7 +115,7 @@ const ProjectDetails = () => {
       </div>
 
       {activeTab === "Breakdown Input" && <BreakdownInput />}
-      {activeTab === "Breakdown" && <BreakdownDetails />}
+      {/* {activeTab === "Breakdown" && <BreakdownDetails />} */}
       {activeTab === "Project Budget" && <FinalBudget />}
       {activeTab === "Documents" && <Documents />}
       {activeTab === "Reports" && <ProjectsReport />}

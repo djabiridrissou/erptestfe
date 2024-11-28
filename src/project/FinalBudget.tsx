@@ -1,210 +1,497 @@
-import React, { useState } from "react";
-import { formatNumber, transformData } from "../utils/helperFunction";
 import { useParams } from "react-router-dom";
+import { useFetchProjectBudgetQuery } from "../redux/features/finance/budget";
+import { formatNumber } from "../utils/helperFunction";
 import { styles } from "../styles";
-import {
-  useFetchActivatedPricingScheduleListByProjectIdQuery,
-  useFetchFinalBudgetQuery,
-} from "../redux/features/finance/pricing_estimate_schedule";
+import Loader from "../components/Loader";
+
+interface ItemData {
+  costCodeName: string;
+  costCode: string;
+  totalBudget: number;
+  percentage: number;
+  totalBudgetUsed: number;
+  budgetUsedPercentage: number;
+  budgetBalance: number;
+  budgetBalancePercentage: number;
+  account_sub_sub_item_id: string;
+  total: number | string;
+  estimates: {
+    title: string;
+    total: number;
+    _id: string;
+  }[];
+  in_first_section: boolean;
+  _id: string;
+}
 
 const FinalBudget = () => {
+  return (
+    <div>
+      <ItemTable />
+    </div>
+  );
+};
+
+const ItemTable = () => {
   const { id: project_id } = useParams();
-  const [selectedItemId, setSelectedItemId] = useState(null);
 
-  const { data: activatedPricingScheduleByProject } =
-    useFetchActivatedPricingScheduleListByProjectIdQuery({ project_id });
+  const { data, isLoading } = useFetchProjectBudgetQuery({ project_id });
 
-  const { data: finalBudgetSchedules } = useFetchFinalBudgetQuery({
-    projectScheduleId: activatedPricingScheduleByProject?.data?._id,
-  });
-
-  // console.log(transformData(tableData));
-  const handleItemClick = (itemId) => {
-    setSelectedItemId((prev) => (prev === itemId ? null : itemId));
-  };
+  if (isLoading) {
+    return <Loader />;
+  }
 
   return (
-    <>
-      <div className="bg-gray-100 min-h-screen p-6 flex flex-col items-center">
-        <div className="bg-white shadow-xl rounded-lg p-6 w-full max-w-6xl">
-          <h1 className="text-2xl font-bold text-gray-800 mb-8 text-center">
-            Budget & Performance
-          </h1>
+    <div className="bg-white p-4">
+      <h1 className="text-[18px] mb-3 font-medium">Project Budget</h1>
 
-          <table className="w-full border-collapse border border-gray-200">
-            <thead className="bg-gray-100">
-              <tr>
-                <th className="text-left py-3 px-4 border-b text-gray-700 font-bold">
-                  Estimate Schedules
-                </th>
-                <th className="py-3 px-4 border-b text-gray-700 font-bold text-right">
-                  Budget Amount ($)
-                </th>
-                <th className="py-3 px-4 border-b text-gray-700 font-bold text-right">
-                  Committed Amount ($)
-                </th>
-                <th className="py-3 px-4 border-b text-gray-700 font-bold text-right">
-                  Actual Amount ($)
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {finalBudgetSchedules?.data?.estimates?.map((item) => (
-                <React.Fragment key={item._id}>
-                  {/* Main Row */}
-                  <tr
-                    className={`cursor-pointer bg-gray-50 hover:bg-gray-100 transition-all my-4 border-spacing-4 ${
-                      selectedItemId == item._id &&
-                      "font-extrabold text-2xl border-4 border-amber-500"
-                    }`}
-                    onClick={() => handleItemClick(item._id)}
-                    hidden={item?.estimate_total == 0}
+      <div className="table-wrapper max-h-[65vh] overflow-auto bg-white rounded-sm shadow-sm">
+        <table className={`${styles.table} border-collapse`}>
+          <thead className={`${styles.thead}`}>
+            <tr>
+              <th
+                className={`${styles.wide_tb_th} border`}
+                style={{
+                  position: "sticky",
+                  left: 0,
+                  zIndex: 10,
+                  background: "#fff",
+                }}
+              >
+                Description
+              </th>
+              <th
+                className={`${styles.wide_tb_th} border`}
+                style={{
+                  position: "sticky",
+                  left: 120,
+                  zIndex: 10,
+                  background: "#fff",
+                }}
+              >
+                Natural Code
+              </th>
+              <th
+                className={`${styles.wide_tb_th} border`}
+                style={{
+                  position: "sticky",
+                  left: 240,
+                  zIndex: 10,
+                  background: "#fff",
+                }}
+              >
+                Total Budget ($)
+              </th>
+              <th
+                className={`${styles.wide_tb_th} border text-center`}
+                style={{
+                  position: "sticky",
+                  left: 360,
+                  zIndex: 10,
+                  background: "#fff",
+                }}
+              >
+                %
+              </th>
+              <th className={`${styles.wide_tb_th} border text-center`}>
+                Total Budget Used ($)
+              </th>
+              <th className={`${styles.wide_tb_th} border text-center`}>%</th>
+              <th className={`${styles.wide_tb_th} border text-center`}>
+                Budget Balance ($)
+              </th>
+              <th className={`${styles.wide_tb_th} border  text-center`}>%</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {data?.data[0]?.sections[0]?.items?.map(
+              (item: ItemData, i: number) => (
+                <tr
+                  key={item.costCode}
+                  className={`${
+                    i % 2 === 0 ? "bg-white" : "bg-gray-50"
+                  } hover:bg-gray-100 hover:cursor-pointer `}
+                >
+                  <td
+                    className={`${styles.td} border`}
+                    style={{
+                      position: "sticky",
+                      left: 0,
+                      zIndex: 10,
+                      background: i % 2 == 0 ? "#fff" : "#f9fafb",
+                    }}
                   >
-                    <td className="py-4 px-4 border-b bg-white font-semibold text-gray-700">
-                      <span className="flex gap-3 items-center">
-                        {item.estimate_schedule_description}
-                      </span>
-                    </td>
-                    <td className="py-4 px-4 border-b bg-white text-right font-bold">
-                      {formatNumber(item?.estimate_total || "0.00")}
-                    </td>
-                    <td className="py-4 px-4 border-b bg-white text-right font-bold">
-                      {formatNumber(
-                        item?.estimate_incumberance_total || "0.00"
-                      )}
-                    </td>
-                    <td className="py-4 px-4 border-b bg-white text-right font-bold">
-                      {formatNumber(item?.estimate_actual_total || "0.00")}
-                    </td>
-                  </tr>
+                    {item.costCodeName}
+                  </td>
+                  <td
+                    className={`${styles.td} border`}
+                    style={{
+                      position: "sticky",
+                      left: 120,
+                      zIndex: 10,
+                      background: i % 2 == 0 ? "#fff" : "#f9fafb",
+                    }}
+                  >
+                    {item.costCode}
+                  </td>
+                  <td
+                    className={`${styles.td} border`}
+                    style={{
+                      position: "sticky",
+                      left: 240,
+                      zIndex: 10,
+                      background: i % 2 == 0 ? "#fff" : "#f9fafb",
+                      textAlign: "right",
+                    }}
+                  >
+                    {formatNumber(item?.totalBudget) || "-"}
+                  </td>
+                  <td
+                    className="p-2 border text-center"
+                    style={{
+                      position: "sticky",
+                      left: 360,
+                      zIndex: 10,
+                      background: i % 2 == 0 ? "#fff" : "#f9fafb",
+                      textAlign: "center",
+                    }}
+                  >
+                    {Math.round(item?.percentage) + "%" || "-"}
+                  </td>
+                  <td className="p-2 border text-right">
+                    {formatNumber(item?.totalBudgetUsed) || "-"}
+                  </td>
+                  <td className="p-2 border text-center">
+                    {Math.round(item?.budgetUsedPercentage) + "%" || "-"}
+                  </td>
+                  <td className="p-2 border text-right">
+                    {formatNumber(item?.budgetBalance) || "-"}
+                  </td>
+                  <td className="p-2 border text-center">
+                    {Math.round(item?.budgetBalancePercentage) + "%" || "-"}
+                  </td>
+                </tr>
+              )
+            )}
+          </tbody>
 
-                  {/* Details Row */}
-                  {selectedItemId === item._id && (
-                    <React.Fragment key={item._id}>
-                      <tr
-                        className={`cursor-pointer bg-gray-50 hover:bg-gray-100 transition-all my-4 border-spacing-4`}
-                      >
-                        <td colSpan={9} className="py-2 px-4 border-b">
-                          <div className="bg-[#f0f9ff] p-4  border rounded shadow">
-                            <div className="table-wrapper max-h-[50vh] overflow-y-auto bg-white rounded-sm shadow-sm">
-                              <table className={`${styles.table}`}>
-                                <thead
-                                  className={`${styles.thead} bg-white capitalize`}
-                                >
-                                  <tr>
-                                    <th className={`${styles.th}`}>CC</th>
-                                    <th className={`${styles.th}`}>Desc</th>
-                                    <th className={`${styles.th}`}>App. Qty</th>
-                                    <th className={`${styles.th}`}>Act. Qty</th>
-                                    <th className={`${styles.th}`}>Enc. Qty</th>
-                                    <th className={`${styles.th}`}>
-                                      Unit Cost (Ex)
-                                    </th>
-                                    <th className={`${styles.th}`}>
-                                      App. Total (Ex)
-                                    </th>
-                                    <th className={`${styles.th}`}>
-                                      Act. Total (Ex)
-                                    </th>
-                                    <th className={`${styles.th}`}>
-                                      Enc. Total (Ex)
-                                    </th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {item?.items?.map((estimate, index) => (
-                                    <tr
-                                      key={index}
-                                      className={`${
-                                        index % 2 === 0
-                                          ? "bg-white"
-                                          : "bg-gray-50"
-                                      } hover:bg-gray-100 cursor-pointer border-b-2 border-b-gray-300`}
-                                    >
-                                      {/* Editable cells */}
-                                      <td className={`${styles.td}`}>
-                                        {estimate?.item_natural_code}
-                                      </td>
-                                      <td className={`${styles.td}`}>
-                                        {estimate?.item_description}
-                                      </td>
-                                      <td className={`${styles.td}`}>
-                                        {estimate?.item_approved_quantity}
-                                      </td>
-                                      <td className={`${styles.td}`}>
-                                        {estimate?.item_actual_quantity}
-                                      </td>
-                                      <td className={`${styles.td}`}>
-                                        {estimate?.item_incumberance_quantity}
-                                      </td>
-                                      <td className="px-4 py-2">
-                                        {formatNumber(
-                                          estimate.item_unit_cost
-                                        ) || "0.00"}
-                                      </td>
-                                      <td className={`${styles.td}`}>
-                                        {formatNumber(
-                                          estimate?.item_approved_total
-                                        ) || "0.00"}
-                                      </td>
-                                      <td className={`${styles.td}`}>
-                                        {formatNumber(
-                                          estimate?.item_actual_total
-                                        ) || "0.00"}
-                                      </td>
-                                      <td className={`${styles.td}`}>
-                                        {formatNumber(
-                                          estimate?.item_incumberance_quantity
-                                        ) || "0.00"}
-                                      </td>
-                                    </tr>
-                                  ))}
-                                </tbody>
-                              </table>
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                    </React.Fragment>
-                  )}
-                </React.Fragment>
-              ))}
-              <tr className="font-extrabold">
-                <td className="text-xl"></td>
-                <td className="text-xl">
-                  <span className="flex gap-4 justify-end text-black">
-                    <span>
-                      {formatNumber(
-                        finalBudgetSchedules?.data?.total_amount || "0.00"
-                      )}
-                    </span>
-                  </span>
-                </td>
-                <td className="text-xl">
-                  <span className="flex gap-4 justify-end text-black">
-                    <span>
-                      {formatNumber(
-                        finalBudgetSchedules?.data?.total_incumberance || "0.00"
-                      )}
-                    </span>{" "}
-                  </span>
-                </td>
-                <td className="text-xl">
-                  <span className="flex gap-4 justify-end text-black">
-                    <span>
-                      {formatNumber(
-                        finalBudgetSchedules?.data?.total_actual || "0.00"
-                      )}
-                    </span>
-                  </span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <br />
-        </div>
+          {/* the first section sub total tbody */}
+          <tbody>
+            <tr className="border-2 border-y-[#d1d5db] bg-amber-100">
+              <td
+                className={`${styles.td} border font-extrabold text-base`}
+                style={{
+                  position: "sticky",
+                  left: 0,
+                  zIndex: 10,
+                  background: "#fef3c7",
+                }}
+              >
+                Sub Total
+              </td>
+              <td
+                className={`${styles.td} text-right border font-extrabold text-base`}
+                style={{
+                  position: "sticky",
+                  left: 120,
+                  zIndex: 10,
+                  background: "#fef3c7",
+                }}
+              >
+              </td>
+              <td
+                className={`${styles.td} text-right border font-extrabold text-base`}
+                style={{
+                  position: "sticky",
+                  left: 240,
+                  zIndex: 10,
+                  background: "#fef3c7",
+                }}
+              >
+                {formatNumber(data?.data[0]?.sections[0]?.totals?.budget) ||
+                  "-"}
+              </td>
+              <td
+                className={`${styles.td} text-right border font-extrabold text-base`}
+                style={{
+                  position: "sticky",
+                  left: 360,
+                  zIndex: 10,
+                  background: "#fef3c7",
+                  textAlign: "center",
+                }}
+              >
+                {Math.round(data?.data[0]?.sections[0]?.totals?.percentage) +
+                  "%"}
+              </td>
+              <td
+                className={`${styles.td} text-right border font-extrabold text-base`}
+              >
+                {formatNumber(data?.data[0]?.sections[0]?.budgetUsed) || "-"}
+              </td>
+
+              <td
+                className={`${styles.td} text-center border font-extrabold text-base`}
+              >
+                {Math.round(
+                  data?.data[0]?.sections[0]?.totals?.budgetUsedPercentage
+                ) + "%"}
+              </td>
+
+              <td
+                className={`${styles.td} text-right border font-extrabold text-base`}
+              >
+                {formatNumber(
+                  data?.data[0]?.sections[0]?.totals?.budgetBalance
+                ) || "-"}
+              </td>
+
+              <td
+                className={`${styles.td} text-center border font-extrabold text-base`}
+              >
+                {Math.round(
+                  data?.data[0]?.sections[0]?.totals?.budgetBalancePercentage
+                ) + "%"}
+              </td>
+            </tr>
+          </tbody>
+
+          <tbody>
+            {data?.data[0].sections[1]?.items?.map(
+              (item: ItemData, i: number) => (
+                <tr
+                  key={item._id}
+                  className={`${
+                    i % 2 === 0 ? "bg-white" : "bg-gray-50"
+                  } hover:bg-gray-100 hover:cursor-pointer `}
+                >
+                  <td
+                    className={`${styles.td} border`}
+                    style={{
+                      position: "sticky",
+                      left: 0,
+                      zIndex: 10,
+                      background: i % 2 == 0 ? "#fff" : "#f9fafb",
+                    }}
+                  >
+                    {item.costCodeName}
+                  </td>
+                  <td
+                    className={`${styles.td} border`}
+                    style={{
+                      position: "sticky",
+                      left: 120,
+                      zIndex: 10,
+                      background: i % 2 == 0 ? "#fff" : "#f9fafb",
+                    }}
+                  >
+                    {item.costCode}
+                  </td>
+                  <td
+                    className={`${styles.td} border`}
+                    style={{
+                      position: "sticky",
+                      left: 240,
+                      zIndex: 10,
+                      background: i % 2 == 0 ? "#fff" : "#f9fafb",
+                      textAlign: "right",
+                    }}
+                  >
+                    {formatNumber(item?.totalBudget) || "-"}
+                  </td>
+                  <td
+                    className="p-2 border text-center"
+                    style={{
+                      position: "sticky",
+                      left: 360,
+                      zIndex: 10,
+                      background: i % 2 == 0 ? "#fff" : "#f9fafb",
+                      textAlign: "center",
+                    }}
+                  >
+                    {Math.round(item?.percentage) + "%" || "-"}
+                  </td>
+                  <td className="p-2 border text-right">
+                    {formatNumber(item?.totalBudgetUsed) || "-"}
+                  </td>
+                  <td className="p-2 border text-center">
+                    {Math.round(item?.budgetUsedPercentage) + "%" || "-"}
+                  </td>
+                  <td className="p-2 border text-right">
+                    {formatNumber(item?.budgetBalance) || "-"}
+                  </td>
+                  <td className="p-2 border text-center">
+                    {Math.round(item?.budgetBalancePercentage) + "%" || "-"}
+                  </td>
+                </tr>
+              )
+            )}
+          </tbody>
+
+          {/* the second section sub total tbody */}
+          <tbody>
+            <tr className="border-2 border-y-[#d1d5db] bg-amber-100">
+              <td
+                className={`${styles.td} border font-extrabold text-base`}
+                style={{
+                  position: "sticky",
+                  left: 0,
+                  zIndex: 10,
+                  background: "#fef3c7",
+                }}
+              >
+                Sub Total
+              </td>
+              <td
+                className={`${styles.td} text-right border font-extrabold text-base`}
+                style={{
+                  position: "sticky",
+                  left: 120,
+                  zIndex: 10,
+                  background: "#fef3c7",
+                }}
+              >
+              </td>
+              <td
+                className={`${styles.td} text-right border font-extrabold text-base`}
+                style={{
+                  position: "sticky",
+                  left: 240,
+                  zIndex: 10,
+                  background: "#fef3c7",
+                }}
+              >
+                {formatNumber(data?.data[0]?.sections[1]?.totals?.budget) ||
+                  "-"}
+              </td>
+              <td
+                className={`${styles.td} text-right border font-extrabold text-base`}
+                style={{
+                  position: "sticky",
+                  left: 360,
+                  zIndex: 10,
+                  background: "#fef3c7",
+                  textAlign: "center",
+                }}
+              >
+                {Math.round(data?.data[0]?.sections[1]?.totals?.percentage) +
+                  "%"}
+              </td>
+
+              <td
+                className={`${styles.td} text-center border font-extrabold text-base`}
+              >
+                {formatNumber(data?.data[0]?.sections[1]?.budgetUsed) || "-"}
+              </td>
+
+              <td
+                className={`${styles.td} text-center border font-extrabold text-base`}
+              >
+                {Math.round(
+                  data?.data[0]?.sections[1]?.totals?.budgetUsedPercentage
+                ) + "%"}
+              </td>
+
+              <td
+                className={`${styles.td} text-right border font-extrabold text-base`}
+              >
+                {formatNumber(
+                  data?.data[0]?.sections[1]?.totals?.budgetBalance
+                ) || "-"}
+              </td>
+              <td
+                className={`${styles.td} text-center border font-extrabold text-base`}
+              >
+                {Math.round(
+                  data?.data[0]?.sections[1]?.totals?.budgetBalancePercentage
+                ) + "%"}
+              </td>
+            </tr>
+          </tbody>
+          {/* Tender price total row */}
+          <tbody>
+            <tr className="border-4 border-y-[#d1d5db] bg-green-100">
+              <th
+                className={`${styles.td} border font-extrabold text-lg`}
+                style={{
+                  position: "sticky",
+                  left: 0,
+                  zIndex: 10,
+                  background: "#d1fae5",
+                }}
+              >
+                Total
+              </th>
+              <td
+                className={`${styles.td} border font-extrabold text-lg`}
+                style={{
+                  position: "sticky",
+                  left: 120,
+                  zIndex: 10,
+                  background: "#d1fae5",
+                }}
+              >
+              
+              </td>
+              <td
+                className={`${styles.td} border font-extrabold text-right text-lg`}
+                style={{
+                  position: "sticky",
+                  left: 240,
+                  zIndex: 10,
+                  background: "#d1fae5",
+                }}
+              >
+                {formatNumber(data?.data[0]?.totals?.totalBudget)}
+              </td>
+              <td
+                className={`${styles.td} text-center border font-extrabold text-lg`}
+                style={{
+                  position: "sticky",
+                  left: 360,
+                  zIndex: 10,
+                  background: "#d1fae5",
+                  textAlign: "center",
+                }}
+              >
+                {Math.round(data?.data[0]?.totals?.totalPercentage) + "%"}
+              </td>
+              <td
+                className={`${styles.td} text-right border font-extrabold text-lg`}
+                style={{
+                  position: "sticky",
+                  left: 360,
+                  zIndex: 10,
+                  background: "#d1fae5",
+                  textAlign: "right",
+                }}
+              >
+                {formatNumber(data?.totals?.totalBudgetUsed) || "-"}
+              </td>
+
+              <td
+                className={`${styles.td} text-center border font-extrabold text-lg`}
+              >
+                {Math.round(data?.data[0]?.totals?.totalBudgetUsedPercentage) +
+                  "%" || "-"}
+              </td>
+
+              <td
+                className={`${styles.td} text-right border font-extrabold text-lg`}
+              >
+                {formatNumber(data?.data[0]?.totals?.totalBudgetBalance) || "-"}
+              </td>
+              <td
+                className={`${styles.td} text-center border font-extrabold text-lg`}
+              >
+                {data?.data[0]?.totals?.totalBudgetBalancePercentage || "-"}
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-    </>
+    </div>
   );
 };
 

@@ -1,5 +1,5 @@
 export function calculateTotal(details) {
-  return details.reduce((sum, item) => sum + item.total, 0);
+  return details?.reduce((sum, item) => sum + item.total, 0);
 }
 
 export function calculateGrandTotal(estimate_schedules) {

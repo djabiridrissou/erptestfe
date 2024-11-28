@@ -186,7 +186,7 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
           <Pagination
             current={page}
             pageSize={limit}
-            total={data?.data && data.data?.totalCount}
+            total={data?.pagination && data?.pagination?.total}
             onChange={handleChangePage}
             showSizeChanger={false}
           />
