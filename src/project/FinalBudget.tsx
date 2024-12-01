@@ -1,29 +1,21 @@
 import { useParams } from "react-router-dom";
 import { useFetchProjectBudgetQuery } from "../redux/features/finance/budget";
-import { formatNumber } from "../utils/helperFunction";
+import { exportProjectsData, formatNumber } from "../utils/helperFunction";
 import { styles } from "../styles";
 import Loader from "../components/Loader";
+import { PiExportBold } from "react-icons/pi";
 
 interface ItemData {
-  costCodeName: string;
   costCode: string;
+  costCodeName: string;
   totalBudget: number;
   percentage: number;
   totalBudgetUsed: number;
   budgetUsedPercentage: number;
   budgetBalance: number;
   budgetBalancePercentage: number;
-  account_sub_sub_item_id: string;
-  total: number | string;
-  estimates: {
-    title: string;
-    total: number;
-    _id: string;
-  }[];
-  in_first_section: boolean;
   _id: string;
 }
-
 const FinalBudget = () => {
   return (
     <div>
@@ -37,6 +29,8 @@ const ItemTable = () => {
 
   const { data, isLoading } = useFetchProjectBudgetQuery({ project_id });
 
+  const projectName = data?.data[0]?.project_id?.description || "";
+
   if (isLoading) {
     return <Loader />;
   }
@@ -44,6 +38,21 @@ const ItemTable = () => {
   return (
     <div className="bg-white p-4">
       <h1 className="text-[18px] mb-3 font-medium">Project Budget</h1>
+
+      <div className="flex justify-end mb-2">
+        <button
+          className="flex items-center bg-gray-800 text-white px-4 py-2 rounded-lg shadow hover:bg-gray-700 transition"
+          onClick={() =>
+            exportProjectsData(
+              `budget-input/breakdown-file?project_id=${project_id}`,
+              `${projectName.toUpperCase()} PROJECT BUDGET  SHEET`
+            )
+          }
+        >
+          <PiExportBold size={15} />
+          <span className="ml-2 hidden sm:block font-medium">Export</span>
+        </button>
+      </div>
 
       <div className="table-wrapper max-h-[65vh] overflow-auto bg-white rounded-sm shadow-sm">
         <table className={`${styles.table} border-collapse`}>
@@ -198,8 +207,7 @@ const ItemTable = () => {
                   zIndex: 10,
                   background: "#fef3c7",
                 }}
-              >
-              </td>
+              ></td>
               <td
                 className={`${styles.td} text-right border font-extrabold text-base`}
                 style={{
@@ -258,7 +266,7 @@ const ItemTable = () => {
           </tbody>
 
           <tbody>
-            {data?.data[0].sections[1]?.items?.map(
+            {data?.data[0]?.sections[1]?.items?.map(
               (item: ItemData, i: number) => (
                 <tr
                   key={item._id}
@@ -351,8 +359,7 @@ const ItemTable = () => {
                   zIndex: 10,
                   background: "#fef3c7",
                 }}
-              >
-              </td>
+              ></td>
               <td
                 className={`${styles.td} text-right border font-extrabold text-base`}
                 style={{
@@ -380,7 +387,7 @@ const ItemTable = () => {
               </td>
 
               <td
-                className={`${styles.td} text-center border font-extrabold text-base`}
+                className={`${styles.td} text-right border font-extrabold text-base`}
               >
                 {formatNumber(data?.data[0]?.sections[1]?.budgetUsed) || "-"}
               </td>
@@ -431,9 +438,7 @@ const ItemTable = () => {
                   zIndex: 10,
                   background: "#d1fae5",
                 }}
-              >
-              
-              </td>
+              ></td>
               <td
                 className={`${styles.td} border font-extrabold text-right text-lg`}
                 style={{
@@ -485,7 +490,9 @@ const ItemTable = () => {
               <td
                 className={`${styles.td} text-center border font-extrabold text-lg`}
               >
-                {data?.data[0]?.totals?.totalBudgetBalancePercentage || "-"}
+                {Math.round(
+                  data?.data[0]?.totals?.totalBudgetBalancePercentage
+                ) + "%"}
               </td>
             </tr>
           </tbody>

@@ -10,6 +10,15 @@ export const reportsApi = financeSlice.injectEndpoints({
         credentials: "include",
       }),
     }),
+
+    deleteBudgetInput: builder.mutation({
+      query: ({ project_id }) => ({
+        url: `/budget-input/delete?project_id=${project_id}`,
+        method: "DELETE",
+        credentials: "include",
+      }),
+    }),
+
     fetchBreakdownInput: builder.query({
       query: ({ project_id }) => ({
         url: `/budget-input/fetch?project_id=${project_id}`,
@@ -26,9 +35,43 @@ export const reportsApi = financeSlice.injectEndpoints({
       }),
     }),
 
-    fetchSummaryCC: builder.query({
-      query: ({ projectScheduleId }) => ({
-        url: `/project-schedule/summarycc-data?projectScheduleId=${projectScheduleId}`,
+    createBudgetForecast: builder.mutation({
+      query: ({ project_id, from, to }) => ({
+        url: "/budget-input/create-forecast",
+        method: "POST",
+        body: { project_id, from, to },
+        credentials: "include",
+      }),
+    }),
+
+    updateBudgetForecast: builder.mutation({
+      query: (reqBody) => ({
+        url: "/budget-input/update-forecast",
+        method: "POST",
+        body: reqBody,
+        credentials: "include",
+      }),
+    }),
+    completeBudgetForecast: builder.mutation({
+      query: ({ project_id }) => ({
+        url: "/budget-input/finalize-forecast",
+        method: "POST",
+        body: { project_id },
+        credentials: "include",
+      }),
+    }),
+
+    fetchFinalizedBudgetForecast: builder.query({
+      query: ({ project_id }) => ({
+        url: `/budget-input/fetch-forecast?project_id=${project_id}`,
+        method: "GET",
+        credentials: "include",
+      }),
+    }),
+
+    fetchBudgetForecastTransfers: builder.query({
+      query: ({ project_id }) => ({
+        url: `/budget-input/fetch-actual?project_id=${project_id}`,
         method: "GET",
         credentials: "include",
       }),
@@ -38,7 +81,12 @@ export const reportsApi = financeSlice.injectEndpoints({
 
 export const {
   useLoadProjectBudgetMutation,
+  useDeleteBudgetInputMutation,
   useFetchBreakdownInputQuery,
   useFetchProjectBudgetQuery,
-  useFetchSummaryCCQuery,
+  useCreateBudgetForecastMutation,
+  useUpdateBudgetForecastMutation,
+  useCompleteBudgetForecastMutation,
+  useFetchFinalizedBudgetForecastQuery,
+  useFetchBudgetForecastTransfersQuery,
 } = reportsApi;

@@ -1,5 +1,6 @@
 import { useParams } from "react-router-dom";
 import {
+  useDeleteBudgetInputMutation,
   useFetchBreakdownInputQuery,
   useLoadProjectBudgetMutation,
 } from "../redux/features/finance/budget";
@@ -38,16 +39,20 @@ const BreakdownInput = () => {
         <UploadBudgetBreakdownInput refetch={refetch} />
       </div>
       <div hidden={data?.data.length == 0}>
-        <ItemTable />
+        <ItemTable refetch={refetch} />
       </div>
     </div>
   );
 };
 
-const ItemTable = () => {
+const ItemTable = ({ refetch }) => {
   const { id: project_id } = useParams();
 
   const { data } = useFetchBreakdownInputQuery({ project_id });
+  const [
+    deleteBudgetInput,
+    { data: deletedInput, isLoading, isSuccess, error },
+  ] = useDeleteBudgetInputMutation();
 
   // Get the unique estimate titles from the data
   const estimateTitles = Array.from(
@@ -115,14 +120,38 @@ const ItemTable = () => {
     });
 
     if (result.isConfirmed) {
-      // Create a FormData object to send the file
       const formData = new FormData();
       formData.append("document", selectedFile);
 
-      // Call the restoreBackup mutation with the FormData
-      // await restoreBackup(formData);
+      await deleteBudgetInput({ project_id });
     }
   };
+
+  useEffect(() => {
+    if (isSuccess) {
+      const message = `${deletedInput?.message}` || "Completed";
+      Swal.fire({
+        title: message,
+        icon: "success",
+        timer: 5000,
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      });
+      refetch();
+    }
+    if (error) {
+      if ("data" in error) {
+        const errorData = error as any;
+        Swal.fire({
+          title: "Oops...",
+          text: errorData?.data?.error || "Something went wrong!",
+          icon: "error",
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
+      }
+    }
+  }, [isSuccess, error, data]);
 
   return (
     <div className="bg-white p-4">
@@ -482,9 +511,7 @@ const ItemTable = () => {
                   zIndex: 10,
                   background: "#d1fae5",
                 }}
-              >
-                -
-              </td>
+              ></td>
               <td
                 className={`${styles.td} text-right border font-extrabold text-lg`}
                 style={{
@@ -565,7 +592,7 @@ const UploadBudgetBreakdownInput = ({ refetch }) => {
 
   const handleRestoreBackup = async (selectedFile: any) => {
     const result = await Swal.fire({
-      title: "Load Project Backup",
+      title: "Load Project Budget",
       icon: "question", //warning
       showCancelButton: true,
       confirmButtonColor: "#39afd1",
@@ -637,7 +664,7 @@ const UploadBudgetBreakdownInput = ({ refetch }) => {
                 className="animate-bounce"
               />
               <p className="text-green-700">
-                Click to choose a backup file or drag it here
+                Click to choose a project budget file or drag it here
               </p>
               <input
                 type="file"
