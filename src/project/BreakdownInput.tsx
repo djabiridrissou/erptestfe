@@ -154,23 +154,23 @@ const ItemTable = ({ refetch }) => {
   }, [isSuccess, error, data]);
 
   return (
-    <div className="bg-white p-4">
+    <div className="bg-white p-2 mb-3">
       <h1 className="text-lg mb-3 font-medium text-black"> Budget Breakdown</h1>
 
       <div className="flex justify-end items-center gap-2 mb-2">
         <button
-          className={`${styles.primary_button} gap-1 bg-red-500 focus:ring-red-800 hover:bg-red-800`}
+          className={`${styles.primary_button} text-sm gap-1 bg-red-500 focus:ring-red-800 hover:bg-red-800`}
           onClick={() => handleDeleteBudgetInput(true)}
-          title="Delete Attendance Entry"
+          title="Delete Budget Input"
         >
-          <FaTrash size={14} />
+          <FaTrash size={12} />
           <span className="max-md:hidden">Delete Budget Input</span>
         </button>
       </div>
 
-      <div className="table-wrapper max-h-[65vh] overflow-auto bg-white rounded-sm shadow-sm">
+      <div className="table-wrapper max-h-[58vh] overflow-auto bg-white rounded-sm shadow-sm">
         <table className={`${styles.table} border-collapse`}>
-          <thead className={`${styles.thead}`}>
+          <thead className={`${styles.thead} text-xs`}>
             <tr>
               <th
                 className={`${styles.wide_tb_th} border`}
@@ -227,7 +227,7 @@ const ItemTable = ({ refetch }) => {
             </tr>
           </thead>
 
-          <tbody>
+          <tbody className="text-xs">
             {data?.data[0]?.sections?.firstSection?.items?.map(
               (item: ItemData, i: number) => (
                 <tr
@@ -301,45 +301,43 @@ const ItemTable = ({ refetch }) => {
           </tbody>
           {/* the first section sub total tbody */}
           <tbody>
-            <tr className="border-2 border-y-[#d1d5db] bg-amber-100">
+            <tr className="border-2 border-y-[#d1d5db] font-medium bg-amber-50">
               <td
-                className={`${styles.td} border font-extrabold text-base`}
+                className={`${styles.td} border  text-base`}
                 style={{
                   position: "sticky",
                   left: 0,
                   zIndex: 10,
-                  background: "#fef3c7",
+                  background: "#fffbeb",
                 }}
               >
                 Sub Total
               </td>
               <td
-                className={`${styles.td} text-right border font-extrabold text-base`}
+                className={`${styles.td} text-right border text-base`}
                 style={{
                   position: "sticky",
                   left: 120,
                   zIndex: 10,
-                  background: "#fef3c7",
+                  background: "#fffbeb",
                 }}
               ></td>
               <td
-                className={`${styles.td} text-right border font-extrabold text-base`}
+                className={`${styles.td} text-right border text-base`}
                 style={{
                   position: "sticky",
                   left: 240,
                   zIndex: 10,
-                  background: "#fef3c7",
+                  background: "#fffbeb",
                 }}
-              >
-                -
-              </td>
+              ></td>
               <td
-                className={`${styles.td} text-right border font-extrabold text-base`}
+                className={`${styles.td} text-right border  text-base`}
                 style={{
                   position: "sticky",
                   left: 360,
                   zIndex: 10,
-                  background: "#fef3c7",
+                  background: "#fffbeb",
                 }}
               >
                 {formatNumber(firstSectionBudgetTotal)}
@@ -347,16 +345,16 @@ const ItemTable = ({ refetch }) => {
               {estimateTitles.map((title: any) => (
                 <td
                   key={`footer-${title}`}
-                  className="p-2 border text-right font-extrabold text-base"
+                  className="p-2 border text-right  text-base"
                 >
-                  {formatNumber(firstSectionSubTotal[title]) || "0"}
+                  {formatNumber(firstSectionSubTotal[title]) || "0.00"}
                 </td>
               ))}
             </tr>
           </tbody>
 
           {/* second section */}
-          <tbody>
+          <tbody className="text-xs">
             {data?.data[0]?.sections?.secondSection?.items?.map(
               (item: ItemData, i: number) => (
                 <tr key={item._id}>
@@ -426,45 +424,43 @@ const ItemTable = ({ refetch }) => {
 
           {/* the second section sub total tbody */}
           <tbody>
-            <tr className="border-2 border-y-[#d1d5db] bg-amber-100">
-              <th
-                className={`${styles.td} border font-extrabold text-base`}
+            <tr className="border-2 border-y-[#d1d5db] font-medium bg-amber-50">
+              <td
+                className={`${styles.td} border  text-base`}
                 style={{
                   position: "sticky",
                   left: 0,
                   zIndex: 10,
-                  background: "#fef3c7",
+                  background: "#fffbeb",
                 }}
               >
                 Sub Total
-              </th>
+              </td>
               <td
-                className={`${styles.td} text-right border font-extrabold text-base`}
+                className={`${styles.td} text-right border  text-base`}
                 style={{
                   position: "sticky",
                   left: 120,
                   zIndex: 10,
-                  background: "#fef3c7",
+                  background: "#fffbeb",
                 }}
               ></td>
               <td
-                className={`${styles.td} text-right border font-extrabold text-base`}
+                className={`${styles.td} text-right border  text-base`}
                 style={{
                   position: "sticky",
                   left: 240,
                   zIndex: 10,
-                  background: "#fef3c7",
+                  background: "#fffbeb",
                 }}
-              >
-                -
-              </td>
+              ></td>
               <td
-                className={`${styles.td} text-right border font-extrabold text-base`}
+                className={`${styles.td} text-right border text-base`}
                 style={{
                   position: "sticky",
                   left: 360,
                   zIndex: 10,
-                  background: "#fef3c7",
+                  background: "#fffbeb",
                 }}
               >
                 {formatNumber(secondSectionBudgetTotal)}
@@ -472,9 +468,9 @@ const ItemTable = ({ refetch }) => {
               {estimateTitles.map((title: any) => (
                 <td
                   key={`footer-${title}`}
-                  className="p-2 border text-right font-extrabold text-base"
+                  className="p-2 border text-right text-base"
                 >
-                  {formatNumber(secondSectionSubTotal[title]) || "0"}
+                  {formatNumber(secondSectionSubTotal[title]) || "0.00"}
                 </td>
               ))}
             </tr>
@@ -482,43 +478,43 @@ const ItemTable = ({ refetch }) => {
 
           {/* Tender price total row */}
           <tbody>
-            <tr className="border-4 border-y-[#d1d5db] bg-green-100">
+            <tr className="border-4 border-y-[#d1d5db] font-bold bg-green-50">
               <th
-                className={`${styles.td} border font-extrabold text-lg`}
+                className={`${styles.td} border text-base`}
                 style={{
                   position: "sticky",
                   left: 0,
                   zIndex: 10,
-                  background: "#d1fae5",
+                  background: "#f0fdf4",
                 }}
               >
                 Tender Price Total
               </th>
               <td
-                className={`${styles.td} border font-extrabold text-lg`}
+                className={`${styles.td} border text-base`}
                 style={{
                   position: "sticky",
                   left: 120,
                   zIndex: 10,
-                  background: "#d1fae5",
+                  background: "#f0fdf4",
                 }}
               ></td>
               <td
-                className={`${styles.td} border font-extrabold text-lg`}
+                className={`${styles.td} border text-base`}
                 style={{
                   position: "sticky",
                   left: 240,
                   zIndex: 10,
-                  background: "#d1fae5",
+                  background: "#f0fdf4",
                 }}
               ></td>
               <td
-                className={`${styles.td} text-right border font-extrabold text-lg`}
+                className={`${styles.td} text-right border  text-base`}
                 style={{
                   position: "sticky",
                   left: 360,
                   zIndex: 10,
-                  background: "#d1fae5",
+                  background: "#f0fdf4",
                 }}
               >
                 {formatNumber(data?.data[0]?.sections?.grandTotal)}
@@ -526,9 +522,9 @@ const ItemTable = ({ refetch }) => {
               {estimateTitles.map((title: any) => (
                 <td
                   key={`tender-price-${title}`}
-                  className="p-2 border text-right font-extrabold text-lg"
+                  className="p-2 border text-right  text-base"
                 >
-                  {formatNumber(tenderPriceTotal[title]) || "0"}
+                  {formatNumber(tenderPriceTotal[title]) || "0.00"}
                 </td>
               ))}
             </tr>
@@ -635,14 +631,14 @@ const UploadBudgetBreakdownInput = ({ refetch }) => {
         });
       }
     }
-  }, [isSuccess, error, data]);
+  }, [isSuccess, error]);
 
   return (
     <>
       <div className="pt-4 px-2">
         <div className="flex justify-center w-full">
           <div className="flex-col justify-center py-[100px]">
-            <div className="mb-4 flex justify-center">
+            <div className="mb-3 flex justify-center">
               <h1 className="text-[18px] font-semibold">
                 Upload Project Budget
               </h1>
@@ -678,7 +674,7 @@ const UploadBudgetBreakdownInput = ({ refetch }) => {
             {/* File Preview Section */}
             {selectedFile && (
               <div className="mt-4 flex flex-col items-center border rounded-md p-4 bg-gray-50">
-                <h2 className="text-lg font-medium">Selected File:</h2>
+                <h2 className="text-base font-medium">Selected File:</h2>
                 <p className="text-sm mt-2">Name: {selectedFile.name}</p>
                 <p className="text-sm">
                   Size: {(selectedFile.size / 1024).toFixed(2)} KB

@@ -51,11 +51,11 @@ const COASegments = () => {
       <div className="w-full bg-gray-800 ">
         <div className="text-base flex gap-10 py-3 px-2 border-b-2 border-gray-600 font-bold text-[#aaa]">
           <div className="flex items-center gap-2">
-            <h1 className="text-lg mb-3 font-bold">Chart of Accounts</h1>
+            <h1 className="mb-3 font-bold">Chart of Accounts</h1>
           </div>
         </div>
 
-        <section className="text-base pt-6">
+        <section className="pt-3">
           <div className="flex items-center gap-2">
             <button
               onClick={() => scrollTabs("prev")}

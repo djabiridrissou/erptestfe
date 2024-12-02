@@ -156,8 +156,10 @@ const ForecastPreparation = () => {
           refetch={refetch}
         />
       )}
-      <div className="bg-white p-4">
-        <h1 className="text-[18px] mb-3 font-medium">Forecast & Actual</h1>
+      <div className="bg-white p-2">
+        <h1 className="text-lg mb-3 font-medium text-black">
+          Forecast & Actual
+        </h1>
 
         <div className="flex gap-4 justify-end mb-3">
           <button
@@ -185,9 +187,9 @@ const ForecastPreparation = () => {
           </button>
         </div>
 
-        <div className="table-wrapper max-h-[65vh] overflow-auto bg-white rounded-sm shadow-sm">
+        <div className="table-wrapper max-h-[58vh] overflow-auto bg-white rounded-sm shadow-sm">
           <table className={`${styles.table} border-collapse`}>
-            <thead className={`${styles.thead}`}>
+            <thead className={`${styles.thead} text-xs`}>
               <tr>
                 <th
                   className={`${styles.wide_tb_th} border`}
@@ -201,7 +203,7 @@ const ForecastPreparation = () => {
                   Description
                 </th>
                 <th
-                  className={`${styles.th} border`}
+                  className={`${styles.wide_tb_th} border`}
                   style={{
                     position: "sticky",
                     left: 120,
@@ -212,7 +214,7 @@ const ForecastPreparation = () => {
                   Natural Code
                 </th>
                 <th
-                  className={`${styles.th} border`}
+                  className={`${styles.th} border text-center`}
                   style={{
                     position: "sticky",
                     left: 240,
@@ -233,17 +235,17 @@ const ForecastPreparation = () => {
                 >
                   %
                 </th>
-                <th className={`${styles.th} border text-center`}>
+                <th className={`${styles.wide_tb_th} border text-right`}>
                   Total Budget Used ($)
                 </th>
                 <th className={`${styles.th} border text-center`}>%</th>
-                <th className={`${styles.th} border text-center`}>
+                <th className={`${styles.wide_tb_th} border text-right`}>
                   Budget Balance ($)
                 </th>
                 <th className={`${styles.th} border  text-center`}>%</th>
                 {/* Add forecast headers */}
                 {forecastHeaders?.map((forecast, i) => (
-                  <th key={i} className={`${styles.th} border text-right`}>
+                  <th key={i} className={`${styles.wide_tb_th} border text-right bg-red-700 text-white`}>
                     {`${formatDate(forecast.from)} - ${formatDate(
                       forecast.to
                     )} `}
@@ -333,77 +335,69 @@ const ForecastPreparation = () => {
 
             {/* the first section sub total tbody */}
             <tbody>
-              <tr className="border-2 border-y-[#d1d5db] bg-amber-100">
+              <tr className="border-2 border-y-[#d1d5db]  text-bold bg-amber-50">
                 <td
-                  className={`${styles.td} border font-extrabold text-base`}
+                  className={`${styles.td} border text-base`}
                   style={{
                     position: "sticky",
                     left: 0,
                     zIndex: 10,
-                    background: "#fef3c7",
+                    background: "#fffbeb",
                   }}
                 >
                   Sub Total
                 </td>
                 <td
-                  className={`${styles.td} text-right border font-extrabold text-base`}
+                  className={`${styles.td} text-right border text-base`}
                   style={{
                     position: "sticky",
                     left: 120,
                     zIndex: 10,
-                    background: "#fef3c7",
+                    background: "#fffbeb",
                   }}
                 ></td>
                 <td
-                  className={`${styles.td} text-right border font-extrabold text-base`}
+                  className={`${styles.td} text-right border text-base`}
                   style={{
                     position: "sticky",
                     left: 240,
                     zIndex: 10,
-                    background: "#fef3c7",
+                    background: "#fffbeb",
                   }}
                 >
                   {formatNumber(data?.data[0]?.sections[1]?.totals?.budget) ||
                     "-"}
                 </td>
                 <td
-                  className={`${styles.td} text-right border font-extrabold text-base`}
+                  className={`${styles.td} text-right border text-base`}
                   style={{
                     position: "sticky",
                     left: 360,
                     zIndex: 10,
-                    background: "#fef3c7",
+                    background: "#fffbeb",
                     textAlign: "center",
                   }}
                 >
                   {Math.round(data?.data[0]?.sections[0]?.totals?.percentage) +
                     "%"}
                 </td>
-                <td
-                  className={`${styles.td} text-right border font-extrabold text-base`}
-                >
+                <td className={`${styles.td} text-right border text-base`}>
                   {formatNumber(data?.data[0]?.sections[0]?.budgetUsed) || "-"}
                 </td>
 
-                <td
-                  className={`${styles.td} text-center border font-extrabold text-base`}
-                >
+                <td className={`${styles.td} text-center border text-base`}>
                   {Math.round(
                     data?.data[0]?.sections[0]?.totals?.budgetUsedPercentage
                   ) + "%"}
                 </td>
 
-                <td
-                  className={`${styles.td} text-right border font-extrabold text-base`}
-                >
+                <td className={`${styles.td} text-right border text-base`}>
                   {formatNumber(
                     data?.data[0]?.sections[0]?.totals?.budgetBalance
                   ) || "-"}
                 </td>
 
-                <td
-                  className={`${styles.td} text-center border font-extrabold text-base`}
-                >
+                <td className={`${styles.td} text-center border text-base`}>
                   {Math.round(
                     data?.data[0]?.sections[0]?.totals?.budgetBalancePercentage
                   ) + "%"}
@@ -413,7 +407,7 @@ const ForecastPreparation = () => {
                 {forecastHeaders?.map((_, index) => (
                   <td
                     key={index}
-                    className={`${styles.td} text-right border font-extrabold text-base`}
+                    className={`${styles.td} text-right border text-base`}
                   >
                     {formatNumber(
                       calculateForecastTotals(data?.data[0]?.sections[0])[index]
@@ -504,46 +498,46 @@ const ForecastPreparation = () => {
 
             {/* the second section sub total tbody */}
             <tbody>
-              <tr className="border-2 border-y-[#d1d5db] bg-amber-100">
+              <tr className="border-2 border-y-[#d1d5db] font-bold bg-amber-50">
                 <td
-                  className={`${styles.td} border font-extrabold text-base`}
+                  className={`${styles.td} border text-base`}
                   style={{
                     position: "sticky",
                     left: 0,
                     zIndex: 10,
-                    background: "#fef3c7",
+                    background: "#fffbeb",
                   }}
                 >
                   Sub Total
                 </td>
                 <td
-                  className={`${styles.td} text-right border font-extrabold text-base`}
+                  className={`${styles.td} text-right border text-base`}
                   style={{
                     position: "sticky",
                     left: 120,
                     zIndex: 10,
-                    background: "#fef3c7",
+                    background: "#fffbeb",
                   }}
                 ></td>
                 <td
-                  className={`${styles.td} text-right border font-extrabold text-base`}
+                  className={`${styles.td} text-right border text-base`}
                   style={{
                     position: "sticky",
                     left: 240,
                     zIndex: 10,
-                    background: "#fef3c7",
+                    background: "#fffbeb",
                   }}
                 >
                   {formatNumber(data?.data[0]?.sections[1]?.totals?.budget) ||
                     "-"}
                 </td>
                 <td
-                  className={`${styles.td} text-right border font-extrabold text-base`}
+                  className={`${styles.td} text-right border text-base`}
                   style={{
                     position: "sticky",
                     left: 360,
                     zIndex: 10,
-                    background: "#fef3c7",
+                    background: "#fffbeb",
                     textAlign: "center",
                   }}
                 >
@@ -551,30 +545,22 @@ const ForecastPreparation = () => {
                     "%"}
                 </td>
 
-                <td
-                  className={`${styles.td} text-right border font-extrabold text-base`}
-                >
+                <td className={`${styles.td} text-right border text-base`}>
                   {formatNumber(data?.data[0]?.sections[1]?.budgetUsed) || "-"}
                 </td>
 
-                <td
-                  className={`${styles.td} text-center border font-extrabold text-base`}
-                >
+                <td className={`${styles.td} text-center border text-base`}>
                   {Math.round(
                     data?.data[0]?.sections[1]?.totals?.budgetUsedPercentage
                   ) + "%"}
                 </td>
 
-                <td
-                  className={`${styles.td} text-right border font-extrabold text-base`}
-                >
+                <td className={`${styles.td} text-right border text-base`}>
                   {formatNumber(
                     data?.data[0]?.sections[1]?.totals?.budgetBalance
                   ) || "-"}
                 </td>
-                <td
-                  className={`${styles.td} text-center border font-extrabold text-base`}
-                >
+                <td className={`${styles.td} text-center border text-base`}>
                   {Math.round(
                     data?.data[0]?.sections[1]?.totals?.budgetBalancePercentage
                   ) + "%"}
@@ -583,7 +569,7 @@ const ForecastPreparation = () => {
                 {forecastHeaders?.map((_, index) => (
                   <td
                     key={index}
-                    className={`${styles.td} text-right border font-extrabold text-base`}
+                    className={`${styles.td} text-right border text-base`}
                   >
                     {formatNumber(
                       calculateForecastTotals(data?.data[0]?.sections[1])[index]
@@ -594,14 +580,14 @@ const ForecastPreparation = () => {
             </tbody>
             {/* Tender price total row */}
             <tbody>
-              <tr className="border-4 border-y-[#d1d5db] bg-green-100">
+              <tr className="border-4 border-y-[#d1d5db] bg-green-50">
                 <th
                   className={`${styles.td} border font-extrabold text-lg`}
                   style={{
                     position: "sticky",
                     left: 0,
                     zIndex: 10,
-                    background: "#d1fae5",
+                    background: "#f0fdf4",
                   }}
                 >
                   Total
@@ -612,7 +598,7 @@ const ForecastPreparation = () => {
                     position: "sticky",
                     left: 120,
                     zIndex: 10,
-                    background: "#d1fae5",
+                    background: "#f0fdf4",
                   }}
                 ></td>
                 <td
@@ -621,7 +607,7 @@ const ForecastPreparation = () => {
                     position: "sticky",
                     left: 240,
                     zIndex: 10,
-                    background: "#d1fae5",
+                    background: "#f0fdf4",
                   }}
                 >
                   {formatNumber(data?.data[0]?.totals?.totalBudget)}
@@ -632,7 +618,7 @@ const ForecastPreparation = () => {
                     position: "sticky",
                     left: 360,
                     zIndex: 10,
-                    background: "#d1fae5",
+                    background: "#f0fdf4",
                     textAlign: "center",
                   }}
                 >
@@ -644,7 +630,7 @@ const ForecastPreparation = () => {
                     position: "sticky",
                     left: 360,
                     zIndex: 10,
-                    background: "#d1fae5",
+                    background: "#f0fdf4",
                     textAlign: "right",
                   }}
                 >
@@ -749,7 +735,7 @@ const ForecastRow = ({ forecastHeaders, item, onSave, refetch }) => {
         });
       }
     }
-  }, [isSuccess, error, data]);
+  }, [isSuccess, error]);
 
   return (
     <>
@@ -775,8 +761,9 @@ const ForecastRow = ({ forecastHeaders, item, onSave, refetch }) => {
               <>
                 <Input
                   type="number"
-                  value={editedValue[index] || ""}
+                  value={editedValue[index] || "0"}
                   placeholder={`Ex: 9`}
+                  autoFocus
                   onChange={(e) => handleInputChange(index, e.target.value)}
                   min={0}
                   onBlur={() =>

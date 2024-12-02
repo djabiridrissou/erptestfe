@@ -69,23 +69,23 @@ const ProjectDetails = () => {
   return (
     <>
       <div className="w-full bg-gray-800 ">
-        <div className="text-base flex gap-10 py-6 px-2 border-b-2 border-gray-600 font-bold text-[#aaa]">
+        <div className="flex gap-10 py-4 px-2 border-b-2 border-gray-600 font-medium text-[#aaa]">
           <div className="flex items-center gap-2 uppercase">
             <FaUserAlt className="text-amber-600" />
             {data?.data?.customer_name}
           </div>
           <div className="flex items-center gap-2">
-            <IoPulseOutline className="text-amber-600 text-lg" />
+            <IoPulseOutline className="text-amber-600" />
             {data?.data?.project_code}
           </div>
           <div className="flex items-center gap-2">
-            <FaRegCalendarDays className="text-amber-600 text-lg" />{" "}
+            <FaRegCalendarDays className="text-amber-600" />{" "}
             {formatDate2(data?.data?.expected_start)} -{" "}
             {formatDate2(data?.data?.expected_closure)}
           </div>
         </div>
 
-        <section className="text-base pt-6">
+        <section className="pt-3">
           <div className="flex items-center gap-2">
             <button
               onClick={() => scrollTabs("prev")}

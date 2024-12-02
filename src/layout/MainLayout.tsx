@@ -40,7 +40,7 @@ const MainLayout = () => {
 
         <div
           className={`flex-1 pt-[69px]  min-h-screen  overflow-x-hidden  transition-all duration-300 ${
-            sidebarOpen ? "ml-64" : "ml-14"
+            sidebarOpen ? "ml-[230px]" : "ml-14"
           }`}
         >
           <Layout className="wrapper bg-[#F5F5F5] text-primary-black flex flex-col h-full relative pb-4">

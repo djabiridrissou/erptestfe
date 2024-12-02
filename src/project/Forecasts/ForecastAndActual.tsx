@@ -8,9 +8,9 @@ const ForecastAndActual = () => {
   const { id: project_id } = useParams();
   const { data, isLoading } = useFetchProjectBudgetQuery({ project_id });
 
-  if (isLoading) {
-    return <Loader />;
-  }
+  // if (isLoading) {
+  //   return <Loader />;
+  // }
 
   return (
     <div>

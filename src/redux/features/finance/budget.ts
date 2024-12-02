@@ -76,6 +76,15 @@ export const reportsApi = financeSlice.injectEndpoints({
         credentials: "include",
       }),
     }),
+
+    seeAllForecastActualsBalance: builder.mutation({
+      query: ({ project_id }) => ({
+        url: "/budget-input/activate-actual",
+        method: "POST",
+        body: { project_id },
+        credentials: "include",
+      }),
+    }),
   }),
 });
 
@@ -89,4 +98,5 @@ export const {
   useCompleteBudgetForecastMutation,
   useFetchFinalizedBudgetForecastQuery,
   useFetchBudgetForecastTransfersQuery,
+  useSeeAllForecastActualsBalanceMutation,
 } = reportsApi;

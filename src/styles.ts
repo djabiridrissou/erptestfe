@@ -6,13 +6,13 @@ export const styles = {
   form_input:
     "w-full text-base bg-transparent border rounded  text-[#6c757d] px-2 py-2 outline-none mt-[4px] transition duration-300 focus:border focus:border-blue-500 focus:ring-1",
   period_date_input:
-    "text-gray-600 border-[1px] border-gray-300 rounded-md py-[8px] px-[12px] focus:outline-none focus:ring-2 focus:ring-[#2e8ba1] focus:border-transparent !text-sm transition-all duration-200 ease-in-out",
+    "text-gray-600 border-[1px] border-gray-300 rounded-md py-[8px] px-[12px] focus:outline-none focus:ring-1 focus:ring-[#2e8ba1] focus:border-transparent !text-sm transition-all duration-200 ease-in-out",
   limit_select:
-    "text-gray-600 text-sm px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-2 focus:ring-[#2e8ba1] focus:border-transparent transition-all duration-200 ease-in-out",
+    "text-gray-600 text-sm px-4 py-1 border border-gray-300 rounded-md shadow-sm focus:ring-1 focus:ring-[#2e8ba1] focus:border-transparent transition-all duration-200 ease-in-out",
   button:
     "flex flex-row justify-center item-center py-2 rounded-full cursor-pointer bg-[#727cf5] min-h-[40px] w-full text-[13px] font-[600] text-white",
   primary_button:
-    "flex items-center justify-center bg-[#2e8ba1] text-white py-[8px] px-[16px] max-md:px-[12px] shadow-sm rounded-md focus:ring-2 focus:ring-[#2e8ba1] hover:bg-[#276f7f] hover:shadow-lg transition-all duration-300 ease-in-out transform hover:-translate-y-[2px]",
+    "flex items-center text-xs justify-center bg-[#2e8ba1] text-white py-[6px] px-[14px] max-md:px-[12px] shadow-sm rounded-md focus:ring-1 focus:ring-[#2e8ba1] hover:bg-[#276f7f] hover:shadow-lg transition-all duration-300 ease-in-out transform hover:-translate-y-[2px]",
   small_btn:
     "flex flex-row justify-center item-center py-2 rounded-full cursor-pointer bg-[#727cf5] hover:bg-[#5b65c7] min-h-[30px] w-[150px] text-[13px] font-[600] text-white transition-all duration-300",
   wide_tb_th: "min-w-[205px] relative px-3",

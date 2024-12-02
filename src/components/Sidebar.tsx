@@ -83,7 +83,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
     >
       <Sider
         theme="dark"
-        width={256}
+        width={230}
         collapsedWidth={56}
         collapsed={!sidebarOpen}
         trigger={null}

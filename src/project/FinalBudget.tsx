@@ -36,12 +36,12 @@ const ItemTable = () => {
   }
 
   return (
-    <div className="bg-white p-4">
-      <h1 className="text-[18px] mb-3 font-medium">Project Budget</h1>
+    <div className="bg-white p-2 mb-3">
+      <h1 className="text-lg mb-3 font-medium text-black">Project Budget</h1>
 
       <div className="flex justify-end mb-2">
         <button
-          className="flex items-center bg-gray-800 text-white px-4 py-2 rounded-lg shadow hover:bg-gray-700 transition"
+          className="flex items-center text-xs bg-gray-800 text-white px-4 py-2 rounded-lg shadow hover:bg-gray-700 transition"
           onClick={() =>
             exportProjectsData(
               `budget-input/breakdown-file?project_id=${project_id}`,
@@ -49,14 +49,14 @@ const ItemTable = () => {
             )
           }
         >
-          <PiExportBold size={15} />
+          <PiExportBold size={12} />
           <span className="ml-2 hidden sm:block font-medium">Export</span>
         </button>
       </div>
 
-      <div className="table-wrapper max-h-[65vh] overflow-auto bg-white rounded-sm shadow-sm">
+      <div className="table-wrapper max-h-[58vh] overflow-auto bg-white rounded-sm shadow-sm">
         <table className={`${styles.table} border-collapse`}>
-          <thead className={`${styles.thead}`}>
+          <thead className={`${styles.thead} text-xs`}>
             <tr>
               <th
                 className={`${styles.wide_tb_th} border`}
@@ -70,7 +70,7 @@ const ItemTable = () => {
                 Description
               </th>
               <th
-                className={`${styles.wide_tb_th} border`}
+                className={`${styles.th} border`}
                 style={{
                   position: "sticky",
                   left: 120,
@@ -78,10 +78,13 @@ const ItemTable = () => {
                   background: "#fff",
                 }}
               >
-                Natural Code
+                <span className="flex flex-col items-center">
+                  Natural
+                  <span>Code</span>
+                </span>{" "}
               </th>
               <th
-                className={`${styles.wide_tb_th} border`}
+                className={`${styles.wide_tb_th} text-right border`}
                 style={{
                   position: "sticky",
                   left: 240,
@@ -102,18 +105,21 @@ const ItemTable = () => {
               >
                 %
               </th>
-              <th className={`${styles.wide_tb_th} border text-center`}>
-                Total Budget Used ($)
+              <th className={`${styles.wide_tb_th} border text-right`}>
+                <span className="flex flex-col items-center">
+                  Total
+                  <span>Budget Used ($)</span>
+                </span>
               </th>
               <th className={`${styles.wide_tb_th} border text-center`}>%</th>
-              <th className={`${styles.wide_tb_th} border text-center`}>
+              <th className={`${styles.wide_tb_th} border text-right`}>
                 Budget Balance ($)
               </th>
               <th className={`${styles.wide_tb_th} border  text-center`}>%</th>
             </tr>
           </thead>
 
-          <tbody>
+          <tbody className="text-xs">
             {data?.data[0]?.sections[0]?.items?.map(
               (item: ItemData, i: number) => (
                 <tr
@@ -187,77 +193,69 @@ const ItemTable = () => {
 
           {/* the first section sub total tbody */}
           <tbody>
-            <tr className="border-2 border-y-[#d1d5db] bg-amber-100">
+            <tr className="border-2 border-y-[#d1d5db] font-medium bg-amber-50">
               <td
-                className={`${styles.td} border font-extrabold text-base`}
+                className={`${styles.td} border text-base`}
                 style={{
                   position: "sticky",
                   left: 0,
                   zIndex: 10,
-                  background: "#fef3c7",
+                  background: "#fffbeb",
                 }}
               >
                 Sub Total
               </td>
               <td
-                className={`${styles.td} text-right border font-extrabold text-base`}
+                className={`${styles.td} text-right border text-base`}
                 style={{
                   position: "sticky",
                   left: 120,
                   zIndex: 10,
-                  background: "#fef3c7",
+                  background: "#fffbeb",
                 }}
               ></td>
               <td
-                className={`${styles.td} text-right border font-extrabold text-base`}
+                className={`${styles.td} text-right border text-base`}
                 style={{
                   position: "sticky",
                   left: 240,
                   zIndex: 10,
-                  background: "#fef3c7",
+                  background: "#fffbeb",
                 }}
               >
                 {formatNumber(data?.data[0]?.sections[0]?.totals?.budget) ||
                   "-"}
               </td>
               <td
-                className={`${styles.td} text-right border font-extrabold text-base`}
+                className={`${styles.td} text-right border text-base`}
                 style={{
                   position: "sticky",
                   left: 360,
                   zIndex: 10,
-                  background: "#fef3c7",
+                  background: "#fffbeb",
                   textAlign: "center",
                 }}
               >
                 {Math.round(data?.data[0]?.sections[0]?.totals?.percentage) +
                   "%"}
               </td>
-              <td
-                className={`${styles.td} text-right border font-extrabold text-base`}
-              >
+              <td className={`${styles.td} text-right border text-base`}>
                 {formatNumber(data?.data[0]?.sections[0]?.budgetUsed) || "-"}
               </td>
 
-              <td
-                className={`${styles.td} text-center border font-extrabold text-base`}
-              >
+              <td className={`${styles.td} text-center border text-base`}>
                 {Math.round(
                   data?.data[0]?.sections[0]?.totals?.budgetUsedPercentage
                 ) + "%"}
               </td>
 
-              <td
-                className={`${styles.td} text-right border font-extrabold text-base`}
-              >
+              <td className={`${styles.td} text-right border text-base`}>
                 {formatNumber(
                   data?.data[0]?.sections[0]?.totals?.budgetBalance
                 ) || "-"}
               </td>
 
-              <td
-                className={`${styles.td} text-center border font-extrabold text-base`}
-              >
+              <td className={`${styles.td} text-center border text-base`}>
                 {Math.round(
                   data?.data[0]?.sections[0]?.totals?.budgetBalancePercentage
                 ) + "%"}
@@ -265,7 +263,7 @@ const ItemTable = () => {
             </tr>
           </tbody>
 
-          <tbody>
+          <tbody className="text-xs">
             {data?.data[0]?.sections[1]?.items?.map(
               (item: ItemData, i: number) => (
                 <tr
@@ -339,46 +337,46 @@ const ItemTable = () => {
 
           {/* the second section sub total tbody */}
           <tbody>
-            <tr className="border-2 border-y-[#d1d5db] bg-amber-100">
+            <tr className="border-2 border-y-[#d1d5db] font-medium bg-amber-50">
               <td
-                className={`${styles.td} border font-extrabold text-base`}
+                className={`${styles.td} border text-base`}
                 style={{
                   position: "sticky",
                   left: 0,
                   zIndex: 10,
-                  background: "#fef3c7",
+                  background: "#fffbeb",
                 }}
               >
                 Sub Total
               </td>
               <td
-                className={`${styles.td} text-right border font-extrabold text-base`}
+                className={`${styles.td} text-right border text-base`}
                 style={{
                   position: "sticky",
                   left: 120,
                   zIndex: 10,
-                  background: "#fef3c7",
+                  background: "#fffbeb",
                 }}
               ></td>
               <td
-                className={`${styles.td} text-right border font-extrabold text-base`}
+                className={`${styles.td} text-right border  text-base`}
                 style={{
                   position: "sticky",
                   left: 240,
                   zIndex: 10,
-                  background: "#fef3c7",
+                  background: "#fffbeb",
                 }}
               >
                 {formatNumber(data?.data[0]?.sections[1]?.totals?.budget) ||
                   "-"}
               </td>
               <td
-                className={`${styles.td} text-right border font-extrabold text-base`}
+                className={`${styles.td} text-right border text-base`}
                 style={{
                   position: "sticky",
                   left: 360,
                   zIndex: 10,
-                  background: "#fef3c7",
+                  background: "#fffbeb",
                   textAlign: "center",
                 }}
               >
@@ -386,30 +384,22 @@ const ItemTable = () => {
                   "%"}
               </td>
 
-              <td
-                className={`${styles.td} text-right border font-extrabold text-base`}
-              >
+              <td className={`${styles.td} text-right border text-base`}>
                 {formatNumber(data?.data[0]?.sections[1]?.budgetUsed) || "-"}
               </td>
 
-              <td
-                className={`${styles.td} text-center border font-extrabold text-base`}
-              >
+              <td className={`${styles.td} text-center border text-base`}>
                 {Math.round(
                   data?.data[0]?.sections[1]?.totals?.budgetUsedPercentage
                 ) + "%"}
               </td>
 
-              <td
-                className={`${styles.td} text-right border font-extrabold text-base`}
-              >
+              <td className={`${styles.td} text-right border text-base`}>
                 {formatNumber(
                   data?.data[0]?.sections[1]?.totals?.budgetBalance
                 ) || "-"}
               </td>
-              <td
-                className={`${styles.td} text-center border font-extrabold text-base`}
-              >
+              <td className={`${styles.td} text-center border text-base`}>
                 {Math.round(
                   data?.data[0]?.sections[1]?.totals?.budgetBalancePercentage
                 ) + "%"}
@@ -418,78 +408,72 @@ const ItemTable = () => {
           </tbody>
           {/* Tender price total row */}
           <tbody>
-            <tr className="border-4 border-y-[#d1d5db] bg-green-100">
+            <tr className="border-4 border-y-[#d1d5db] font-bold bg-green-50">
               <th
-                className={`${styles.td} border font-extrabold text-lg`}
+                className={`${styles.td} border text-lg`}
                 style={{
                   position: "sticky",
                   left: 0,
                   zIndex: 10,
-                  background: "#d1fae5",
+                  background: "#f0fdf4",
                 }}
               >
                 Total
               </th>
               <td
-                className={`${styles.td} border font-extrabold text-lg`}
+                className={`${styles.td} border text-lg`}
                 style={{
                   position: "sticky",
                   left: 120,
                   zIndex: 10,
-                  background: "#d1fae5",
+                  background: "#f0fdf4",
                 }}
               ></td>
               <td
-                className={`${styles.td} border font-extrabold text-right text-lg`}
+                className={`${styles.td} border text-right text-lg`}
                 style={{
                   position: "sticky",
                   left: 240,
                   zIndex: 10,
-                  background: "#d1fae5",
+                  background: "#f0fdf4",
                 }}
               >
                 {formatNumber(data?.data[0]?.totals?.totalBudget)}
               </td>
               <td
-                className={`${styles.td} text-center border font-extrabold text-lg`}
+                className={`${styles.td} text-center border text-lg`}
                 style={{
                   position: "sticky",
                   left: 360,
                   zIndex: 10,
-                  background: "#d1fae5",
+                  background: "#f0fdf4",
                   textAlign: "center",
                 }}
               >
                 {Math.round(data?.data[0]?.totals?.totalPercentage) + "%"}
               </td>
               <td
-                className={`${styles.td} text-right border font-extrabold text-lg`}
+                className={`${styles.td} text-right border text-lg`}
                 style={{
                   position: "sticky",
                   left: 360,
                   zIndex: 10,
-                  background: "#d1fae5",
+                  background: "#f0fdf4",
                   textAlign: "right",
                 }}
               >
                 {formatNumber(data?.totals?.totalBudgetUsed) || "-"}
               </td>
 
-              <td
-                className={`${styles.td} text-center border font-extrabold text-lg`}
-              >
+              <td className={`${styles.td} text-center border text-lg`}>
                 {Math.round(data?.data[0]?.totals?.totalBudgetUsedPercentage) +
                   "%" || "-"}
               </td>
 
-              <td
-                className={`${styles.td} text-right border font-extrabold text-lg`}
-              >
+              <td className={`${styles.td} text-right border  text-lg`}>
                 {formatNumber(data?.data[0]?.totals?.totalBudgetBalance) || "-"}
               </td>
-              <td
-                className={`${styles.td} text-center border font-extrabold text-lg`}
-              >
+              <td className={`${styles.td} text-center border  text-lg`}>
                 {Math.round(
                   data?.data[0]?.totals?.totalBudgetBalancePercentage
                 ) + "%"}

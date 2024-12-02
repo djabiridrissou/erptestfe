@@ -2,6 +2,7 @@ import { useParams } from "react-router-dom";
 import {
   useUpdateBudgetForecastMutation,
   useFetchBudgetForecastTransfersQuery,
+  useSeeAllForecastActualsBalanceMutation,
 } from "../../redux/features/finance/budget";
 import Loader from "../../components/Loader";
 import { styles } from "../../styles";
@@ -14,11 +15,6 @@ import CreateForecast from "./CreateForecast";
 import CustomModal from "../../utils/CustomModal";
 import { LiaPlusSquareSolid } from "react-icons/lia";
 import { FaCheckDouble, FaSave } from "react-icons/fa";
-
-function formatDate(dateStr) {
-  const options: any = { day: "2-digit", month: "short", year: "2-digit" };
-  return new Date(dateStr).toLocaleDateString("en-GB", options);
-}
 
 interface Forecast {
   from: string;
@@ -51,6 +47,8 @@ const ForecastAndTransfer = () => {
   const { data, isLoading, refetch } = useFetchBudgetForecastTransfersQuery({
     project_id,
   });
+
+  const [seeAll] = useSeeAllForecastActualsBalanceMutation();
 
   const [updateBudgetForecast] = useUpdateBudgetForecastMutation();
 
@@ -135,6 +133,11 @@ const ForecastAndTransfer = () => {
     return totals;
   };
 
+  const handleViewAll = async () => {
+    await seeAll({ project_id });
+    refetch();
+  };
+
   if (isLoading) {
     return <Loader />;
   }
@@ -150,11 +153,11 @@ const ForecastAndTransfer = () => {
         />
       )}
       <div className="bg-white p-4">
-        <h1 className="text-[18px] mb-3 font-medium">Forecast Transfer</h1>
-        <div className="flex gap-4 justify-end mb-3">
+        <h1 className="text-lg font-bold text-black">Forecast Transfer</h1>
+        <div className="flex gap-3 justify-end mb-3">
           <button
             className={`${styles.primary_button} bg-blue-600 hover:bg-blue-800`}
-            onClick={() => setAdd(true)}
+            onClick={handleViewAll}
           >
             <LiaPlusSquareSolid size={20} />
             <span className="max-md:hidden font-medium"></span>
@@ -178,7 +181,7 @@ const ForecastAndTransfer = () => {
         </div>
         <div className="table-wrapper max-h-[65vh] overflow-auto bg-white rounded-sm shadow-sm">
           <table className={`${styles.table} border-collapse`}>
-            <thead className={`${styles.thead}`}>
+            <thead className={`${styles.thead} text-xs`}>
               <tr>
                 <th
                   className={`${styles.wide_tb_th} border`}
@@ -259,10 +262,10 @@ const ForecastAndTransfer = () => {
                   // Determine the background and text color for each header type
                   const bgClass =
                     typeIndex === 0
-                      ? "bg-red-700 text-white" // Forecast
+                      ? "bg-red-100 text-black" // Forecast
                       : typeIndex === 1
-                      ? "bg-amber-200 text-black" // Actual
-                      : "bg-green-200 text-black"; // Balance
+                      ? "bg-amber-100 text-black" // Actual
+                      : "bg-green-100 text-black"; // Balance
 
                   return (
                     <th
@@ -288,7 +291,7 @@ const ForecastAndTransfer = () => {
               </tr>
             </thead>
 
-            <tbody>
+            <tbody className="text-xs">
               {data?.data?.sections[0]?.items?.map(
                 (item: ItemData, i: number) => (
                   <tr
@@ -329,10 +332,10 @@ const ForecastAndTransfer = () => {
                         textAlign: "right",
                       }}
                     >
-                      {formatNumber(item?.totalBudget) || "-"}
+                      {formatNumber(item?.totalBudget) || "0.00"}
                     </td>
                     <td
-                      className="p-2 border text-center"
+                      className={`${styles.td} border text-center`}
                       style={{
                         position: "sticky",
                         left: 360,
@@ -341,21 +344,21 @@ const ForecastAndTransfer = () => {
                         textAlign: "center",
                       }}
                     >
-                      {Math.round(item?.percentage) + "%" || "-"}
+                      {Math.round(item?.percentage) + "%" || "0.00"}
                     </td>
-                    <td className="p-2 border text-right hidden">
-                      {formatNumber(item?.totalBudgetUsed) || "-"}
+                    <td className={`${styles.td} border text-right hidden`}>
+                      {formatNumber(item?.totalBudgetUsed) || "0.00"}
                     </td>
-                    <td className="p-2 border text-center hidden">
-                      {Math.round(item?.budgetUsedPercentage) + "%" || "-"}
+                    <td className={`${styles.td} border text-center hidden`}>
+                      {Math.round(item?.budgetUsedPercentage) + "%" || "0.00"}
                     </td>
-                    <td className="p-2 border text-right hidden">
-                      {formatNumber(item?.budgetBalance) || "-"}
+                    <td className={`${styles.td} border text-right hidden`}>
+                      {formatNumber(item?.budgetBalance) || "0.00"}
                     </td>
-                    <td className="p-2 border text-center hidden">
-                      {Math.round(item?.budgetBalancePercentage) + "%" || "-"}
+                    <td className={`${styles.td} border text-center hidden`}>
+                      {Math.round(item?.budgetBalancePercentage) + "%" ||
+                        "0.00"}
                     </td>
-                    {/* Render combine totals */}
                     <CombinedRow
                       combinedHeaders={combinedHeaders}
                       item={item}
@@ -368,46 +371,46 @@ const ForecastAndTransfer = () => {
             </tbody>
 
             {/* the first section sub total tbody */}
-            <tbody>
-              <tr className="border-2 border-y-[#d1d5db] bg-amber-100">
+            <tbody className="text-xs">
+              <tr className="border-2 border-y-[#d1d5db] bg-amber-50 font-medium">
                 <td
-                  className={`${styles.td} border font-extrabold text-base`}
+                  className={`${styles.td} border text-bold text-base`}
                   style={{
                     position: "sticky",
                     left: 0,
                     zIndex: 10,
-                    background: "#fef3c7",
+                    background: "#fffbeb",
                   }}
                 >
                   Sub Total
                 </td>
                 <td
-                  className={`${styles.td} text-right border font-extrabold text-base`}
+                  className={`${styles.td} text-right border text-bold text-base`}
                   style={{
                     position: "sticky",
                     left: 120,
                     zIndex: 10,
-                    background: "#fef3c7",
+                    background: "#fffbeb",
                   }}
                 ></td>
                 <td
-                  className={`${styles.td} text-right border font-extrabold text-base`}
+                  className={`${styles.td} text-right border text-bold text-base`}
                   style={{
                     position: "sticky",
                     left: 240,
                     zIndex: 10,
-                    background: "#fef3c7",
+                    background: "#fffbeb",
                   }}
                 >
-                  {formatNumber(data?.data?.sections[0]?.subtotal) || "-"}
+                  {formatNumber(data?.data?.sections[0]?.subtotal) || "0.00"}
                 </td>
                 <td
-                  className={`${styles.td} text-right border font-extrabold text-base`}
+                  className={`${styles.td} text-right border text-bold text-base`}
                   style={{
                     position: "sticky",
                     left: 360,
                     zIndex: 10,
-                    background: "#fef3c7",
+                    background: "#fffbeb",
                     textAlign: "center",
                   }}
                 >
@@ -415,26 +418,27 @@ const ForecastAndTransfer = () => {
                     "%"}
                 </td>
                 <td
-                  className={`${styles.td} text-right border font-extrabold text-base hidden`}
+                  className={`${styles.td} text-right border text-bold text-base hidden`}
                 >
-                  {formatNumber(data?.data?.sections[0]?.budgetUsed) || "-"}
+                  {formatNumber(data?.data?.sections[0]?.budgetUsed) || "0.00"}
                 </td>
 
                 <td
-                  className={`${styles.td} text-center border font-extrabold text-base hidden`}
+                  className={`${styles.td} text-center border text-bold text-base hidden`}
                 >
                   {Math.round(data?.data?.sections[0]?.budgetUsedPercentage) +
                     "%"}
                 </td>
 
                 <td
-                  className={`${styles.td} text-right border font-extrabold text-base hidden`}
+                  className={`${styles.td} text-right border text-bold text-base hidden`}
                 >
-                  {formatNumber(data?.data?.sections[0]?.budgetBalance) || "-"}
+                  {formatNumber(data?.data?.sections[0]?.budgetBalance) ||
+                    "0.00"}
                 </td>
 
                 <td
-                  className={`${styles.td} text-center border font-extrabold text-base hidden`}
+                  className={`${styles.td} text-center border text-bold text-base hidden`}
                 >
                   {Math.round(
                     data?.data?.sections[0]?.budgetBalancePercentage
@@ -476,16 +480,16 @@ const ForecastAndTransfer = () => {
                   return (
                     <td
                       key={index}
-                      className={`${styles.td} text-right border font-extrabold text-base`}
+                      className={`${styles.td} text-right border text-bold text-base`}
                     >
-                      {formatNumber(cellValue) || "-"}
+                      {formatNumber(cellValue) || "0.00"}
                     </td>
                   );
                 })}
               </tr>
             </tbody>
 
-            <tbody>
+            <tbody className="text-xs">
               {data?.data?.sections[1]?.items?.map(
                 (item: ItemData, i: number) => (
                   <tr
@@ -526,7 +530,7 @@ const ForecastAndTransfer = () => {
                         textAlign: "right",
                       }}
                     >
-                      {formatNumber(item?.totalBudget) || "-"}
+                      {formatNumber(item?.totalBudget) || "0.00"}
                     </td>
                     <td
                       className="p-2 border text-center"
@@ -538,19 +542,20 @@ const ForecastAndTransfer = () => {
                         textAlign: "center",
                       }}
                     >
-                      {Math.round(item?.percentage) + "%" || "-"}
+                      {Math.round(item?.percentage) + "%" || "0.00"}
                     </td>
                     <td className="p-2 border text-right hidden">
-                      {formatNumber(item?.totalBudgetUsed) || "-"}
+                      {formatNumber(item?.totalBudgetUsed) || "0.00"}
                     </td>
                     <td className="p-2 border text-center hidden">
-                      {Math.round(item?.budgetUsedPercentage) + "%" || "-"}
+                      {Math.round(item?.budgetUsedPercentage) + "%" || "0.00"}
                     </td>
                     <td className="p-2 border text-right hidden">
-                      {formatNumber(item?.budgetBalance) || "-"}
+                      {formatNumber(item?.budgetBalance) || "0.00"}
                     </td>
                     <td className="p-2 border text-center hidden">
-                      {Math.round(item?.budgetBalancePercentage) + "%" || "-"}
+                      {Math.round(item?.budgetBalancePercentage) + "%" ||
+                        "0.00"}
                     </td>
                     {/* Render combine totals */}
                     <CombinedRow
@@ -565,46 +570,46 @@ const ForecastAndTransfer = () => {
             </tbody>
 
             {/* the second section sub total tbody */}
-            <tbody>
-              <tr className="border-2 border-y-[#d1d5db] bg-amber-100">
+            <tbody className="text-xs">
+              <tr className="border-2 border-y-[#d1d5db] bg-amber-50 font-medium">
                 <td
-                  className={`${styles.td} border font-extrabold text-base`}
+                  className={`${styles.td} border text-bold text-base`}
                   style={{
                     position: "sticky",
                     left: 0,
                     zIndex: 10,
-                    background: "#fef3c7",
+                    background: "#fffbeb",
                   }}
                 >
                   Sub Total
                 </td>
                 <td
-                  className={`${styles.td} text-right border font-extrabold text-base`}
+                  className={`${styles.td} text-right border text-bold text-base`}
                   style={{
                     position: "sticky",
                     left: 120,
                     zIndex: 10,
-                    background: "#fef3c7",
+                    background: "#fffbeb",
                   }}
                 ></td>
                 <td
-                  className={`${styles.td} text-right border font-extrabold text-base`}
+                  className={`${styles.td} text-right border text-bold text-base`}
                   style={{
                     position: "sticky",
                     left: 240,
                     zIndex: 10,
-                    background: "#fef3c7",
+                    background: "#fffbeb",
                   }}
                 >
-                  {formatNumber(data?.data?.sections[1]?.subtotal) || "-"}
+                  {formatNumber(data?.data?.sections[1]?.subtotal) || "0.00"}
                 </td>
                 <td
-                  className={`${styles.td} text-right border font-extrabold text-base`}
+                  className={`${styles.td} text-right border text-bold text-base`}
                   style={{
                     position: "sticky",
                     left: 360,
                     zIndex: 10,
-                    background: "#fef3c7",
+                    background: "#fffbeb",
                     textAlign: "center",
                   }}
                 >
@@ -613,13 +618,13 @@ const ForecastAndTransfer = () => {
                 </td>
 
                 <td
-                  className={`${styles.td} text-right border font-extrabold text-base hidden`}
+                  className={`${styles.td} text-right border text-bold text-base hidden`}
                 >
-                  {formatNumber(data?.data?.sections[1]?.budgetUsed) || "-"}
+                  {formatNumber(data?.data?.sections[1]?.budgetUsed) || "0.00"}
                 </td>
 
                 <td
-                  className={`${styles.td} text-center border font-extrabold text-base hidden`}
+                  className={`${styles.td} text-center border text-bold text-base hidden`}
                 >
                   {Math.round(
                     data?.data?.sections[1]?.totals?.budgetUsedPercentage
@@ -627,14 +632,14 @@ const ForecastAndTransfer = () => {
                 </td>
 
                 <td
-                  className={`${styles.td} text-right border font-extrabold text-base hidden`}
+                  className={`${styles.td} text-right border text-bold text-base hidden`}
                 >
                   {formatNumber(
                     data?.data?.sections[1]?.totals?.budgetBalance
-                  ) || "-"}
+                  ) || "0.00"}
                 </td>
                 <td
-                  className={`${styles.td} text-center border font-extrabold text-base hidden`}
+                  className={`${styles.td} text-center border text-bold text-base hidden`}
                 >
                   {Math.round(
                     data?.data?.sections[1]?.totals?.budgetBalancePercentage
@@ -643,7 +648,7 @@ const ForecastAndTransfer = () => {
                 {combinedHeaders?.map((_, index) => {
                   // Get combined totals for section 1 (or adjust based on the correct section)
                   const combinedTotals = calculateCombinedTotals(
-                    data?.data?.sections[0]
+                    data?.data?.sections[1]
                   );
 
                   // Determine column type (Forecast, Actual, or Balance)
@@ -676,9 +681,9 @@ const ForecastAndTransfer = () => {
                   return (
                     <td
                       key={index}
-                      className={`${styles.td}  text-right border font-extrabold text-base`}
+                      className={`${styles.td}  text-right border text-bold text-base`}
                     >
-                      {formatNumber(cellValue) || "-"}
+                      {formatNumber(cellValue) || "0.00"}
                     </td>
                   );
                 })}
@@ -686,85 +691,106 @@ const ForecastAndTransfer = () => {
             </tbody>
 
             {/* Tender price total row */}
-            <tbody>
-              <tr className="border-4 border-y-[#d1d5db] bg-green-100">
+            <tbody className="text-xs">
+              <tr className="border-4 border-y-[#d1d5db] bg-green-50 font-extrabold">
                 <th
-                  className={`${styles.td} border font-extrabold text-lg`}
+                  className={`${styles.td} border text-base`}
                   style={{
                     position: "sticky",
                     left: 0,
                     zIndex: 10,
-                    background: "#d1fae5",
+                    background: "#f0fdf4",
                   }}
                 >
                   Total
                 </th>
                 <td
-                  className={`${styles.td} border font-extrabold text-lg`}
+                  className={`${styles.td} border text-base`}
                   style={{
                     position: "sticky",
                     left: 120,
                     zIndex: 10,
-                    background: "#d1fae5",
+                    background: "#f0fdf4",
                   }}
                 ></td>
                 <td
-                  className={`${styles.td} border font-extrabold text-right text-lg`}
+                  className={`${styles.td} border text-right text-base`}
                   style={{
                     position: "sticky",
                     left: 240,
                     zIndex: 10,
-                    background: "#d1fae5",
+                    background: "#f0fdf4",
                   }}
                 >
                   {formatNumber(data?.data?.totals?.totalBudget)}
                 </td>
                 <td
-                  className={`${styles.td} text-center border font-extrabold text-lg`}
+                  className={`${styles.td} text-center border text-base`}
                   style={{
                     position: "sticky",
                     left: 360,
                     zIndex: 10,
-                    background: "#d1fae5",
+                    background: "#f0fdf4",
                     textAlign: "center",
                   }}
                 >
                   {Math.round(data?.data?.totals?.totalPercentage) + "%"}
                 </td>
 
-                {/* Render Tender Price */}
+                {/* Render Tender Price Grand Totals */}
                 {combinedHeaders?.map((_, index) => {
-                  // Get combined totals for both sections
-                  const combinedTotalsSection0 = calculateCombinedTotals(
-                    data?.data?.sections[0]
+                  // Determine column type (Forecast, Actual, or Balance)
+                  const columnType = index % 3; // Cycle through 0 (Forecast), 1 (Actual), 2 (Balance)
+
+                  // Initialize grand total values
+                  let forecastGrandTotal = 0;
+                  let actualGrandTotal = 0;
+                  let balanceGrandTotal = 0;
+
+                  // Combine totals for both sections
+                  [data?.data?.sections[0], data?.data?.sections[1]].forEach(
+                    (section) => {
+                      const combinedTotals = calculateCombinedTotals(section);
+
+                      // Accumulate totals based on column type
+                      if (columnType === 0) {
+                        // Forecast column
+                        forecastGrandTotal +=
+                          combinedTotals[Math.floor(index / 3)]?.forecast || 0;
+                      } else if (columnType === 1) {
+                        // Actual column
+                        actualGrandTotal +=
+                          combinedTotals[Math.floor(index / 3)]?.actual || 0;
+                      } else {
+                        // Balance column
+                        balanceGrandTotal +=
+                          combinedTotals[Math.floor(index / 3)]?.balance || 0;
+                      }
+                    }
                   );
-                  const combinedTotalsSection1 = calculateCombinedTotals(
-                    data?.data?.sections[1]
-                  );
 
-                  // Calculate forecast and actual totals for the current index
-                  const forecastTotal =
-                    (combinedTotalsSection0[index / 2]?.forecast || 0) +
-                    (combinedTotalsSection1[index / 2]?.forecast || 0);
+                  // Choose the correct value to display based on the column type
+                  const cellValue =
+                    columnType === 0
+                      ? forecastGrandTotal
+                      : columnType === 1
+                      ? actualGrandTotal
+                      : balanceGrandTotal;
 
-                  const actualTotal =
-                    (combinedTotalsSection0[Math.floor(index / 2)]?.actual ||
-                      0) +
-                    (combinedTotalsSection1[Math.floor(index / 2)]?.actual ||
-                      0);
-
-                  // Calculate Tender Price (sum of forecast and actual totals)
-                  const tenderPrice = forecastTotal + actualTotal;
-
-                  // Set background color for tender price column
-                  const cellClass = "bg-blue-500 text-white"; // Customize as needed
+                  // Set the background color based on column type
+                  const cellClass =
+                    columnType === 0
+                      ? "bg-red-700 text-white" // Forecast
+                      : columnType === 1
+                      ? "bg-amber-200 text-black" // Actual
+                      : "bg-green-700 text-white"; // Balance
 
                   return (
                     <td
                       key={index}
-                      className={`${styles.td} text-right border font-extrabold text-base`}
+                      className={`${styles.td}  text-right border text-bold text-base`}
                     >
-                      {formatNumber(tenderPrice) || "-"}
+                      {formatNumber(cellValue) || "0.00"}
                     </td>
                   );
                 })}
@@ -775,7 +801,7 @@ const ForecastAndTransfer = () => {
             <tbody>
               <tr className="border-4 border-y-[#d1d5db] bg-blue-300">
                 <th
-                  className={`${styles.td} border font-extrabold text-lg`}
+                  className={`${styles.td} border text-bold text-base`}
                   style={{
                     position: "sticky",
                     left: 0,
@@ -786,7 +812,7 @@ const ForecastAndTransfer = () => {
                   Baseline Total
                 </th>
                 <td
-                  className={`${styles.td} border font-extrabold text-lg`}
+                  className={`${styles.td} border text-bold text-base`}
                   style={{
                     position: "sticky",
                     left: 120,
@@ -795,7 +821,7 @@ const ForecastAndTransfer = () => {
                   }}
                 ></td>
                 <td
-                  className={`${styles.td} border font-extrabold text-right text-lg`}
+                  className={`${styles.td} border text-bold text-right text-base`}
                   style={{
                     position: "sticky",
                     left: 240,
@@ -806,7 +832,7 @@ const ForecastAndTransfer = () => {
                   {formatNumber(data?.data?.totals?.totalBudget)}
                 </td>
                 <td
-                  className={`${styles.td} text-center border font-extrabold text-lg`}
+                  className={`${styles.td} text-center border text-bold text-base`}
                   style={{
                     position: "sticky",
                     left: 360,
@@ -820,37 +846,58 @@ const ForecastAndTransfer = () => {
 
                 {/* Render Tender Price */}
                 {combinedHeaders?.map((_, index) => {
-                  // Get combined totals for both sections
-                  const combinedTotalsSection0 = calculateCombinedTotals(
-                    data?.data?.sections[0]
+                  // Determine column type (Forecast, Actual, or Balance)
+                  const columnType = index % 3; // Cycle through 0 (Forecast), 1 (Actual), 2 (Balance)
+
+                  // Initialize grand total values
+                  let forecastGrandTotal = 0;
+                  let actualGrandTotal = 0;
+                  let balanceGrandTotal = 0;
+
+                  // Combine totals for both sections
+                  [data?.data?.sections[0], data?.data?.sections[1]].forEach(
+                    (section) => {
+                      const combinedTotals = calculateCombinedTotals(section);
+
+                      // Accumulate totals based on column type
+                      if (columnType === 0) {
+                        // Forecast column
+                        forecastGrandTotal +=
+                          combinedTotals[Math.floor(index / 3)]?.forecast || 0;
+                      } else if (columnType === 1) {
+                        // Actual column
+                        actualGrandTotal +=
+                          combinedTotals[Math.floor(index / 3)]?.actual || 0;
+                      } else {
+                        // Balance column
+                        balanceGrandTotal +=
+                          combinedTotals[Math.floor(index / 3)]?.balance || 0;
+                      }
+                    }
                   );
-                  const combinedTotalsSection1 = calculateCombinedTotals(
-                    data?.data?.sections[1]
-                  );
 
-                  // Calculate forecast and actual totals for the current index
-                  const forecastTotal =
-                    (combinedTotalsSection0[index / 2]?.forecast || 0) +
-                    (combinedTotalsSection1[index / 2]?.forecast || 0);
+                  // Choose the correct value to display based on the column type
+                  const cellValue =
+                    columnType === 0
+                      ? forecastGrandTotal
+                      : columnType === 1
+                      ? actualGrandTotal
+                      : balanceGrandTotal;
 
-                  const actualTotal =
-                    (combinedTotalsSection0[Math.floor(index / 2)]?.actual ||
-                      0) +
-                    (combinedTotalsSection1[Math.floor(index / 2)]?.actual ||
-                      0);
-
-                  // Calculate Tender Price (sum of forecast and actual totals)
-                  const tenderPrice = forecastTotal + actualTotal;
-
-                  // Set background color for tender price column
-                  const cellClass = "bg-blue-500 text-white"; // Customize as needed
+                  // Set the background color based on column type
+                  const cellClass =
+                    columnType === 0
+                      ? "bg-red-700 text-white" // Forecast
+                      : columnType === 1
+                      ? "bg-amber-200 text-black" // Actual
+                      : "bg-green-700 text-white"; // Balance
 
                   return (
                     <td
                       key={index}
-                      className={`${styles.td} text-right border font-extrabold text-base`}
+                      className={`${styles.td}  text-right border text-bold text-base`}
                     >
-                      {formatNumber(tenderPrice) || "-"}
+                      {formatNumber(cellValue) || "0.00"}
                     </td>
                   );
                 })}
@@ -863,7 +910,7 @@ const ForecastAndTransfer = () => {
             <tbody>
               <tr className="border-4 border-y-[#d1d5db] bg-blue-400">
                 <th
-                  className={`${styles.td} border font-extrabold text-lg`}
+                  className={`${styles.td} border text-bold text-base`}
                   style={{
                     position: "sticky",
                     left: 0,
@@ -874,7 +921,7 @@ const ForecastAndTransfer = () => {
                   Amended Line Total
                 </th>
                 <td
-                  className={`${styles.td} border font-extrabold text-lg`}
+                  className={`${styles.td} border text-bold text-base`}
                   style={{
                     position: "sticky",
                     left: 120,
@@ -883,7 +930,7 @@ const ForecastAndTransfer = () => {
                   }}
                 ></td>
                 <td
-                  className={`${styles.td} border font-extrabold text-right text-lg`}
+                  className={`${styles.td} border text-bold text-right text-base`}
                   style={{
                     position: "sticky",
                     left: 240,
@@ -894,7 +941,7 @@ const ForecastAndTransfer = () => {
                   {formatNumber(data?.data?.totals?.totalBudget)}
                 </td>
                 <td
-                  className={`${styles.td} text-center border font-extrabold text-lg`}
+                  className={`${styles.td} text-center border text-bold text-base`}
                   style={{
                     position: "sticky",
                     left: 360,
@@ -906,39 +953,59 @@ const ForecastAndTransfer = () => {
                   {Math.round(data?.data?.totals?.totalPercentage) + "%"}
                 </td>
 
-                {/* Render Tender Price */}
                 {combinedHeaders?.map((_, index) => {
-                  // Get combined totals for both sections
-                  const combinedTotalsSection0 = calculateCombinedTotals(
-                    data?.data?.sections[0]
+                  // Determine column type (Forecast, Actual, or Balance)
+                  const columnType = index % 3; // Cycle through 0 (Forecast), 1 (Actual), 2 (Balance)
+
+                  // Initialize grand total values
+                  let forecastGrandTotal = 0;
+                  let actualGrandTotal = 0;
+                  let balanceGrandTotal = 0;
+
+                  // Combine totals for both sections
+                  [data?.data?.sections[0], data?.data?.sections[1]].forEach(
+                    (section) => {
+                      const combinedTotals = calculateCombinedTotals(section);
+
+                      // Accumulate totals based on column type
+                      if (columnType === 0) {
+                        // Forecast column
+                        forecastGrandTotal +=
+                          combinedTotals[Math.floor(index / 3)]?.forecast || 0;
+                      } else if (columnType === 1) {
+                        // Actual column
+                        actualGrandTotal +=
+                          combinedTotals[Math.floor(index / 3)]?.actual || 0;
+                      } else {
+                        // Balance column
+                        balanceGrandTotal +=
+                          combinedTotals[Math.floor(index / 3)]?.balance || 0;
+                      }
+                    }
                   );
-                  const combinedTotalsSection1 = calculateCombinedTotals(
-                    data?.data?.sections[1]
-                  );
 
-                  // Calculate forecast and actual totals for the current index
-                  const forecastTotal =
-                    (combinedTotalsSection0[index / 2]?.forecast || 0) +
-                    (combinedTotalsSection1[index / 2]?.forecast || 0);
+                  // Choose the correct value to display based on the column type
+                  const cellValue =
+                    columnType === 0
+                      ? forecastGrandTotal
+                      : columnType === 1
+                      ? actualGrandTotal
+                      : balanceGrandTotal;
 
-                  const actualTotal =
-                    (combinedTotalsSection0[Math.floor(index / 2)]?.actual ||
-                      0) +
-                    (combinedTotalsSection1[Math.floor(index / 2)]?.actual ||
-                      0);
-
-                  // Calculate Tender Price (sum of forecast and actual totals)
-                  const tenderPrice = forecastTotal + actualTotal;
-
-                  // Set background color for tender price column
-                  const cellClass = "bg-blue-500 text-white"; // Customize as needed
+                  // Set the background color based on column type
+                  const cellClass =
+                    columnType === 0
+                      ? "bg-red-700 text-white" // Forecast
+                      : columnType === 1
+                      ? "bg-amber-200 text-black" // Actual
+                      : "bg-green-700 text-white"; // Balance
 
                   return (
                     <td
                       key={index}
-                      className={`${styles.td} text-right border font-extrabold text-base`}
+                      className={`${styles.td}  text-right border text-bold text-base`}
                     >
-                      {formatNumber(tenderPrice) || "-"}
+                      {formatNumber(cellValue) || "0.00"}
                     </td>
                   );
                 })}
@@ -949,7 +1016,7 @@ const ForecastAndTransfer = () => {
             <tbody>
               <tr className="border-4 border-y-[#d1d5db] bg-blue-500">
                 <th
-                  className={`${styles.td} border font-extrabold text-lg`}
+                  className={`${styles.td} border text-bold text-base`}
                   style={{
                     position: "sticky",
                     left: 0,
@@ -960,7 +1027,7 @@ const ForecastAndTransfer = () => {
                   Actual Line Total
                 </th>
                 <td
-                  className={`${styles.td} border font-extrabold text-lg`}
+                  className={`${styles.td} border text-bold text-base`}
                   style={{
                     position: "sticky",
                     left: 120,
@@ -969,7 +1036,7 @@ const ForecastAndTransfer = () => {
                   }}
                 ></td>
                 <td
-                  className={`${styles.td} border font-extrabold text-right text-lg`}
+                  className={`${styles.td} border text-bold text-right text-base`}
                   style={{
                     position: "sticky",
                     left: 240,
@@ -980,7 +1047,7 @@ const ForecastAndTransfer = () => {
                   {formatNumber(data?.data?.totals?.totalBudget)}
                 </td>
                 <td
-                  className={`${styles.td} text-center border font-extrabold text-lg`}
+                  className={`${styles.td} text-center border text-bold text-base`}
                   style={{
                     position: "sticky",
                     left: 360,
@@ -991,40 +1058,59 @@ const ForecastAndTransfer = () => {
                 >
                   {Math.round(data?.data?.totals?.totalPercentage) + "%"}
                 </td>
-
-                {/* Render Tender Price */}
                 {combinedHeaders?.map((_, index) => {
-                  // Get combined totals for both sections
-                  const combinedTotalsSection0 = calculateCombinedTotals(
-                    data?.data?.sections[0]
+                  // Determine column type (Forecast, Actual, or Balance)
+                  const columnType = index % 3; // Cycle through 0 (Forecast), 1 (Actual), 2 (Balance)
+
+                  // Initialize grand total values
+                  let forecastGrandTotal = 0;
+                  let actualGrandTotal = 0;
+                  let balanceGrandTotal = 0;
+
+                  // Combine totals for both sections
+                  [data?.data?.sections[0], data?.data?.sections[1]].forEach(
+                    (section) => {
+                      const combinedTotals = calculateCombinedTotals(section);
+
+                      // Accumulate totals based on column type
+                      if (columnType === 0) {
+                        // Forecast column
+                        forecastGrandTotal +=
+                          combinedTotals[Math.floor(index / 3)]?.forecast || 0;
+                      } else if (columnType === 1) {
+                        // Actual column
+                        actualGrandTotal +=
+                          combinedTotals[Math.floor(index / 3)]?.actual || 0;
+                      } else {
+                        // Balance column
+                        balanceGrandTotal +=
+                          combinedTotals[Math.floor(index / 3)]?.balance || 0;
+                      }
+                    }
                   );
-                  const combinedTotalsSection1 = calculateCombinedTotals(
-                    data?.data?.sections[1]
-                  );
 
-                  // Calculate forecast and actual totals for the current index
-                  const forecastTotal =
-                    (combinedTotalsSection0[index / 2]?.forecast || 0) +
-                    (combinedTotalsSection1[index / 2]?.forecast || 0);
+                  // Choose the correct value to display based on the column type
+                  const cellValue =
+                    columnType === 0
+                      ? forecastGrandTotal
+                      : columnType === 1
+                      ? actualGrandTotal
+                      : balanceGrandTotal;
 
-                  const actualTotal =
-                    (combinedTotalsSection0[Math.floor(index / 2)]?.actual ||
-                      0) +
-                    (combinedTotalsSection1[Math.floor(index / 2)]?.actual ||
-                      0);
-
-                  // Calculate Tender Price (sum of forecast and actual totals)
-                  const tenderPrice = forecastTotal + actualTotal;
-
-                  // Set background color for tender price column
-                  const cellClass = "bg-blue-500 text-white"; // Customize as needed
+                  // Set the background color based on column type
+                  const cellClass =
+                    columnType === 0
+                      ? "bg-red-700 text-white" // Forecast
+                      : columnType === 1
+                      ? "bg-amber-200 text-black" // Actual
+                      : "bg-green-700 text-white"; // Balance
 
                   return (
                     <td
                       key={index}
-                      className={`${styles.td} text-right border font-extrabold text-base`}
+                      className={`${styles.td}  text-right border text-bold text-base`}
                     >
-                      {formatNumber(tenderPrice) || "-"}
+                      {formatNumber(cellValue) || "0.00"}
                     </td>
                   );
                 })}
@@ -1129,6 +1215,7 @@ const CombinedRow = ({ combinedHeaders, item, onSave, refetch }) => {
                 type="number"
                 value={editedValue[index] || ""}
                 placeholder={`Ex: 9`}
+                autoFocus
                 onChange={(e) => handleInputChange(index, e.target.value)}
                 min={0}
                 onBlur={() =>
@@ -1145,7 +1232,8 @@ const CombinedRow = ({ combinedHeaders, item, onSave, refetch }) => {
               <>
                 {formatNumber(enrichedItem?.total) || enrichedItem?.total}
                 {/* Uncomment to enable edit functionality */}
-                {/* <button
+                <button
+                hidden={index==0 || isActual || isBalance}
                   disabled={isLoading}
                   className={`ml-2 ${
                     isLoading
@@ -1157,7 +1245,7 @@ const CombinedRow = ({ combinedHeaders, item, onSave, refetch }) => {
                   }
                 >
                   {isLoading ? "Saving..." : "Edit"}
-                </button> */}
+                </button>
               </>
             )}
           </td>

@@ -65,7 +65,7 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
       <div className="bg-white p-4">
         <div className="flex justify-between mb-2">
           <section className="flex gap-5">
-            <div>
+            <div className="flex">
               <span className="text-gray-500 font-bold text-[11px] mr-2">
                 Account Class:
               </span>
@@ -96,7 +96,7 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
                   ))}
               </Select>
             </div>
-            <div>
+            <div className="flex gap-">
               <span className="text-gray-500 font-bold text-[11px] mr-2">
                 Account Sub Item:
               </span>
@@ -137,7 +137,7 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
               onChange={(e) => setSearchTerm(e.target.value)}
               autoFocus
               placeholder="Search..."
-              className={`w-full text-[14px] px-[1rem] py-1.5 border border-gray-300 rounded-xl shadow-sm placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-[#39afd1] transition duration-200`}
+              className={`w-full px-[1rem] border border-gray-300 rounded-md shadow-sm placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-[#39afd1] focus:border-transparent transition duration-200`}
             />
             <AiOutlineSearch
               size={18}
@@ -154,9 +154,9 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
             <span className="ml-2 max-md:hidden font-medium">New Code</span>
           </button>
         </div>
-        <div className="table-wrapper max-h-[60vh] overflow-y-auto bg-white rounded-sm shadow-sm">
+        <div className="table-wrapper max-h-[58vh] overflow-y-auto bg-white rounded-sm shadow-sm">
           <table className={`${styles.table}`}>
-            <thead className={`${styles.thead}`}>
+            <thead className={`${styles.thead} text-xs`}>
               <tr className="">
                 {/* <th className={`${styles.th}`}>No</th> */}
                 <th className={`${styles.th}`}>Account Class</th>
@@ -165,7 +165,7 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
                 <th className={`${styles.th}`}>Code</th>
               </tr>
             </thead>
-            <tbody className={`text-[13px]`}>
+            <tbody className={`text-xs`}>
               {data?.data?.map((item, index) => (
                 <tr key={index}>
                   {/* <td className={`${styles.td}`}>{index1 + 1}</td> */}
@@ -182,7 +182,7 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
             </tbody>
           </table>
         </div>
-        <div className="flex  mt-4 justify-end">
+        <div className="flex mt-4 justify-end">
           <Pagination
             current={page}
             pageSize={limit}
