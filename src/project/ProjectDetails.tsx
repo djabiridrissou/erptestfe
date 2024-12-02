@@ -4,7 +4,7 @@ import { FaRegCalendarDays } from "react-icons/fa6";
 import { useParams } from "react-router-dom";
 import { useFetchProjectByIdQuery } from "../redux/features/finance/projects";
 import { formatDate2, formatNumber } from "../utils/helperFunction";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MdOutlineSkipNext, MdOutlineSkipPrevious } from "react-icons/md";
 import Approval from "./Approvals";
 import FinalBudget from "./FinalBudget";
@@ -17,7 +17,8 @@ import Requisitions from "./Requisitions/Requisitions";
 import RFQ from "./RFQ/RFQ";
 import Stores from "./Stores/Stores";
 import BreakdownInput from "./BreakdownInput";
-import BreakdownDetails from "./BreakdownDetails";
+import ForecastAndActual from "./Forecasts/ForecastAndActual";
+import ForecastAndTransfer from "./Forecasts/ForecastAndTransfer";
 
 const ProjectDetails = () => {
   const { id } = useParams();
@@ -26,15 +27,18 @@ const ProjectDetails = () => {
   const { data } = useFetchProjectByIdQuery({ id });
   const tabContainerRef = useRef(null);
 
-  const [activeTab, setActiveTab] = useState("Breakdown Input");
+  const [activeTab, setActiveTab] = useState(
+    localStorage.getItem("activeTab") || "Breakdown Input"
+  );
 
   const tabs = [
-   // "Actions",
+    // "Actions",
     "Breakdown Input",
     // "Breakdown",
     "Project Budget",
-    "Forecast",
-    "Suppl. Budget",
+    "Forecast & Actual",
+    "Forecast Transfer",
+    // "Suppl. Budget",
     // "Reports",
     "Documents",
     "Request for Quotes",
@@ -54,26 +58,34 @@ const ProjectDetails = () => {
     }
   };
 
+  useEffect(() => {
+    localStorage.setItem("activeTab", activeTab);
+
+    return () => {
+      localStorage.removeItem("activeTab");
+    };
+  }, [activeTab]);
+
   return (
     <>
       <div className="w-full bg-gray-800 ">
-        <div className="text-base flex gap-10 py-6 px-2 border-b-2 border-gray-600 font-bold text-[#aaa]">
+        <div className="flex gap-10 py-4 px-2 border-b-2 border-gray-600 font-medium text-[#aaa]">
           <div className="flex items-center gap-2 uppercase">
             <FaUserAlt className="text-amber-600" />
             {data?.data?.customer_name}
           </div>
           <div className="flex items-center gap-2">
-            <IoPulseOutline className="text-amber-600 text-lg" />
+            <IoPulseOutline className="text-amber-600" />
             {data?.data?.project_code}
           </div>
           <div className="flex items-center gap-2">
-            <FaRegCalendarDays className="text-amber-600 text-lg" />{" "}
+            <FaRegCalendarDays className="text-amber-600" />{" "}
             {formatDate2(data?.data?.expected_start)} -{" "}
             {formatDate2(data?.data?.expected_closure)}
           </div>
         </div>
 
-        <section className="text-base pt-6">
+        <section className="pt-3">
           <div className="flex items-center gap-2">
             <button
               onClick={() => scrollTabs("prev")}
@@ -95,8 +107,7 @@ const ProjectDetails = () => {
                       : "text-gray-400"
                   }`}
                   hidden={
-                    (user?.type != "CHIEF EXECUTIVE OFFICER" &&
-                      tab == "Actions") 
+                    user?.type != "CHIEF EXECUTIVE OFFICER" && tab == "Actions"
                   }
                 >
                   {tab}
@@ -111,27 +122,24 @@ const ProjectDetails = () => {
             </button>
           </div>
         </section>
-
       </div>
 
       {activeTab === "Breakdown Input" && <BreakdownInput />}
-      {/* {activeTab === "Breakdown" && <BreakdownDetails />} */}
       {activeTab === "Project Budget" && <FinalBudget />}
+      {activeTab === "Forecast & Actual" && <ForecastAndActual />}
+      {activeTab === "Forecast Transfer" && <ForecastAndTransfer />}
+
       {activeTab === "Documents" && <Documents />}
       {activeTab === "Reports" && <ProjectsReport />}
       {activeTab === "Requisitions" && <Requisitions />}
       {activeTab === "Request for Quotes" && <RFQ />}
       {activeTab === "Stores" && <Stores />}
 
-
-
-
       {activeTab === "Actions" && user?.type === "CHIEF EXECUTIVE OFFICER" ? (
         <MDApprovals />
       ) : (
         activeTab === "Actions" && <Approval />
       )}
-
     </>
   );
 };

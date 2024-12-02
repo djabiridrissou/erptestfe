@@ -182,7 +182,7 @@ const Projects = () => {
                 onChange={(e) => setSearchTerm(e.target.value)}
                 autoFocus
                 placeholder="Search..."
-                className={`w-full text-[14px] px-[1rem] py-[0.5rem] border border-gray-300 rounded-md shadow-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#39afd1] focus:border-transparent transition duration-200`}
+                className={`w-full px-[1rem] border border-gray-300 rounded-md shadow-sm placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-[#39afd1] focus:border-transparent transition duration-200`}
               />
               <AiOutlineSearch
                 size={18}
@@ -190,7 +190,7 @@ const Projects = () => {
               />
             </div>
             <button
-              className={`${styles.primary_button}`}
+              className={`${styles.primary_button} text-xs`}
               onClick={() => setAdd(true)}
             >
               <LiaPlusSquareSolid size={18} />
@@ -202,7 +202,7 @@ const Projects = () => {
 
           <div className="table-wrapper max-h-[60vh] overflow-y-auto bg-white rounded-sm shadow-sm">
             <table className={`${styles.table}`}>
-              <thead className={`${styles.thead}`}>
+              <thead className={`${styles.thead} text-xs`}>
                 <tr className="">
                   <th className={`${styles.th}`}>No</th>
                   <th className={`${styles.wide_tb_th}`}>
@@ -328,7 +328,7 @@ const Projects = () => {
                   <th className={`${styles.th} text-center`}>Actions</th>
                 </tr>
               </thead>
-              <tbody className="text-sm">
+              <tbody >
                 {data && data?.data?.length > 0 ? (
                   data?.data?.map((item: IProjectsData, index: any) => (
                     <tr
