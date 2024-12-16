@@ -2,7 +2,8 @@ import { useParams } from "react-router-dom";
 import {
   useUpdateBudgetForecastMutation,
   useFetchBudgetForecastTransfersQuery,
-  useSeeAllForecastActualsBalanceMutation,
+  useSpreadBudgetBalanceMutation,
+  useFinalizeBudgetSpreadingMutation,
 } from "../../redux/features/finance/budget";
 import Loader from "../../components/Loader";
 import { styles } from "../../styles";
@@ -13,8 +14,12 @@ import { Input } from "antd";
 import toast from "react-hot-toast";
 import CreateForecast from "./CreateForecast";
 import CustomModal from "../../utils/CustomModal";
-import { LiaPlusSquareSolid } from "react-icons/lia";
-import { FaCheckDouble, FaSave } from "react-icons/fa";
+import { FaCheckDouble } from "react-icons/fa";
+
+function formatDate(dateStr) {
+  const options: any = { day: "2-digit", month: "short", year: "2-digit" };
+  return new Date(dateStr).toLocaleDateString("en-GB", options);
+}
 
 interface Forecast {
   from: string;
@@ -48,9 +53,12 @@ const ForecastAndTransfer = () => {
     project_id,
   });
 
-  const [seeAll] = useSeeAllForecastActualsBalanceMutation();
-
   const [updateBudgetForecast] = useUpdateBudgetForecastMutation();
+
+  const [
+    runFinal,
+    { data: finalizedData, isSuccess: finalizedSuccess, error: finalError },
+  ] = useFinalizeBudgetSpreadingMutation();
 
   // Utility function to create headers
   const createHeaders = (sections: any, key: string) => {
@@ -60,9 +68,11 @@ const ForecastAndTransfer = () => {
           item[key]?.map((f: any) => ({
             from: f.from,
             to: f.to,
+            index: f.index,
             costCode: item.costCode,
             forecastId: f._id,
             itemId: item._id,
+            has_ended: f.has_ended,
           }))
         )
       )
@@ -133,10 +143,90 @@ const ForecastAndTransfer = () => {
     return totals;
   };
 
-  const handleViewAll = async () => {
-    await seeAll({ project_id });
-    refetch();
+  const calculateCombinedTAmendedTotals = (items: any) => {
+    const totals: any = {};
+
+    items?.items?.forEach((item) => {
+      item?.forecasts?.forEach((forecast: any, index: number) => {
+        if (!totals[index]) {
+          totals[index] = { forecast: 0, actual: 0, balance: 0 };
+        }
+        totals[index].forecast += forecast.amendedTotal || 0; // Accumulate forecast
+        // console.log(
+        //   `Index: ${index}, Forecast: ${forecast.total}, Total Forecast: ${totals[index].forecast}`
+        // );
+      });
+
+      item?.actuals?.forEach((actual: any, index: number) => {
+        if (!totals[index]) {
+          totals[index] = { forecast: 0, actual: 0, balance: 0 };
+        }
+        totals[index].actual += actual.amendedTotal || 0; // Accumulate actual
+        // console.log(
+        //   `Index: ${index}, Actual: ${actual.total}, Total Actual: ${totals[index].actual}`
+        // );
+      });
+    });
+
+    // Compute balance (Forecast - Actual)
+    Object.keys(totals).forEach((index) => {
+      totals[index].balance = totals[index].forecast - totals[index].actual;
+      // console.log(`Index: ${index}, Balance: ${totals[index].balance}`);
+    });
+
+    return totals;
   };
+
+  // complete forecasts
+  const handleCompleteSpreading = async () => {
+    const result = await Swal.fire({
+      title: "Finalize Transfers?",
+      text: "Are you sure you want to finalize the transfers for this budget? This action cannot be undone.",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#6b6a66",
+      confirmButtonText: "Yes, Finalize",
+      cancelButtonText: "Cancel",
+    });
+
+    if (result.isConfirmed) {
+      await runFinal({
+        project_id,
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (finalizedSuccess) {
+      const message = `${finalizedData?.message}` || "Completed";
+      Swal.fire({
+        title: message,
+        icon: "success",
+        timer: 5000,
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      }).then((result) => {
+        if (result.isConfirmed || result.isDismissed) {
+          refetch();
+          window.location.reload();
+        }
+      });
+    }
+    if (finalError) {
+      if ("data" in finalError) {
+        const errorData = finalError as any;
+        Swal.fire({
+          title: "Oops...",
+          text: errorData?.data?.error || "Something went wrong!",
+          icon: "error",
+          // timer: 5000,
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
+      }
+    }
+  }, [finalizedSuccess, finalError]);
 
   if (isLoading) {
     return <Loader />;
@@ -156,24 +246,8 @@ const ForecastAndTransfer = () => {
         <h1 className="text-lg font-bold text-black">Forecast Transfer</h1>
         <div className="flex gap-3 justify-end mb-3">
           <button
-            className={`${styles.primary_button} bg-blue-600 hover:bg-blue-800`}
-            onClick={handleViewAll}
-          >
-            <LiaPlusSquareSolid size={20} />
-            <span className="max-md:hidden font-medium"></span>
-          </button>
-
-          <button
-            className={`${styles.primary_button} bg-amber-600 hover:bg-amber-800`}
-            //   onClick={() => setAdd(true)}
-          >
-            <FaSave size={15} />
-            <span className="ml-2 max-md:hidden font-medium">Save</span>
-          </button>
-
-          <button
             className={`${styles.primary_button} bg-green-700 hover:bg-green-900`}
-            // onClick={handleCompleteForecast}
+            onClick={handleCompleteSpreading}
           >
             <FaCheckDouble size={15} />
             <span className="ml-2 max-md:hidden font-medium">Finalize</span>
@@ -195,7 +269,7 @@ const ForecastAndTransfer = () => {
                   Description
                 </th>
                 <th
-                  className={`${styles.th} border`}
+                  className={`${styles.wide_tb_th} border`}
                   style={{
                     position: "sticky",
                     left: 120,
@@ -203,13 +277,10 @@ const ForecastAndTransfer = () => {
                     background: "#fff",
                   }}
                 >
-                  <span className="flex flex-col items-center">
-                    Natural
-                    <span>Code</span>
-                  </span>
+                  Natural Code
                 </th>
                 <th
-                  className={`${styles.th} border`}
+                  className={`${styles.wide_tb_th} border text-right`}
                   style={{
                     position: "sticky",
                     left: 240,
@@ -217,10 +288,7 @@ const ForecastAndTransfer = () => {
                     background: "#fff",
                   }}
                 >
-                  <span className="flex flex-col items-center">
-                    Total
-                    <span>Budget ($)</span>
-                  </span>
+                  Total Budget ($)
                 </th>
                 <th
                   className={`${styles.th} border text-center`}
@@ -270,11 +338,16 @@ const ForecastAndTransfer = () => {
                   return (
                     <th
                       key={i}
-                      className={`${styles.th} border text-right ${bgClass}`}
+                      className={`${styles.wide_tb_th} border text-right ${bgClass}`}
+                      hidden={
+                        (headerLabel == "Actual" && !header.has_ended) ||
+                        (headerLabel == "Balance" && !header.has_ended)
+                      }
                     >
                       <span className="flex flex-col items-center">
+                        <span>{headerLabel} ($)</span>
                         {/* Display ordinal number and label */}
-                        {`${groupIndex}${
+                        {/* {`${groupIndex}${
                           groupIndex === 1
                             ? "st"
                             : groupIndex === 2
@@ -282,8 +355,10 @@ const ForecastAndTransfer = () => {
                             : groupIndex === 3
                             ? "rd"
                             : "th"
-                        } `}
-                        <span>{headerLabel}</span>
+                        } `} */}
+                        {`${formatDate(header.from)} - ${formatDate(
+                          header.to
+                        )}`}
                       </span>
                     </th>
                   );
@@ -444,7 +519,7 @@ const ForecastAndTransfer = () => {
                     data?.data?.sections[0]?.budgetBalancePercentage
                   ) + "%"}
                 </td>
-                {combinedHeaders?.map((_, index) => {
+                {combinedHeaders?.map((header, index) => {
                   // Get combined totals for section 1 (or adjust based on the correct section)
                   const combinedTotals = calculateCombinedTotals(
                     data?.data?.sections[0]
@@ -481,6 +556,10 @@ const ForecastAndTransfer = () => {
                     <td
                       key={index}
                       className={`${styles.td} text-right border text-bold text-base`}
+                      hidden={
+                        (columnType == 1 && !header?.has_ended) ||
+                        (columnType != 0 && !header?.has_ended)
+                      }
                     >
                       {formatNumber(cellValue) || "0.00"}
                     </td>
@@ -645,7 +724,7 @@ const ForecastAndTransfer = () => {
                     data?.data?.sections[1]?.totals?.budgetBalancePercentage
                   ) + "%"}
                 </td>
-                {combinedHeaders?.map((_, index) => {
+                {combinedHeaders?.map((header, index) => {
                   // Get combined totals for section 1 (or adjust based on the correct section)
                   const combinedTotals = calculateCombinedTotals(
                     data?.data?.sections[1]
@@ -682,6 +761,10 @@ const ForecastAndTransfer = () => {
                     <td
                       key={index}
                       className={`${styles.td}  text-right border text-bold text-base`}
+                      hidden={
+                        (columnType == 1 && !header?.has_ended) ||
+                        (columnType != 0 && !header?.has_ended)
+                      }
                     >
                       {formatNumber(cellValue) || "0.00"}
                     </td>
@@ -738,7 +821,7 @@ const ForecastAndTransfer = () => {
                 </td>
 
                 {/* Render Tender Price Grand Totals */}
-                {combinedHeaders?.map((_, index) => {
+                {combinedHeaders?.map((header, index) => {
                   // Determine column type (Forecast, Actual, or Balance)
                   const columnType = index % 3; // Cycle through 0 (Forecast), 1 (Actual), 2 (Balance)
 
@@ -789,6 +872,10 @@ const ForecastAndTransfer = () => {
                     <td
                       key={index}
                       className={`${styles.td}  text-right border text-bold text-base`}
+                      hidden={
+                        (columnType == 1 && !header?.has_ended) ||
+                        (columnType != 0 && !header?.has_ended)
+                      }
                     >
                       {formatNumber(cellValue) || "0.00"}
                     </td>
@@ -798,15 +885,15 @@ const ForecastAndTransfer = () => {
             </tbody>
 
             {/* Baseline total row */}
-            <tbody>
-              <tr className="border-4 border-y-[#d1d5db] bg-blue-300">
+            <tbody className="">
+              <tr className="border-4 border-y-[#d1d5db] bg-amber-100 font-bold">
                 <th
                   className={`${styles.td} border text-bold text-base`}
                   style={{
                     position: "sticky",
                     left: 0,
                     zIndex: 10,
-                    background: "#93c5fd",
+                    background: "#fef3c7",
                   }}
                 >
                   Baseline Total
@@ -817,7 +904,7 @@ const ForecastAndTransfer = () => {
                     position: "sticky",
                     left: 120,
                     zIndex: 10,
-                    background: "#93c5fd",
+                    background: "#fef3c7",
                   }}
                 ></td>
                 <td
@@ -826,7 +913,7 @@ const ForecastAndTransfer = () => {
                     position: "sticky",
                     left: 240,
                     zIndex: 10,
-                    background: "#93c5fd",
+                    background: "#fef3c7",
                   }}
                 >
                   {formatNumber(data?.data?.totals?.totalBudget)}
@@ -837,7 +924,7 @@ const ForecastAndTransfer = () => {
                     position: "sticky",
                     left: 360,
                     zIndex: 10,
-                    background: "#93c5fd",
+                    background: "#fef3c7",
                     textAlign: "center",
                   }}
                 >
@@ -845,7 +932,7 @@ const ForecastAndTransfer = () => {
                 </td>
 
                 {/* Render Tender Price */}
-                {combinedHeaders?.map((_, index) => {
+                {combinedHeaders?.map((header, index) => {
                   // Determine column type (Forecast, Actual, or Balance)
                   const columnType = index % 3; // Cycle through 0 (Forecast), 1 (Actual), 2 (Balance)
 
@@ -896,6 +983,10 @@ const ForecastAndTransfer = () => {
                     <td
                       key={index}
                       className={`${styles.td}  text-right border text-bold text-base`}
+                      hidden={
+                        (columnType == 1 && !header?.has_ended) ||
+                        (columnType != 0 && !header?.has_ended)
+                      }
                     >
                       {formatNumber(cellValue) || "0.00"}
                     </td>
@@ -907,15 +998,15 @@ const ForecastAndTransfer = () => {
             <br />
 
             {/* Amended line total row */}
-            <tbody>
-              <tr className="border-4 border-y-[#d1d5db] bg-blue-400">
+            <tbody className="">
+              <tr className="border-4 border-y-[#d1d5db] bg-amber-50 font-bold">
                 <th
                   className={`${styles.td} border text-bold text-base`}
                   style={{
                     position: "sticky",
                     left: 0,
                     zIndex: 10,
-                    background: "#60a5fa",
+                    background: "#fffbeb",
                   }}
                 >
                   Amended Line Total
@@ -926,7 +1017,7 @@ const ForecastAndTransfer = () => {
                     position: "sticky",
                     left: 120,
                     zIndex: 10,
-                    background: "#60a5fa",
+                    background: "#fffbeb",
                   }}
                 ></td>
                 <td
@@ -935,7 +1026,7 @@ const ForecastAndTransfer = () => {
                     position: "sticky",
                     left: 240,
                     zIndex: 10,
-                    background: "#60a5fa",
+                    background: "#fffbeb",
                   }}
                 >
                   {formatNumber(data?.data?.totals?.totalBudget)}
@@ -946,14 +1037,14 @@ const ForecastAndTransfer = () => {
                     position: "sticky",
                     left: 360,
                     zIndex: 10,
-                    background: "#60a5fa",
+                    background: "#fffbeb",
                     textAlign: "center",
                   }}
                 >
                   {Math.round(data?.data?.totals?.totalPercentage) + "%"}
                 </td>
 
-                {combinedHeaders?.map((_, index) => {
+                {combinedHeaders?.map((header, index) => {
                   // Determine column type (Forecast, Actual, or Balance)
                   const columnType = index % 3; // Cycle through 0 (Forecast), 1 (Actual), 2 (Balance)
 
@@ -965,7 +1056,8 @@ const ForecastAndTransfer = () => {
                   // Combine totals for both sections
                   [data?.data?.sections[0], data?.data?.sections[1]].forEach(
                     (section) => {
-                      const combinedTotals = calculateCombinedTotals(section);
+                      const combinedTotals =
+                        calculateCombinedTAmendedTotals(section);
 
                       // Accumulate totals based on column type
                       if (columnType === 0) {
@@ -1004,6 +1096,10 @@ const ForecastAndTransfer = () => {
                     <td
                       key={index}
                       className={`${styles.td}  text-right border text-bold text-base`}
+                      hidden={
+                        (columnType == 1 && !header?.has_ended) ||
+                        (columnType != 0 && !header?.has_ended)
+                      }
                     >
                       {formatNumber(cellValue) || "0.00"}
                     </td>
@@ -1013,15 +1109,15 @@ const ForecastAndTransfer = () => {
             </tbody>
 
             {/* Actual line total row */}
-            <tbody>
-              <tr className="border-4 border-y-[#d1d5db] bg-blue-500">
+            <tbody className="">
+              <tr className="border-4 border-y-[#d1d5db] bg-amber-100 font-bold">
                 <th
                   className={`${styles.td} border text-bold text-base`}
                   style={{
                     position: "sticky",
                     left: 0,
                     zIndex: 10,
-                    background: "#3b82f6",
+                    background: "#fef3c7",
                   }}
                 >
                   Actual Line Total
@@ -1032,7 +1128,7 @@ const ForecastAndTransfer = () => {
                     position: "sticky",
                     left: 120,
                     zIndex: 10,
-                    background: "#3b82f6",
+                    background: "#fef3c7",
                   }}
                 ></td>
                 <td
@@ -1041,7 +1137,7 @@ const ForecastAndTransfer = () => {
                     position: "sticky",
                     left: 240,
                     zIndex: 10,
-                    background: "#3b82f6",
+                    background: "#fef3c7",
                   }}
                 >
                   {formatNumber(data?.data?.totals?.totalBudget)}
@@ -1052,13 +1148,13 @@ const ForecastAndTransfer = () => {
                     position: "sticky",
                     left: 360,
                     zIndex: 10,
-                    background: "#3b82f6",
+                    background: "#fef3c7",
                     textAlign: "center",
                   }}
                 >
                   {Math.round(data?.data?.totals?.totalPercentage) + "%"}
                 </td>
-                {combinedHeaders?.map((_, index) => {
+                {combinedHeaders?.map((header, index) => {
                   // Determine column type (Forecast, Actual, or Balance)
                   const columnType = index % 3; // Cycle through 0 (Forecast), 1 (Actual), 2 (Balance)
 
@@ -1109,6 +1205,10 @@ const ForecastAndTransfer = () => {
                     <td
                       key={index}
                       className={`${styles.td}  text-right border text-bold text-base`}
+                      hidden={
+                        (columnType == 1 && !header?.has_ended) ||
+                        (columnType != 0 && !header?.has_ended)
+                      }
                     >
                       {formatNumber(cellValue) || "0.00"}
                     </td>
@@ -1125,8 +1225,8 @@ const ForecastAndTransfer = () => {
 
 const CombinedRow = ({ combinedHeaders, item, onSave, refetch }) => {
   const { id: project_id } = useParams();
-  const [updateBudgetForecast, { data, isLoading, isSuccess, error }] =
-    useUpdateBudgetForecastMutation();
+  const [spreadBudget, { data, isLoading, isSuccess, error }] =
+    useSpreadBudgetBalanceMutation();
 
   const [editMode, setEditMode] = useState(null);
   const [editedValue, setEditedValue] = useState({});
@@ -1140,20 +1240,33 @@ const CombinedRow = ({ combinedHeaders, item, onSave, refetch }) => {
     setEditedValue({ ...editedValue, [index]: value });
   };
 
+  // const handleSave = (matchingItem, index, type) => {
+  //   setEditMode(null);
+  //   const reqBody = {
+  //     project_id,
+  //     [type]: [
+  //       {
+  //         itemId: matchingItem.itemId,
+  //         costCode: matchingItem.costCode,
+  //         forecastId: matchingItem._id,
+  //         total: editedValue[index],
+  //         amountToSpread: editedValue[index]
+  //       },
+  //     ],
+  //   };
+  //   updateBudgetForecast(reqBody);
+  // };
+
   const handleSave = (matchingItem, index, type) => {
     setEditMode(null);
     const reqBody = {
       project_id,
-      [type]: [
-        {
-          itemId: matchingItem.itemId,
-          costCode: matchingItem.costCode,
-          forecastId: matchingItem._id,
-          total: editedValue[index],
-        },
-      ],
+      itemId: matchingItem.itemId,
+      forecastId: matchingItem._id,
+      forecastIndex: matchingItem.index,
+      amountToSpread: editedValue[index],
     };
-    updateBudgetForecast(reqBody);
+    spreadBudget(reqBody);
   };
 
   useEffect(() => {
@@ -1174,7 +1287,7 @@ const CombinedRow = ({ combinedHeaders, item, onSave, refetch }) => {
         });
       }
     }
-  }, [isSuccess, error, data]);
+  }, [isSuccess, error]);
 
   return (
     <>
@@ -1208,32 +1321,59 @@ const CombinedRow = ({ combinedHeaders, item, onSave, refetch }) => {
 
         const isEditing = editMode === index;
 
+        console.log("enrichedItem", enrichedItem);
+
         return (
-          <td key={index} className="p-2 border text-right">
-            {isEditing ? (
-              <Input
-                type="number"
-                value={editedValue[index] || ""}
-                placeholder={`Ex: 9`}
-                autoFocus
-                onChange={(e) => handleInputChange(index, e.target.value)}
-                min={0}
-                onBlur={() =>
-                  enrichedItem &&
-                  handleSave(
-                    enrichedItem,
-                    index,
-                    isForecast ? "forecasts" : isActual ? "actuals" : "balances"
-                  )
-                }
-                className="w-full p-1 border"
-              />
-            ) : (
-              <>
-                {formatNumber(enrichedItem?.total) || enrichedItem?.total}
-                {/* Uncomment to enable edit functionality */}
-                <button
-                hidden={index==0 || isActual || isBalance}
+          <td
+            key={index}
+            className="p-2 border text-right"
+            hidden={
+              (isActual && !enrichedItem?.has_ended) ||
+              (isBalance && !enrichedItem?.has_ended)
+            }
+            // hidden={new Date(enrichedItem?.to) < new Date()}
+          >
+            <button
+              className="flex justify-end w-full cursor-pointer disabled:pointer-events-none disabled:cursor-none"
+              onDoubleClick={() =>
+                handleEditClick(index, enrichedItem?.amountToSpread || "")
+              }
+              disabled={
+                isActual ||
+                isBalance ||
+                (isForecast && enrichedItem?.has_ended)
+              }
+            >
+              {isEditing ? (
+                <Input
+                  type="number"
+                  value={editedValue[index] || ""}
+                  placeholder={`Ex: 943`}
+                  autoFocus
+                  onChange={(e) => handleInputChange(index, e.target.value)}
+                  min={0}
+                  onBlur={() =>
+                    enrichedItem &&
+                    handleSave(
+                      enrichedItem,
+                      index,
+                      isForecast
+                        ? "forecasts"
+                        : isActual
+                        ? "actuals"
+                        : "balances"
+                    )
+                  }
+                  className="w-full p-1 border"
+                />
+              ) : (
+                <>
+                  {enrichedItem?.has_ended
+                    ? formatNumber(enrichedItem?.total || "0")
+                    : formatNumber(enrichedItem?.amountToSpread || "0")}
+                  {/* Uncomment to enable edit functionality */}
+                  {/* <button
+                  hidden={index == 0 || isActual || isBalance}
                   disabled={isLoading}
                   className={`ml-2 ${
                     isLoading
@@ -1245,9 +1385,10 @@ const CombinedRow = ({ combinedHeaders, item, onSave, refetch }) => {
                   }
                 >
                   {isLoading ? "Saving..." : "Edit"}
-                </button>
-              </>
-            )}
+                </button> */}
+                </>
+              )}
+            </button>
           </td>
         );
       })}

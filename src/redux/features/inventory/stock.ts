@@ -1,0 +1,36 @@
+import { inventorySlice } from "../api/inventorySlice";
+
+export const stockApi = inventorySlice.injectEndpoints({
+  endpoints: (builder) => ({
+    createStockItem: builder.mutation({
+      query: (reqBody) => ({
+        url: "/product/create",
+        method: "POST",
+        body: reqBody,
+        credentials: "include",
+      }),
+    }),
+
+    fetchStockItems: builder.query({
+        query: ({page, limit, searchTerm, sortOrder, sortField }) => ({
+          url: `/product/all?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}`,
+          method: "GET",
+          credentials: "include",
+        }),
+      }),
+
+    deleteStockItem: builder.mutation({
+      query: ({ id }) => ({
+        url: `/product/delete?id=${id}`,
+        method: "DELETE",
+        credentials: "include",
+      }),
+    }),
+  }),
+});
+
+export const {
+  useCreateStockItemMutation,
+  useFetchStockItemsQuery,
+  useDeleteStockItemMutation,
+} = stockApi;

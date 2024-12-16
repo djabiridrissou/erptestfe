@@ -107,7 +107,7 @@ const ItemTable = ({ refetch }) => {
     secondSectionSubTotal
   );
 
-  const handleDeleteBudgetInput = async (selectedFile: any) => {
+  const handleDeleteBudgetInput = async () => {
     const result = await Swal.fire({
       title: "Remove Budget Inpt",
       text: "Are you sure you want to delete this budget input? This action cannot be undone.",
@@ -120,9 +120,6 @@ const ItemTable = ({ refetch }) => {
     });
 
     if (result.isConfirmed) {
-      const formData = new FormData();
-      formData.append("document", selectedFile);
-
       await deleteBudgetInput({ project_id });
     }
   };
@@ -151,7 +148,7 @@ const ItemTable = ({ refetch }) => {
         });
       }
     }
-  }, [isSuccess, error, data]);
+  }, [isSuccess, error]);
 
   return (
     <div className="bg-white p-2 mb-3">
@@ -160,7 +157,7 @@ const ItemTable = ({ refetch }) => {
       <div className="flex justify-end items-center gap-2 mb-2">
         <button
           className={`${styles.primary_button} text-sm gap-1 bg-red-500 focus:ring-red-800 hover:bg-red-800`}
-          onClick={() => handleDeleteBudgetInput(true)}
+          onClick={() => handleDeleteBudgetInput()}
           title="Delete Budget Input"
         >
           <FaTrash size={12} />
@@ -177,7 +174,7 @@ const ItemTable = ({ refetch }) => {
                 style={{
                   position: "sticky",
                   left: 0,
-                  zIndex: 10,
+                  zIndex: 20,
                   background: "#fff",
                 }}
               >
@@ -609,10 +606,39 @@ const UploadBudgetBreakdownInput = ({ refetch }) => {
   useEffect(() => {
     if (isSuccess) {
       const message = `${data?.message}` || "Completed";
+      const { errors, data: uploadedData } = data;
+
+      // Construct message for failed records
+      const failedMessage = errors.map((item) => `${item}`).join("<br><hr>");
+
+      let additionalMessage = ""; // Initialize an empty message for additional instructions
+
+      if (errors.length > 0) {
+        additionalMessage = `
+  <br><br>
+  <strong>Attention:</strong> Please ensure the following:
+  <ul>
+    <li>All natural codes are available in the chart of accounts.</li>
+    <li>Assign natural codes to any budget lines that currently lack them.</li>
+  </ul>
+  After making the necessary adjustments, delete the budget entry and try loading it again.
+`;
+      }
+
+      const outcome = `
+<strong>Budget Lines Processed: </strong>${
+        uploadedData?.items?.length || "Not Defined"
+      }<br><br>
+<strong>Budget Lines Unprocessed: </strong>${errors?.length}<br>
+${failedMessage || ""}
+${additionalMessage}
+`;
+
       Swal.fire({
         title: message,
         icon: "success",
-        timer: 5000,
+        html: outcome,
+        // timer: 5000,
         confirmButtonColor: "#727cf5",
         showConfirmButton: true,
       });

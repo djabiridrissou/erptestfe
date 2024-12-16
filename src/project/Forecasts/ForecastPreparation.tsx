@@ -3,6 +3,7 @@ import {
   useCompleteBudgetForecastMutation,
   useFetchProjectBudgetQuery,
   useUpdateBudgetForecastMutation,
+  useDeleteBudgetForecastMutation,
 } from "../../redux/features/finance/budget";
 import Loader from "../../components/Loader";
 import { styles } from "../../styles";
@@ -57,12 +58,19 @@ const ForecastPreparation = () => {
     { data: finalizedData, isSuccess: finalizedSuccess, error: finalError },
   ] = useCompleteBudgetForecastMutation();
 
+
+  const [
+    removeForecast,
+    { data: removedForecast, isSuccess: removedSucess, error:removeError },
+  ] = useDeleteBudgetForecastMutation();
+
   const forecastHeaders = data?.data[0]?.sections
     ?.flatMap((section: any) =>
       section.items.flatMap((item: ItemData) =>
         item.forecasts.map((f) => ({
           from: f.from,
           to: f.to,
+          index: f.index,
           costCode: item.costCode,
           forecastId: f._id,
           itemId: item._id,
@@ -92,6 +100,7 @@ const ForecastPreparation = () => {
     return totals;
   };
 
+  // complete forecasts
   const handleCompleteForecast = async () => {
     const result = await Swal.fire({
       title: "Finalize Forecast?",
@@ -141,6 +150,57 @@ const ForecastPreparation = () => {
       }
     }
   }, [finalizedSuccess, finalError]);
+
+  //remove forecast
+  const handleRemoveMilestone = async (index: any) => {
+    const result = await Swal.fire({
+      title: "Remove Milestone",
+      text: "Are you sure you want to delete this milestone? This action cannot be undone.",
+      icon: "question", //warning
+      showCancelButton: true,
+      confirmButtonColor: "#FF0000",
+      cancelButtonColor: "#6b6a66",
+      confirmButtonText: "Delete",
+      cancelButtonText: "Cancel",
+    });
+
+    if (result.isConfirmed) {
+      await removeForecast({ project_id, index });
+    }
+  };
+
+
+  useEffect(() => {
+    if (removedSucess) {
+      const message = `${removedForecast?.message}` || "Completed";
+      Swal.fire({
+        title: message,
+        icon: "success",
+        timer: 5000,
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      }).then((result) => {
+        if (result.isConfirmed || result.isDismissed) {
+          refetch();
+          // window.location.reload();
+        }
+      });
+    }
+    if (removeError) {
+      if ("data" in removeError) {
+        const errorData = removeError as any;
+        Swal.fire({
+          title: "Oops...",
+          text: errorData?.data?.error || "Something went wrong!",
+          icon: "error",
+          // timer: 5000,
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
+      }
+    }
+  }, [removedSucess, removeError]);
+
 
   if (isLoading) {
     return <Loader />;
@@ -245,7 +305,12 @@ const ForecastPreparation = () => {
                 <th className={`${styles.th} border  text-center`}>%</th>
                 {/* Add forecast headers */}
                 {forecastHeaders?.map((forecast, i) => (
-                  <th key={i} className={`${styles.wide_tb_th} border text-right bg-red-700 text-white`}>
+                  <th
+                    title="Click to remove this forecast"
+                    onClick={()=> handleRemoveMilestone(forecast.index)}
+                    key={i}
+                    className={`${styles.wide_tb_th} border text-right bg-red-700 text-white !cursor-pointer`}
+                  >
                     {`${formatDate(forecast.from)} - ${formatDate(
                       forecast.to
                     )} `}
@@ -295,7 +360,7 @@ const ForecastPreparation = () => {
                         textAlign: "right",
                       }}
                     >
-                      {formatNumber(item?.totalBudget) || "-"}
+                      {formatNumber(item?.totalBudget) || "0.00"}
                     </td>
                     <td
                       className="p-2 border text-center"
@@ -310,7 +375,7 @@ const ForecastPreparation = () => {
                       {Math.round(item?.percentage) + "%" || "-"}
                     </td>
                     <td className="p-2 border text-right">
-                      {formatNumber(item?.totalBudgetUsed) || "-"}
+                      {formatNumber(item?.totalBudgetUsed) || "0.00"}
                     </td>
                     <td className="p-2 border text-center">
                       {Math.round(item?.budgetUsedPercentage) + "%" || "-"}
@@ -335,7 +400,7 @@ const ForecastPreparation = () => {
 
             {/* the first section sub total tbody */}
             <tbody>
-              <tr className="border-2 border-y-[#d1d5db]  text-bold bg-amber-50">
+              <tr className="border-2 border-y-[#d1d5db]  bg-amber-50">
                 <td
                   className={`${styles.td} border text-base`}
                   style={{
@@ -365,8 +430,8 @@ const ForecastPreparation = () => {
                     background: "#fffbeb",
                   }}
                 >
-                  {formatNumber(data?.data[0]?.sections[1]?.totals?.budget) ||
-                    "-"}
+                  {formatNumber(data?.data[0]?.sections[0]?.totals?.budget) ||
+                    "0.00"}
                 </td>
                 <td
                   className={`${styles.td} text-right border text-base`}
@@ -382,7 +447,7 @@ const ForecastPreparation = () => {
                     "%"}
                 </td>
                 <td className={`${styles.td} text-right border text-base`}>
-                  {formatNumber(data?.data[0]?.sections[0]?.budgetUsed) || "-"}
+                  {formatNumber(data?.data[0]?.sections[0]?.budgetUsed) || "0.00"}
                 </td>
 
                 <td className={`${styles.td} text-center border text-base`}>
@@ -394,7 +459,7 @@ const ForecastPreparation = () => {
                 <td className={`${styles.td} text-right border text-base`}>
                   {formatNumber(
                     data?.data[0]?.sections[0]?.totals?.budgetBalance
-                  ) || "-"}
+                  ) || "0.00"}
                 </td>
 
                 <td className={`${styles.td} text-center border text-base`}>
@@ -411,7 +476,7 @@ const ForecastPreparation = () => {
                   >
                     {formatNumber(
                       calculateForecastTotals(data?.data[0]?.sections[0])[index]
-                    ) || "-"}
+                    ) || "0.00"}
                   </td>
                 ))}
               </tr>
@@ -458,7 +523,7 @@ const ForecastPreparation = () => {
                         textAlign: "right",
                       }}
                     >
-                      {formatNumber(item?.totalBudget) || "-"}
+                      {formatNumber(item?.totalBudget) || "0.00"}
                     </td>
                     <td
                       className="p-2 border text-center"
@@ -473,7 +538,7 @@ const ForecastPreparation = () => {
                       {Math.round(item?.percentage) + "%" || "-"}
                     </td>
                     <td className="p-2 border text-right">
-                      {formatNumber(item?.totalBudgetUsed) || "-"}
+                      {formatNumber(item?.totalBudgetUsed) || "0.00"}
                     </td>
                     <td className="p-2 border text-center">
                       {Math.round(item?.budgetUsedPercentage) + "%" || "-"}
@@ -498,7 +563,7 @@ const ForecastPreparation = () => {
 
             {/* the second section sub total tbody */}
             <tbody>
-              <tr className="border-2 border-y-[#d1d5db] font-bold bg-amber-50">
+              <tr className="border-2 border-y-[#d1d5db]  bg-amber-50">
                 <td
                   className={`${styles.td} border text-base`}
                   style={{
@@ -529,7 +594,7 @@ const ForecastPreparation = () => {
                   }}
                 >
                   {formatNumber(data?.data[0]?.sections[1]?.totals?.budget) ||
-                    "-"}
+                    "0.00"}
                 </td>
                 <td
                   className={`${styles.td} text-right border text-base`}
@@ -546,7 +611,7 @@ const ForecastPreparation = () => {
                 </td>
 
                 <td className={`${styles.td} text-right border text-base`}>
-                  {formatNumber(data?.data[0]?.sections[1]?.budgetUsed) || "-"}
+                  {formatNumber(data?.data[0]?.sections[1]?.budgetUsed) || "0.00"}
                 </td>
 
                 <td className={`${styles.td} text-center border text-base`}>
@@ -558,7 +623,7 @@ const ForecastPreparation = () => {
                 <td className={`${styles.td} text-right border text-base`}>
                   {formatNumber(
                     data?.data[0]?.sections[1]?.totals?.budgetBalance
-                  ) || "-"}
+                  ) || "0.00"}
                 </td>
                 <td className={`${styles.td} text-center border text-base`}>
                   {Math.round(
@@ -573,7 +638,7 @@ const ForecastPreparation = () => {
                   >
                     {formatNumber(
                       calculateForecastTotals(data?.data[0]?.sections[1])[index]
-                    ) || "-"}
+                    ) || "0.00"}
                   </td>
                 ))}
               </tr>
@@ -710,7 +775,7 @@ const ForecastRow = ({ forecastHeaders, item, onSave, refetch }) => {
           itemId: matchingForecast.itemId,
           costCode: matchingForecast.costCode,
           forecastId: matchingForecast._id,
-          total: editedValue[index],
+          total: editedValue[index] || 0,
         },
       ],
     };
@@ -756,13 +821,19 @@ const ForecastRow = ({ forecastHeaders, item, onSave, refetch }) => {
         const isEditing = editMode === index;
 
         return (
-          <td key={index} className="p-2 border text-right">
+          <td
+            key={index}
+            className="p-2 border text-right"
+            onDoubleClick={() =>
+              handleEditClick(index, enrichedForecast?.total || "")
+            }
+          >
             {isEditing ? (
               <>
                 <Input
                   type="number"
-                  value={editedValue[index] || "0"}
-                  placeholder={`Ex: 9`}
+                  value={editedValue[index] || ""}
+                  placeholder={`Ex: 989.87`}
                   autoFocus
                   onChange={(e) => handleInputChange(index, e.target.value)}
                   min={0}
@@ -774,9 +845,15 @@ const ForecastRow = ({ forecastHeaders, item, onSave, refetch }) => {
               </>
             ) : (
               <>
-                {formatNumber(enrichedForecast?.total) ||
-                  enrichedForecast?.total}
-                <button
+                <span
+                  onDoubleClick={() =>
+                    handleEditClick(index, enrichedForecast?.total || "")
+                  }
+                >
+                  {formatNumber(enrichedForecast?.total) ||
+                    enrichedForecast?.total}
+                </span>
+                {/* <button
                   disabled={isLoading}
                   className={`ml-2 ${
                     isLoading
@@ -788,7 +865,7 @@ const ForecastRow = ({ forecastHeaders, item, onSave, refetch }) => {
                   }
                 >
                   {isLoading ? "Saving..." : "Edit"}
-                </button>
+                </button> */}
               </>
             )}
           </td>

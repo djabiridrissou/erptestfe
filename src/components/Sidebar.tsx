@@ -356,36 +356,6 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
               className: `${!hasPayrollAccess && "hidden"}`,
             },
 
-            // Inventory
-            {
-              key: "inventory",
-              icon: <MdOutlineInventory size={17} />,
-              label: "Inventory",
-              children: [
-                {
-                  key: "categories",
-                  label: <Link to="/categories">Categories</Link>,
-                },
-                {
-                  key: "products",
-                  label: <Link to="/products">Products</Link>,
-                },
-                {
-                  key: "suppliers",
-                  label: <Link to="/suppliers">Suppliers</Link>,
-                },
-                {
-                  key: "orders",
-                  label: <Link to="/orders">Orders</Link>,
-                },
-                {
-                  key: "/inventory-reports",
-                  label: <Link to="/inventory-reports">Reports</Link>,
-                },
-              ],
-              className: `${!hasInventoryAccess && "hidden"}`,
-            },
-
             // Project Management
             {
               key: "project-mgt",
@@ -416,7 +386,15 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
               className: "hiddenss",
             },
 
-            //finance and accounting module
+            // Inventory
+            {
+              key: "inventory",
+              icon: <MdOutlineInventory size={17} />,
+              label: <Link to="/inventory">Inventory</Link>,
+              className: "!text-base !text-white !font-medium",
+            },
+
+            //Budget
             {
               key: "budgeting",
               icon: <IoMdCalculator size={17} />,

@@ -1,5 +1,7 @@
 import { useParams } from "react-router-dom";
 import {
+  useCloseBudgetForecastMutation,
+  useDeleteBudgetForecastMutation,
   useFetchFinalizedBudgetForecastQuery,
   useUpdateBudgetForecastMutation,
 } from "../../redux/features/finance/budget";
@@ -24,6 +26,7 @@ interface Forecast {
   to: string;
   total: number;
   index: number;
+  has_ended: boolean
   _id: string;
 }
 
@@ -35,8 +38,9 @@ interface ItemData {
   totalBudgetUsed: number;
   budgetUsedPercentage: number;
   budgetBalance: number;
-  totalForecast;
-  totalActual;
+  totalForecast: number;
+  totalActual: number;
+  totalAmended: number;
   budgetBalancePercentage: number;
   forecasts: Forecast[];
   actuals: Forecast[];
@@ -51,7 +55,14 @@ const FinalizedForecasts = () => {
     project_id,
   });
 
+  console.log("data===", data?.data?._id);
+
   const [updateBudgetForecast] = useUpdateBudgetForecastMutation();
+
+  const [
+    closeForecast,
+    { data: closedForecast, isSuccess: closedSucess, error: closeError },
+  ] = useCloseBudgetForecastMutation();
 
   const forecastHeaders = data?.data?.sections
     ?.flatMap((section: any) =>
@@ -59,9 +70,11 @@ const FinalizedForecasts = () => {
         item.forecasts.map((f) => ({
           from: f.from,
           to: f.to,
+          index: f.index,
           costCode: item.costCode,
           forecastId: f._id,
           itemId: item._id,
+          has_ended: f.has_ended
         }))
       )
     )
@@ -83,6 +96,7 @@ const FinalizedForecasts = () => {
           costCode: item.costCode,
           forecastId: f._id,
           itemId: item._id,
+          has_ended: f.has_ended
         }))
       )
     )
@@ -107,6 +121,20 @@ const FinalizedForecasts = () => {
     return totals;
   };
 
+  const calculateAmendedForecastTotals = (items: any) => {
+    const totals: any = {};
+    items?.items?.forEach((item) => {
+      item?.forecasts?.forEach((forecast: any, index: number) => {
+        if (!totals[index]) {
+          totals[index] = 0;
+        }
+        totals[index] += forecast.amendedTotal || 0;
+      });
+    });
+
+    return totals;
+  };
+
   const calculateActualTotals = (items: any) => {
     const totals: any = {};
 
@@ -121,6 +149,58 @@ const FinalizedForecasts = () => {
 
     return totals;
   };
+
+  //close forecast
+  const handleCloseMilestone = async (forecast: any) => {
+    const result = await Swal.fire({
+      title: "Close Milestone",
+      text: "Are you sure you want to close this milestone? This action cannot be undone.",
+      icon: "question", //warning
+      showCancelButton: true,
+      confirmButtonColor: "#0000ee",
+      cancelButtonColor: "#6b6a66",
+      confirmButtonText: "Confirm",
+      cancelButtonText: "Cancel",
+    });
+
+    if (result.isConfirmed) {
+      await closeForecast({
+        project_forecast_id: data?.data?._id,
+        forecast_index: forecast?.index,
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (closedSucess) {
+      const message = `${closedForecast?.message}` || "Completed";
+      Swal.fire({
+        title: message,
+        icon: "success",
+        timer: 5000,
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      }).then((result) => {
+        if (result.isConfirmed || result.isDismissed) {
+          refetch();
+          // window.location.reload();
+        }
+      });
+    }
+    if (closeError) {
+      if ("data" in closeError) {
+        const errorData = closeError as any;
+        Swal.fire({
+          title: "Oops...",
+          text: errorData?.data?.error || "Something went wrong!",
+          icon: "error",
+          // timer: 5000,
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
+      }
+    }
+  }, [closedSucess, closeError]);
 
   if (isLoading) {
     return <Loader />;
@@ -207,7 +287,7 @@ const FinalizedForecasts = () => {
                     className={`${styles.wide_tb_th} border text-right bg-amber-200`}
                   >
                     <span className="flex flex-col items-center">
-                      <span>Actual ($)</span>
+                      <span className={`${actual.has_ended && "line-through"}`} >Actual ($)</span>
                       {`${formatDate(actual.from)} - ${formatDate(actual.to)}`}
                     </span>
                   </th>
@@ -216,10 +296,12 @@ const FinalizedForecasts = () => {
                 {forecastHeaders?.map((forecast, i) => (
                   <th
                     key={i}
-                    className={`${styles.wide_tb_th} border text-right text-white bg-red-700`}
+                    className={`${styles.wide_tb_th} border text-right text-white bg-red-700 !cursor-pointer`}
+                    title="Click on this to end the forecast"
+                    onClick={() => handleCloseMilestone(forecast)}
                   >
                     <span className="flex flex-col items-center">
-                      <span>Forecast ($)</span>
+                      <span className={`${forecast.has_ended && "line-through"}`}>Forecast ($)</span>
                       {`${formatDate(forecast.from)} - ${formatDate(
                         forecast.to
                       )}`}
@@ -328,10 +410,17 @@ const FinalizedForecasts = () => {
                       refetch={refetch}
                     />
                     <td className="p-2 border text-right">
-                      {formatNumber(item?.totalActual) || "-"}
+                      {formatNumber(item?.totalActual) || "0.00"}
                     </td>
                     <td className="p-2 border text-right">
-                      {formatNumber(item?.totalForecast) || "-"}
+                      <p className="flex flex-col justify-end">
+                        <span>
+                          {formatNumber(item?.totalForecast) || "0.00"}
+                        </span>
+                        <span className="text-[8px] font-bold text-green-700">
+                          {formatNumber(item?.totalAmended) || "0.00"}
+                        </span>
+                      </p>
                     </td>
                   </tr>
                 )
@@ -340,105 +429,115 @@ const FinalizedForecasts = () => {
 
             {/* the first section sub total tbody */}
             <tbody>
-              <tr className="border-2 border-y-[#d1d5db] bg-amber-50 font-medium">
+              <tr className="border-2 border-y-gray-600 font-extrabold">
                 <td
                   className={`${styles.td} border text-base`}
                   style={{
                     position: "sticky",
                     left: 0,
                     zIndex: 10,
-                    background: "#fffbeb",
+                    background: "#fff",
                   }}
                 >
                   Sub Total
                 </td>
                 <td
-                  className={`${styles.td} text-right border text-base`}
+                  className={`${styles.td} text-right border`}
                   style={{
                     position: "sticky",
                     left: 120,
                     zIndex: 10,
-                    background: "#fffbeb",
+                    background: "#fff",
                   }}
                 ></td>
                 <td
-                  className={`${styles.td} text-right border text-base`}
+                  className={`${styles.td} text-right border`}
                   style={{
                     position: "sticky",
                     left: 240,
                     zIndex: 10,
-                    background: "#fffbeb",
+                    background: "#fff",
                   }}
                 >
                   {formatNumber(data?.data?.sections[0]?.subtotal) || "-"}
                 </td>
                 <td
-                  className={`${styles.td} text-right border text-base`}
+                  className={`${styles.td} text-right border`}
                   style={{
                     position: "sticky",
                     left: 360,
                     zIndex: 10,
-                    background: "#fffbeb",
+                    background: "#fff",
                     textAlign: "center",
                   }}
                 >
                   {Math.round(data?.data?.sections[0]?.subtotalPercentage) +
                     "%"}
                 </td>
-                <td
-                  className={`${styles.td} text-right border font-extrabold text-base hidden`}
-                >
-                  {formatNumber(data?.data?.sections[0]?.budgetUsed) || "-"}
+                <td className={`${styles.td} text-right border hidden`}>
+                  {formatNumber(data?.data?.sections[0]?.budgetUsed) || "0.00"}
                 </td>
 
-                <td
-                  className={`${styles.td} text-center border font-extrabold text-base hidden`}
-                >
+                <td className={`${styles.td} text-center border hidden`}>
                   {Math.round(data?.data?.sections[0]?.budgetUsedPercentage) +
                     "%"}
                 </td>
 
-                <td
-                  className={`${styles.td} text-right border font-extrabold text-base hidden`}
-                >
-                  {formatNumber(data?.data?.sections[0]?.budgetBalance) || "-"}
+                <td className={`${styles.td} text-right border hidden`}>
+                  {formatNumber(data?.data?.sections[0]?.budgetBalance) ||
+                    "0.00"}
                 </td>
 
-                <td
-                  className={`${styles.td} text-center border font-extrabold text-base hidden`}
-                >
+                <td className={`${styles.td} text-center border hidden`}>
                   {Math.round(
                     data?.data?.sections[0]?.budgetBalancePercentage
                   ) + "%"}
                 </td>
                 {/* Render unique actual headers */}
                 {actualHeaders?.map((_, index) => (
-                  <td
-                    key={index}
-                    className={`${styles.td} text-right border text-base`}
-                  >
+                  <td key={index} className={`${styles.td} text-right border`}>
                     {formatNumber(
                       calculateActualTotals(data?.data?.sections[0])[index]
-                    ) || "-"}
+                    ) || "0.00"}
                   </td>
                 ))}
                 {/* Render unique forecast headers */}
                 {forecastHeaders?.map((_, index) => (
-                  <td
-                    key={index}
-                    className={`${styles.td} text-right border text-base`}
-                  >
-                    {formatNumber(
-                      calculateForecastTotals(data?.data?.sections[0])[index]
-                    ) || "-"}
+                  <td key={index} className={`${styles.td} text-right border`}>
+                    <p className="flex flex-col justify-end">
+                      <span>
+                        {formatNumber(
+                          calculateForecastTotals(data?.data?.sections[0])[
+                            index
+                          ]
+                        ) || "0.00"}
+                      </span>
+                      <span className="text-[8px] text-green-700">
+                        {formatNumber(
+                          calculateAmendedForecastTotals(
+                            data?.data?.sections[0]
+                          )[index]
+                        ) || "0.00"}
+                      </span>
+                    </p>
                   </td>
                 ))}
-                <td className={`${styles.td} text-right border text-base`}>
-                  {formatNumber(data?.data?.sections[0]?.subActualTotal) || "-"}
+                <td className={`${styles.td} text-right border`}>
+                  {formatNumber(data?.data?.sections[0]?.subActualTotal) ||
+                    "0.00"}
                 </td>
-                <td className={`${styles.td} text-right border text-base`}>
-                  {formatNumber(data?.data?.sections[0]?.subForecastTotal) ||
-                    "-"}
+                <td className={`${styles.td} text-right border`}>
+                  <p className="flex flex-col justify-end">
+                    <span>
+                      {formatNumber(
+                        data?.data?.sections[0]?.subForecastTotal
+                      ) || "0.00"}
+                    </span>
+                    <span className="text-[8px] text-green-700">
+                      {formatNumber(data?.data?.sections[0]?.subAmendedTotal) ||
+                        "0.00"}
+                    </span>
+                  </p>
                 </td>
               </tr>
             </tbody>
@@ -525,10 +624,17 @@ const FinalizedForecasts = () => {
                       refetch={refetch}
                     />
                     <td className="p-2 border text-right">
-                      {formatNumber(item?.totalActual) || "-"}
+                      {formatNumber(item?.totalActual) || "0.00"}
                     </td>
                     <td className="p-2 border text-right">
-                      {formatNumber(item?.totalForecast) || "-"}
+                      <p className="flex flex-col justify-end">
+                        <span>
+                          {formatNumber(item?.totalForecast) || "0.00"}
+                        </span>
+                        <span className="text-[8px] font-bold text-green-700">
+                          {formatNumber(item?.totalAmended) || "0.00"}
+                        </span>
+                      </p>
                     </td>
                   </tr>
                 )
@@ -537,45 +643,45 @@ const FinalizedForecasts = () => {
 
             {/* the second section sub total tbody */}
             <tbody>
-              <tr className="border-2 border-y-[#d1d5db] bg-amber-50 font-medium">
+              <tr className="border-2 border-y-gray-600 font-extrabold">
                 <td
                   className={`${styles.td} border text-base`}
                   style={{
                     position: "sticky",
                     left: 0,
                     zIndex: 10,
-                    background: "#fffbeb",
+                    background: "#fff",
                   }}
                 >
                   Sub Total
                 </td>
                 <td
-                  className={`${styles.td} text-right border text-base`}
+                  className={`${styles.td} text-right border`}
                   style={{
                     position: "sticky",
                     left: 120,
                     zIndex: 10,
-                    background: "#fffbeb",
+                    background: "#fff",
                   }}
                 ></td>
                 <td
-                  className={`${styles.td} text-right border text-base`}
+                  className={`${styles.td} text-right border`}
                   style={{
                     position: "sticky",
                     left: 240,
                     zIndex: 10,
-                    background: "#fffbeb",
+                    background: "#fff",
                   }}
                 >
                   {formatNumber(data?.data?.sections[1]?.subtotal) || "-"}
                 </td>
                 <td
-                  className={`${styles.td} text-right border text-base`}
+                  className={`${styles.td} text-right border`}
                   style={{
                     position: "sticky",
                     left: 360,
                     zIndex: 10,
-                    background: "#fffbeb",
+                    background: "#fff",
                     textAlign: "center",
                   }}
                 >
@@ -583,23 +689,17 @@ const FinalizedForecasts = () => {
                     "%"}
                 </td>
 
-                <td
-                  className={`${styles.td} text-right border font-extrabold text-base hidden`}
-                >
+                <td className={`${styles.td} text-right border hidden`}>
                   {formatNumber(data?.data?.sections[1]?.budgetUsed) || "-"}
                 </td>
 
-                <td
-                  className={`${styles.td} text-center border font-extrabold text-base hidden`}
-                >
+                <td className={`${styles.td} text-center border hidden`}>
                   {Math.round(
                     data?.data?.sections[1]?.totals?.budgetUsedPercentage
                   ) + "%"}
                 </td>
 
-                <td
-                  className={`${styles.td} text-right border font-extrabold text-base hidden`}
-                >
+                <td className={`${styles.td} text-right border hidden`}>
                   {formatNumber(
                     data?.data?.sections[1]?.totals?.budgetBalance
                   ) || "-"}
@@ -613,38 +713,55 @@ const FinalizedForecasts = () => {
                 </td>
                 {/* Render unique actual headers */}
                 {actualHeaders?.map((_, index) => (
-                  <td
-                    key={index}
-                    className={`${styles.td} text-right border text-base`}
-                  >
+                  <td key={index} className={`${styles.td} text-right border`}>
                     {formatNumber(
                       calculateActualTotals(data?.data?.sections[1])[index]
-                    ) || "-"}
+                    ) || "0.00"}
                   </td>
                 ))}
                 {/* Render unique forecast headers */}
                 {forecastHeaders?.map((_, index) => (
-                  <td
-                    key={index}
-                    className={`${styles.td} text-right border text-base`}
-                  >
-                    {formatNumber(
-                      calculateForecastTotals(data?.data?.sections[1])[index]
-                    ) || "-"}
+                  <td key={index} className={`${styles.td} text-right border`}>
+                    <p className="flex flex-col justify-end">
+                      <span>
+                        {formatNumber(
+                          calculateForecastTotals(data?.data?.sections[1])[
+                            index
+                          ]
+                        ) || "0.00"}
+                      </span>
+                      <span className="text-[8px] text-green-700">
+                        {formatNumber(
+                          calculateAmendedForecastTotals(
+                            data?.data?.sections[1]
+                          )[index]
+                        ) || "0.00"}
+                      </span>
+                    </p>
                   </td>
                 ))}
-                <td className={`${styles.td} text-right border text-base`}>
-                  {formatNumber(data?.data?.sections[1]?.subActualTotal) || "-"}
+                <td className={`${styles.td} text-right border`}>
+                  {formatNumber(data?.data?.sections[1]?.subActualTotal) ||
+                    "0.00"}
                 </td>
-                <td className={`${styles.td} text-right border text-base`}>
-                  {formatNumber(data?.data?.sections[1]?.subForecastTotal) ||
-                    "-"}
+                <td className={`${styles.td} text-right border`}>
+                  <p className="flex flex-col justify-end">
+                    <span>
+                      {formatNumber(
+                        data?.data?.sections[1]?.subForecastTotal
+                      ) || "0.00"}
+                    </span>
+                    <span className="text-[8px] text-green-700">
+                      {formatNumber(data?.data?.sections[1]?.subAmendedTotal) ||
+                        "0.00"}
+                    </span>
+                  </p>
                 </td>
               </tr>
             </tbody>
-            {/* Tender price total row */}
+            {/* OVERALL TOTAL  ROW */}
             <tbody>
-              <tr className="border-4 border-y-[#d1d5db] bg-green-50">
+              <tr className="border-2 border-y-[#d1d5db] bg-green-50">
                 <th
                   className={`${styles.td} border font-extrabold text-base`}
                   style={{
@@ -698,7 +815,121 @@ const FinalizedForecasts = () => {
                     {formatNumber(
                       calculateActualTotals(data?.data?.sections[0])[index] +
                         calculateActualTotals(data?.data?.sections[1])[index]
-                    ) || "-"}
+                    ) || "0.00"}
+                  </td>
+                ))}
+
+                {/* Render unique forecast headers */}
+                {forecastHeaders?.map((_, index) => (
+                  <td
+                    key={index}
+                    className={`${styles.td} text-right border font-extrabold text-base`}
+                  >
+                    <p className="flex flex-col justify-end">
+                      <span>
+                        {formatNumber(
+                          calculateForecastTotals(data?.data?.sections[0])[
+                            index
+                          ] +
+                            calculateForecastTotals(data?.data?.sections[1])[
+                              index
+                            ]
+                        ) || "0.00"}
+                      </span>
+                      <span className="text-[8px] text-green-700 font-bold">
+                        {formatNumber(
+                          calculateAmendedForecastTotals(
+                            data?.data?.sections[0]
+                          )[index] +
+                            calculateAmendedForecastTotals(
+                              data?.data?.sections[1]
+                            )[index]
+                        ) || "0.00"}
+                      </span>
+                    </p>
+                  </td>
+                ))}
+
+                <td
+                  className={`${styles.td} text-right border font-extrabold text-base`}
+                >
+                  {formatNumber(data?.data?.totals?.totalActual) || "0.00"}
+                </td>
+                <td
+                  className={`${styles.td} text-right border font-extrabold text-base`}
+                >
+                  <p className="flex flex-col justify-end">
+                    <span>
+                      {formatNumber(data?.data?.totals?.totalForecast) ||
+                        "0.00"}
+                    </span>
+                    <span className="text-[8px] text-green-700">
+                    {formatNumber(data?.data?.totals?.totalAmendedLine) ||
+                        "0.00"}
+
+                    </span>
+                  </p>
+                </td>
+              </tr>
+            </tbody>
+
+            {/* BASELINE TOTAL ROW */}
+            <tbody>
+              <tr className="border-2 border-y-[#d1d5db] bg-amber-100">
+                <th
+                  className={`${styles.td} border font-extrabold text-base`}
+                  style={{
+                    position: "sticky",
+                    left: 0,
+                    zIndex: 10,
+                    background: "#fef3c7",
+                  }}
+                >
+                  Baseline Total
+                </th>
+                <td
+                  className={`${styles.td} border font-extrabold text-base`}
+                  style={{
+                    position: "sticky",
+                    left: 120,
+                    zIndex: 10,
+                    background: "#fef3c7",
+                  }}
+                ></td>
+                <td
+                  className={`${styles.td} border font-extrabold text-right text-base`}
+                  style={{
+                    position: "sticky",
+                    left: 240,
+                    zIndex: 10,
+                    background: "#fef3c7",
+                  }}
+                >
+                  {formatNumber(data?.data?.totals?.totalBudget)}
+                </td>
+                <td
+                  className={`${styles.td} text-center border font-extrabold text-base`}
+                  style={{
+                    position: "sticky",
+                    left: 360,
+                    zIndex: 10,
+                    background: "#fef3c7",
+                    textAlign: "center",
+                  }}
+                >
+                  {Math.round(data?.data?.totals?.totalPercentage) + "%"}
+                </td>
+
+                {/* Render unique forecast headers */}
+                {actualHeaders?.map((_, index) => (
+                  <td
+                    key={index}
+                    className={`${styles.td} text-right border font-extrabold text-base`}
+                  >
+                    {formatNumber(
+                      calculateActualTotals(data?.data?.sections[0])[index] +
+                        calculateActualTotals(data?.data?.sections[1])[index]
+                    ) || "0.00"}
                   </td>
                 ))}
 
@@ -711,19 +942,205 @@ const FinalizedForecasts = () => {
                     {formatNumber(
                       calculateForecastTotals(data?.data?.sections[0])[index] +
                         calculateForecastTotals(data?.data?.sections[1])[index]
-                    ) || "-"}
+                    ) || "0.00"}
                   </td>
                 ))}
 
                 <td
                   className={`${styles.td} text-right border font-extrabold text-base`}
                 >
-                  {formatNumber(data?.data?.totals?.totalActual) || "-"}
+                  {formatNumber(data?.data?.totals?.totalActual) || "0.00"}
                 </td>
                 <td
                   className={`${styles.td} text-center border font-extrabold text-base`}
                 >
-                  {formatNumber(data?.data?.totals?.totalForecast) || "-"}
+                  {formatNumber(data?.data?.totals?.totalForecast) || "0.00"}
+                </td>
+              </tr>
+            </tbody>
+            <br />
+
+            {/* AMENDED  TOTAL ROW */}
+            <tbody>
+              <tr className="border-2 border-y-[#d1d5db] bg-amber-50">
+                <th
+                  className={`${styles.td} border font-extrabold text-base`}
+                  style={{
+                    position: "sticky",
+                    left: 0,
+                    zIndex: 10,
+                    background: "#fffbeb",
+                  }}
+                >
+                  Amended Line Total
+                </th>
+                <td
+                  className={`${styles.td} border font-extrabold text-base`}
+                  style={{
+                    position: "sticky",
+                    left: 120,
+                    zIndex: 10,
+                    background: "#fffbeb",
+                  }}
+                ></td>
+                <td
+                  className={`${styles.td} border font-extrabold text-right text-base`}
+                  style={{
+                    position: "sticky",
+                    left: 240,
+                    zIndex: 10,
+                    background: "#fffbeb",
+                  }}
+                >
+                  {formatNumber(data?.data?.totals?.totalAmendedLine || "0")}
+                </td>
+                <td
+                  className={`${styles.td} text-center border font-extrabold text-base`}
+                  style={{
+                    position: "sticky",
+                    left: 360,
+                    zIndex: 10,
+                    background: "#fffbeb",
+                    textAlign: "center",
+                  }}
+                >
+                  {/* {Math.round(data?.data?.totals?.totalPercentage) + "%"} */}
+                  -
+                </td>
+
+                {/* Render unique forecast headers */}
+                {actualHeaders?.map((_, index) => (
+                  <td
+                    key={index}
+                    className={`${styles.td} text-right border font-extrabold text-base`}
+                  >
+                    {/* {formatNumber(
+                      calculateActualTotals(data?.data?.sections[0])[index] +
+                        calculateActualTotals(data?.data?.sections[1])[index]
+                    ) || "0.00"} */}
+                    -
+                  </td>
+                ))}
+
+                {/* Render unique forecast headers */}
+                {forecastHeaders?.map((_, index) => (
+                  <td
+                    key={index}
+                    className={`${styles.td} text-right border font-extrabold text-base`}
+                  >
+                    {formatNumber(
+                      calculateAmendedForecastTotals(data?.data?.sections[0])[
+                        index
+                      ] +
+                        calculateAmendedForecastTotals(data?.data?.sections[1])[
+                          index
+                        ]
+                    ) || "0.00"}
+                  </td>
+                ))}
+
+                <td
+                  className={`${styles.td} text-right border font-extrabold text-base`}
+                >
+                  {/* {formatNumber(data?.data?.totals?.totalActual) || "0.00"} */}
+                  -
+                </td>
+                <td
+                  className={`${styles.td} text-center border font-extrabold text-base`}
+                >
+                  {formatNumber(data?.data?.totals?.totalForecast) || "0.00"}
+                </td>
+              </tr>
+            </tbody>
+            {/* ACTUAL LINE  TOTAL ROW */}
+            <tbody>
+              <tr className="border-2 border-y-[#d1d5db] bg-amber-100">
+                <th
+                  className={`${styles.td} border font-extrabold text-base`}
+                  style={{
+                    position: "sticky",
+                    left: 0,
+                    zIndex: 10,
+                    background: "#fef3c7",
+                  }}
+                >
+                  Actual Line Total
+                </th>
+                <td
+                  className={`${styles.td} border font-extrabold text-base`}
+                  style={{
+                    position: "sticky",
+                    left: 120,
+                    zIndex: 10,
+                    background: "#fef3c7",
+                  }}
+                ></td>
+                <td
+                  className={`${styles.td} border font-extrabold text-right text-base`}
+                  style={{
+                    position: "sticky",
+                    left: 240,
+                    zIndex: 10,
+                    background: "#fef3c7",
+                  }}
+                >
+                  {formatNumber(data?.data?.totals?.totalActualLine || "0")}
+                </td>
+                <td
+                  className={`${styles.td} text-center border font-extrabold text-base`}
+                  style={{
+                    position: "sticky",
+                    left: 360,
+                    zIndex: 10,
+                    background: "#fef3c7",
+                    textAlign: "center",
+                  }}
+                >
+                  {/* {Math.round(data?.data?.totals?.totalPercentage) + "%"} */}
+                  -
+                </td>
+
+                {/* Render unique forecast headers */}
+                {actualHeaders?.map((_, index) => (
+                  <td
+                    key={index}
+                    className={`${styles.td} text-right border font-extrabold text-base`}
+                  >
+                    {formatNumber(
+                      calculateActualTotals(data?.data?.sections[0])[index] +
+                        calculateActualTotals(data?.data?.sections[1])[index]
+                    ) || "0.00"}
+                  </td>
+                ))}
+
+                {/* Render unique forecast headers */}
+                {forecastHeaders?.map((_, index) => (
+                  <td
+                    key={index}
+                    className={`${styles.td} text-right border font-extrabold text-base`}
+                  >
+                    {/* {formatNumber(
+                      calculateAmendedForecastTotals(data?.data?.sections[0])[
+                        index
+                      ] +
+                        calculateAmendedForecastTotals(data?.data?.sections[1])[
+                          index
+                        ]
+                    ) || "0.00"} */}
+                    -
+                  </td>
+                ))}
+
+                <td
+                  className={`${styles.td} text-right border font-extrabold text-base`}
+                >
+                  {formatNumber(data?.data?.totals?.totalActual) || "0.00"}
+                </td>
+                <td
+                  className={`${styles.td} text-center border font-extrabold text-base`}
+                >
+                  {/* {formatNumber(data?.data?.totals?.totalForecast) || "0.00"} */}
+                  -
                 </td>
               </tr>
             </tbody>
@@ -825,8 +1242,17 @@ const ForecastRow = ({ forecastHeaders, item, onSave, refetch }) => {
               </>
             ) : (
               <>
-                {formatNumber(enrichedForecast?.total) ||
-                  enrichedForecast?.total}
+                <p className="flex flex-col justify-end">
+                  <span>
+                    {formatNumber(enrichedForecast?.total) ||
+                      enrichedForecast?.total}
+                  </span>
+                  <span className="text-[8px] text-green-700 font-bold">
+                    {formatNumber(enrichedForecast?.amendedTotal) ||
+                      enrichedForecast?.amendedTotal}
+                  </span>
+                </p>
+
                 {/* <button
                   disabled={isLoading}
                   className={`ml-2 ${

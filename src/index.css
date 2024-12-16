@@ -29,6 +29,7 @@ h6 {
   font-family: "Nunito", sans-serif;
 }
 
+
 /* sidebar css starts */
 .custom-sider {
   overflow-y: auto;
@@ -94,6 +95,7 @@ textarea {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  cursor: pointer;
 }
 
 .fade-in {
@@ -293,3 +295,6 @@ textarea {
 .scrollbar-thin::-webkit-scrollbar-track {
   background-color: #e5e7eb; /* Gray 200 */
 }
+
+
+

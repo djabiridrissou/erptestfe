@@ -70,6 +70,7 @@ import {
 import ProtectedRoute from "./protectedRoutes/ProtectedRoute";
 import { BudgetCycles } from "./routes/budgets.routes";
 import { Projects, ProjectDetails } from "./routes/projects.routes";
+import { InventoryModule } from "./routes/inventory.routes";
 
 const App = () => {
   const { isLoading } = useLoadUserQuery({});
@@ -493,6 +494,13 @@ const App = () => {
           <Route path="project">
             <Route path="all" element={<Projects />} />
             <Route path="details/:id" element={<ProjectDetails />} />
+          </Route>
+
+
+             {/* ===============================Inventory Modules routes ================================*/}
+          {/* project routes with access control */}
+          <Route path="inventory">
+            <Route index element={<InventoryModule />} />
           </Route>
         </Route>
       </Routes>
