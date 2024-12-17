@@ -1,10 +1,10 @@
-import { styles } from "../../styles";
+import { styles } from "../../../styles";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useEffect } from "react";
 import Swal from "sweetalert2";
 import { Input, InputNumber } from "antd";
-import { useUpdateBudgetEstimateMutation } from "../../redux/features/finance/projects";
+import { useUpdateBudgetEstimateMutation } from "../../../redux/features/finance/projects";
 
 const schema = Yup.object().shape({
   budget_ceiling: Yup.string().required("Budget ceiling is required."),
