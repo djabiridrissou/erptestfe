@@ -1,12 +1,12 @@
 import { LiaPlusSquareSolid } from "react-icons/lia";
 import { LuFlagTriangleLeft } from "react-icons/lu";
-import { styles } from "../../styles";
+import { styles } from "../../../styles";
 import {
   calculateDaysLeft,
   capitalizeFirstLetter,
   formatDate2,
   formatNumber,
-} from "../../utils/helperFunction";
+} from "../../../utils/helperFunction";
 import React, { useEffect, useState } from "react";
 import { MdOutlineModeEditOutline, MdPublish } from "react-icons/md";
 import { FaCheck } from "react-icons/fa";
@@ -15,7 +15,7 @@ import { Input, Select } from "antd";
 const { Option } = Select;
 import { useParams } from "react-router-dom";
 import Swal from "sweetalert2";
-import { RootState } from "../../redux/store";
+import { RootState } from "../../../redux/store";
 import { useSelector } from "react-redux";
 import { IoMdCheckmark } from "react-icons/io";
 import {
@@ -23,8 +23,8 @@ import {
   useSaveCostItemDetailsMutation,
   useMakeDecisionMutation,
   useSubmitCostingsMutation,
-} from "../../redux/features/finance/projects";
-import { useNaturalAccountSubSubItemsQuery } from "../../redux/features/accounts/chart_of_accounts";
+} from "../../../redux/features/finance/projects";
+import { useNaturalAccountSubSubItemsQuery } from "../../../redux/features/accounts/chart_of_accounts";
 
 function calculateTotal(details) {
   return details.reduce((sum, item) => sum + item.total, 0);

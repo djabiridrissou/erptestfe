@@ -30,6 +30,7 @@ function countEstimateSchedules(estimate_schedules) {
   return estimate_schedules?.length || 0;
 }
 
+
 const ActivatedPricingSchedules = ({
   activatedPricingSchedule,
   schedules,

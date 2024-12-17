@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import { useTimelineMessagesQuery } from "../../redux/features/finance/projects";
+import { useTimelineMessagesQuery } from "../../../redux/features/finance/projects";
 import "../../css/TimelineMessages.css";
 
 import { useState } from "react";

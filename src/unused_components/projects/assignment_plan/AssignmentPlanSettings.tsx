@@ -2,13 +2,13 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import { LiaPlusSquareSolid } from "react-icons/lia";
 import { LuFlagTriangleLeft } from "react-icons/lu";
-import { styles } from "../../styles";
+import { styles } from "../../../styles";
 import {
   calculateDaysLeft,
   capitalizeFirstLetter,
   formatDate2,
   formatNumber,
-} from "../../utils/helperFunction";
+} from "../../../utils/helperFunction";
 import { AiFillDelete } from "react-icons/ai";
 import React, { useEffect, useState } from "react";
 import { MdOutlineModeEditOutline, MdPublish } from "react-icons/md";
@@ -17,9 +17,9 @@ import { Input, Select } from "antd";
 
 import { IoSettings } from "react-icons/io5";
 import SetBudgetEstimate from "../assignment_plan/SetEstimatePlan";
-import CustomModal from "../../utils/CustomModal";
+import CustomModal from "../../../utils/CustomModal";
 import { useParams } from "react-router-dom";
-import EditModal from "../../utils/EditModal";
+import EditModal from "../../../utils/EditModal";
 import EditBudgetEstimate from "../assignment_plan/SetEstimatePlan";
 import Swal from "sweetalert2";
 import {
@@ -27,7 +27,7 @@ import {
   useDeleteEstimateCostingItemMutation,
   useFetchBudgetEstimateByProjectIdQuery,
   usePublishEstimateCostingItemsMutation,
-} from "../../redux/features/finance/projects";
+} from "../../../redux/features/finance/projects";
 
 function calculateTotal(details) {
   return details.reduce((sum, item) => sum + item.total, 0);
