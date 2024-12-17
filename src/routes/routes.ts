@@ -47,6 +47,7 @@ import Rejected_leaves from "../pages/leaves/Rejected_leaves.tsx";
 import LeaveHoursPerDayConfig from "../pages/configurations/LeaveHoursPerDayConfig.tsx";
 import AddRankIncrement from "../pages/configurations/rank/RankIncrement.tsx";
 import Notifications from "../pages/notifications/Notifications.tsx";
+import TimelineMessages from "../pages/notifications/TimelineMessages.tsx";
 
 //overtime
 import Approved_overtime from "../pages/payroll_processing/overtime/Approved_overtime.tsx";
@@ -96,6 +97,7 @@ export {
   PME,
   Users,
   Notifications,
+  TimelineMessages,
   ///
   PayslipEmailBody,
   Status,

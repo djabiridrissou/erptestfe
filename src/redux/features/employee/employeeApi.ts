@@ -269,6 +269,7 @@ export const employeeApi = apiSlice.injectEndpoints({
         marital_status,
         hometown,
         allowable_leave_days,
+        remaining_leave_days,
 
         //other
         academic_qualifications,
@@ -342,6 +343,7 @@ export const employeeApi = apiSlice.injectEndpoints({
         formData.append("marital_status", marital_status);
         formData.append("hometown", hometown);
         formData.append("allowable_leave_days", allowable_leave_days);
+        formData.append("remaining_leave_days", remaining_leave_days);
 
         //other
         formData.append(

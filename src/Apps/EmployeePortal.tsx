@@ -19,6 +19,9 @@ import Rejected_overtime from "../employee_portal_pages/overtiime_mgt/ERejected_
 import EmployeeRequestOtpReset from "../employee_portal_pages/reset_password/EmployeeRequestOtpReset";
 import EmployeeSetNewPassword from "../employee_portal_pages/reset_password/EmployeeSetNewPassword";
 import EBatch_overtime from "../employee_portal_pages/overtiime_mgt/EBatch_overtime";
+import EProjects from "../employee_portal_pages/projects/EProjects";
+import EProjectDetails from "../employee_portal_pages/projects/EProjectDetails";
+import ETimelineMessages from "../employee_portal_pages/ETimelineMessages";
 
 import { useSelector } from "react-redux";
 import { RootState } from "../redux/store";
@@ -96,6 +99,9 @@ const EmployeePortal = () => {
           <Route path="approved-overtime" element={<Approved_overtime />} />;
           <Route path="rejected-overtime" element={<Rejected_overtime />} />;
           <Route path="batch-overtime" element={<EBatch_overtime />} />;
+          <Route path="projects" element={<EProjects />} />;
+          <Route path="project/details/:id" element={<EProjectDetails />} />;
+          <Route path="messages" element={<ETimelineMessages />} />;
         </Route>
       </Routes>
     </>

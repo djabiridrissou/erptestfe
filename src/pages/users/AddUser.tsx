@@ -209,7 +209,7 @@ const AddUser = ({ setOpen, refetch }: any) => {
             <option value="Admin">Admin</option>
             <option value="User">User</option>
             <option value="CHIEF EXECUTIVE OFFICER">
-              CHIEF EXECUTIVE OFFICER
+              CHIEF EXECUTIVE OFFICER / MANAGING DIRECTOR
             </option>
             <option value="FINANCIAL CONTROLLER">FINANCIAL CONTROLLER</option>
             <option value="PROCUREMENT MANAGER">PROCUREMENT MANAGER</option>

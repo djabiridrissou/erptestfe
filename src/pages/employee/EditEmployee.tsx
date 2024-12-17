@@ -25,6 +25,10 @@ const { Option } = AntdSelect;
 import countryList from "react-select-country-list";
 import { MdNavigateBefore, MdNavigateNext } from "react-icons/md";
 
+// const formatDate = (dateString) => {
+//   const [month, day, year] = dateString.split("-");
+//   return `${year}-${month}-${day}`;
+// };
 const schema = Yup.object().shape({
   staff_id: Yup.string().required("Staff ID is required"),
   firstname: Yup.string().required("First name is required"),
@@ -45,9 +49,22 @@ const schema = Yup.object().shape({
     /^GHA-\d{9}-\d$/,
     "Ghana Card Number must be in the format: GHA-716548672-0"
   ),
-  hire_start_date: Yup.date().nullable().typeError("Invalid date format"),
+  // hire_start_date: Yup.date().nullable().typeError("Invalid date format"),
+  // hire_end_date: Yup.date()
+  //   .nullable()
+  //   .min(
+  //     Yup.ref("hire_start_date"),
+  //     "Hire end date cannot be earlier than the start date"
+  //   )
+  //   .typeError("Invalid date format"),
+  hire_start_date: Yup.date()
+    .nullable()
+    .transform((value, originalValue) => (originalValue === "" ? null : value))
+    .typeError("Invalid date format"),
+
   hire_end_date: Yup.date()
     .nullable()
+    .transform((value, originalValue) => (originalValue === "" ? null : value))
     .min(
       Yup.ref("hire_start_date"),
       "Hire end date cannot be earlier than the start date"
@@ -165,6 +182,7 @@ const EditEmployee = () => {
         marital_status,
         hometown,
         allowable_leave_days,
+        remaining_leave_days,
 
         // others
         academic_qualifications,
@@ -178,7 +196,7 @@ const EditEmployee = () => {
         lastname: lastname || "",
         firstname: firstname || "",
         other_names: other_names || "",
-        date_of_birth: (date_of_birth as string) || "",
+        date_of_birth: date_of_birth || "",
         gender: gender || "",
         passport_image: passport_image || null,
         phone_number_1: phone_number_1 || "",
@@ -233,8 +251,9 @@ const EditEmployee = () => {
         staff_community: staff_community || "",
         resident_town: resident_town || "",
         marital_status: marital_status ? marital_status?.toLowerCase() : "",
-        hometown: hometown || "0",
+        hometown: hometown || "",
         allowable_leave_days: allowable_leave_days,
+        remaining_leave_days: remaining_leave_days,
         // other
         academic_qualifications: academic_qualifications || [
           { name: "", institution: "", start_date: "", end_date: "" },
@@ -319,6 +338,7 @@ const EditEmployee = () => {
       marital_status: "",
       hometown: "",
       allowable_leave_days: "",
+      remaining_leave_days: "",
       exemptions: [],
 
       // others
@@ -475,6 +495,8 @@ const EditEmployee = () => {
   const { data: branchList } = useBranchListByBankIdQuery({
     id: values.bank_id,
   });
+
+  console.log("remaining", values.remaining_leave_days);
 
   return (
     <>
@@ -1680,31 +1702,26 @@ const EditEmployee = () => {
                   </tr>
                 </tbody>
 
-                <tbody className="divide-y">
+                <tbody className="divide-y hidden">
                   <tr className="flex flex-col md:flex-row ">
-                    {/* <td className="w-full md:w-1/2 p-2">
+                    <td className="w-full md:w-1/2 p-2 border-l-0">
                       <div>
-                        <label htmlFor="status" className={`${styles.label}`}>
-                          Status
+                        <label
+                          htmlFor="remaining_leave_days"
+                          className={`${styles.label}`}
+                        >
+                          Remaining Leave Days
                         </label>
-                        <select
-                          name="status"
-                          id="status"
-                          value={values.status}
+                        <input
+                          type="text"
+                          id="remaining_leave_days"
+                          value={values.remaining_leave_days}
                           onChange={handleChange}
                           className={`${styles.form_input}`}
-                        >
-                          <option value="">------</option>
-                          {statusList &&
-                            statusList.data !== null &&
-                            statusList.data.map((status: any, i: number) => (
-                              <option key={i} value={status.id}>
-                                {status.name}
-                              </option>
-                            ))}
-                        </select>
+                          placeholder="Ex: 15"
+                        />
                       </div>
-                    </td> */}
+                    </td>
                     {/* <td className="w-full md:w-1/2 p-2">
                     <div>
                       <label htmlFor="grade_id" className={`${styles.label}`}>

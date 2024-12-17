@@ -1,7 +1,9 @@
-import { useSegmentsListQuery } from "../../redux/features/finance/chart_of_accounts";
-import { styles } from "../../styles";
-import { MdViewList } from "react-icons/md";
-import { Outlet, useNavigate } from "react-router-dom";
+import { useRef, useState } from "react";
+import { useSegmentsListQuery } from "../../redux/features/accounts/chart_of_accounts";
+import { MdOutlineSkipNext, MdOutlineSkipPrevious } from "react-icons/md";
+import NaturalAccountsCOA from "./NaturalAccountsCOA";
+import DepartmentCodes from "./DepartmentCodes";
+import EstimateScheduleAssignment from "./EstimateScheduleAssignment";
 
 const segmentDisplayNames = {
   project: "Project",
@@ -10,6 +12,7 @@ const segmentDisplayNames = {
   naturalAccount: "Natural Account",
   cashPoint: "Cash Point",
   costCenter: "Cost Center",
+  // estimateScheduleAssignment: "Estimate Schedule Assignment",
 };
 
 const segmentRoutes = {
@@ -24,63 +27,77 @@ const segmentRoutes = {
 const COASegments = () => {
   const { data } = useSegmentsListQuery({});
 
-  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState("naturalAccount");
+
+  const tabContainerRef = useRef(null);
+
+  const scrollTabs = (direction) => {
+    if (tabContainerRef.current) {
+      const scrollAmount = direction === "next" ? 150 : -150;
+      tabContainerRef.current.scrollBy({
+        left: scrollAmount,
+        behavior: "smooth",
+      });
+    }
+  };
+
+  const tabs = Array.isArray(data?.data) ? [...data.data] : [];
+
+  // Add "Estimate Schedule Assignment" to the array
+  // tabs.push("estimateScheduleAssignment");
 
   return (
-    <div className="pt-4 px-2">
-      <h1 className="text-lg mb-3 font-bold">Chart of Accounts Segments</h1>
-
-      <div className="bg-white p-4">
-        <div className="table-wrapper max-h-[60vh] overflow-y-auto bg-white rounded-sm shadow-sm">
-          <table className={`${styles.table}`}>
-            <thead className={`${styles.thead}`}>
-              <tr className="">
-                <th className={`${styles.th}`}>No.</th>
-                <th className={`${styles.th}`}>Segment Name</th>
-                <th className={`${styles.th} !text-center`}>Action</th>
-              </tr>
-            </thead>
-            <tbody className="text-sm">
-              {data && data.data?.length > 0 ? (
-                data.data.map((segment: any, index: any) => (
-                  <tr
-                    key={index}
-                    className={`${
-                      index % 2 === 0 ? "bg-white" : "bg-slate-50"
-                    } hover:bg-gray-100 cursor-pointer`}
-                    onClick={() => navigate(segmentRoutes[segment])}
-                  >
-                    <td className={`${styles.td}`}>{index + 1}</td>
-                    <td className={`${styles.td}`}>
-                      {segmentDisplayNames[segment] || segment}
-                    </td>
-                    <td className={`${styles.td}`}>
-                      <span className="flex items-center justify-center gap-4">
-                        <span
-                          className="border border-teal-500 text-teal-500 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-teal-500 transition-all duration-300 cursor-pointer"
-                          title="View Codes"
-                          onClick={() => navigate(segmentRoutes[segment])}
-                        >
-                          <MdViewList size={14} className="" />
-                        </span>
-                      </span>
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td
-                    className="text-center py-4 text-red-500 font-bold"
-                    colSpan={9}
-                  >
-                    No data
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+    <div className="">
+      <div className="w-full bg-gray-800 ">
+        <div className="text-base flex gap-10 py-3 px-2 border-b-2 border-gray-600 font-bold text-[#aaa]">
+          <div className="flex items-center gap-2">
+            <h1 className="mb-3 font-bold">Chart of Accounts</h1>
+          </div>
         </div>
+
+        <section className="pt-3">
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => scrollTabs("prev")}
+              className="py-2 px-4 bg-gray-700 rounded"
+            >
+              <MdOutlineSkipPrevious />
+            </button>
+            <div
+              ref={tabContainerRef}
+              className="flex gap-4 overflow-x-auto scrollbar-thin scrollbar-thumb-amber-500 scrollbar-track-gray-200"
+            >
+              {tabs?.map((tab) => (
+                <button
+                  key={tab}
+                  onClick={() => setActiveTab(tab)}
+                  className={`py-2 px-4 rounded whitespace-nowrap ${
+                    activeTab === tab
+                      ? "bg-gray-700 text-white"
+                      : "text-gray-400"
+                  }`}
+                  hidden={
+                    tab == "location" || tab == "fund" || tab == "cashPoint"
+                  }
+                >
+                  {segmentDisplayNames[tab] || tab}
+                </button>
+              ))}
+            </div>
+            <button
+              onClick={() => scrollTabs("next")}
+              className="py-2 px-4 bg-gray-700 rounded"
+            >
+              <MdOutlineSkipNext />
+            </button>
+          </div>
+        </section>
       </div>
+      {activeTab === "naturalAccount" && <NaturalAccountsCOA />}
+      {activeTab == "costCenter" && <DepartmentCodes />}
+      {activeTab == "estimateScheduleAssignment" && (
+        <EstimateScheduleAssignment />
+      )}
     </div>
   );
 };
