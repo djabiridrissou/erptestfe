@@ -314,7 +314,7 @@ const Stock = () => {
                       background: index % 2 === 0 ? "#fff" : "#f7fafc",
                     }}
                   >
-                    {index + 1}
+                    {(page - 1) * limit + index + 1}
                   </td>
                   <td
                     className={`${styles.td} border`}
@@ -420,7 +420,7 @@ const Stock = () => {
                   </td>
                   <td className={`${styles.td} border truncate-25`}>
                     {formatDate2(item?.createdAt)}
-                  </td>{" "}
+                  </td>
                   <td className={`${styles.td} border truncate-25`}>
                     {formatDate2(item?.updatedAt)}
                   </td>
@@ -451,7 +451,10 @@ const Stock = () => {
           <Pagination
             current={page}
             pageSize={limit}
-            total={1}
+            total={
+              stockInventoryData?.pagination &&
+              stockInventoryData?.pagination?.total
+            }
             onChange={handleChangePage}
             showSizeChanger={false}
           />

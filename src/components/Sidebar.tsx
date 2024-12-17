@@ -383,7 +383,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                 //   label: <Link to="/project-reports">Reports</Link>,
                 // },
               ],
-              className: "hiddenss",
+              className: "hidden",
             },
 
             // Inventory
@@ -391,7 +391,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
               key: "inventory",
               icon: <MdOutlineInventory size={17} />,
               label: <Link to="/inventory">Inventory</Link>,
-              className: "!text-base !text-white !font-medium",
+              className: "!text-base !text-white !font-medium !hidden",
             },
 
             //Budget

@@ -6,7 +6,7 @@ import Swal from "sweetalert2";
 import { Input } from "antd";
 import { useNaturalAccountSubSubItemsQuery } from "../redux/features/accounts/chart_of_accounts";
 import { Select } from "antd";
-import { useCreateStockItemMutation } from "../redux/features/inventory/stock";
+import {  useEditStockItemMutation } from "../redux/features/inventory/stock";
 const { Option } = Select;
 
 const units = [
@@ -56,8 +56,8 @@ const EditStock = ({ setOpen, refetch,itemData }: any) => {
     sortOrder: "asc",
   });
 
-  const [createProduct, { data, isSuccess, isLoading, error }] =
-    useCreateStockItemMutation();
+  const [updateProduct, { data, isSuccess, isLoading, error }] =
+  useEditStockItemMutation();
   const formik = useFormik({
     initialValues: {
       parent_cost_item: (itemData?.parent_cost_item as string) || "",
@@ -76,7 +76,7 @@ const EditStock = ({ setOpen, refetch,itemData }: any) => {
     },
     validationSchema: schema,
     onSubmit: async () => {
-      await createProduct(values);
+      await updateProduct({reqBody: values, id:itemData?._id});
     },
   });
 

@@ -281,7 +281,7 @@ const AddStock = ({ setOpen, refetch }: any) => {
           </div>
           <div className="w-1/2">
             <label htmlFor="unit" className={`${styles.label}`}>
-              Unit of Measurement
+              Unit of Measure
             </label>
             <Select
               id="unit_of_measure"

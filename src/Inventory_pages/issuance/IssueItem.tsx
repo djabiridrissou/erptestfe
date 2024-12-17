@@ -4,14 +4,20 @@ import * as Yup from "yup";
 import { Input } from "antd";
 import { Select } from "antd";
 const { Option } = Select;
-import { useNaturalAccountSubSubItemsQuery } from "../../redux/features/accounts/chart_of_accounts";
 import { units } from "../../utils/generalData";
 import { useEmployeeFullListQuery } from "../../redux/features/employee/employeeApi";
+import { useFetchStockItemsQuery } from "../../redux/features/inventory/stock";
+import { useEffect, useState } from "react";
+import { formatDate } from "../../utils/helperFunction";
+import { useIssueStockItemMutation } from "../../redux/features/finance/issuance";
+import Swal from "sweetalert2";
 
 const schema = Yup.object().shape({
-  parent_cost_item: Yup.string().required("Parent cost code is required."),
-  code: Yup.string().required("Item code/ID is required."),
-  description: Yup.string().required("Item description is required."),
+  product_id: Yup.string().required("Parent cost code is required."),
+  quantity_issued: Yup.number()
+    .min(1, "Quantity issued must be greater than or equal to 1")
+    .required("Quantity issued is required."),
+  issue_to: Yup.string().required("Issue to is required."),
   category: Yup.string().required("Item category is required."),
   average_price: Yup.number().required(
     "Average Price is required is required."
@@ -21,48 +27,71 @@ const schema = Yup.object().shape({
 });
 
 const IssueItem = ({ setOpen }: any) => {
+  const [selectedProduct, setSelectedProduct] = useState(null);
+
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-    // Check if the click occurred outside the Box
     if (e.target === e.currentTarget) {
       setOpen(false);
     }
   };
 
-  const { data: employeeList } = useEmployeeFullListQuery({});
-
-  const { data: accountSubSubItems } = useNaturalAccountSubSubItemsQuery({
+  const { data: stockInventoryData, refetch } = useFetchStockItemsQuery({
     page: 1,
     limit: -1,
     searchTerm: "",
-    sortField: "description",
-    sortOrder: "asc",
   });
+
+  const { data: employeeList } = useEmployeeFullListQuery({});
+
+  const [issueItem, { data, isSuccess, isLoading, error }] =
+    useIssueStockItemMutation();
 
   const formik = useFormik({
     initialValues: {
       issue_to: "",
-      parent_cost_item: "",
-      code: "",
-      pat_number: "",
-      description: "",
-      category: "",
-      specifications: "",
-      unit_of_measure: "",
-      measure: "",
-      reorder_level: "",
-      maximum_stock_level: "",
-      in_stock: 0,
-      stock_location: "",
-      average_price: "",
+      product_id: "",
+      quantity_issued: "",
     },
     validationSchema: schema,
     onSubmit: async () => {
-      //   await createProduct(values);
+      await issueItem(values);
     },
   });
 
+  useEffect(() => {
+    if (isSuccess) {
+      const message = `${data?.message}` || "Completed";
+      Swal.fire({
+        title: message,
+        icon: "success",
+        timer: 5000,
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      }).then((result) => {
+        if (result.isConfirmed || result.isDismissed) {
+          setOpen(false);
+          refetch();
+        }
+      });
+    }
+    if (error) {
+      if ("data" in error) {
+        const errorData = error as any;
+        Swal.fire({
+          title: "Oops...",
+          text: errorData?.data?.error || "Something went wrong!",
+          icon: "error",
+          // timer: 5000,
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
+      }
+    }
+  }, [isSuccess, error]);
+
   const { errors, touched, values, setValues, handleChange, handleSubmit } =
     formik;
+
   return (
     <div
       className="fixed inset-0 z-[1000] flex items-center h-screen w-full mx-auto justify-center overflow-x-hidden bg-[#00000080] fade-in"
@@ -74,263 +103,158 @@ const IssueItem = ({ setOpen }: any) => {
             <img src="/images/jodi-logo.png" alt="" />
           </div>
           <h1 className="text-center text-lg text-[#000] font-medium my-3">
-            Issue an Item
+            Stock Issuance Form
           </h1>
+
+          <div className="text-black">
+            <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
+              {/* Left Column */}
+              <div className="space-y-4">
+                <p className="text-sm">
+                  <span className="font-semibold text-gray-700">Date:</span>{" "}
+                  <span className="text-gray-900">
+                    {formatDate(new Date())}
+                  </span>
+                </p>
+                <p className="text-sm">
+                  <span className="font-semibold text-gray-700">
+                    Item Parent CC:
+                  </span>{" "}
+                  <span className="text-gray-900">
+                    {selectedProduct?.parent_cost_item || "-"}
+                  </span>
+                </p>
+                <p className="text-sm">
+                  <span className="font-semibold text-gray-700">
+                    Item Code:
+                  </span>{" "}
+                  <span className="text-gray-900">
+                    {selectedProduct?.code || "-"}
+                  </span>
+                </p>
+                <p className="text-sm">
+                  <span className="font-semibold text-gray-700">Part No:</span>{" "}
+                  <span className="text-gray-900">
+                    {selectedProduct?.pat_number || "-"}
+                  </span>
+                </p>
+                <p className="text-sm">
+                  <span className="font-semibold text-gray-700">
+                    Description:
+                  </span>{" "}
+                  <span className="text-gray-900">
+                    {selectedProduct?.parent_cost_item || "-"}
+                  </span>
+                </p>
+              </div>
+
+              {/* Right Column */}
+              <div className="space-y-4">
+                <p className="text-sm">
+                  <span className="font-semibold text-gray-700">
+                    Specification:
+                  </span>{" "}
+                  <span className="text-gray-900">
+                    {selectedProduct?.specifications || "-"}
+                  </span>
+                </p>
+                <p className="text-sm">
+                  <span className="font-semibold text-gray-700">Category:</span>{" "}
+                  <span className="text-gray-900">
+                    {selectedProduct?.category || "-"}
+                  </span>
+                </p>
+                <p className="text-sm">
+                  <span className="font-semibold text-gray-700">
+                    Stock Location:
+                  </span>{" "}
+                  <span className="text-gray-900">
+                    {selectedProduct?.stock_location || "-"}
+                  </span>
+                </p>
+                <p className="text-sm">
+                  <span className="font-semibold text-gray-700">
+                    Quantity in Stock:
+                  </span>{" "}
+                  <span className="text-gray-900">
+                    {selectedProduct?.in_stock}
+                  </span>
+                </p>
+                <p className="text-sm">
+                  <span className="font-semibold text-gray-700">
+                    Unit of Measure:
+                  </span>{" "}
+                  <span className="text-gray-900">
+                    {selectedProduct?.unit_of_measure || "-"}
+                  </span>
+                </p>
+              </div>
+            </section>
+          </div>
+
+          <br />
+          <br />
           <form className="space-y-4" onSubmit={handleSubmit}>
             <section className="flex justify-between gap-6">
               <div className="w-1/2">
-                <label htmlFor="parent_cost_item" className={`${styles.label}`}>
-                  Parent Cost Code
+                <label htmlFor="product_id" className={`${styles.label}`}>
+                  Select Item <span className="text-[red]">*</span>
                 </label>
                 <Select
-                  id="parent_cost_item"
+                  id="product_id"
                   showSearch
-                  value={values.parent_cost_item}
+                  value={values.product_id}
                   onChange={(value) => {
+                    const selectedItem = stockInventoryData?.data.find(
+                      (item) => item._id === value
+                    );
+
                     setValues((prev) => ({
                       ...prev,
-                      parent_cost_item: value,
+                      product_id: value,
                     }));
+                    setSelectedProduct(selectedItem || null);
                   }}
                   className="w-full"
-                  placeholder="Select Parent Cost Code E.g Steel	"
-                  optionFilterProp="children" // Enables filtering based on option text
+                  placeholder="Select the Item"
+                  optionFilterProp="children"
                 >
                   <Option value="" label="choose">
                     - - - -
                   </Option>
-                  {accountSubSubItems?.data &&
-                    accountSubSubItems?.data.map((item: any, i: number) => (
+                  {stockInventoryData?.data &&
+                    stockInventoryData?.data.map((item: any, i: number) => (
                       <Option
                         key={i}
-                        value={item?.id}
-                        label={`${item.description}`}
+                        value={item?._id}
+                        label={`${item.description} - ${item.code} `}
                       >
-                        {item.description}
+                        {item.description} - {item.code}
                       </Option>
                     ))}
                 </Select>
-                {errors.parent_cost_item && touched.parent_cost_item && (
+                {errors.product_id && touched.product_id && (
                   <span className="text-red-500 pt-2 block fade-in">
-                    {errors.parent_cost_item}
+                    {errors.product_id}
                   </span>
                 )}
               </div>
 
               <div className="w-1/2">
-                <label htmlFor="code" className={`${styles.label}`}>
-                  Item Code/ID
-                </label>
-                <Input
-                  type="text"
-                  id="code"
-                  value={values.code}
-                  onChange={handleChange}
-                  placeholder="Ex. ITM-1001"
-                />
-                {errors.code && touched.code && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.code}
-                  </span>
-                )}
-              </div>
-            </section>
-
-            <section className="flex justify-between gap-6">
-              <div className="w-1/2">
-                <label htmlFor="description" className={`${styles.label}`}>
-                  Description
-                </label>
-                <Input
-                  type="text"
-                  id="description"
-                  value={values.description}
-                  onChange={handleChange}
-                  placeholder="Ex. Steel Rod (12mm)"
-                />
-                {errors.description && touched.description && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.description}
-                  </span>
-                )}
-              </div>
-
-              <div className="w-1/2">
-                <label htmlFor="pat_number" className={`${styles.label}`}>
-                  Part Number
-                </label>
-                <Input
-                  type="text"
-                  id="pat_number"
-                  value={values.pat_number}
-                  onChange={handleChange}
-                  placeholder="Ex. PN-003"
-                />
-                {errors.pat_number && touched.pat_number && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.pat_number}
-                  </span>
-                )}
-              </div>
-            </section>
-
-            <section className="flex justify-between gap-6">
-              <div className="w-1/2">
-                <label htmlFor="category" className={`${styles.label}`}>
-                  Category
-                </label>
-                <Select
-                  id="category"
-                  showSearch
-                  value={values.category}
-                  onChange={(value) => {
-                    setValues((prev) => ({
-                      ...prev,
-                      category: value,
-                    }));
-                  }}
-                  className="w-full"
-                  placeholder="Select Category E.g Tools"
-                  optionFilterProp="children" // Enables filtering based on option text
-                >
-                  <Option value="" label="choose">
-                    - - - -
-                  </Option>
-                  <Option value="Equipments" label="Equipments">
-                    Equipments
-                  </Option>
-                  <Option value="Tools" label="Tools">
-                    Tools
-                  </Option>
-                  <Option value="Materials" label="Materials">
-                    Materials
-                  </Option>
-                  <Option value="Consumables" label="Consumables">
-                    Consumables
-                  </Option>
-                  <Option value="Expense" label="Expense">
-                    Expense
-                  </Option>
-                </Select>
-                {errors.category && touched.category && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.category}
-                  </span>
-                )}
-              </div>
-
-              <div className="w-1/2">
-                <label htmlFor="specifications" className={`${styles.label}`}>
-                  Specifications
-                </label>
-                <Input
-                  type="text"
-                  id="specifications"
-                  value={values.specifications}
-                  onChange={handleChange}
-                  placeholder="Ex. Diameter: 12mm, Grade: Fe 415/Fe 500, Material: TMT Steel, Length: 12m"
-                />
-                {errors.specifications && touched.specifications && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.specifications}
-                  </span>
-                )}
-              </div>
-            </section>
-
-            <section className="flex justify-between gap-6">
-              <div className="w-1/2">
-                <label htmlFor="average_price" className={`${styles.label}`}>
-                  Average Price ($)
+                <label htmlFor="quantity_issued" className={`${styles.label}`}>
+                  Quantity Issued <span className="text-[red]">*</span>
                 </label>
                 <Input
                   type="number"
-                  id="average_price"
-                  value={values.average_price}
+                  id="quantity_issued"
+                  value={values.quantity_issued}
                   onChange={handleChange}
-                  placeholder="Ex.20.98"
+                  placeholder="Ex. 5"
+                  min={1}
                 />
-                {errors.average_price && touched.average_price && (
+                {errors.quantity_issued && touched.quantity_issued && (
                   <span className="text-red-500 pt-2 block fade-in">
-                    {errors.average_price}
-                  </span>
-                )}
-              </div>
-              <div className="w-1/2">
-                <label htmlFor="unit" className={`${styles.label}`}>
-                  Unit of Measurement
-                </label>
-                <Select
-                  id="unit_of_measure"
-                  showSearch
-                  value={values.unit_of_measure}
-                  onChange={(value) => {
-                    setValues((prev) => ({
-                      ...prev,
-                      unit_of_measure: value,
-                    }));
-                  }}
-                  className="w-full"
-                  placeholder="Select Unit E.g Pieces"
-                  optionFilterProp="children" // Enables filtering based on option text
-                >
-                  <Option value="" label="choose">
-                    - - - -
-                  </Option>
-                  {units.map((unit) => (
-                    <Option
-                      key={unit.value}
-                      value={unit.label}
-                      label={unit.label}
-                    >
-                      {unit.label}
-                    </Option>
-                  ))}
-                </Select>
-                {errors.unit_of_measure && touched.unit_of_measure && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.unit_of_measure}
-                  </span>
-                )}
-              </div>
-            </section>
-
-            <section className="flex justify-between gap-6">
-              <div className="w-1/2">
-                <label htmlFor="reorder_level" className={`${styles.label}`}>
-                  Reorder Level
-                </label>
-                <Input
-                  type="number"
-                  id="reorder_level"
-                  value={values.reorder_level}
-                  onChange={handleChange}
-                  placeholder="Ex. 10"
-                />
-                {errors.reorder_level && touched.reorder_level && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.reorder_level}
-                  </span>
-                )}
-              </div>
-
-              <div className="w-1/2">
-                <label
-                  htmlFor="maximum_stock_level"
-                  className={`${styles.label}`}
-                >
-                  Maximum Stock Level
-                </label>
-                <Input
-                  type="number"
-                  id="maximum_stock_level"
-                  value={values.maximum_stock_level}
-                  onChange={handleChange}
-                  placeholder="Ex. 100"
-                />
-                {errors.maximum_stock_level && touched.maximum_stock_level && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.maximum_stock_level}
+                    {errors.quantity_issued}
                   </span>
                 )}
               </div>
@@ -339,25 +263,7 @@ const IssueItem = ({ setOpen }: any) => {
             <section className="flex justify-between gap-6">
               <div className="w-1/2">
                 <label htmlFor="stock_location" className={`${styles.label}`}>
-                  Stock Location
-                </label>
-                <Input
-                  type="text"
-                  id="stock_location"
-                  value={values.stock_location}
-                  onChange={handleChange}
-                  placeholder="Ex. Warehouse B - Shelf 3"
-                />
-                {errors.stock_location && touched.stock_location && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.stock_location}
-                  </span>
-                )}
-              </div>
-
-              <div className="w-1/2">
-                <label htmlFor="stock_location" className={`${styles.label}`}>
-                  Stock Location
+                  Issued To <span className="text-[red]">*</span>
                 </label>
                 <Select
                   showSearch
@@ -387,13 +293,16 @@ const IssueItem = ({ setOpen }: any) => {
                         value={employee.id}
                         label={`${employee.staff_id} - ${employee.firstname} ${employee.lastname}`}
                       >
-                        {employee.staff_id} - {employee.firstname}{" "}
+                        {employee.staff_id} - {employee.firstname}
                         {employee.lastname}
                       </Option>
                     ))}
                 </Select>
               </div>
+
+              <div className="w-1/2"></div>
             </section>
+
             <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
               <button
                 type="submit"
@@ -405,10 +314,53 @@ const IssueItem = ({ setOpen }: any) => {
             </div>
             <br />
           </form>
+
         </div>
       </div>
     </div>
   );
 };
+
+
+import React, { useRef } from "react";
+import SignatureCanvas from "react-signature-canvas";
+
+const SignatureComponent = () => {
+  const sigCanvas = useRef(null);
+
+  // Function to clear the signature pad
+  const clear = () => {
+    sigCanvas.current.clear();
+  };
+
+  // Function to save signature as an image (Base64)
+  const save = () => {
+    const dataURL = sigCanvas.current.toDataURL();
+    console.log("Signature saved as:", dataURL); // Save this to backend or handle accordingly
+  };
+
+  return (
+    <div className="signature-pad">
+      <h2>Sign Below</h2>
+      <SignatureCanvas
+        ref={sigCanvas}
+        penColor="black"
+        canvasProps={{
+          className: "signature-canvas w-full h-[200px] border",
+        }}
+      />
+      <div className="flex space-x-4 mt-4">
+        <button onClick={clear} className="px-4 py-2 bg-red-500 text-white">
+          Clear
+        </button>
+        <button onClick={save} className="px-4 py-2 bg-green-500 text-white">
+          Save
+        </button>
+      </div>
+    </div>
+  );
+};
+
+
 
 export default IssueItem;

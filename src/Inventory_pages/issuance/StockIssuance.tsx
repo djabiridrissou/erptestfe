@@ -207,7 +207,7 @@ const StockIssuance = () => {
               onClick={() => setAdd(true)}
             >
               <LiaPlusSquareSolid size={15} />
-              <span className="max-md:hidden">Add</span>
+              <span className="max-md:hidden">Issue New Item</span>
             </button>
           </div>
         </div>

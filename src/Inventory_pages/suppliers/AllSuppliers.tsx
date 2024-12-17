@@ -1,4 +1,4 @@
-import { FaEdit } from "react-icons/fa";
+import { FaEdit, FaFile } from "react-icons/fa";
 import CustomModal from "../../utils/CustomModal";
 import { AiFillDelete, AiOutlineSearch } from "react-icons/ai";
 import { Pagination } from "antd";
@@ -6,109 +6,108 @@ import { useEffect, useState } from "react";
 import { LiaPlusSquareSolid } from "react-icons/lia";
 import { styles } from "../../styles";
 import { PageTitle } from "../../utils/PageTitle";
-import AddStock from "../AddStock";
-import {
-  useDeleteStockItemMutation,
-  useFetchStockItemsQuery,
-} from "../../redux/features/inventory/stock";
+import AddSupplier from "./AddSupplier";
 import { formatDate2 } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
 import EditModal from "../../utils/EditModal";
 import EditStock from "../EditStock";
 
 const suppliers = [
-    {
-      supplierName: "Global Supplies Ltd",
-      address: "KUMASI",
-      contactPerson: "Rajesh Kumar",
-      contactNumber: "+91 9876543210",
-      contactEmail: "rajesh.kumar@globalsupplies.com",
-      itemsSupplied: "IT Equipment, Office Supplies",
-      locationType: "Offshore",
-      leadTime: "5 days",
-      currency: "INR",
-      status: "Active",
-    },
-    {
-      supplierName: "ABC Industries",
-      address: "KUMASI",
-      contactPerson: "John Doe",
-      contactNumber: "+1 234 567 8900",
-      contactEmail: "jdoe@abcindustries.com",
-      itemsSupplied: "Construction Materials",
-      locationType: "Onshore",
-      leadTime: "2 days",
-      currency: "USD",
-      status: "Active",
-    },
-    {
-      supplierName: "Zenith Corp",
-      address: "KUMASI",
-      contactPerson: "Emma Watson",
-      contactNumber: "+44 20 1234 5678",
-      contactEmail: "emma.watson@zenithcorp.com",
-      itemsSupplied: "Electrical Supplies",
-      locationType: "Onshore",
-      leadTime: "7 days",
-      currency: "GBP",
-      status: "Pending Verification",
-    },
-    {
-      supplierName: "Pacific Trade Inc.",
-      address: "KUMASI",
-      contactPerson: "Li Wei",
-      contactNumber: "+86 21 6543 2109",
-      contactEmail: "li.wei@pacifictrade.cn",
-      itemsSupplied: "Heavy Machinery",
-      locationType: "Offshore",
-      leadTime: "10 days",
-      currency: "CNY",
-      status: "Active",
-    },
-    {
-      supplierName: "Delta Co.",
-      address: "KUMASI",
-      contactPerson: "Emily Davis",
-      contactNumber: "+1 567 890 1234",
-      contactEmail: "emily.davis@deltaco.com",
-      itemsSupplied: "Specialty Chemicals",
-      locationType: "Onshore",
-      leadTime: "1 day",
-      currency: "USD",
-      status: "Inactive",
-    },
-  ];
-  
+  {
+    supplierName: "Global Supplies Ltd",
+    address: "KUMASI",
+    contactPerson: "Rajesh Kumar",
+    contactNumber: "+91 9876543210",
+    contactEmail: "rajesh.kumar@globalsupplies.com",
+    itemsSupplied: "IT Equipment, Office Supplies",
+    locationType: "Offshore",
+    leadTime: "5 days",
+    currency: "INR",
+    status: "Active",
+  },
+  {
+    supplierName: "ABC Industries",
+    address: "KUMASI",
+    contactPerson: "John Doe",
+    contactNumber: "+1 234 567 8900",
+    contactEmail: "jdoe@abcindustries.com",
+    itemsSupplied: "Construction Materials",
+    locationType: "Onshore",
+    leadTime: "2 days",
+    currency: "USD",
+    status: "Active",
+  },
+  {
+    supplierName: "Zenith Corp",
+    address: "KUMASI",
+    contactPerson: "Emma Watson",
+    contactNumber: "+44 20 1234 5678",
+    contactEmail: "emma.watson@zenithcorp.com",
+    itemsSupplied: "Electrical Supplies",
+    locationType: "Onshore",
+    leadTime: "7 days",
+    currency: "GBP",
+    status: "Pending Verification",
+  },
+  {
+    supplierName: "Pacific Trade Inc.",
+    address: "KUMASI",
+    contactPerson: "Li Wei",
+    contactNumber: "+86 21 6543 2109",
+    contactEmail: "li.wei@pacifictrade.cn",
+    itemsSupplied: "Heavy Machinery",
+    locationType: "Offshore",
+    leadTime: "10 days",
+    currency: "CNY",
+    status: "Active",
+  },
+  {
+    supplierName: "Delta Co.",
+    address: "KUMASI",
+    contactPerson: "Emily Davis",
+    contactNumber: "+1 567 890 1234",
+    contactEmail: "emily.davis@deltaco.com",
+    itemsSupplied: "Specialty Chemicals",
+    locationType: "Onshore",
+    leadTime: "1 day",
+    currency: "USD",
+    status: "Inactive",
+  },
+];
 
 const AllSuppliers = () => {
   PageTitle("Suppliers | Inventory");
   const [add, setAdd] = useState(false);
   const [edit, setEdit] = useState(false);
-  const [stock, setStock] = useState(false);
+  const [supplier, setSupplier] = useState(false);
+
+  const [upload, setUpload] = useState(false);
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
 
-  const handleEditPopUp = (bank: any) => {
-    setStock(bank);
+  const handleEditPopUp = (item: any) => {
+    setSupplier(item);
     setEdit(true);
   };
 
-  const { data: stockInventoryData, refetch } = useFetchStockItemsQuery({
+  const { data: suppliersData, refetch } = useFetchSuppliersQuery({
     page,
     limit,
     searchTerm,
   });
+
+  console.log("suppliers data", suppliersData);
   const [
-    deleteProduct,
+    deleteSupplier,
     { data: deletedData, isSuccess: isDeletingSuccess, error: deletionError },
-  ] = useDeleteStockItemMutation();
+  ] = useDeleteSuppliersMutation();
 
   const handleDeleteButtonClick = async (item: any) => {
     const result = await Swal.fire({
-      title: "Delete Item",
-      text: `Are you sure you want to delete the ${item.description} item?.`,
+      title: "Delete Supplier",
+      text: `Are you sure you want to delete the supplier ${item.name} ?.`,
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#d33",
@@ -118,7 +117,7 @@ const AllSuppliers = () => {
     });
 
     if (result.isConfirmed) {
-      await deleteProduct({ id: item?._id });
+      await deleteSupplier({ id: item?._id });
       refetch();
     }
   };
@@ -152,26 +151,22 @@ const AllSuppliers = () => {
     setPage(page);
   };
 
+
+
+  
+
   return (
     <>
-      {add && (
-        <CustomModal
-          open={add}
-          setOpen={setAdd}
-          Component={AddStock}
-          refetch={refetch}
-          big={true}
-        />
-      )}
+      {add && <AddSupplier setOpen={setAdd} refetch={refetch}/>}
+      {edit && <EditSupplier setOpen={setEdit} refetch={refetch} itemData={supplier}/>}
 
-      {edit && (
-        <EditModal
-          open={edit}
-          setOpen={setEdit}
-          Component={EditStock}
-          itemData={stock}
+
+      {upload && (
+        <CustomModal
+          open={upload}
+          setOpen={setUpload}
+          Component={LoadSuppliers}
           refetch={refetch}
-          big={true}
         />
       )}
 
@@ -215,6 +210,13 @@ const AllSuppliers = () => {
             >
               <LiaPlusSquareSolid size={15} />
               <span className="max-md:hidden">Add</span>
+            </button>
+            <button
+              className={`${styles.primary_button}`}
+              onClick={() => setUpload(true)}
+            >
+              <FaFile size={15} />
+              <span className="ml-2 max-md:hidden font-medium">Load</span>
             </button>
           </div>
         </div>
@@ -282,7 +284,6 @@ const AllSuppliers = () => {
                   Items/Service Supplied
                 </th>
                 <th className={`${styles.wide_tb_th} border`}>Location Type</th>
-                <th className={`${styles.wide_tb_th} border`}>Lead/Response Time</th>
                 <th className={`${styles.wide_tb_th} border`}>Cureency</th>
                 <th className={`${styles.wide_tb_th} border`}>Status</th>
                 <th className={`${styles.wide_tb_th} border`}>Created At</th>
@@ -291,7 +292,7 @@ const AllSuppliers = () => {
               </tr>
             </thead>
             <tbody className="text-xs">
-              {suppliers?.map((item, index) => (
+              {suppliersData?.data?.map((item, index) => (
                 <tr
                   key={index}
                   className={`${
@@ -307,10 +308,11 @@ const AllSuppliers = () => {
                       background: index % 2 === 0 ? "#fff" : "#f7fafc",
                     }}
                   >
-                    {index + 1}
+                    {(page - 1) * limit + index + 1}
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}
+                    title={item.name}
                     style={{
                       position: "sticky",
                       left: 50,
@@ -318,7 +320,7 @@ const AllSuppliers = () => {
                       background: index % 2 === 0 ? "#fff" : "#f7fafc",
                     }}
                   >
-                    {item?.supplierName}
+                    {item?.name}
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}
@@ -333,8 +335,8 @@ const AllSuppliers = () => {
                     {item?.address}
                   </td>
                   <td
-                    className={`${styles.td} border`}
-                    title={item.contactPerson}
+                    className={`${styles.td} border truncate-25`}
+                    title={item.contact_person}
                     style={{
                       position: "sticky",
                       left: 290,
@@ -342,11 +344,11 @@ const AllSuppliers = () => {
                       background: index % 2 === 0 ? "#fff" : "#f7fafc",
                     }}
                   >
-                    {item?.contactPerson}
+                    {item?.contact_person}
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}
-                    title={item.contactNumber}
+                    title={item.contact_number}
                     style={{
                       position: "sticky",
                       left: 410,
@@ -354,35 +356,32 @@ const AllSuppliers = () => {
                       background: index % 2 === 0 ? "#fff" : "#f7fafc",
                     }}
                   >
-                    {item?.contactNumber}
+                    {item?.contact_number}
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}
-                    title={item.contactEmail}
+                    title={item.contact_email}
                   >
-                    {item.contactEmail}
+                    {item.contact_email}
+                  </td>
+                  <td
+                    className={`${styles.td} border truncate-25`}
+                    title={item.services}
+                  >
+                    {item?.services}
                   </td>
                   <td className={`${styles.td} border truncate-25`}>
-                    {item?.itemsSupplied}
+                    {item?.location_type}
                   </td>
-                  <td className={`${styles.td} border truncate-25`}>
-                    {item?.locationType}
-                  </td>
-                  <td className={`${styles.td} border`}>
-                    {item?.leadTime}
-                  </td>
-                  <td className={`${styles.td} border`}>
-                    {item?.currency}
-                  </td>
+                  <td className={`${styles.td} border`}>{item?.currency}</td>
                   <td className={`${styles.td} border truncate-25`}>
                     {item?.status}
                   </td>
-
                   <td className={`${styles.td} border truncate-25`}>
-                    {/* {formatDate2(item?.createdAt)} */}
-                  </td>{" "}
+                    {formatDate2(item?.createdAt)}
+                  </td>
                   <td className={`${styles.td} border truncate-25`}>
-                    {/* {formatDate2(item?.updatedAt)} */}
+                    {formatDate2(item?.updatedAt)}
                   </td>
                   <td className={`${styles.td} border`}>
                     <span className="flex items-center justify-center gap-4">
@@ -411,13 +410,128 @@ const AllSuppliers = () => {
           <Pagination
             current={page}
             pageSize={limit}
-            total={1}
+            total={
+              suppliersData?.pagination && suppliersData?.pagination?.total
+            }
             onChange={handleChangePage}
             showSizeChanger={false}
           />
         </div>
       </div>
     </>
+  );
+};
+
+import { useFormik } from "formik";
+import * as Yup from "yup";
+import { useLoadEmployeeDataMutation } from "../../redux/features/employee/employeeApi";
+import {
+  useDeleteSuppliersMutation,
+  useFetchSuppliersQuery,
+  useLoadSuppliersMutation,
+} from "../../redux/features/finance/suppliers";
+import EditSupplier from "./EditSupplier";
+
+const schema = Yup.object().shape({
+  doc: Yup.mixed()
+    .required("Please select a file")
+    .test(
+      "fileFormat",
+      "Unsupported file format. Please select a .xlsx or .csv file",
+      (value: any) => {
+        if (!value) return true;
+        return (
+          value &&
+          (value.type ===
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" ||
+            value.type === "text/csv")
+        );
+      }
+    ),
+});
+
+const LoadSuppliers = ({ setOpen, refetch }: any) => {
+  const [loadSuppliers, { data, isSuccess, isLoading, error }] =
+    useLoadSuppliersMutation();
+
+  const formik = useFormik({
+    initialValues: { doc: null },
+    validationSchema: schema,
+    onSubmit: async ({ doc }) => {
+      await loadSuppliers({ doc });
+    },
+  });
+
+  useEffect(() => {
+    if (isSuccess) {
+      const message = `${data?.message}` || "Data Import Completed";
+      Swal.fire({
+        title: message,
+        icon: "success",
+        // timer: 5000,
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      }).then((result) => {
+        if (result.isConfirmed || result.isDismissed) {
+          refetch();
+          setOpen(false);
+        }
+      });
+    }
+    if (error) {
+      if ("data" in error) {
+        const errorData = error as any;
+        Swal.fire({
+          title: "Oops...",
+          text: errorData?.data?.error || "Something went wrong!",
+          icon: "error",
+          // timer: 5000,
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
+      }
+    }
+  }, [isSuccess, error]);
+
+  const { errors, touched, setFieldValue, values, handleSubmit } = formik;
+
+  return (
+    <div className="fade-in">
+      <div className="flex items-center justify-center fade-in">
+        <img src="/images/jodi-logo.png" alt="" />
+      </div>
+      <form className="space-y-4" onSubmit={handleSubmit}>
+        <div>
+          <label htmlFor="doc" className={`${styles.label}`}>
+            Select XLSX or CSV
+          </label>
+          <input
+            type="file"
+            id="doc"
+            onChange={(event: any) => {
+              setFieldValue("doc", event.currentTarget.files[0]);
+            }}
+            accept=".xlsx, .csv, .xls"
+            className={`w-full text-[14px] bg-transparent border rounded  text-[#6c757d] px-2 py-[6px] outline-none mt-[4px]`}
+          />
+          {errors.doc && touched.doc && (
+            <span className="text-red-500 pt-2 block fade-in">
+              {errors.doc as string}
+            </span>
+          )}
+        </div>
+        <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
+          <button
+            type="submit"
+            className={`${styles.small_btn} `}
+            disabled={isLoading}
+          >
+            {isLoading ? "Importing" : "Import"}
+          </button>
+        </div>
+        <br />
+      </form>
+    </div>
   );
 };
 

@@ -17,7 +17,7 @@ const InventoryModule = () => {
     localStorage.getItem("activeTab") || "Stock"
   );
 
-  const tabs = ["Dashboard","Stock","Stock Issuance", "Suppliers", "Reports"];
+  const tabs = ["Dashboard","Stock","Issuance History", "Suppliers", "Reports"];
 
   const scrollTabs = (direction) => {
     if (tabContainerRef.current) {
@@ -84,7 +84,7 @@ const InventoryModule = () => {
 
       {activeTab === "Stock" && <Stock />}
       {activeTab === "Suppliers" && <AllSuppliers />}
-      {activeTab === "Stock Issuance" && <StockIssuance />}
+      {activeTab === "Issuance History" && <StockIssuance />}
 
       
 

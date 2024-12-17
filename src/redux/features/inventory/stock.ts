@@ -11,6 +11,15 @@ export const stockApi = inventorySlice.injectEndpoints({
       }),
     }),
 
+    editStockItem: builder.mutation({
+      query: ({ reqBody, id }) => ({
+        url: `/product/update?productId=${id}`,
+        method: "PATCH",
+        body: reqBody,
+        credentials: "include",
+      }),
+    }),
+
     fetchStockItems: builder.query({
         query: ({page, limit, searchTerm, sortOrder, sortField }) => ({
           url: `/product/all?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}`,
@@ -31,6 +40,7 @@ export const stockApi = inventorySlice.injectEndpoints({
 
 export const {
   useCreateStockItemMutation,
+  useEditStockItemMutation,
   useFetchStockItemsQuery,
   useDeleteStockItemMutation,
 } = stockApi;
