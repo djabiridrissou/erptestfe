@@ -675,7 +675,7 @@ const ListEmployees = () => {
                       <td className={`${styles.td}`}>
                         {employee.nok_relationship}
                       </td>
-                      <td className={`${styles.td}`}>{employee.nok_phone}</td>
+                      <td className={`${styles.td}`}>{employee.nok_phone|| employee.nok_phone_number}</td>
                       <td className={`${styles.td}`}>{employee.nok_email}</td>
                       <td className={`${styles.td}`}>
                         {employee.emergency_contact_name}

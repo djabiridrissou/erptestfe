@@ -4,6 +4,7 @@ const { Sider } = Layout;
 import {
   FaCalendarAlt,
   FaFileInvoiceDollar,
+  FaShoppingCart,
   FaUserFriends,
 } from "react-icons/fa";
 import { IoMdSettings, IoMdHome, IoMdCalculator } from "react-icons/io";
@@ -383,7 +384,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                 //   label: <Link to="/project-reports">Reports</Link>,
                 // },
               ],
-              className: "hidden",
+              className: "hiddens",
             },
 
             // Inventory
@@ -391,7 +392,50 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
               key: "inventory",
               icon: <MdOutlineInventory size={17} />,
               label: <Link to="/inventory">Inventory</Link>,
-              className: "!text-base !text-white !font-medium !hidden",
+              className: "!text-base !text-white !font-medium",
+            },
+
+            {
+              key: "procure-to-pay",
+              icon: <FaShoppingCart size={17} />,
+              label: "Procure-to-Pay",
+              children: [
+                //Purchase
+                {
+                  key: "p2p-dashboard",
+                  label: <Link to="/procure-to-pay">Dashboard</Link>,
+                },
+                {
+                  key: "p2p-request",
+                  label: <Link to="/procure-to-pay/purchase-requests">Purcahse Requests</Link>,
+                },
+                {
+                  key: "p2p-procure",
+                  label: <Link to="/procure-to-pay/purchase-orders">Purchase Orders</Link>,
+                },
+                {
+                  key: "p2p-receive",
+                  label: <Link to="/procure-to-pay/receive">Receive</Link>,
+                },
+
+                //Spend
+                {
+                  key: "p2p-payment",
+                  label: (
+                    <Link to="/procure-to-pay/payment-voucher">
+                      Payment Voucher
+                    </Link>
+                  ),
+                },
+
+                {
+                  key: "p2p-accounts-payable",
+                  label: <Link to="/accounts-payable">Accounts Payable</Link>,
+                },
+              ],
+              className: `${
+                import.meta.env.VITE_NODE_ENV !== "development" && "hidden"
+              }`,
             },
 
             //Budget

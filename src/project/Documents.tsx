@@ -28,7 +28,6 @@ interface IDocumentData {
 const Documents = () => {
   PageTitle("Projects Documents");
   const [add, setAdd] = useState(false);
-  const [doc, setDoc] = useState("");
 
   const { id: project_id } = useParams();
 
@@ -315,7 +314,7 @@ const UploadDocument = ({ setOpen, refetch }) => {
             <input
               type="file"
               id="doc"
-              name={values.type}
+              name={values.doc}
               onChange={(event: any) => {
                 setFieldValue("doc", event.currentTarget.files[0]);
               }}

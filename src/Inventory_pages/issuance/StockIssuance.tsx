@@ -1,87 +1,24 @@
 import { FaEdit } from "react-icons/fa";
-import CustomModal from "../../utils/CustomModal";
-import { AiFillDelete, AiOutlineSearch } from "react-icons/ai";
+import {
+  AiFillDelete,
+  AiOutlineFilePdf,
+  AiOutlineSearch,
+} from "react-icons/ai";
 import { Pagination } from "antd";
 import { useEffect, useState } from "react";
 import { LiaPlusSquareSolid } from "react-icons/lia";
 import { styles } from "../../styles";
 import { PageTitle } from "../../utils/PageTitle";
-import AddStock from "../AddStock";
-import {
-  useDeleteStockItemMutation,
-  useFetchStockItemsQuery,
-} from "../../redux/features/inventory/stock";
-import { formatDate2 } from "../../utils/helperFunction";
+import { useDeleteStockItemMutation } from "../../redux/features/inventory/stock";
+import { formatDate4 } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
 import EditModal from "../../utils/EditModal";
 import EditStock from "../EditStock";
 import IssueItem from "./IssueItem";
+import { useFetchDistributionLogQuery } from "../../redux/features/finance/issuance";
+import axios from "axios";
 
-
-const suppliers = [
-  {
-    supplierName: "Global Supplies Ltd",
-    address: "KUMASI",
-    contactPerson: "Rajesh Kumar",
-    contactNumber: "+91 9876543210",
-    contactEmail: "rajesh.kumar@globalsupplies.com",
-    itemsSupplied: "IT Equipment, Office Supplies",
-    locationType: "Offshore",
-    leadTime: "5 days",
-    currency: "INR",
-    status: "Active",
-  },
-  {
-    supplierName: "ABC Industries",
-    address: "KUMASI",
-    contactPerson: "John Doe",
-    contactNumber: "+1 234 567 8900",
-    contactEmail: "jdoe@abcindustries.com",
-    itemsSupplied: "Construction Materials",
-    locationType: "Onshore",
-    leadTime: "2 days",
-    currency: "USD",
-    status: "Active",
-  },
-  {
-    supplierName: "Zenith Corp",
-    address: "KUMASI",
-    contactPerson: "Emma Watson",
-    contactNumber: "+44 20 1234 5678",
-    contactEmail: "emma.watson@zenithcorp.com",
-    itemsSupplied: "Electrical Supplies",
-    locationType: "Onshore",
-    leadTime: "7 days",
-    currency: "GBP",
-    status: "Pending Verification",
-  },
-  {
-    supplierName: "Pacific Trade Inc.",
-    address: "KUMASI",
-    contactPerson: "Li Wei",
-    contactNumber: "+86 21 6543 2109",
-    contactEmail: "li.wei@pacifictrade.cn",
-    itemsSupplied: "Heavy Machinery",
-    locationType: "Offshore",
-    leadTime: "10 days",
-    currency: "CNY",
-    status: "Active",
-  },
-  {
-    supplierName: "Delta Co.",
-    address: "KUMASI",
-    contactPerson: "Emily Davis",
-    contactNumber: "+1 567 890 1234",
-    contactEmail: "emily.davis@deltaco.com",
-    itemsSupplied: "Specialty Chemicals",
-    locationType: "Onshore",
-    leadTime: "1 day",
-    currency: "USD",
-    status: "Inactive",
-  },
-];
-
-const StockIssuance = () => {
+const StockReceiving = () => {
   PageTitle("Issuance | Inventory");
   const [add, setAdd] = useState(false);
   const [edit, setEdit] = useState(false);
@@ -96,11 +33,12 @@ const StockIssuance = () => {
     setEdit(true);
   };
 
-  const { data: stockInventoryData, refetch } = useFetchStockItemsQuery({
+  const { data: distributionLogData, refetch } = useFetchDistributionLogQuery({
     page,
     limit,
     searchTerm,
   });
+
   const [
     deleteProduct,
     { data: deletedData, isSuccess: isDeletingSuccess, error: deletionError },
@@ -153,9 +91,118 @@ const StockIssuance = () => {
     setPage(page);
   };
 
+  
+  const viewDocument = async (id) => {
+    try {
+      const response = await axios.get(
+        `${
+          import.meta.env.VITE_PUBLIC_SERVER_URI_FINANCE
+        }/issuance/documents?id=${id}`,
+        { withCredentials: true }
+      );
+
+      const documents = response?.data?.data;
+
+      if (documents && documents.length > 0) {
+        let delay = 0;
+
+        documents.forEach((doc, index) => {
+          const { base64, mimeType } = doc;
+
+          if (base64) {
+            try {
+              // Check if base64 includes a data URL prefix and remove it if necessary
+              let base64Data = base64;
+              if (base64.includes(",")) {
+                base64Data = base64.split(",")[1];
+              }
+
+              // Sanitize base64 string by removing invalid characters
+              const sanitizedBase64 = base64Data.replace(
+                /[^A-Za-z0-9+/=]/g,
+                ""
+              );
+
+              // Ensure the base64 string length is a multiple of 4 (for correct padding)
+              const paddedBase64 = sanitizedBase64.padEnd(
+                Math.ceil(sanitizedBase64.length / 4) * 4,
+                "="
+              );
+
+              // Convert base64 to binary data
+              const byteCharacters = atob(paddedBase64);
+              const byteNumbers = new Array(byteCharacters.length);
+              for (let i = 0; i < byteCharacters.length; i++) {
+                byteNumbers[i] = byteCharacters.charCodeAt(i);
+              }
+              const byteArray = new Uint8Array(byteNumbers);
+
+              // Create a Blob and open the document
+              const blob = new Blob([byteArray], {
+                type: mimeType || "application/pdf",
+              });
+              const blobUrl = URL.createObjectURL(blob);
+
+              // Add a small delay between opening documents
+              setTimeout(() => {
+                window.open(
+                  blobUrl,
+                  "DocumentPopup" + index,
+                  "width=800,height=900,scrollbars=yes,resizable=yes"
+                );
+                // Cleanup Blob URL
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+              }, delay);
+
+              // Increment delay for the next document
+              delay += 500; // 500ms delay between popups
+            } catch (decodeError) {
+              console.error(
+                `Failed to process document ${doc.id}:`,
+                decodeError
+              );
+              Swal.fire({
+                title: "Invalid Document",
+                text: `The document ${doc.id} could not be opened due to encoding issues.`,
+                icon: "warning",
+                confirmButtonColor: "#727cf5",
+                showConfirmButton: true,
+              });
+            }
+          } else {
+            console.warn(
+              `Document content for ${doc.id || "unknown"} is missing.`
+            );
+          }
+        });
+      } else {
+        Swal.fire({
+          title: "No Documents",
+          text: "No documents are available for this requisition.",
+          icon: "info",
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
+      }
+    } catch (error) {
+      Swal.fire({
+        title: "Oops...",
+        text: error?.response?.data?.error
+          ? error?.response?.data?.error
+          : "Something went wrong!",
+        icon: "error",
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      });
+      console.error("Failed to fetch document content:", error);
+    }
+  };
+
+
+
   return (
     <>
-      {add && <IssueItem setOpen={setAdd}/>}
+      {add && <IssueItem setOpen={setAdd} refetch={refetch} />}
 
       {edit && (
         <EditModal
@@ -168,6 +215,10 @@ const StockIssuance = () => {
         />
       )}
 
+
+      <h1 className="text-black font-bold px-4 mt-2 text-base">
+        Issued Stock Records / Distribution Logs
+      </h1>
       <div className="bg-white mt-5 p-4">
         <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">
           <div className="flex gap-1 items-center">
@@ -279,20 +330,20 @@ const StockIssuance = () => {
                 <th className={`${styles.wide_tb_th} border`}>Waybill No</th>
                 <th className={`${styles.wide_tb_th} border`}>Issued By</th>
                 <th className={`${styles.wide_tb_th} border`}>Issued To</th>
-
                 <th className={`${styles.wide_tb_th} border`}>
                   Project/Work Front
                 </th>
                 <th className={`${styles.wide_tb_th} border`}>
                   Stock Location
                 </th>
-                <th className={`${styles.wide_tb_th} border`}>Created At</th>
-                <th className={`${styles.wide_tb_th} border`}>Updated At</th>
+                <th className={`${styles.wide_tb_th} text-center border`}>
+                  Request Document
+                </th>
                 <th className={`${styles.th} text-center`}>Actions</th>
               </tr>
             </thead>
             <tbody className="text-xs">
-              {suppliers?.map((item, index) => (
+              {distributionLogData?.data?.map((item, index) => (
                 <tr
                   key={index}
                   className={`${
@@ -319,7 +370,7 @@ const StockIssuance = () => {
                       background: index % 2 === 0 ? "#fff" : "#f7fafc",
                     }}
                   >
-                    {item?.supplierName}
+                    {item?.product_id?.category}
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}
@@ -331,11 +382,11 @@ const StockIssuance = () => {
                       background: index % 2 === 0 ? "#fff" : "#f7fafc",
                     }}
                   >
-                    {item?.address}
+                    {formatDate4(item?.createdAt)}
                   </td>
                   <td
                     className={`${styles.td} border`}
-                    title={item.contactPerson}
+                    title={item?.product_id?.code}
                     style={{
                       position: "sticky",
                       left: 290,
@@ -343,11 +394,11 @@ const StockIssuance = () => {
                       background: index % 2 === 0 ? "#fff" : "#f7fafc",
                     }}
                   >
-                    {item?.contactPerson}
+                    {item?.product_id?.code}
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}
-                    title={item.contactNumber}
+                    title={item?.product_id?.description}
                     style={{
                       position: "sticky",
                       left: 410,
@@ -355,34 +406,60 @@ const StockIssuance = () => {
                       background: index % 2 === 0 ? "#fff" : "#f7fafc",
                     }}
                   >
-                    {item?.contactNumber}
+                    {item?.product_id?.description}
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}
-                    title={item.contactEmail}
+                    title={item.quantity_issued}
                   >
-                    {item.contactEmail}
+                    {item?.quantity_issued}
                   </td>
                   <td className={`${styles.td} border truncate-25`}>
-                    {item?.itemsSupplied}
+                    {item?.product_id?.unit_of_measure}
                   </td>
                   <td className={`${styles.td} border truncate-25`}>
-                    {item?.locationType}
+                    {item?.waybill_no}
                   </td>
-                  <td className={`${styles.td} border`}>{item?.leadTime}</td>
-                  <td className={`${styles.td} border`}>{item?.currency}</td>
-                  <td className={`${styles.td} border truncate-25`}>
-                    {item?.status}
+                  <td className={`${styles.td} border`}>
+                    {item?.issued_by?.firstname +
+                      " " +
+                      item?.issued_by?.lastname}
+                  </td>
+                  <td className={`${styles.td} border`}>
+                    {item?.issued_to?.firstname +
+                      " " +
+                      item?.issued_to?.lastname +
+                      " " +
+                      item?.issued_to?.other_names}
+                  </td>
+                  <td
+                    className={`${styles.td} border truncate-25`}
+                    title={
+                      item?.work_front?.description +
+                      " " +
+                      item?.work_front?.project_code
+                    }
+                  >
+                    {item?.work_front &&
+                      item?.work_front?.description +
+                        " " +
+                        item?.work_front?.project_code}
                   </td>
                   <td className={`${styles.td} border truncate-25`}>
-                    {item?.status}
+                    {item?.product_id?.stock_location}
                   </td>
-                  <td className={`${styles.td} border truncate-25`}>
-                    {/* {formatDate2(item?.createdAt)} */}
-                  </td>{" "}
-                  <td className={`${styles.td} border truncate-25`}>
-                    {/* {formatDate2(item?.updatedAt)} */}
+                  <td className={`${styles.td} border`}>
+                    <span className="flex items-center justify-center gap-4">
+                      <span
+                        className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                        title="View Document"
+                        onClick={() => viewDocument(item?._id)}
+                      >
+                        <AiOutlineFilePdf size={14} /> View Docs
+                      </span>
+                    </span>
                   </td>
+
                   <td className={`${styles.td} border`}>
                     <span className="flex items-center justify-center gap-4">
                       <span
@@ -390,10 +467,10 @@ const StockIssuance = () => {
                         title="Edit"
                         onClick={() => handleEditPopUp(item)}
                       >
-                        <FaEdit size={14} className="" />
+                        <FaEdit size={14} className="" /> Edit
                       </span>
                       <span
-                        className="border border-[#f43f5e] text-[#f43f5e] hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#f43f5e] transition-all duration-300 cursor-pointer"
+                        className="border border-[#f43f5e] text-[#f43f5e] hover:text-[#6c757d] hidden justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#f43f5e] transition-all duration-300 cursor-pointer"
                         title="Delete"
                         onClick={() => handleDeleteButtonClick(item)}
                       >
@@ -420,4 +497,4 @@ const StockIssuance = () => {
   );
 };
 
-export default StockIssuance;
+export default StockReceiving;

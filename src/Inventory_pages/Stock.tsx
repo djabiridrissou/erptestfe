@@ -12,10 +12,11 @@ import {
   useDeleteStockItemMutation,
   useFetchStockItemsQuery,
 } from "../redux/features/inventory/stock";
-import { formatDate2 } from "../utils/helperFunction";
+import { formatDate2, formatNumber, getSupplierNames } from "../utils/helperFunction";
 import Swal from "sweetalert2";
 import EditModal from "../utils/EditModal";
 import EditStock from "./EditStock";
+
 
 const Stock = () => {
   PageTitle("Stock | Inventory");
@@ -284,13 +285,7 @@ const Stock = () => {
                 <th className={`${styles.wide_tb_th} border`}>Location</th>
 
                 <th className={`${styles.wide_tb_th} border`}>Supplier</th>
-                <th className={`${styles.wide_tb_th} border`}>
-                  Purchase Order
-                </th>
                 <th className={`${styles.wide_tb_th} border`}>Average Price</th>
-                <th className={`${styles.wide_tb_th} border`}>
-                  Average Lead Time
-                </th>
                 <th className={`${styles.wide_tb_th} border`}>Availability</th>
                 <th className={`${styles.wide_tb_th} border`}>Created At</th>
                 <th className={`${styles.wide_tb_th} border`}>Updated At</th>
@@ -325,7 +320,7 @@ const Stock = () => {
                       background: index % 2 === 0 ? "#fff" : "#f7fafc",
                     }}
                   >
-                    {item?.parent_cost_item}
+                    {item?.parent_cost_item?.naturalCode}
                   </td>
                   <td
                     className={`${styles.td} border`}
@@ -390,27 +385,16 @@ const Stock = () => {
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}
-                    title={item.supplier}
+                    title={getSupplierNames(item.suppliers)}
                   >
-                    {item?.supplier}
+                    {getSupplierNames(item.suppliers)}
                   </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item.purchaseOrder}
-                  >
-                    {item?.purchaseOrder}
-                  </td>
+                 
                   <td
                     className={`${styles.td} border truncate-25`}
                     title={item.average_price}
                   >
-                    {item?.average_price}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item.averageLeadTime}
-                  >
-                    {item?.averageLeadTime}
+                    {formatNumber(item?.average_price)}
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}

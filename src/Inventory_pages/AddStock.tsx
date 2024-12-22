@@ -1,7 +1,7 @@
 import { styles } from "../styles";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import Swal from "sweetalert2";
 import { Input } from "antd";
 import { Select } from "antd";
@@ -9,8 +9,7 @@ const { Option } = Select;
 import { useCreateStockItemMutation } from "../redux/features/inventory/stock";
 import { useNaturalAccountSubSubItemsQuery } from "../redux/features/accounts/chart_of_accounts";
 import { units } from "../utils/generalData";
-
-
+import { useFetchSuppliersQuery } from "../redux/features/finance/suppliers";
 
 const schema = Yup.object().shape({
   parent_cost_item: Yup.string().required("Parent cost code is required."),
@@ -22,6 +21,7 @@ const schema = Yup.object().shape({
   ),
 
   reorder_level: Yup.string().required("Reorder level is required."),
+  stock_location: Yup.string().required("Stock location is required."),
 });
 
 const AddStock = ({ setOpen, refetch }: any) => {
@@ -30,6 +30,14 @@ const AddStock = ({ setOpen, refetch }: any) => {
     limit: -1,
     searchTerm: "",
     sortField: "description",
+    sortOrder: "asc",
+  });
+
+  const { data: suppliersData } = useFetchSuppliersQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "name",
     sortOrder: "asc",
   });
 
@@ -50,6 +58,7 @@ const AddStock = ({ setOpen, refetch }: any) => {
       in_stock: 0,
       stock_location: "",
       average_price: "",
+      supplier_id: "",
     },
     validationSchema: schema,
     onSubmit: async () => {
@@ -91,6 +100,8 @@ const AddStock = ({ setOpen, refetch }: any) => {
   const { errors, touched, values, setValues, handleChange, handleSubmit } =
     formik;
 
+  console.log("supplier", values);
+
   return (
     <div className="fade-in">
       <div className="flex items-center justify-center fade-in">
@@ -103,7 +114,7 @@ const AddStock = ({ setOpen, refetch }: any) => {
         <section className="flex justify-between gap-6">
           <div className="w-1/2">
             <label htmlFor="parent_cost_item" className={`${styles.label}`}>
-              Parent Cost Code
+              Parent Cost Code <span className="text-[red]">*</span>
             </label>
             <Select
               id="parent_cost_item"
@@ -142,7 +153,7 @@ const AddStock = ({ setOpen, refetch }: any) => {
 
           <div className="w-1/2">
             <label htmlFor="code" className={`${styles.label}`}>
-              Item Code/ID
+              Item Code/ID <span className="text-[red]">*</span>
             </label>
             <Input
               type="text"
@@ -162,7 +173,7 @@ const AddStock = ({ setOpen, refetch }: any) => {
         <section className="flex justify-between gap-6">
           <div className="w-1/2">
             <label htmlFor="description" className={`${styles.label}`}>
-              Description
+              Description <span className="text-[red]">*</span>
             </label>
             <Input
               type="text"
@@ -200,7 +211,7 @@ const AddStock = ({ setOpen, refetch }: any) => {
         <section className="flex justify-between gap-6">
           <div className="w-1/2">
             <label htmlFor="category" className={`${styles.label}`}>
-              Category
+              Category <span className="text-[red]">*</span>
             </label>
             <Select
               id="category"
@@ -264,7 +275,7 @@ const AddStock = ({ setOpen, refetch }: any) => {
         <section className="flex justify-between gap-6">
           <div className="w-1/2">
             <label htmlFor="average_price" className={`${styles.label}`}>
-              Average Price ($)
+              Average Price ($) <span className="text-[red]">*</span>
             </label>
             <Input
               type="number"
@@ -316,8 +327,26 @@ const AddStock = ({ setOpen, refetch }: any) => {
 
         <section className="flex justify-between gap-6">
           <div className="w-1/2">
+            <label htmlFor="in_stock" className={`${styles.label}`}>
+              Quantity in Stock
+            </label>
+            <Input
+              type="number"
+              id="in_stock"
+              value={values.in_stock}
+              onChange={handleChange}
+              placeholder="Ex. 36"
+            />
+            {errors.in_stock && touched.in_stock && (
+              <span className="text-red-500 pt-2 block fade-in">
+                {errors.in_stock}
+              </span>
+            )}
+          </div>
+
+          <div className="w-1/2">
             <label htmlFor="reorder_level" className={`${styles.label}`}>
-              Reorder Level
+              Reorder Level <span className="text-[red]">*</span>
             </label>
             <Input
               type="number"
@@ -332,7 +361,9 @@ const AddStock = ({ setOpen, refetch }: any) => {
               </span>
             )}
           </div>
+        </section>
 
+        <section className="flex justify-between gap-6">
           <div className="w-1/2">
             <label htmlFor="maximum_stock_level" className={`${styles.label}`}>
               Maximum Stock Level
@@ -350,12 +381,9 @@ const AddStock = ({ setOpen, refetch }: any) => {
               </span>
             )}
           </div>
-        </section>
-
-        <section className="flex justify-between gap-6">
           <div className="w-1/2">
             <label htmlFor="stock_location" className={`${styles.label}`}>
-              Stock Location
+              Stock Location <span className="text-[red]">*</span>
             </label>
             <Input
               type="text"
@@ -370,25 +398,42 @@ const AddStock = ({ setOpen, refetch }: any) => {
               </span>
             )}
           </div>
+        </section>
 
+        <section className="flex justify-between gap-6">
           <div className="w-1/2">
-            {/* <label htmlFor="stock_location" className={`${styles.label}`}>
-              Stock Location
+            <label htmlFor="supplier_id" className={`${styles.label}`}>
+              Supplier/Vendor
             </label>
-            <Input
-              type="text"
-              id="stock_location"
-              value={values.stock_location}
-              onChange={handleChange}
-              placeholder="Ex. Warehouse B - Shelf 3"
-            />
-            {errors.stock_location && touched.stock_location && (
+            <Select
+              id="supplier_id"
+              showSearch
+              value={values.supplier_id}
+              onChange={(value) => {
+                setValues((prev) => ({
+                  ...prev,
+                  supplier_id: value,
+                }));
+              }}
+              className="w-full"
+              placeholder="Select Supplier	"
+              optionFilterProp="children"
+            >
+              {suppliersData?.data &&
+                suppliersData?.data.map((item: any, i: number) => (
+                  <Option key={i} value={item?._id} label={`${item.name}`}>
+                    {item.name}
+                  </Option>
+                ))}
+            </Select>
+            {errors.supplier_id && touched.supplier_id && (
               <span className="text-red-500 pt-2 block fade-in">
-                {errors.stock_location}
+                {errors.supplier_id}
               </span>
-            )} */}
+            )}
           </div>
         </section>
+
         <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
           <button
             type="submit"

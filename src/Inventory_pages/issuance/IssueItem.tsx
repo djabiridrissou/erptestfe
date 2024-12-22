@@ -4,29 +4,42 @@ import * as Yup from "yup";
 import { Input } from "antd";
 import { Select } from "antd";
 const { Option } = Select;
-import { units } from "../../utils/generalData";
 import { useEmployeeFullListQuery } from "../../redux/features/employee/employeeApi";
 import { useFetchStockItemsQuery } from "../../redux/features/inventory/stock";
 import { useEffect, useState } from "react";
 import { formatDate } from "../../utils/helperFunction";
 import { useIssueStockItemMutation } from "../../redux/features/finance/issuance";
 import Swal from "sweetalert2";
+import { useProjectsListQuery } from "../../redux/features/finance/projects";
 
 const schema = Yup.object().shape({
-  product_id: Yup.string().required("Parent cost code is required."),
+  product_id: Yup.string().required("Item is required."),
   quantity_issued: Yup.number()
     .min(1, "Quantity issued must be greater than or equal to 1")
     .required("Quantity issued is required."),
-  issue_to: Yup.string().required("Issue to is required."),
-  category: Yup.string().required("Item category is required."),
-  average_price: Yup.number().required(
-    "Average Price is required is required."
-  ),
+  issued_to: Yup.string().required("Issued to is required."),
+  work_front: Yup.string().required("Project or work front is required."),
 
-  reorder_level: Yup.string().required("Reorder level is required."),
+  doc: Yup.mixed()
+    .required("Request document is required")
+    .test(
+      "fileFormat",
+      "Unsupported file format. Please select a .pdf, .jpg, or .png file",
+      (value: any) => {
+        if (!value) return true;
+        return (
+          value &&
+          [
+            "application/pdf", // .pdf
+            "image/jpeg", // .jpg
+            "image/png", // .png
+          ].includes(value.type)
+        );
+      }
+    ),
 });
 
-const IssueItem = ({ setOpen }: any) => {
+const IssueItem = ({ setOpen, refetch }: any) => {
   const [selectedProduct, setSelectedProduct] = useState(null);
 
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
@@ -35,10 +48,18 @@ const IssueItem = ({ setOpen }: any) => {
     }
   };
 
-  const { data: stockInventoryData, refetch } = useFetchStockItemsQuery({
+  const { data: stockInventoryData } = useFetchStockItemsQuery({
     page: 1,
     limit: -1,
     searchTerm: "",
+  });
+
+  const { data: projectsData } = useProjectsListQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "createdAt",
+    sortOrder: "desc",
   });
 
   const { data: employeeList } = useEmployeeFullListQuery({});
@@ -46,17 +67,46 @@ const IssueItem = ({ setOpen }: any) => {
   const [issueItem, { data, isSuccess, isLoading, error }] =
     useIssueStockItemMutation();
 
-  const formik = useFormik({
-    initialValues: {
-      issue_to: "",
-      product_id: "",
-      quantity_issued: "",
-    },
-    validationSchema: schema,
-    onSubmit: async () => {
-      await issueItem(values);
-    },
-  });
+    const formik = useFormik({
+      initialValues: {
+        issued_to: "",
+        product_id: "",
+        quantity_issued: "",
+        waybill_no: "",
+        work_front: "",
+        doc: "",
+      },
+      validationSchema: schema,
+      onSubmit: async (values) => {
+        Swal.fire({
+          title: "Are you sure?",
+          text: "This action cannot be undone and may affect the quantity of the item being issued.",
+          icon: "warning",
+          showCancelButton: true,
+          confirmButtonColor: "#0000ee",
+          cancelButtonColor: "#d33",
+          confirmButtonText: "Yes, issue the item",
+          cancelButtonText: "Cancel",
+        }).then(async (result) => {
+          if (result.isConfirmed) {
+            try {
+              await issueItem(values); // Call your API function
+              Swal.fire(
+                "Issued!",
+                "The item has been successfully issued.",
+                "success"
+              );
+            } catch (error) {
+              Swal.fire(
+                "Error!",
+                "There was an issue processing your request. Please try again later.",
+                "error"
+              );
+            }
+          }
+        });
+      },
+    });
 
   useEffect(() => {
     if (isSuccess) {
@@ -89,8 +139,15 @@ const IssueItem = ({ setOpen }: any) => {
     }
   }, [isSuccess, error]);
 
-  const { errors, touched, values, setValues, handleChange, handleSubmit } =
-    formik;
+  const {
+    errors,
+    touched,
+    values,
+    setValues,
+    setFieldValue,
+    handleChange,
+    handleSubmit,
+  } = formik;
 
   return (
     <div
@@ -111,39 +168,29 @@ const IssueItem = ({ setOpen }: any) => {
               {/* Left Column */}
               <div className="space-y-4">
                 <p className="text-sm">
-                  <span className="font-semibold text-gray-700">Date:</span>{" "}
-                  <span className="text-gray-900">
-                    {formatDate(new Date())}
-                  </span>
+                  <span className="font-semibold text-black">Date:</span>{" "}
+                  <span className="">{formatDate(new Date())}</span>
                 </p>
                 <p className="text-sm">
-                  <span className="font-semibold text-gray-700">
+                  <span className="font-semibold text-black">
                     Item Parent CC:
                   </span>{" "}
-                  <span className="text-gray-900">
-                    {selectedProduct?.parent_cost_item || "-"}
+                  <span className="">
+                    {selectedProduct?.parent_cost_item?.naturalCode || "-"}
                   </span>
                 </p>
                 <p className="text-sm">
-                  <span className="font-semibold text-gray-700">
-                    Item Code:
-                  </span>{" "}
-                  <span className="text-gray-900">
-                    {selectedProduct?.code || "-"}
-                  </span>
+                  <span className="font-semibold text-black">Item Code:</span>{" "}
+                  <span className="">{selectedProduct?.code || "-"}</span>
                 </p>
                 <p className="text-sm">
-                  <span className="font-semibold text-gray-700">Part No:</span>{" "}
-                  <span className="text-gray-900">
-                    {selectedProduct?.pat_number || "-"}
-                  </span>
+                  <span className="font-semibold text-black">Part No:</span>{" "}
+                  <span className="">{selectedProduct?.pat_number || "-"}</span>
                 </p>
                 <p className="text-sm">
-                  <span className="font-semibold text-gray-700">
-                    Description:
-                  </span>{" "}
-                  <span className="text-gray-900">
-                    {selectedProduct?.parent_cost_item || "-"}
+                  <span className="font-bold text-black">Description:</span>{" "}
+                  <span className="">
+                    {selectedProduct?.description || "-"}
                   </span>
                 </p>
               </div>
@@ -151,40 +198,36 @@ const IssueItem = ({ setOpen }: any) => {
               {/* Right Column */}
               <div className="space-y-4">
                 <p className="text-sm">
-                  <span className="font-semibold text-gray-700">
+                  <span className="font-semibold text-black">
                     Specification:
                   </span>{" "}
-                  <span className="text-gray-900">
+                  <span className="">
                     {selectedProduct?.specifications || "-"}
                   </span>
                 </p>
                 <p className="text-sm">
-                  <span className="font-semibold text-gray-700">Category:</span>{" "}
-                  <span className="text-gray-900">
-                    {selectedProduct?.category || "-"}
-                  </span>
+                  <span className="font-semibold text-black">Category:</span>{" "}
+                  <span className="">{selectedProduct?.category || "-"}</span>
                 </p>
                 <p className="text-sm">
-                  <span className="font-semibold text-gray-700">
+                  <span className="font-semibold text-black">
                     Stock Location:
                   </span>{" "}
-                  <span className="text-gray-900">
+                  <span className="">
                     {selectedProduct?.stock_location || "-"}
                   </span>
                 </p>
                 <p className="text-sm">
-                  <span className="font-semibold text-gray-700">
+                  <span className="font-semibold text-black">
                     Quantity in Stock:
                   </span>{" "}
-                  <span className="text-gray-900">
-                    {selectedProduct?.in_stock}
-                  </span>
+                  <span className="">{selectedProduct?.in_stock}</span>
                 </p>
                 <p className="text-sm">
-                  <span className="font-semibold text-gray-700">
+                  <span className="font-semibold text-black">
                     Unit of Measure:
                   </span>{" "}
-                  <span className="text-gray-900">
+                  <span className="">
                     {selectedProduct?.unit_of_measure || "-"}
                   </span>
                 </p>
@@ -272,11 +315,11 @@ const IssueItem = ({ setOpen }: any) => {
                   style={{
                     width: "100%",
                   }}
-                  value={values.issue_to}
+                  value={values.issued_to}
                   onChange={(value) => {
                     setValues((prev) => ({
                       ...prev,
-                      issue_to: value,
+                      issued_to: value,
                     }));
                   }}
                   filterOption={(input, option) =>
@@ -285,6 +328,9 @@ const IssueItem = ({ setOpen }: any) => {
                       ?.includes(input.toLowerCase())
                   }
                 >
+                  <Option value="" label="choose">
+                    - - - -
+                  </Option>
                   {employeeList &&
                     employeeList.length > 0 &&
                     employeeList.map((employee: any, i: number) => (
@@ -293,16 +339,100 @@ const IssueItem = ({ setOpen }: any) => {
                         value={employee.id}
                         label={`${employee.staff_id} - ${employee.firstname} ${employee.lastname}`}
                       >
-                        {employee.staff_id} - {employee.firstname}
-                        {employee.lastname}
+                        {employee.staff_id} -{" "}
+                        {employee.firstname + " " + employee.lastname}
                       </Option>
                     ))}
                 </Select>
+                {errors.issued_to && touched.issued_to && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.issued_to}
+                  </span>
+                )}
               </div>
 
-              <div className="w-1/2"></div>
+              <div className="w-1/2">
+                <label htmlFor="waybill_no" className={`${styles.label}`}>
+                  Waybill No <span className="text-[red]"></span>
+                </label>
+                <Input
+                  type="text"
+                  id="waybill_no"
+                  value={values.waybill_no}
+                  onChange={handleChange}
+                  placeholder="Ex. WB-20241218-6823"
+                  min={1}
+                />
+                {errors.waybill_no && touched.waybill_no && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.waybill_no}
+                  </span>
+                )}
+              </div>
             </section>
 
+            <section className="flex justify-between gap-6">
+              <div className="w-1/2">
+                <label htmlFor="work_front" className={`${styles.label}`}>
+                  Project/Work Front <span className="text-[red]">*</span>
+                </label>
+                <Select
+                  id="work_front"
+                  showSearch
+                  value={values.work_front}
+                  onChange={(value) => {
+                    setValues((prev) => ({
+                      ...prev,
+                      work_front: value,
+                    }));
+                  }}
+                  className="w-full"
+                  placeholder="Select the project or work front"
+                  optionFilterProp="children"
+                >
+                  <Option value="" label="choose">
+                    - - - -
+                  </Option>
+                  {projectsData?.data &&
+                    projectsData?.data.map((item: any, i: number) => (
+                      <Option
+                        key={i}
+                        value={item?._id}
+                        label={`${item.description} - ${item.code} `}
+                      >
+                        {item.description} - {item.project_code}
+                      </Option>
+                    ))}
+                </Select>
+                {errors.work_front && touched.work_front && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.work_front}
+                  </span>
+                )}
+              </div>
+
+              <div className="w-1/2">
+                <label htmlFor="doc" className={`${styles.label}`}>
+                  Request Document (pdf/image){" "}
+                  <span className="text-[red]">*</span>
+                </label>
+                <Input
+                  type="file"
+                  id="doc"
+                  multiple
+                  name={values.doc}
+                  onChange={(event: any) => {
+                    setFieldValue("doc", event.currentTarget.files[0]);
+                  }}
+                  accept=".pdf, .jpg, .jpeg, .png"
+                />
+                {errors.doc && touched.doc && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.doc as string}
+                  </span>
+                )}
+              </div>
+            </section>
             <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
               <button
                 type="submit"
@@ -314,53 +444,11 @@ const IssueItem = ({ setOpen }: any) => {
             </div>
             <br />
           </form>
-
         </div>
       </div>
     </div>
   );
 };
-
-
-import React, { useRef } from "react";
-import SignatureCanvas from "react-signature-canvas";
-
-const SignatureComponent = () => {
-  const sigCanvas = useRef(null);
-
-  // Function to clear the signature pad
-  const clear = () => {
-    sigCanvas.current.clear();
-  };
-
-  // Function to save signature as an image (Base64)
-  const save = () => {
-    const dataURL = sigCanvas.current.toDataURL();
-    console.log("Signature saved as:", dataURL); // Save this to backend or handle accordingly
-  };
-
-  return (
-    <div className="signature-pad">
-      <h2>Sign Below</h2>
-      <SignatureCanvas
-        ref={sigCanvas}
-        penColor="black"
-        canvasProps={{
-          className: "signature-canvas w-full h-[200px] border",
-        }}
-      />
-      <div className="flex space-x-4 mt-4">
-        <button onClick={clear} className="px-4 py-2 bg-red-500 text-white">
-          Clear
-        </button>
-        <button onClick={save} className="px-4 py-2 bg-green-500 text-white">
-          Save
-        </button>
-      </div>
-    </div>
-  );
-};
-
 
 
 export default IssueItem;

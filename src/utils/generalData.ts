@@ -1,5 +1,6 @@
 export const units = [
     { value: "pcs", label: "Pieces (pcs)" },
+    { value: "pck", label: "Packs" },
     { value: "kg", label: "Kilograms (kg)" },
     { value: "g", label: "Grams (g)" },
     // { value: "mt", label: "Metric Tons (MT)" },

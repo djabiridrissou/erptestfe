@@ -19,8 +19,13 @@ import Stores from "./Stores/Stores";
 import BreakdownInput from "./BreakdownInput";
 import ForecastAndActual from "./Forecasts/ForecastAndActual";
 import ForecastAndTransfer from "./Forecasts/ForecastAndTransfer";
+import Procuments from "./p2p/Procuments";
+import { PageTitle } from "../utils/PageTitle";
+import Dashboard from "./Dashboard";
 
 const ProjectDetails = () => {
+  PageTitle("Project Details | Project");
+
   const { id } = useParams();
   const { user } = useSelector((state: RootState) => state.auth) as any;
 
@@ -33,6 +38,7 @@ const ProjectDetails = () => {
 
   const tabs = [
     // "Actions",
+    "Dashboard",
     "Breakdown Input",
     // "Breakdown",
     "Project Budget",
@@ -124,10 +130,12 @@ const ProjectDetails = () => {
         </section>
       </div>
 
+      {activeTab === "Dashboard" && <Dashboard />}
       {activeTab === "Breakdown Input" && <BreakdownInput />}
       {activeTab === "Project Budget" && <FinalBudget />}
       {activeTab === "Forecast & Actual" && <ForecastAndActual />}
       {activeTab === "Forecast Transfer" && <ForecastAndTransfer />}
+      {activeTab === "P2P" && <Procuments />}
 
       {activeTab === "Documents" && <Documents />}
       {activeTab === "Reports" && <ProjectsReport />}

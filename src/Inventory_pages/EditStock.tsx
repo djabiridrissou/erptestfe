@@ -60,7 +60,7 @@ const EditStock = ({ setOpen, refetch,itemData }: any) => {
   useEditStockItemMutation();
   const formik = useFormik({
     initialValues: {
-      parent_cost_item: (itemData?.parent_cost_item as string) || "",
+      parent_cost_item: (itemData?.parent_cost_item?.id as string) || "",
       code: (itemData?.code as string) ||"",
       pat_number: (itemData?.pat_number as string) ||"",
       description: (itemData?.description as string) || "",

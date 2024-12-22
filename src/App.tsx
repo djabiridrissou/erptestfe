@@ -71,6 +71,7 @@ import ProtectedRoute from "./protectedRoutes/ProtectedRoute";
 import { BudgetCycles } from "./routes/budgets.routes";
 import { Projects, ProjectDetails } from "./routes/projects.routes";
 import { InventoryModule } from "./routes/inventory.routes";
+import {P2PDashboard,Requests,Requisitions,PurchaseOrders} from "./routes/p2p"
 
 const App = () => {
   const { isLoading } = useLoadUserQuery({});
@@ -501,6 +502,15 @@ const App = () => {
           {/* project routes with access control */}
           <Route path="inventory">
             <Route index element={<InventoryModule />} />
+          </Route>
+
+
+               {/* ===============================P2P Modules routes ================================*/}
+          {/* project routes with access control */}
+          <Route path="procure-to-pay">
+            <Route index element={<P2PDashboard />} />
+            <Route path="purchase-requests" element={<Requisitions />} />
+            <Route path="purchase-orders" element={<PurchaseOrders />} />
           </Route>
         </Route>
       </Routes>
