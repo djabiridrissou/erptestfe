@@ -289,80 +289,80 @@ import {
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
-const Dashboard = () => {
-  // Replace these values with fetched totals
-  const orderTotals = {
-    pending: 4000,
-    approved: 2000,
-    denied: 409,
-  };
+// const Dashboard = () => {
+//   // Replace these values with fetched totals
+//   const orderTotals = {
+//     pending: 4000,
+//     approved: 2000,
+//     denied: 409,
+//   };
 
-  const expenseTotals = {
-    pending: 4000,
-    approved: 2000,
-    denied: 409,
-  };
+//   const expenseTotals = {
+//     pending: 4000,
+//     approved: 2000,
+//     denied: 409,
+//   };
 
-  // Bar chart data for visualization
-  const data = {
-    labels: ["Pending", "Approved", "Denied"],
-    datasets: [
-      {
-        label: "Order Requests",
-        data: [orderTotals.pending, orderTotals.approved, orderTotals.denied],
-        backgroundColor: "rgba(255, 165, 0, 0.6)",
-      },
-      {
-        label: "Expense Requests",
-        data: [expenseTotals.pending, expenseTotals.approved, expenseTotals.denied],
-        backgroundColor: "rgba(54, 162, 235, 0.6)",
-      },
-    ],
-  };
+//   // Bar chart data for visualization
+//   const data = {
+//     labels: ["Pending", "Approved", "Denied"],
+//     datasets: [
+//       {
+//         label: "Order Requests",
+//         data: [orderTotals.pending, orderTotals.approved, orderTotals.denied],
+//         backgroundColor: "rgba(255, 165, 0, 0.6)",
+//       },
+//       {
+//         label: "Expense Requests",
+//         data: [expenseTotals.pending, expenseTotals.approved, expenseTotals.denied],
+//         backgroundColor: "rgba(54, 162, 235, 0.6)",
+//       },
+//     ],
+//   };
 
-  const options = {
-    responsive: true,
-    plugins: {
-      legend: {
-        position: "top",
-      },
-      title: {
-        display: true,
-        text: "Requests Overview",
-      },
-    },
-  };
+//   const options = {
+//     responsive: true,
+//     plugins: {
+//       legend: {
+//         position: "top",
+//       },
+//       title: {
+//         display: true,
+//         text: "Requests Overview",
+//       },
+//     },
+//   };
 
-  return (
-    <div className="p-4">
-      {/* Display Request Totals */}
-      <section className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <div className="w-full h-[100px] bg-gray-100 rounded-lg shadow-md flex flex-col justify-center items-center">
-          <Link to="/order-requests" className="flex flex-col justify-center items-center">
-            <span className="text-gray-700 text-[15px]">Order Requests</span>
-            <span className="text-amber-400 text-[24px] font-bold">
-              {orderTotals.pending + orderTotals.approved + orderTotals.denied}
-            </span>
-          </Link>
-        </div>
+//   return (
+//     <div className="p-4">
+//       {/* Display Request Totals */}
+//       <section className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+//         <div className="w-full h-[100px] bg-gray-100 rounded-lg shadow-md flex flex-col justify-center items-center">
+//           <Link to="/order-requests" className="flex flex-col justify-center items-center">
+//             <span className="text-gray-700 text-[15px]">Order Requests</span>
+//             <span className="text-amber-400 text-[24px] font-bold">
+//               {orderTotals.pending + orderTotals.approved + orderTotals.denied}
+//             </span>
+//           </Link>
+//         </div>
 
-        <div className="w-full h-[100px] bg-gray-100 rounded-lg shadow-md flex flex-col justify-center items-center">
-          <Link to="/expense-requests" className="flex flex-col justify-center items-center">
-            <span className="text-gray-700 text-[15px]">Expense Requests</span>
-            <span className="text-blue-400 text-[24px] font-bold">
-              {expenseTotals.pending + expenseTotals.approved + expenseTotals.denied}
-            </span>
-          </Link>
-        </div>
-      </section>
+//         <div className="w-full h-[100px] bg-gray-100 rounded-lg shadow-md flex flex-col justify-center items-center">
+//           <Link to="/expense-requests" className="flex flex-col justify-center items-center">
+//             <span className="text-gray-700 text-[15px]">Expense Requests</span>
+//             <span className="text-blue-400 text-[24px] font-bold">
+//               {expenseTotals.pending + expenseTotals.approved + expenseTotals.denied}
+//             </span>
+//           </Link>
+//         </div>
+//       </section>
 
-      {/* Chart for Visualization */}
-      <div className="mt-8 bg-white p-4 rounded-lg shadow-md">
-        <Bar data={data} options={options} />
-      </div>
-    </div>
-  );
-};
+//       {/* Chart for Visualization */}
+//       <div className="mt-8 bg-white p-4 rounded-lg shadow-md">
+//         <Bar data={data} options={options} />
+//       </div>
+//     </div>
+//   );
+// };
 
 
 
