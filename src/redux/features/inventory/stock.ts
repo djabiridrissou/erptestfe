@@ -21,17 +21,25 @@ export const stockApi = inventorySlice.injectEndpoints({
     }),
 
     fetchStockItems: builder.query({
-        query: ({page, limit, searchTerm, sortOrder, sortField }) => ({
-          url: `/product/all?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}`,
-          method: "GET",
-          credentials: "include",
-        }),
+      query: ({ page, limit, searchTerm, sortOrder, sortField }) => ({
+        url: `/product/all?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}`,
+        method: "GET",
+        credentials: "include",
       }),
+    }),
 
     deleteStockItem: builder.mutation({
       query: ({ id }) => ({
         url: `/product/delete?id=${id}`,
         method: "DELETE",
+        credentials: "include",
+      }),
+    }),
+
+    fetchStockDashboardData: builder.query({
+      query: () => ({
+        url: `/product/dashboard`,
+        method: "GET",
         credentials: "include",
       }),
     }),
@@ -43,4 +51,5 @@ export const {
   useEditStockItemMutation,
   useFetchStockItemsQuery,
   useDeleteStockItemMutation,
+  useFetchStockDashboardDataQuery
 } = stockApi;

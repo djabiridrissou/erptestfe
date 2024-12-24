@@ -1,12 +1,13 @@
-import { styles } from "../styles";
+import { styles } from "../../styles";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { Input } from "antd";
-import { useNaturalAccountSubSubItemsQuery } from "../redux/features/accounts/chart_of_accounts";
+import { useNaturalAccountSubSubItemsQuery } from "../../redux/features/accounts/chart_of_accounts";
 import { Select } from "antd";
-import {  useEditStockItemMutation } from "../redux/features/inventory/stock";
+import {  useEditStockItemMutation } from "../../redux/features/inventory/stock";
+import { useFetchSuppliersQuery } from "../../redux/features/finance/suppliers";
 const { Option } = Select;
 
 const units = [
@@ -47,12 +48,22 @@ const schema = Yup.object().shape({
 });
 
 const EditStock = ({ setOpen, refetch,itemData }: any) => {
+  console.log("item", itemData)
   const [searchTerm, setSearchTerm] = useState("");
   const { data: accountSubSubItems } = useNaturalAccountSubSubItemsQuery({
     page: 1,
     limit: -1,
     searchTerm,
     sortField: "description",
+    sortOrder: "asc",
+  });
+
+  
+  const { data: suppliersData } = useFetchSuppliersQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "name",
     sortOrder: "asc",
   });
 
@@ -73,6 +84,7 @@ const EditStock = ({ setOpen, refetch,itemData }: any) => {
       in_stock: 0,
       stock_location:(itemData?.stock_location as string) || "",
       average_price:(itemData?.average_price as string) || "",
+      supplier_id:(itemData?.suppliers[0]?.supplier_id._id as string) || "",
     },
     validationSchema: schema,
     onSubmit: async () => {
@@ -395,21 +407,35 @@ const EditStock = ({ setOpen, refetch,itemData }: any) => {
           </div>
 
           <div className="w-1/2">
-            {/* <label htmlFor="stock_location" className={`${styles.label}`}>
-              Stock Location
+            <label htmlFor="supplier_id" className={`${styles.label}`}>
+              Supplier/Vendor
             </label>
-            <Input
-              type="text"
-              id="stock_location"
-              value={values.stock_location}
-              onChange={handleChange}
-              placeholder="Ex. Warehouse B - Shelf 3"
-            />
-            {errors.stock_location && touched.stock_location && (
+            <Select
+              id="supplier_id"
+              showSearch
+              value={values.supplier_id}
+              onChange={(value) => {
+                setValues((prev) => ({
+                  ...prev,
+                  supplier_id: value,
+                }));
+              }}
+              className="w-full"
+              placeholder="Select Supplier	"
+              optionFilterProp="children"
+            >
+              {suppliersData?.data &&
+                suppliersData?.data.map((item: any, i: number) => (
+                  <Option key={i} value={item?._id} label={`${item.name}`}>
+                    {item.name}
+                  </Option>
+                ))}
+            </Select>
+            {errors.supplier_id && touched.supplier_id && (
               <span className="text-red-500 pt-2 block fade-in">
-                {errors.stock_location}
+                {errors.supplier_id}
               </span>
-            )} */}
+            )}
           </div>
         </section>
         <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">

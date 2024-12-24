@@ -108,7 +108,7 @@ const ReceiveItem = ({ setOpen, refetch }: any) => {
           <div className="flex items-center justify-center fade-in">
             <img src="/images/jodi-logo.png" alt="" />
           </div>
-          <h1 className="text-center text-lg text-[#000] font-medium my-3">
+          <h1 className="text-center text-xl text-[#000] font-extrabold my-3 uppercase">
             Stock Receive Form
           </h1>
           {/* search box */}

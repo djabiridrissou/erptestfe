@@ -13,12 +13,12 @@ import { useDeleteStockItemMutation } from "../../redux/features/inventory/stock
 import { formatDate4 } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
 import EditModal from "../../utils/EditModal";
-import EditStock from "../EditStock";
+import EditStock from "../stock/EditStock";
 import IssueItem from "./IssueItem";
 import { useFetchDistributionLogQuery } from "../../redux/features/finance/issuance";
 import axios from "axios";
 
-const StockReceiving = () => {
+const StockIssuance = () => {
   PageTitle("Issuance | Inventory");
   const [add, setAdd] = useState(false);
   const [edit, setEdit] = useState(false);
@@ -91,7 +91,6 @@ const StockReceiving = () => {
     setPage(page);
   };
 
-  
   const viewDocument = async (id) => {
     try {
       const response = await axios.get(
@@ -198,8 +197,6 @@ const StockReceiving = () => {
     }
   };
 
-
-
   return (
     <>
       {add && <IssueItem setOpen={setAdd} refetch={refetch} />}
@@ -215,8 +212,7 @@ const StockReceiving = () => {
         />
       )}
 
-
-      <h1 className="text-black font-bold px-4 mt-2 text-base">
+      <h1 className="text-black font-bold px-4 mt-2 text-base uppercase">
         Issued Stock Records / Distribution Logs
       </h1>
       <div className="bg-white mt-5 p-4">
@@ -286,7 +282,7 @@ const StockReceiving = () => {
                     background: "#f4f4f5",
                   }}
                 >
-                  Categry
+                  IS NO
                 </th>
                 <th
                   className={`${styles.wide_tb_th} border`}
@@ -321,13 +317,18 @@ const StockReceiving = () => {
                 >
                   Description
                 </th>
+                <th className={`${styles.wide_tb_th} border`}>Category</th>
                 <th className={`${styles.wide_tb_th} border`}>
                   Quantity Issued
                 </th>
                 <th className={`${styles.wide_tb_th} border`}>
+                  Quantity Returned
+                </th>
+                <th className={`${styles.wide_tb_th} border`}>Net Issued</th>
+                <th className={`${styles.wide_tb_th} border`}>
                   Unit of messure
                 </th>
-                <th className={`${styles.wide_tb_th} border`}>Waybill No</th>
+                {/* <th className={`${styles.wide_tb_th} border`}>Waybill No</th> */}
                 <th className={`${styles.wide_tb_th} border`}>Issued By</th>
                 <th className={`${styles.wide_tb_th} border`}>Issued To</th>
                 <th className={`${styles.wide_tb_th} border`}>
@@ -339,7 +340,7 @@ const StockReceiving = () => {
                 <th className={`${styles.wide_tb_th} text-center border`}>
                   Request Document
                 </th>
-                <th className={`${styles.th} text-center`}>Actions</th>
+                <th className={`${styles.th} text-center hidden`}>Actions</th>
               </tr>
             </thead>
             <tbody className="text-xs">
@@ -370,7 +371,7 @@ const StockReceiving = () => {
                       background: index % 2 === 0 ? "#fff" : "#f7fafc",
                     }}
                   >
-                    {item?.product_id?.category}
+                    {item?.issuance_no}
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}
@@ -410,16 +411,34 @@ const StockReceiving = () => {
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}
+                    title={item?.product_id?.category}
+                  >
+                    {item?.product_id?.category}
+                  </td>
+                  <td
+                    className={`${styles.td} border truncate-25`}
                     title={item.quantity_issued}
                   >
                     {item?.quantity_issued}
                   </td>
+                  <td
+                    className={`${styles.td} border truncate-25`}
+                    title={item.quantity_returned}
+                  >
+                    {item?.quantity_returned}
+                  </td>
+                  <td
+                    className={`${styles.td} border truncate-25`}
+                    title={item.quantity_returned}
+                  >
+                    {item?.net_issued}
+                  </td>
                   <td className={`${styles.td} border truncate-25`}>
                     {item?.product_id?.unit_of_measure}
                   </td>
-                  <td className={`${styles.td} border truncate-25`}>
+                  {/* <td className={`${styles.td} border truncate-25`}>
                     {item?.waybill_no}
-                  </td>
+                  </td> */}
                   <td className={`${styles.td} border`}>
                     {item?.issued_by?.firstname +
                       " " +
@@ -455,12 +474,12 @@ const StockReceiving = () => {
                         title="View Document"
                         onClick={() => viewDocument(item?._id)}
                       >
-                        <AiOutlineFilePdf size={14} /> View Docs
+                        <AiOutlineFilePdf size={14} /> Docs
                       </span>
                     </span>
                   </td>
 
-                  <td className={`${styles.td} border`}>
+                  <td className={`${styles.td} border hidden`}>
                     <span className="flex items-center justify-center gap-4">
                       <span
                         className="border border-yellow-500 text-yellow-500 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer"
@@ -497,4 +516,4 @@ const StockReceiving = () => {
   );
 };
 
-export default StockReceiving;
+export default StockIssuance;

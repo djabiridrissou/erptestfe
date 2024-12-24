@@ -99,7 +99,7 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
           <div className="flex items-center justify-center fade-in">
             <img src="/images/jodi-logo.png" alt="" />
           </div>
-          <h1 className="text-center text-lg text-[#000] font-medium my-3">
+          <h1 className="text-center text-xl text-[#000] font-bold my-3 uppercase">
             PO Details
           </h1>
 
@@ -122,7 +122,7 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
                 </p>
                 <p className="text-sm">
                   <span className="font-semibold text-black">Total Cost:</span>{" "}
-                  <span className="">${order?.total_amount || "-"}</span>
+                  <span className="">${formatNumber(order?.total_amount)}</span>
                 </p>
               </div>
 
@@ -243,8 +243,8 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
 
                     <hr />
                     <span className="block text-base">
-                      <span className="font-extrabold">Total Cost: </span>{" "}
-                      <span className="font-bold">${order?.total_amount}</span>
+                      <span className="font-extrabold">Gross Total: </span>{" "}
+                      <span className="font-bold">${formatNumber(order?.total_amount)}</span>
                     </span>
                   </div>
                 </section>

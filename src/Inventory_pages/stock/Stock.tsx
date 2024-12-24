@@ -1,20 +1,19 @@
 import { FaEdit } from "react-icons/fa";
-import CustomModal from "../utils/CustomModal";
+import CustomModal from "../../utils/CustomModal";
 import { AiFillDelete, AiOutlineSearch } from "react-icons/ai";
 import { Pagination } from "antd";
 import { useEffect, useState } from "react";
 import { LiaPlusSquareSolid } from "react-icons/lia";
-import { styles } from "../styles";
-import AddCategory from "./AddCategory";
-import { PageTitle } from "../utils/PageTitle";
+import { styles } from "../../styles";
+import { PageTitle } from "../../utils/PageTitle";
 import AddStock from "./AddStock";
 import {
   useDeleteStockItemMutation,
   useFetchStockItemsQuery,
-} from "../redux/features/inventory/stock";
-import { formatDate2, formatNumber, getSupplierNames } from "../utils/helperFunction";
+} from "../../redux/features/inventory/stock";
+import { formatDate2, formatNumber, getSupplierNames } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
-import EditModal from "../utils/EditModal";
+import EditModal from "../../utils/EditModal";
 import EditStock from "./EditStock";
 
 

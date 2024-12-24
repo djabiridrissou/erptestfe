@@ -111,19 +111,19 @@ const P2PDashboard = () => {
           </div>
 
           <div className="shadow-custom w-full mt-8">
-            <h2 className="font-bold p-2">Spend tracker</h2>
+            {/* <h2 className="font-bold p-2">Spend tracker</h2> */}
             <hr />
             <br />
-            {[1, 2, 3].map((_, i) => (
+            {/* {[1, 2, 3].map((_, i) => (
               <Tracker />
-            ))}{" "}
+            ))}{" "} */}
           </div>
         </section>
 
         <section className="w-[35%]">
           <div className="shadow-custom w-full">
-            <h2 className="font-bold p-2">Recent comments</h2>
-            <Comments />
+            <h2 className="font-bold p-2">RESERVED RESERVED RESERVED RESERVED RESERVED</h2>
+            {/* <Comments /> */}
           </div>
         </section>
       </div>

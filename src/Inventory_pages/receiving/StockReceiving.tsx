@@ -9,7 +9,7 @@ import { useDeleteStockItemMutation } from "../../redux/features/inventory/stock
 import { formatDate4 } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
 import EditModal from "../../utils/EditModal";
-import EditStock from "../EditStock";
+import EditStock from "../stock/EditStock";
 import ReceiveItem from "./ReceiveItem";
 import { useFetchDistributionLogQuery } from "../../redux/features/finance/issuance";
 import { useFetchReceivingLogQuery } from "../../redux/features/inventory/receive";
@@ -107,7 +107,7 @@ const StockReceiving = () => {
         />
       )}
 
-      <h1 className="text-black font-bold px-4 mt-2 text-base">
+      <h1 className="text-black font-bold px-4 mt-2 text-base uppercase">
         Received Stock Records / Receiving Logs
       </h1>
 
@@ -178,7 +178,7 @@ const StockReceiving = () => {
                     background: "#f4f4f5",
                   }}
                 >
-                  Category
+                  GRN NO
                 </th>
                 <th
                   className={`${styles.wide_tb_th} border`}
@@ -213,12 +213,12 @@ const StockReceiving = () => {
                 >
                   Description
                 </th>
-                <th className={`${styles.wide_tb_th} border`}>
-                  Part No
-                </th>
+                <th className={`${styles.wide_tb_th} border`}> Category</th>
+                <th className={`${styles.wide_tb_th} border`}>Part No</th>
                 <th className={`${styles.wide_tb_th} border`}>
                   Quantity Received
                 </th>
+                <th className={`${styles.wide_tb_th} border`}>Quantity Rem.</th>
                 <th className={`${styles.wide_tb_th} border`}>
                   Unit of messure
                 </th>
@@ -226,11 +226,12 @@ const StockReceiving = () => {
                 <th className={`${styles.wide_tb_th} border`}>Ordered By</th>
                 <th className={`${styles.wide_tb_th} border`}>Received By</th>
                 <th className={`${styles.wide_tb_th} border`}>PO NO</th>
-                <th className={`${styles.wide_tb_th} border`}>GRN NO</th>
                 <th className={`${styles.wide_tb_th} border`}>
                   Received Location
                 </th>
-                <th className={`${styles.th} text-center`}>Actions</th>
+                <th className={`${styles.wide_tb_th} border`}>Updated At</th>
+                <th className={`${styles.wide_tb_th} border`}>Status</th>
+                <th className={`${styles.th} text-center hidden`}>Actions</th>
               </tr>
             </thead>
             <tbody className="text-xs">
@@ -254,7 +255,7 @@ const StockReceiving = () => {
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}
-                    title={item?.items[0]?.code?.category}
+                    title={item?.gr_no}
                     style={{
                       position: "sticky",
                       left: 50,
@@ -262,7 +263,7 @@ const StockReceiving = () => {
                       background: index % 2 === 0 ? "#fff" : "#f7fafc",
                     }}
                   >
-                    {item?.items[0]?.code?.category}
+                    {item?.gr_no}
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}
@@ -302,6 +303,12 @@ const StockReceiving = () => {
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}
+                    title={item?.items[0]?.code?.category}
+                  >
+                    {item?.items[0]?.code?.category}
+                  </td>
+                  <td
+                    className={`${styles.td} border truncate-25`}
                     title={item?.items[0]?.code?.pat_number}
                   >
                     {item?.items[0]?.code?.pat_number}
@@ -314,26 +321,35 @@ const StockReceiving = () => {
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}
+                    title={item?.items[0]?.remaining_quantity}
+                  >
+                    {item?.items[0]?.remaining_quantity}
+                  </td>
+                  <td
+                    className={`${styles.td} border truncate-25`}
                     title={item?.items[0]?.code?.unit_of_measure}
                   >
                     {item?.items[0]?.code?.unit_of_measure}
                   </td>
                   <td className={`${styles.td} border truncate-25`}>
-                    {item?.waybill_no}
+                    {item?.supplier_id?.name}
                   </td>
                   <td className={`${styles.td} border`}>
-                    {item?.issued_by?.firstname}
+                    {item?.created_by &&
+                      item?.created_by?.firstname +
+                        " " +
+                        item?.created_by?.lastname}
                   </td>
                   <td className={`${styles.td} border`}>
                     {item?.items[0]?.received_by &&
-                      item?.items[0]?.received_by?.firstname}
+                      item?.items[0]?.received_by?.firstname +
+                        " " +
+                        item?.items[0]?.received_by?.lastname}
                   </td>
                   <td className={`${styles.td} border truncate-25`}>
-                    {item?.gr_no}
+                    {item?.po_id?.po_no}
                   </td>
-                  <td className={`${styles.td} border truncate-25`}>
-                    {item?.gr_no}
-                  </td>
+
                   <td
                     className={`${styles.td} border truncate-25`}
                     title={item?.items[0]?.code?.stock_location}
@@ -341,7 +357,18 @@ const StockReceiving = () => {
                     {item?.items[0]?.code?.stock_location}
                   </td>
 
-                  <td className={`${styles.td} border`}>
+                  <td className={`${styles.td} border truncate-25`}>
+                    {formatDate4(item?.createdAt)}
+                  </td>
+
+                  <td
+                    className={`${styles.td} border truncate-25`}
+                    title={item?.items[0]?.code?.stock_location}
+                  >
+                    {item?.po_id?.status}
+                  </td>
+
+                  <td className={`${styles.td} border hidden`}>
                     <span className="flex items-center justify-center gap-4">
                       <span
                         className="border border-yellow-500 text-yellow-500 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer"

@@ -67,52 +67,53 @@ const IssueItem = ({ setOpen, refetch }: any) => {
   const [issueItem, { data, isSuccess, isLoading, error }] =
     useIssueStockItemMutation();
 
-    const formik = useFormik({
-      initialValues: {
-        issued_to: "",
-        product_id: "",
-        quantity_issued: "",
-        waybill_no: "",
-        work_front: "",
-        doc: "",
-      },
-      validationSchema: schema,
-      onSubmit: async (values) => {
-        Swal.fire({
-          title: "Are you sure?",
-          text: "This action cannot be undone and may affect the quantity of the item being issued.",
-          icon: "warning",
-          showCancelButton: true,
-          confirmButtonColor: "#0000ee",
-          cancelButtonColor: "#d33",
-          confirmButtonText: "Yes, issue the item",
-          cancelButtonText: "Cancel",
-        }).then(async (result) => {
-          if (result.isConfirmed) {
-            try {
-              await issueItem(values); // Call your API function
-              Swal.fire(
-                "Issued!",
-                "The item has been successfully issued.",
-                "success"
-              );
-            } catch (error) {
-              Swal.fire(
-                "Error!",
-                "There was an issue processing your request. Please try again later.",
-                "error"
-              );
-            }
+  const formik = useFormik({
+    initialValues: {
+      issued_to: "",
+      product_id: "",
+      quantity_issued: "",
+      waybill_no: "",
+      work_front: "",
+      doc: "",
+    },
+    validationSchema: schema,
+    onSubmit: async (values) => {
+      Swal.fire({
+        title: "Are you sure?",
+        text: "This action cannot be undone and may affect the quantity of the item being issued.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#0000ee",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, issue the item",
+        cancelButtonText: "Cancel",
+      }).then(async (result) => {
+        if (result.isConfirmed) {
+          try {
+            await issueItem(values); // Call your API function
+            Swal.fire(
+              "Issued!",
+              "The item has been successfully issued.",
+              "success"
+            );
+          } catch (error) {
+            Swal.fire(
+              "Error!",
+              "There was an issue processing your request. Please try again later.",
+              "error"
+            );
           }
-        });
-      },
-    });
+        }
+      });
+    },
+  });
 
   useEffect(() => {
     if (isSuccess) {
       const message = `${data?.message}` || "Completed";
       Swal.fire({
-        title: message,
+        title: "Issued!",
+        text: message,
         icon: "success",
         timer: 5000,
         confirmButtonColor: "#727cf5",
@@ -159,8 +160,8 @@ const IssueItem = ({ setOpen, refetch }: any) => {
           <div className="flex items-center justify-center fade-in">
             <img src="/images/jodi-logo.png" alt="" />
           </div>
-          <h1 className="text-center text-lg text-[#000] font-medium my-3">
-            Stock Issuance Form
+          <h1 className="text-center text-xl text-[#000] font-extrabold my-3">
+            STOCK ISSUANCE FORM
           </h1>
 
           <div className="text-black">
@@ -352,27 +353,6 @@ const IssueItem = ({ setOpen, refetch }: any) => {
               </div>
 
               <div className="w-1/2">
-                <label htmlFor="waybill_no" className={`${styles.label}`}>
-                  Waybill No <span className="text-[red]"></span>
-                </label>
-                <Input
-                  type="text"
-                  id="waybill_no"
-                  value={values.waybill_no}
-                  onChange={handleChange}
-                  placeholder="Ex. WB-20241218-6823"
-                  min={1}
-                />
-                {errors.waybill_no && touched.waybill_no && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.waybill_no}
-                  </span>
-                )}
-              </div>
-            </section>
-
-            <section className="flex justify-between gap-6">
-              <div className="w-1/2">
                 <label htmlFor="work_front" className={`${styles.label}`}>
                   Project/Work Front <span className="text-[red]">*</span>
                 </label>
@@ -410,7 +390,9 @@ const IssueItem = ({ setOpen, refetch }: any) => {
                   </span>
                 )}
               </div>
+            </section>
 
+            <section className="flex justify-between gap-6">
               <div className="w-1/2">
                 <label htmlFor="doc" className={`${styles.label}`}>
                   Request Document (pdf/image){" "}
@@ -419,7 +401,7 @@ const IssueItem = ({ setOpen, refetch }: any) => {
                 <Input
                   type="file"
                   id="doc"
-                  multiple
+                  // multiple
                   name={values.doc}
                   onChange={(event: any) => {
                     setFieldValue("doc", event.currentTarget.files[0]);
@@ -432,14 +414,33 @@ const IssueItem = ({ setOpen, refetch }: any) => {
                   </span>
                 )}
               </div>
+
+              <div className="w-1/2">
+                {/* <label htmlFor="waybill_no" className={`${styles.label}`}>
+                  Waybill No <span className="text-[red]"></span>
+                </label>
+                <Input
+                  type="text"
+                  id="waybill_no"
+                  value={values.waybill_no}
+                  onChange={handleChange}
+                  placeholder="Ex. WB-20241218-6823"
+                  min={1}
+                />
+                {errors.waybill_no && touched.waybill_no && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.waybill_no}
+                  </span>
+                )} */}
+              </div>
             </section>
             <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
               <button
                 type="submit"
                 className={`${styles.small_btn} `}
-                // disabled={isLoading}
+                disabled={isLoading}
               >
-                {false ? "Please wait" : "Submit"}
+                {isLoading ? "Please wait" : "Submit"}
               </button>
             </div>
             <br />
@@ -449,6 +450,5 @@ const IssueItem = ({ setOpen, refetch }: any) => {
     </div>
   );
 };
-
 
 export default IssueItem;

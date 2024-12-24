@@ -1,4 +1,4 @@
-import { styles } from "../styles";
+import { styles } from "../../styles";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useEffect } from "react";
@@ -6,10 +6,10 @@ import Swal from "sweetalert2";
 import { Input } from "antd";
 import { Select } from "antd";
 const { Option } = Select;
-import { useCreateStockItemMutation } from "../redux/features/inventory/stock";
-import { useNaturalAccountSubSubItemsQuery } from "../redux/features/accounts/chart_of_accounts";
-import { units } from "../utils/generalData";
-import { useFetchSuppliersQuery } from "../redux/features/finance/suppliers";
+import { useCreateStockItemMutation } from "../../redux/features/inventory/stock";
+import { useNaturalAccountSubSubItemsQuery } from "../../redux/features/accounts/chart_of_accounts";
+import { units } from "../../utils/generalData";
+import { useFetchSuppliersQuery } from "../../redux/features/finance/suppliers";
 
 const schema = Yup.object().shape({
   parent_cost_item: Yup.string().required("Parent cost code is required."),

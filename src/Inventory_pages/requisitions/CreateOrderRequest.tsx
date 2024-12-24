@@ -210,7 +210,7 @@ const CreateOrderRequest = ({ setOpen }: any) => {
           <div className="flex items-center justify-center fade-in">
             <img src="/images/jodi-logo.png" alt="" />
           </div>
-          <h1 className="text-center text-lg text-[#000] font-medium my-3">
+          <h1 className="text-center text-xl text-[#000] font-bold my-3 uppercase">
             Create Order Request
           </h1>
 
@@ -421,12 +421,12 @@ const CreateOrderRequest = ({ setOpen }: any) => {
 
               <div className="w-1/2">
                 <label htmlFor="doc" className={`${styles.label}`}>
-                  Supporting Document(s) (pdf/image)
+                  Supporting Document (pdf/image)
                 </label>
                 <Input
                   type="file"
                   id="doc"
-                  multiple
+                  // multiple
                   name={values.doc}
                   onChange={(event: any) => {
                     setFieldValue("doc", event.currentTarget.files[0]);

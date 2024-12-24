@@ -10,6 +10,7 @@ import { PageTitle } from "../../utils/PageTitle";
 import { useCreatePOMutation } from "../../redux/features/p2p/procurements";
 import { useFetchSuppliersQuery } from "../../redux/features/finance/suppliers";
 import { formatNumber } from "../../utils/helperFunction";
+import { useNaturalAccountSubSubItemsQuery } from "../../redux/features/accounts/chart_of_accounts";
 
 const schema = Yup.object().shape({
   quantity: Yup.number()
@@ -23,10 +24,7 @@ const schema = Yup.object().shape({
 });
 
 const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
-  PageTitle("Create PO")
-
-  console.log("order", order)
-
+  PageTitle("Create PO");
 
   const [calculatedPrice, setCalculatedPrice] = useState("");
 
@@ -35,6 +33,14 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
       setOpen(false);
     }
   };
+
+  const { data: accountSubSubItems } = useNaturalAccountSubSubItemsQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "description",
+    sortOrder: "asc",
+  });
 
   const { data: suppliersData } = useFetchSuppliersQuery({
     page: 1,
@@ -52,7 +58,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
       quantity: order?.items[0]?.quantity || "",
       paid_price: "",
       paid_total: calculatedPrice || "",
-      projected_price:  order?.items[0]?.projected_price || "",
+      projected_price: order?.items[0]?.projected_price || "",
       projected_total: order?.items[0]?.projected_total || "",
       product_id: order.items[0]?.product_id?._id || "",
       due_date: "",
@@ -85,7 +91,6 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
       }
     },
   });
-
 
   useEffect(() => {
     if (isSuccess) {
@@ -121,8 +126,6 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
   const { errors, touched, values, setValues, handleChange, handleSubmit } =
     formik;
 
-
-
   useEffect(() => {
     const { quantity, paid_price } = formik.values;
 
@@ -141,8 +144,11 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
   }, [calculatedPrice]);
 
   //handle extra expensaes change
-  const handleExtraExpensesChange = (index, e) => {
-    const { name, value } = e.target;
+  // const handleExtraExpensesChange = (index, e) => {
+  //   const { name, value } = e.target;
+  //   formik.setFieldValue(`extra_expenses[${index}].${name}`, value);
+  // };
+  const handleExtraExpensesChange = (index, value, name) => {
     formik.setFieldValue(`extra_expenses[${index}].${name}`, value);
   };
 
@@ -160,6 +166,8 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
     formik.setFieldValue("extra_expenses", updatedQualifications);
   };
 
+  console.log("extra", values.extra_expenses)
+
   return (
     <div
       className="fixed inset-0 z-[1000] flex items-center h-screen w-full mx-auto justify-center overflow-x-hidden bg-[#00000080] fade-in"
@@ -170,7 +178,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
           <div className="flex items-center justify-center fade-in">
             <img src="/images/jodi-logo.png" alt="" />
           </div>
-          <h1 className="text-center text-lg text-[#000] font-medium my-3">
+          <h1 className="text-center text-xl text-[#000] font-bold my-3 uppercase">
             Create PO
           </h1>
 
@@ -369,7 +377,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
             <label htmlFor="supplier_id" className={`${styles.label}`}>
               Extra Cost (if appliable)
             </label>
-            {values.extra_expenses?.map((expense, index) => (
+            {/* {values.extra_expenses?.map((expense, index) => (
               <section className="flex gap-3" key={index}>
                 <div className="flex w-11/12 gap-4">
                   <div className="w-1/2">
@@ -410,15 +418,84 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                   </button>
                 </div>
               </section>
+            ))} */}
+
+            {values.extra_expenses?.map((expense, index) => (
+              <section className="flex gap-3" key={index}>
+                <div className="flex w-11/12 gap-4">
+                  <div className="w-1/2">
+                    <label className={`${styles.label}`}>Description</label>
+                    <Select
+                      id={`description-${index}`}
+                      showSearch
+                      value={expense.description} // Bind the selected value
+                      onChange={(value) =>
+                        handleExtraExpensesChange(index, value, "description")
+                      } // Update the description field
+                      className="w-full"
+                      placeholder="Select Parent Cost Code E.g Steel"
+                      optionFilterProp="children" // Enables filtering based on option text
+                    >
+                      <Option value="" label="choose">
+                        - - - -
+                      </Option>
+                      {accountSubSubItems?.data &&
+                        accountSubSubItems?.data.map((item, i) => (
+                          <Option
+                            key={i}
+                            value={item?.description} // Set the value as item.id
+                            label={`${item.description}`}
+                          >
+                            {item.description}
+                          </Option>
+                        ))}
+                    </Select>
+                  </div>
+
+                  <div className="w-1/2">
+                    <label className={`${styles.label}`}>Amount</label>
+                    <Input
+                      type="number"
+                      name="amount"
+                      value={expense.amount}
+                      placeholder="Ex: 350.34"
+                      onChange={(e) =>
+                        handleExtraExpensesChange(
+                          index,
+                          e.target.value,
+                          "amount"
+                        )
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1 mt-4">
+                  <button
+                    type="button"
+                    className="bg-red-500 text-white py-1 px-2.5 rounded-sm"
+                    onClick={() => removeExtraExpenses(index)}
+                  >
+                    -
+                  </button>
+                  <button
+                    type="button"
+                    className="bg-green-500 text-white py-1 px-2.5 rounded-sm"
+                    onClick={addExtraExpenses}
+                  >
+                    +
+                  </button>
+                </div>
+              </section>
             ))}
 
             <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
               <button
                 type="submit"
                 className={`${styles.small_btn} `}
-                // disabled={isLoading}
+                disabled={isLoading}
               >
-                {false ? "Please wait" : "Submit"}
+                {isLoading ? "Please wait" : "Submit"}
               </button>
             </div>
             <br />

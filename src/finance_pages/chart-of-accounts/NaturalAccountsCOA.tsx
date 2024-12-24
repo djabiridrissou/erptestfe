@@ -159,24 +159,29 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
             <thead className={`${styles.thead} text-xs`}>
               <tr className="">
                 {/* <th className={`${styles.th}`}>No</th> */}
-                <th className={`${styles.th}`}>Account Class</th>
-                <th className={`${styles.th}`}>Sub Item</th>
-                <th className={`${styles.th}`}>Sub Sub Item</th>
-                <th className={`${styles.th}`}>Code</th>
+                <th className={`${styles.th} border`}>Account Class</th>
+                <th className={`${styles.th} border`}>Sub Item</th>
+                <th className={`${styles.th} border`}>Sub Sub Item</th>
+                <th className={`${styles.th} border`}>Code</th>
               </tr>
             </thead>
             <tbody className={`text-xs`}>
               {data?.data?.map((item, index) => (
-                <tr key={index}>
+                <tr
+                  key={index}
+                  className={`${
+                    index % 2 === 0 ? "bg-white" : "bg-gray-50"
+                  } hover:bg-gray-100 hover:cursor-pointer `}
+                >
                   {/* <td className={`${styles.td}`}>{index1 + 1}</td> */}
-                  <td className={`${styles.td}`}>
+                  <td className={`${styles.td} border`}>
                     {item?.accountClass?.description}
                   </td>
-                  <td className={`${styles.td}`}>
+                  <td className={`${styles.td} border`}>
                     {item?.accountSubItem?.description}
                   </td>
-                  <td className={`${styles.td}`}>{item.description}</td>
-                  <td className={`${styles.td}`}>{item.naturalCode}</td>
+                  <td className={`${styles.td} border`}>{item.description}</td>
+                  <td className={`${styles.td} border`}>{item.naturalCode}</td>
                 </tr>
               ))}
             </tbody>

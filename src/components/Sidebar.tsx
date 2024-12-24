@@ -413,25 +413,25 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                   key: "p2p-procure",
                   label: <Link to="/procure-to-pay/purchase-orders">Purchase Orders</Link>,
                 },
-                {
-                  key: "p2p-receive",
-                  label: <Link to="/procure-to-pay/receive">Receive</Link>,
-                },
+                // {
+                //   key: "p2p-receive",
+                //   label: <Link to="/procure-to-pay/receive">Receive</Link>,
+                // },
 
                 //Spend
-                {
-                  key: "p2p-payment",
-                  label: (
-                    <Link to="/procure-to-pay/payment-voucher">
-                      Payment Voucher
-                    </Link>
-                  ),
-                },
+                // {
+                //   key: "p2p-payment",
+                //   label: (
+                //     <Link to="/procure-to-pay/payment-voucher">
+                //       Payment Voucher
+                //     </Link>
+                //   ),
+                // },
 
-                {
-                  key: "p2p-accounts-payable",
-                  label: <Link to="/accounts-payable">Accounts Payable</Link>,
-                },
+                // {
+                //   key: "p2p-accounts-payable",
+                //   label: <Link to="/accounts-payable">Accounts Payable</Link>,
+                // },
               ],
               className: `${
                 import.meta.env.VITE_NODE_ENV !== "development" && "hidden"
@@ -516,10 +516,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                   key: "general-ledger",
                   label: <Link to="/general-ledger">General Ledger</Link>,
                 },
-                // {
-                //   key: "accounts-payable",
-                //   label: <Link to="/accounts-payable">Accounts Payable</Link>,
-                // },
+                {
+                  key: "accounts-payable",
+                  label: <Link to="/accounts-payable">Accounts Payable</Link>,
+                },
                 // {
                 //   key: "accounts-receivable",
                 //   label: (

@@ -1,25 +1,26 @@
-import { useParams } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { MdOutlineSkipNext, MdOutlineSkipPrevious } from "react-icons/md";
-import Stock from "./Stock";
+import Stock from "./stock/Stock";
 import AllSuppliers from "./suppliers/AllSuppliers";
 import StockIssuance from "./issuance/StockIssuance";
 import StockReceiving from "./receiving/StockReceiving";
 import Procuments from "./purchase_orders/Procuments";
 import AllRequistions from "./requisitions/AllRequistions";
+import StockReturns from "./stock_returns/StockReturns";
+import StockDashboard from "./StockDashboard";
 
 const InventoryModule = () => {
-
   const tabContainerRef = useRef(null);
 
   const [activeTab, setActiveTab] = useState(
-    localStorage.getItem("activeTab") || "Stock"
+    localStorage.getItem("activeTab") || "Dashboard"
   );
 
   const tabs = [
     "Dashboard",
     "Stock",
     "Issuance History",
+    "Stock Returns",
     "Receiving History",
     "Requisitions",
     // "Purchase Orders",
@@ -88,12 +89,15 @@ const InventoryModule = () => {
         </section>
       </div>
 
+      
+      {activeTab === "Dashboard" && <StockDashboard />}
       {activeTab === "Stock" && <Stock />}
       {activeTab === "Suppliers" && <AllSuppliers />}
       {activeTab === "Issuance History" && <StockIssuance />}
+      {activeTab === "Stock Returns" && <StockReturns />}
       {activeTab === "Receiving History" && <StockReceiving />}
       {activeTab === "Purchase Orders" && <Procuments />}
-      {activeTab === "Requisitions" && <AllRequistions/>}
+      {activeTab === "Requisitions" && <AllRequistions />}
     </>
   );
 };

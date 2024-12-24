@@ -6,31 +6,29 @@ import { FiPlus } from "react-icons/fi";
 import { PiExportBold } from "react-icons/pi";
 import { styles } from "../../styles";
 import { useFetchPurchaseRequestsQuery } from "../../redux/features/catalog/requisitons";
-import { formatDate2 } from "../../utils/helperFunction";
+import { formatDate2, formatNumber } from "../../utils/helperFunction";
 import { CiViewList } from "react-icons/ci";
 import ExpenseDetails from "./ExpenseDetails";
 
-
 const ExpenseRequisitions = () => {
-    const [page, setPage] = useState(1);
-    const [limit, setLimit] = useState(1);
-    const [searchTerm, setSearchTerm] = useState("");
-    const [sortField, setSortField] = useState("createdAt");
-    const [sortOrder, setSortOrder] = useState("desc");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(1);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortField, setSortField] = useState("createdAt");
+  const [sortOrder, setSortOrder] = useState("desc");
 
-    const { data } = useFetchPurchaseRequestsQuery({
-        page,
-        limit,
-        searchTerm,
-        sortField,
-        sortOrder,
-        type: "Expense",
-        scope: "",
-        status: "",
-      });
-  
+  const { data } = useFetchPurchaseRequestsQuery({
+    page,
+    limit,
+    searchTerm,
+    sortField,
+    sortOrder,
+    type: "Expense",
+    scope: "",
+    status: "",
+  });
+
   const [activeTab, setActiveTab] = useState<string>("all");
-
 
   const handleTabClick = (tab: string) => {
     setActiveTab(tab);
@@ -46,7 +44,10 @@ const ExpenseRequisitions = () => {
             } hover:bg-gray-200 hover:font-medium transition-all duration-300`}
             onClick={() => handleTabClick("all")}
           >
-            All {data?.totals?.pending + data?.totals?.approved + data?.totals?.denied }
+            All{" "}
+            {data?.totals?.pending +
+              data?.totals?.approved +
+              data?.totals?.denied}
           </button>
           <button
             className={`w-[80px] border-b-2 ${
@@ -103,7 +104,7 @@ const AllExpenseRequisitions = () => {
     setPage(page);
   };
 
-  const { data,refetch } = useFetchPurchaseRequestsQuery({
+  const { data, refetch } = useFetchPurchaseRequestsQuery({
     page,
     limit,
     searchTerm,
@@ -116,7 +117,9 @@ const AllExpenseRequisitions = () => {
 
   return (
     <div>
-      {view && <ExpenseDetails setOpen={setView} refetch={refetch} order={order} />}
+      {view && (
+        <ExpenseDetails setOpen={setView} refetch={refetch} order={order} />
+      )}
       <main className="bg-white p-2">
         <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">
           <div className="flex gap-1 items-center">
@@ -173,21 +176,21 @@ const AllExpenseRequisitions = () => {
           {data?.data?.map((order) => (
             <div
               key={order._id}
-              className="p-4 border shadow-sm flex justify-between items-center"
+              className="px-4 py-2 border shadow-sm flex justify-between items-center"
             >
               {/* Left Section */}
               <div className="flex gap-10">
                 <div>
                   <span
-                    className={ `${order?.status =="Approved"? "bg-green-800": order?.status=="Denied" && "bg-red-600"} bg-amber-400 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white `}
+                    className={`${
+                      order?.status == "Approved"
+                        ? "bg-green-800"
+                        : order?.status == "Denied" && "bg-red-600"
+                    } bg-amber-400 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white `}
                   >
                     <FaClipboardList className="text-[12px]" />
                     {order?.po_req_no}
                   </span>
-                  <p className="text-xs text-gray-600">
-                    <span className="font-medium">Line Items:</span>{" "}
-                    {order.items?.length}
-                  </p>
 
                   <p className="text-xs text-gray-600">
                     <span className="font-medium">Priority Level:</span>{" "}
@@ -195,21 +198,24 @@ const AllExpenseRequisitions = () => {
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-600">
-                    <span className="font-medium">Line Items:</span>{" "}
-                    {order.items?.length}
-                  </p>
                   <p className="text-xs text-gray-500">
                     Due Date: {formatDate2(order?.due_date)}
                   </p>
                   <p className="text-xs text-gray-500">
                     Submitted: {formatDate2(order.createdAt)}
                   </p>
+                  {order?.status === "Denied" && (
+                    <p className="text-xs text-gray-500">
+                      <span className="font-bold">
+                        Comment: {order?.comments}
+                      </span>
+                    </p>
+                  )}
                 </div>
               </div>
 
               {/* Center Section */}
-              <div className="text-sm">
+              <div className="text-xs">
                 <p>
                   <span className="font-medium">
                     Reason:{order?.description}
@@ -218,7 +224,7 @@ const AllExpenseRequisitions = () => {
                 </p>
                 <p>
                   <span className="font-medium">
-                    Total: ${order?.total_amount}
+                    Total: ${formatNumber(order?.total_amount)}
                   </span>{" "}
                   {order.department}
                 </p>
@@ -227,18 +233,28 @@ const AllExpenseRequisitions = () => {
               {/* Right Section */}
               <div className="flex items-center gap-2">
                 <FaUserCircle size={20} className="text-gray-700" />
-                <p className="text-xs bg-gray-100 px-2 py-1 rounded">
-                  {order.created_by?.firstname +
-                    " " +
-                    order.created_by.lastname}
-                </p>
+                <div className="flex flex-col">
+                  <p className="text-xs text-gray-600">
+                    <span className="font-bold">Requested By:</span>{" "}
+                    {order?.created_by?.firstname +
+                      " " +
+                      order?.created_by?.lastname}{" "}
+                  </p>
+                  <p className="text-xs text-gray-600">
+                    <span className="font-bold">Action By:</span>{" "}
+                    {order?.validated_by &&
+                      order?.validated_by?.firstname +
+                        " " +
+                        order?.validated_by?.lastname}{" "}
+                  </p>
+                </div>
                 <span className="flex items-center justify-center gap-4">
                   <span
-                    className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                    className="border text-xs border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center py-1 px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
                     title="View Document"
                     onClick={() => handleViewDetails(order)}
                   >
-                    <CiViewList size={14} /> View Details
+                    <CiViewList size={14} /> Details
                   </span>
                 </span>
               </div>
@@ -349,7 +365,7 @@ const ApprovedOrderRequisitions = () => {
           {data?.data?.map((order) => (
             <div
               key={order._id}
-              className="p-4 border shadow-sm flex justify-between items-center"
+              className="px-4 py-2 border shadow-sm flex justify-between items-center"
             >
               {/* Left Section */}
               <div className="flex gap-10">
@@ -358,10 +374,6 @@ const ApprovedOrderRequisitions = () => {
                     <FaClipboardList className="text-[12px]" />
                     {order?.po_req_no}
                   </span>
-                  <p className="text-xs text-gray-600">
-                    <span className="font-medium">Line Items:</span>{" "}
-                    {order.items?.length}
-                  </p>
 
                   <p className="text-xs text-gray-600">
                     <span className="font-medium">Priority Level:</span>{" "}
@@ -369,10 +381,6 @@ const ApprovedOrderRequisitions = () => {
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-600">
-                    <span className="font-medium">Line Items:</span>{" "}
-                    {order.items?.length}
-                  </p>
                   <p className="text-xs text-gray-500">
                     Due Date: {formatDate2(order?.due_date)}
                   </p>
@@ -383,7 +391,7 @@ const ApprovedOrderRequisitions = () => {
               </div>
 
               {/* Center Section */}
-              <div className="text-sm">
+              <div className="text-xs">
                 <p>
                   <span className="font-medium">
                     Reason:{order?.description}
@@ -391,8 +399,8 @@ const ApprovedOrderRequisitions = () => {
                   {order.department}
                 </p>
                 <p>
-                  <span className="font-medium">
-                    Total: ${order?.total_amount}
+                  <span className="font-bold">
+                    Total: ${formatNumber(order?.total_amount)}
                   </span>{" "}
                   {order.department}
                 </p>
@@ -401,18 +409,28 @@ const ApprovedOrderRequisitions = () => {
               {/* Right Section */}
               <div className="flex items-center gap-2">
                 <FaUserCircle size={20} className="text-gray-700" />
-                <p className="text-xs bg-gray-100 px-2 py-1 rounded">
-                  {order.created_by?.firstname +
-                    " " +
-                    order.created_by.lastname}
-                </p>
+                <div className="flex flex-col">
+                  <p className="text-xs text-gray-600">
+                    <span className="font-bold">Requested By:</span>{" "}
+                    {order?.created_by?.firstname +
+                      " " +
+                      order.created_by.lastname}{" "}
+                  </p>
+                  <p className="text-xs text-gray-600">
+                    <span className="font-bold">Action By:</span>{" "}
+                    {order?.validated_by &&
+                      order?.validated_by?.firstname +
+                        " " +
+                        order?.validated_by.lastname}{" "}
+                  </p>
+                </div>
                 <span className="flex items-center justify-center gap-4">
                   <span
-                    className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                    className="border text-xs border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center py-1 px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
                     title="View Document"
                     onClick={() => handleViewDetails(order)}
                   >
-                    <CiViewList size={14} /> View Details
+                    <CiViewList size={14} /> Details
                   </span>
                 </span>
               </div>
@@ -523,7 +541,7 @@ const PendingExpenseRequisitions = () => {
           {data?.data?.map((order) => (
             <div
               key={order._id}
-              className="p-4 border shadow-sm flex justify-between items-center"
+              className="px-4 py-2 border shadow-sm flex justify-between items-center"
             >
               {/* Left Section */}
               <div className="flex gap-10">
@@ -532,10 +550,6 @@ const PendingExpenseRequisitions = () => {
                     <FaClipboardList className="text-[12px]" />
                     {order?.po_req_no}
                   </span>
-                  <p className="text-xs text-gray-600">
-                    <span className="font-medium">Line Items:</span>{" "}
-                    {order.items?.length}
-                  </p>
 
                   <p className="text-xs text-gray-600">
                     <span className="font-medium">Priority Level:</span>{" "}
@@ -543,10 +557,6 @@ const PendingExpenseRequisitions = () => {
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-600">
-                    <span className="font-medium">Line Items:</span>{" "}
-                    {order.items?.length}
-                  </p>
                   <p className="text-xs text-gray-500">
                     Due Date: {formatDate2(order?.due_date)}
                   </p>
@@ -557,7 +567,7 @@ const PendingExpenseRequisitions = () => {
               </div>
 
               {/* Center Section */}
-              <div className="text-sm">
+              <div className="text-xs">
                 <p>
                   <span className="font-medium">
                     Reason:{order?.description}
@@ -566,7 +576,7 @@ const PendingExpenseRequisitions = () => {
                 </p>
                 <p>
                   <span className="font-medium">
-                    Total: ${order?.total_amount}
+                    Total: ${formatNumber(order?.total_amount)}
                   </span>{" "}
                   {order.department}
                 </p>
@@ -575,18 +585,23 @@ const PendingExpenseRequisitions = () => {
               {/* Right Section */}
               <div className="flex items-center gap-2">
                 <FaUserCircle size={20} className="text-gray-700" />
-                <p className="text-xs bg-gray-100 px-2 py-1 rounded">
-                  {order.created_by?.firstname +
-                    " " +
-                    order.created_by.lastname}
-                </p>
+                <div className="flex flex-col">
+                  <p className="text-xs text-gray-600">
+                    <span className="font-bold">Requested By:</span>{" "}
+                  </p>
+                  <p className="text-xs text-gray-600">
+                    {order?.created_by?.firstname +
+                      " " +
+                      order.created_by.lastname}{" "}
+                  </p>
+                </div>
                 <span className="flex items-center justify-center gap-4">
                   <span
-                    className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                    className="border text-xs border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center py-1 px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
                     title="View Document"
                     onClick={() => handleViewDetails(order)}
                   >
-                    <CiViewList size={14} /> View Details
+                    <CiViewList size={14} /> Details
                   </span>
                 </span>
               </div>
@@ -697,7 +712,7 @@ const DeniedExpenseRequisitions = () => {
           {data?.data?.map((order) => (
             <div
               key={order._id}
-              className="p-4 border shadow-sm flex justify-between items-center"
+              className="px-4 py-2 border shadow-sm flex justify-between items-center"
             >
               {/* Left Section */}
               <div className="flex gap-10">
@@ -706,10 +721,6 @@ const DeniedExpenseRequisitions = () => {
                     <FaClipboardList className="text-[12px]" />
                     {order?.po_req_no}
                   </span>
-                  <p className="text-xs text-gray-600">
-                    <span className="font-medium">Line Items:</span>{" "}
-                    {order.items?.length}
-                  </p>
 
                   <p className="text-xs text-gray-600">
                     <span className="font-medium">Priority Level:</span>{" "}
@@ -717,21 +728,22 @@ const DeniedExpenseRequisitions = () => {
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-600">
-                    <span className="font-medium">Line Items:</span>{" "}
-                    {order.items?.length}
-                  </p>
                   <p className="text-xs text-gray-500">
                     Due Date: {formatDate2(order?.due_date)}
                   </p>
                   <p className="text-xs text-gray-500">
                     Submitted: {formatDate2(order.createdAt)}
                   </p>
+                  <p className="text-xs text-gray-500">
+                    <span className="font-bold">
+                      Comment: {order?.comments}
+                    </span>
+                  </p>
                 </div>
               </div>
 
               {/* Center Section */}
-              <div className="text-sm">
+              <div className="text-xs">
                 <p>
                   <span className="font-medium">
                     Reason:{order?.description}
@@ -739,28 +751,37 @@ const DeniedExpenseRequisitions = () => {
                   {order.department}
                 </p>
                 <p>
-                  <span className="font-medium">
-                    Total: ${order?.total_amount}
+                  <span className="font-bold">
+                    Total: ${formatNumber(order?.total_amount)}
                   </span>{" "}
-                  {order.department}
                 </p>
               </div>
 
               {/* Right Section */}
               <div className="flex items-center gap-2">
                 <FaUserCircle size={20} className="text-gray-700" />
-                <p className="text-xs bg-gray-100 px-2 py-1 rounded">
-                  {order.created_by?.firstname +
-                    " " +
-                    order.created_by.lastname}
-                </p>
+                <div className="flex flex-col">
+                  <p className="text-xs text-gray-600">
+                    <span className="font-bold">Requested By:</span>{" "}
+                    {order?.created_by?.firstname +
+                      " " +
+                      order.created_by.lastname}{" "}
+                  </p>
+                  <p className="text-xs text-gray-600">
+                    <span className="font-bold">Action By:</span>{" "}
+                    {order?.validated_by &&
+                      order?.validated_by?.firstname +
+                        " " +
+                        order?.validated_by.lastname}{" "}
+                  </p>
+                </div>
                 <span className="flex items-center justify-center gap-4">
                   <span
-                    className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                    className="border text-xs border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center py-1 px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
                     title="View Document"
                     onClick={() => handleViewDetails(order)}
                   >
-                    <CiViewList size={14} /> View Details
+                    <CiViewList size={14} /> Details
                   </span>
                 </span>
               </div>

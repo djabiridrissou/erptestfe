@@ -9,12 +9,120 @@ import { styles } from "../../styles";
 import { IoMdCheckmark } from "react-icons/io";
 import { TiCancel } from "react-icons/ti";
 import { useValidatePRsMutation } from "../../redux/features/catalog/requisitons";
+import axios from "axios";
+import { AiOutlineFilePdf } from "react-icons/ai";
 
 const ExpenseDetails = ({ order, setOpen, refetch }: any) => {
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     if (e.target === e.currentTarget) {
       // setOrder()
       setOpen(false);
+    }
+  };
+
+  const viewDocument = async (id) => {
+    try {
+      const response = await axios.get(
+        `${
+          import.meta.env.VITE_PUBLIC_SERVER_URI_INVENTORY
+        }/catalog/purchase/request/documents?id=${id}`,
+        { withCredentials: true }
+      );
+
+      const documents = response?.data?.data;
+
+      if (documents && documents.length > 0) {
+        let delay = 0;
+
+        documents.forEach((doc, index) => {
+          const { base64, mimeType } = doc;
+
+          if (base64) {
+            try {
+              // Check if base64 includes a data URL prefix and remove it if necessary
+              let base64Data = base64;
+              if (base64.includes(",")) {
+                base64Data = base64.split(",")[1];
+              }
+
+              // Sanitize base64 string by removing invalid characters
+              const sanitizedBase64 = base64Data.replace(
+                /[^A-Za-z0-9+/=]/g,
+                ""
+              );
+
+              // Ensure the base64 string length is a multiple of 4 (for correct padding)
+              const paddedBase64 = sanitizedBase64.padEnd(
+                Math.ceil(sanitizedBase64.length / 4) * 4,
+                "="
+              );
+
+              // Convert base64 to binary data
+              const byteCharacters = atob(paddedBase64);
+              const byteNumbers = new Array(byteCharacters.length);
+              for (let i = 0; i < byteCharacters.length; i++) {
+                byteNumbers[i] = byteCharacters.charCodeAt(i);
+              }
+              const byteArray = new Uint8Array(byteNumbers);
+
+              // Create a Blob and open the document
+              const blob = new Blob([byteArray], {
+                type: mimeType || "application/pdf",
+              });
+              const blobUrl = URL.createObjectURL(blob);
+
+              // Add a small delay between opening documents
+              setTimeout(() => {
+                window.open(
+                  blobUrl,
+                  "DocumentPopup" + index,
+                  "width=800,height=900,scrollbars=yes,resizable=yes"
+                );
+                // Cleanup Blob URL
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+              }, delay);
+
+              // Increment delay for the next document
+              delay += 500; // 500ms delay between popups
+            } catch (decodeError) {
+              console.error(
+                `Failed to process document ${doc.id}:`,
+                decodeError
+              );
+              Swal.fire({
+                title: "Invalid Document",
+                text: `The document ${doc.id} could not be opened due to encoding issues.`,
+                icon: "warning",
+                confirmButtonColor: "#727cf5",
+                showConfirmButton: true,
+              });
+            }
+          } else {
+            console.warn(
+              `Document content for ${doc.id || "unknown"} is missing.`
+            );
+          }
+        });
+      } else {
+        Swal.fire({
+          title: "No Documents",
+          text: "No documents are available for this requisition.",
+          icon: "info",
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
+      }
+    } catch (error) {
+      Swal.fire({
+        title: "Oops...",
+        text: error?.response?.data?.error
+          ? error?.response?.data?.error
+          : "Something went wrong!",
+        icon: "error",
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      });
+      console.error("Failed to fetch document content:", error);
     }
   };
 
@@ -69,7 +177,7 @@ const ExpenseDetails = ({ order, setOpen, refetch }: any) => {
       }).then((result) => {
         if (result.isConfirmed || result.isDismissed) {
           refetch();
-          setOpen()
+          setOpen();
         }
       });
     }
@@ -98,7 +206,7 @@ const ExpenseDetails = ({ order, setOpen, refetch }: any) => {
           <div className="flex items-center justify-center fade-in">
             <img src="/images/jodi-logo.png" alt="" />
           </div>
-          <h1 className="text-center text-lg text-[#000] font-medium my-3">
+          <h1 className="text-center text-xl text-[#000] font-bold my-3 uppercase">
             Expense Details
           </h1>
 
@@ -121,20 +229,22 @@ const ExpenseDetails = ({ order, setOpen, refetch }: any) => {
                 </p>
                 <p className="text-sm">
                   <span className="font-semibold text-black">
-                    Total/Estimated Amount:
+                    Total Amount:
                   </span>{" "}
-                  <span className="">${order?.total_amount || "-"}</span>
+                  <span className="">${formatNumber(order?.total_amount)}</span>
                 </p>
                 <p className="text-sm">
                   <span className="font-semibold text-black">Reason:</span>{" "}
-                  <span className="">{order?.description || "-"}</span>
+                  <span className="">{order?.description}</span>
                 </p>
               </div>
 
               {/* Right Column */}
               <div className="space-y-4">
                 <p className="text-sm">
-                  <span className="font-semibold text-black">Requested By:</span>{" "}
+                  <span className="font-semibold text-black">
+                    Requested By:
+                  </span>{" "}
                   <span className="">
                     {order?.created_by?.firstname +
                       " " +
@@ -155,11 +265,19 @@ const ExpenseDetails = ({ order, setOpen, refetch }: any) => {
                   <span className="font-semibold text-black">Due Date:</span>{" "}
                   <span className="">{formatDate2(order?.due_date)}</span>
                 </p>
-                <p className="text-sm hidden">
+                <p className="text-sm flex gap-2">
                   <span className="font-semibold text-black">
-                    Unit of Measure:
+                    Attached Doc:
                   </span>{" "}
-                  <span className="">{order?.unit_of_measure || "-"}</span>
+                  <span className="flex items-center justify-center gap-4">
+                    <span
+                      className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                      title="View Document"
+                      onClick={() => viewDocument(order?._id)}
+                    >
+                      <AiOutlineFilePdf size={14} /> Docs
+                    </span>
+                  </span>
                 </p>
               </div>
             </section>
@@ -191,7 +309,9 @@ const ExpenseDetails = ({ order, setOpen, refetch }: any) => {
                     <hr />
                     <span className="block">
                       <span className="font-extrabold">Estimated Cost: </span>{" "}
-                      <span className="">${item?.projected_price}</span>
+                      <span className="">
+                        ${formatNumber(item?.projected_price)}
+                      </span>
                     </span>
                   </div>
 
@@ -244,7 +364,9 @@ const ExpenseDetails = ({ order, setOpen, refetch }: any) => {
                     <hr />
                     <span className="block">
                       <span className="font-extrabold">Estimated Cost: </span>{" "}
-                      <span className="">${item?.projected_price}</span>
+                      <span className="">
+                        ${formatNumber(item?.projected_price)}
+                      </span>
                     </span>
                   </div>
                 </section>
@@ -252,15 +374,17 @@ const ExpenseDetails = ({ order, setOpen, refetch }: any) => {
 
             <span className="flex gap-20 justify-center mt-20">
               <button
-                className={`${styles.primary_button} !bg-green-700 hover:bg-green-600`}
+                className={`${styles.primary_button} !bg-green-700 hover:bg-green-600 disabled:!bg-green-100 disabled:pointer-events-none`}
                 onClick={() => handleDecisionMaking(true, order?._id)}
+                disabled={order.status !== "Pending"}
               >
                 <IoMdCheckmark size={18} />
                 {"Approve"}
               </button>
               <button
-                className={`${styles.primary_button} !bg-red-700 hover:bg-reed-600`}
+                className={`${styles.primary_button} !bg-red-700 hover:bg-reed-600 disabled:!bg-red-100 disabled:pointer-events-none`}
                 onClick={() => handleDecisionMaking(false, order?._id)}
+                disabled={order.status !== "Pending"}
               >
                 <TiCancel size={18} />
                 {"Deny"}

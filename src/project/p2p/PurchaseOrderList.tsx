@@ -10,7 +10,7 @@ import { formatDate2, formatDate4 } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
 import EditModal from "../../utils/EditModal";
 import { useFetchDistributionLogQuery } from "../../redux/features/finance/issuance";
-import EditStock from "../../Inventory_pages/EditStock";
+import EditStock from "../../Inventory_pages/stock/EditStock";
 import CreatePO from "./CreatePO";
 
 const PurchaseOrderList = () => {
