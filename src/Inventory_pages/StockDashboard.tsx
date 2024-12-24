@@ -1,62 +1,8 @@
 import { useFetchStockDashboardDataQuery } from "../redux/features/inventory/stock";
-import chroma from 'chroma-js';
-
-var colorPalette = [
-  "#01BFD6",
-  "#5564BE",
-  "#F7A600",
-  "#EDCD24",
-  "#F74F58",
-  "#c05bba",
-  "#88a364",
-  "#c6ec6d",
-  "#0a6ea5",
-  "#567857",
-  "#0c3aa4",
-  "#75a8d5",
-  "#2fdf99",
-  "#1f9e1e",
-  "#349701",
-  "#57adc2",
-  "#2564d1",
-  "#387367",
-  "#b713ae",
-  "#316ea8",
-  "#b54690",
-  "#d2e92f",
-  "#36d9b5",
-  "#ebd348",
-  "#149c07",
-  "#d7a475",
-  "#72ffa1",
-  "#f751a9",
-  "#3051e8",
-  "#5810af",
-  "#00D8B6",
-  "#008FFB",
-  "#FEB019",
-  "#FF4560",
-  "#775DD0",
-  "#90b1e7",
-  "#33d6d1",
-  "#868426",
-  "#eee75b",
-  "#f9f9f9",
-  "#16eecc",
-  "#130e6f",
-  "#e90c7f",
-  "#e9cf33",
-  "#48fd83",
-  "#250be1",
-  "#29e664",
-  "#9a35c7",
-];
+import chroma from "chroma-js";
 
 const StockDashboard = () => {
   const { data: dashboardData } = useFetchStockDashboardDataQuery({});
-
-
-  
 
   console.log("dashboard data", dashboardData);
   return (
@@ -67,15 +13,15 @@ const StockDashboard = () => {
 };
 
 import React from "react";
-import { Line, Doughnut, Bar } from "react-chartjs-2";
+import { Line, Doughnut, Bar as Bar1 } from "react-chartjs-2";
 import "chart.js/auto";
 import { formatNumber } from "../utils/helperFunction";
 
 const StockDashboard1: React.FC = () => {
   const { data: dashboardData } = useFetchStockDashboardDataQuery({});
-    // Function to generate dynamic color palette based on the number of categories
-const generateColorPalette = (numCategories) => {
-    return chroma.scale('Set3').mode('lab').colors(numCategories); // Using Set3 color palette as an example
+  // Function to generate dynamic color palette based on the number of categories
+  const generateColorPalette = (numCategories) => {
+    return chroma.scale("Set3").mode("lab").colors(numCategories); // Using Set3 color palette as an example
   };
 
   const summaryStats = {
@@ -100,8 +46,10 @@ const generateColorPalette = (numCategories) => {
       {
         label: "Stock Distribution",
         data: categoryDistribution?.map((category) => category.total),
-        backgroundColor: generateColorPalette(categoryDistribution?.length || 5), // Generate colors dynamically
-    },
+        backgroundColor: generateColorPalette(
+          categoryDistribution?.length || 5
+        ), // Generate colors dynamically
+      },
     ],
   };
 
@@ -153,17 +101,24 @@ const generateColorPalette = (numCategories) => {
       </div>
 
       {/* Charts */}
-      <div className="flex mt-2.5 w-1/2">
-        {/* Donut Chart */}
+      <div className="flex mt-2.5 w-3/4">
         <div className="flex-1">
+          <h3>Current Stock Levels</h3>
+
+          <StockLevelChart
+            currentStockLevels={dashboardData?.data["current-stock-levels"]}
+          />
+        </div>
+        {/* Donut Chart */}
+        <div className="">
           <h3>Category Distribution</h3>
           <Doughnut data={categoryData} width={80} />
         </div>
 
         {/* Bar Chart for Monthly Stock Trends */}
-        <div className="flex-1">
+        <div className="flex-1 hidden">
           <h3>Monthly Stock Trends</h3>
-          <Bar
+          <Bar1
             data={trendData}
             options={{
               responsive: true,
@@ -244,6 +199,66 @@ const generateColorPalette = (numCategories) => {
         </div>
       </div>
     </div>
+  );
+};
+
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  Legend,
+  CartesianGrid,
+  ResponsiveContainer,
+} from "recharts";
+
+const currentStockLevels = [
+  {
+    _id: "676a21ee67797aa93f2c7a3d",
+    code: "ITM-1001",
+    description: "Safety Goggles",
+    category: "Tools",
+    in_stock: 25,
+  },
+  {
+    _id: "6769ea74692b533aa8caeb3c",
+    code: "ITM-1002",
+    description: "Steel Rod (12mm)",
+    category: "Materials",
+    in_stock: 9,
+  },
+  {
+    _id: "676a303326ce134ec3f1176d",
+    code: "ITM-1003",
+    description: "Ayensuano Drilling",
+    category: "Expense",
+    in_stock: 2,
+  },
+  {
+    _id: "676a2ed526ce134ec3f116b3",
+    code: "ITM-1004",
+    description: "Safety Boots",
+    category: "Tools",
+    in_stock: 0,
+  },
+];
+
+const StockLevelChart = ({ currentStockLevels }) => {
+  return (
+    <ResponsiveContainer width="100%" height={400}>
+      <BarChart
+        data={currentStockLevels}
+        margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
+      >
+        <CartesianGrid strokeDasharray="3 3" />
+        <XAxis dataKey="description" />
+        <YAxis />
+        <Tooltip />
+        <Legend />
+        <Bar dataKey="in_stock" fill="#4fa3f7" name="Stock Levels" />
+      </BarChart>
+    </ResponsiveContainer>
   );
 };
 
