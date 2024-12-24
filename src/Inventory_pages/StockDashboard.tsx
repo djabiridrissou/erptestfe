@@ -76,7 +76,7 @@ const StockDashboard1: React.FC = () => {
             </h3>
             <p className="font-bold text-[#555] text-base">
               {key == "stockValue"
-                ? formatNumber(value) + " USD"
+                ? formatNumber(value || "0") + " USD"
                 : parseInt(value)?.toLocaleString()}
             </p>
           </div>
