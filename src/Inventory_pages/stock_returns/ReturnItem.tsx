@@ -9,7 +9,6 @@ import { useEffect, useState } from "react";
 import { formatDate } from "../../utils/helperFunction";
 import {
   useFetchDistributionLogQuery,
-  useIssueStockItemMutation,
 } from "../../redux/features/finance/issuance";
 import Swal from "sweetalert2";
 import TextArea from "antd/es/input/TextArea";
@@ -24,7 +23,7 @@ const schema = Yup.object().shape({
   returned_by: Yup.string().required("Returned by is required."),
 });
 
-const IssueItem = ({ setOpen, refetch }: any) => {
+const ReturnItem = ({ setOpen, refetch }: any) => {
   const [selectedProduct, setSelectedProduct] = useState(null);
 
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
@@ -370,4 +369,4 @@ const IssueItem = ({ setOpen, refetch }: any) => {
   );
 };
 
-export default IssueItem;
+export default ReturnItem;

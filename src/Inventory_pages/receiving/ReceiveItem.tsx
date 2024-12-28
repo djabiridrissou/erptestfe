@@ -46,7 +46,7 @@ const ReceiveItem = ({ setOpen, refetch }: any) => {
       quantity_received: "",
     },
     validationSchema: schema,
-    onSubmit: async () => {
+    onSubmit: async (values) => {
       const payload = {
         receivedItems: [
           {
@@ -56,7 +56,25 @@ const ReceiveItem = ({ setOpen, refetch }: any) => {
         ],
         poId: selectedPO?._id,
       };
-      await receiveItem(payload);
+
+      const result = await Swal.fire({
+        title: "Confirm Receipt of Items",
+        text: "You are about to receive items into the inventory. This action will update the inventory stock and cannot be undone. Do you wish to proceed?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#28a745",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, Receive Items",
+        cancelButtonText: "Cancel",
+      });
+
+      if (result.isConfirmed) {
+        try {
+          await receiveItem(payload);
+        } catch (error) {
+          console.error("Error receiving items:", error);
+        }
+      }
     },
   });
 

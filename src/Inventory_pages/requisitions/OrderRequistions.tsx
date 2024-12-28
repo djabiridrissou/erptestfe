@@ -208,9 +208,9 @@ const AllOrderRequisons = () => {
 
               {/* Center Section */}
               <div className="text-xs">
-                <p>
+              <p className="truncate-60" title={order.description}>
                   <span className="font-medium">
-                    Reason:{order?.description}
+                    Reason: {order?.description}
                   </span>
                 </p>
                 <p>
@@ -382,10 +382,10 @@ const ApprovedOrderRequisons = () => {
 
               {/* Center Section */}
               <div className="text-xs">
-                <p>
+              <p className="truncate-60" title={order.description}>
                   <span className="font-medium">
-                    Reason:{order?.description}
-                  </span>{" "}
+                    Reason: {order?.description}
+                  </span>
                 </p>
                 <p>
                   <span className="font-bold">
@@ -442,7 +442,6 @@ const ApprovedOrderRequisons = () => {
 const PendingOrderRequisons = () => {
   const [view, setView] = useState(false);
   const [order, setOrder] = useState({});
-  const [add, setAdd] = useState(false);
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
@@ -515,13 +514,6 @@ const PendingOrderRequisons = () => {
               <PiExportBold size={15} />
               <span className="ml-2 max-md:hidden font-medium">Export</span>
             </button>
-            <button
-              className={`${styles.primary_button} text-xs hidden`}
-              onClick={() => setAdd(true)}
-            >
-              <FiPlus size={15} />
-              <span className="max-md:hidden">Request Order</span>
-            </button>
           </div>
         </div>
         <hr />
@@ -556,17 +548,15 @@ const PendingOrderRequisons = () => {
 
               {/* Center Section */}
               <div className="text-xs">
-                <p>
+                <p className="truncate-60" title={order.description}>
                   <span className="font-medium">
-                    Reason:{order?.description}
-                  </span>{" "}
-                  {order.department}
+                    Reason: {order?.description}
+                  </span>
                 </p>
                 <p>
                   <span className="font-bold">
                     Total: ${formatNumber(order?.total_amount)}
-                  </span>{" "}
-                  {order.department}
+                  </span>
                 </p>
               </div>
 
@@ -732,11 +722,10 @@ const DeniedOrderRequisons = () => {
 
               {/* Center Section */}
               <div className="text-xs">
-                <p>
+                <p className="truncate-60" title={order.description}>
                   <span className="font-medium">
-                    Reason:{order?.description}
-                  </span>{" "}
-                  {order.department}
+                    Reason: {order?.description}
+                  </span>
                 </p>
                 <p>
                   <span className="font-bold">

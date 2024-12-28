@@ -44,8 +44,29 @@ export const procumentApi = inventorySlice.injectEndpoints({
         credentials: "include",
       }),
     }),
+
+    fetchPRDashboardData: builder.query({
+      query: () => ({
+        url: `catalog/purchase/request/dashboard`,
+        method: "GET",
+        credentials: "include",
+      }),
+    }),
+
+    fetchPODashboardData: builder.query({
+      query: () => ({
+        url: `catalog/purchase/order/dashboard`,
+        method: "GET",
+        credentials: "include",
+      }),
+    }),
   }),
 });
 
-export const { useCreatePOMutation, useFetchPurchaseRequestsWithoutPOsQuery,useFetchPurchaseOrdersQuery } =
-  procumentApi;
+export const {
+  useCreatePOMutation,
+  useFetchPurchaseRequestsWithoutPOsQuery,
+  useFetchPurchaseOrdersQuery,
+  useFetchPRDashboardDataQuery,
+  useFetchPODashboardDataQuery,
+} = procumentApi;

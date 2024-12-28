@@ -233,7 +233,7 @@ const ExpenseDetails = ({ order, setOpen, refetch }: any) => {
                   </span>{" "}
                   <span className="">${formatNumber(order?.total_amount)}</span>
                 </p>
-                <p className="text-sm">
+                <p className="truncate-60 text-sm" title={order.description}>
                   <span className="font-semibold text-black">Reason:</span>{" "}
                   <span className="">{order?.description}</span>
                 </p>

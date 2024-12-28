@@ -216,11 +216,10 @@ const AllExpenseRequisitions = () => {
 
               {/* Center Section */}
               <div className="text-xs">
-                <p>
+                <p className="truncate-60" title={order.description}>
                   <span className="font-medium">
-                    Reason:{order?.description}
-                  </span>{" "}
-                  {order.department}
+                    Reason: {order?.description}
+                  </span>
                 </p>
                 <p>
                   <span className="font-medium">
@@ -392,11 +391,10 @@ const ApprovedOrderRequisitions = () => {
 
               {/* Center Section */}
               <div className="text-xs">
-                <p>
+                <p className="truncate-60" title={order.description}>
                   <span className="font-medium">
-                    Reason:{order?.description}
-                  </span>{" "}
-                  {order.department}
+                    Reason: {order?.description}
+                  </span>
                 </p>
                 <p>
                   <span className="font-bold">
@@ -568,11 +566,10 @@ const PendingExpenseRequisitions = () => {
 
               {/* Center Section */}
               <div className="text-xs">
-                <p>
+                <p className="truncate-60" title={order.description}>
                   <span className="font-medium">
-                    Reason:{order?.description}
-                  </span>{" "}
-                  {order.department}
+                    Reason: {order?.description}
+                  </span>
                 </p>
                 <p>
                   <span className="font-medium">
@@ -744,11 +741,10 @@ const DeniedExpenseRequisitions = () => {
 
               {/* Center Section */}
               <div className="text-xs">
-                <p>
+                <p className="truncate-60" title={order.description}>
                   <span className="font-medium">
-                    Reason:{order?.description}
-                  </span>{" "}
-                  {order.department}
+                    Reason: {order?.description}
+                  </span>
                 </p>
                 <p>
                   <span className="font-bold">

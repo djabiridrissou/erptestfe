@@ -55,11 +55,7 @@ import Pending_overtime from "../pages/payroll_processing/overtime/Pending_overt
 import Rejected_overtime from "../pages/payroll_processing/overtime/Rejected_overtime.tsx";
 import Batch_overtime from "../pages/payroll_processing/overtime/Batch_overtime.tsx";
 
-//Finance module
-import SegmentRules from "../finance_pages/chart-of-accounts/SegmentRules.tsx";
-import COASegments from "../finance_pages/chart-of-accounts/COASegments.tsx";
-import GeneralCOA from "../finance_pages/chart-of-accounts/GeneralCOA.tsx";
-import NaturalAccountsCOA from "../finance_pages/chart-of-accounts/NaturalAccountsCOA.tsx";
+
 
 export {
   Activate_account,
@@ -116,9 +112,5 @@ export {
   OvertimeConfig,
   AddRankIncrement,
 
-  //Finance Module
-  SegmentRules,
-  COASegments,
-  GeneralCOA,
-  NaturalAccountsCOA,
+
 };

@@ -407,11 +407,19 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                 },
                 {
                   key: "p2p-request",
-                  label: <Link to="/procure-to-pay/purchase-requests">Purcahse Requests</Link>,
+                  label: (
+                    <Link to="/procure-to-pay/purchase-requests">
+                      Purcahse Requests
+                    </Link>
+                  ),
                 },
                 {
                   key: "p2p-procure",
-                  label: <Link to="/procure-to-pay/purchase-orders">Purchase Orders</Link>,
+                  label: (
+                    <Link to="/procure-to-pay/purchase-orders">
+                      Purchase Orders
+                    </Link>
+                  ),
                 },
                 // {
                 //   key: "p2p-receive",
@@ -513,12 +521,13 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                   label: <Link to="/chart-of-accounts">Chart of Accounts</Link>,
                 },
                 {
-                  key: "general-ledger",
-                  label: <Link to="/general-ledger">General Ledger</Link>,
-                },
-                {
                   key: "accounts-payable",
                   label: <Link to="/accounts-payable">Accounts Payable</Link>,
+                },
+                {
+                  key: "general-ledger",
+                  label: <Link to="/general-ledger">General Ledger</Link>,
+                  className:"!hidden"
                 },
                 // {
                 //   key: "accounts-receivable",
@@ -531,6 +540,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                   label: (
                     <Link to="/financial-reports">Financial Reporting</Link>
                   ),
+                  className:"!hidden"
                 },
               ],
               className: `${

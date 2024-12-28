@@ -217,11 +217,10 @@ const UnprocessedExpenseRequest = () => {
 
               {/* Center Section */}
               <div className="text-xs">
-                <p>
+                <p className="truncate-60" title={order.description}>
                   <span className="font-medium">
-                    Reason:{order?.description}
-                  </span>{" "}
-                  {order.department}
+                    Reason: {order?.description}
+                  </span>
                 </p>
                 <p>
                   <span className="text-black font-medium">

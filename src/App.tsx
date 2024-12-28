@@ -62,16 +62,24 @@ import {
   Pending_overtime,
   Approved_overtime,
   Batch_overtime,
-
-  //Finance Module
-  COASegments,
-  GeneralCOA,
 } from "./routes/routes";
+
+COASegments;
 import ProtectedRoute from "./protectedRoutes/ProtectedRoute";
 import { BudgetCycles } from "./routes/budgets.routes";
 import { Projects, ProjectDetails } from "./routes/projects.routes";
 import { InventoryModule } from "./routes/inventory.routes";
-import {P2PDashboard,Requests,Requisitions,PurchaseOrders} from "./routes/p2p"
+import {
+  P2PDashboard,
+  Requests,
+  Requisitions,
+  PurchaseOrders,
+} from "./routes/p2p";
+import {
+  COASegments,
+  GeneralCOA,
+  AccountPayablePage,
+} from "./routes/finance.routes";
 
 const App = () => {
   const { isLoading } = useLoadUserQuery({});
@@ -468,18 +476,19 @@ const App = () => {
             }
           />
           <Route
-            path="chart-of-accounts"
-            element={
-              <ProtectedRoute hasAccess={hasFinanceAccess}>
-                <COASegments />
-              </ProtectedRoute>
-            }
-          />
-          <Route
             path="chart-of-accounts/:segment"
             element={
               <ProtectedRoute hasAccess={hasFinanceAccess}>
                 <GeneralCOA />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="accounts-payable"
+            element={
+              <ProtectedRoute hasAccess={hasFinanceAccess}>
+                <AccountPayablePage />
               </ProtectedRoute>
             }
           />
@@ -497,15 +506,13 @@ const App = () => {
             <Route path="details/:id" element={<ProjectDetails />} />
           </Route>
 
-
-             {/* ===============================Inventory Modules routes ================================*/}
+          {/* ===============================Inventory Modules routes ================================*/}
           {/* project routes with access control */}
           <Route path="inventory">
             <Route index element={<InventoryModule />} />
           </Route>
 
-
-               {/* ===============================P2P Modules routes ================================*/}
+          {/* ===============================P2P Modules routes ================================*/}
           {/* project routes with access control */}
           <Route path="procure-to-pay">
             <Route index element={<P2PDashboard />} />

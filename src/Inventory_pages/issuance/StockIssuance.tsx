@@ -360,8 +360,8 @@ const StockIssuance = () => {
                       background: index % 2 === 0 ? "#fff" : "#f7fafc",
                     }}
                   >
-                    {index + 1}
-                  </td>
+                    {(page - 1) * limit + index + 1}
+                    </td>
                   <td
                     className={`${styles.td} border truncate-25`}
                     style={{
@@ -506,7 +506,7 @@ const StockIssuance = () => {
           <Pagination
             current={page}
             pageSize={limit}
-            total={1}
+            total={distributionLogData?.pagination?.total || 1}
             onChange={handleChangePage}
             showSizeChanger={false}
           />

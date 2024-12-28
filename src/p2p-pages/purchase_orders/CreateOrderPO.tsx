@@ -84,10 +84,24 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
         extra_expenses: values.extra_expenses,
         currency: "USD",
       };
-      try {
-        await createPO(payload);
-      } catch (error) {
-        console.error("Error submitting purchase order:", error);
+
+      const result = await Swal.fire({
+        title: "Confirm Purchase Order?",
+        text: "You are about to create a new Purchase Order. This action cannot be undone. Please confirm to proceed.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#0000ee",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, Create PO",
+        cancelButtonText: "Cancel",
+      });
+
+      if (result.isConfirmed) {
+        try {
+          await createPO(payload);
+        } catch (error) {
+          console.error("Error submitting purchase order:", error);
+        }
       }
     },
   });
@@ -166,7 +180,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
     formik.setFieldValue("extra_expenses", updatedQualifications);
   };
 
-  console.log("extra", values.extra_expenses)
+  console.log("extra", values.extra_expenses);
 
   return (
     <div
@@ -374,7 +388,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
 
             <br />
 
-            <label htmlFor="supplier_id" className={`${styles.label}`}>
+            <label htmlFor="extra_expenses" className={`${styles.label}`}>
               Extra Cost (if appliable)
             </label>
             {/* {values.extra_expenses?.map((expense, index) => (

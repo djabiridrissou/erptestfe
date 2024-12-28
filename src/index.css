@@ -101,6 +101,15 @@ textarea {
   cursor: pointer;
 }
 
+
+.truncate-60 {
+  max-width: 60ch;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
 .fade-in {
   opacity: 0;
   animation: fadeIn 0.5s ease-in-out forwards;

@@ -1,0 +1,16 @@
+//Finance module
+import SegmentRules from "../finance_pages/chart-of-accounts/SegmentRules.tsx";
+import COASegments from "../finance_pages/chart-of-accounts/COASegments.tsx";
+import GeneralCOA from "../finance_pages/chart-of-accounts/GeneralCOA.tsx";
+import NaturalAccountsCOA from "../finance_pages/chart-of-accounts/NaturalAccountsCOA.tsx";
+import AccountPayablePage from "../finance_pages/account_payable/AccountPayablePage.tsx";
+
+
+export {
+  //Finance Module
+  SegmentRules,
+  COASegments,
+  GeneralCOA,
+  NaturalAccountsCOA,
+  AccountPayablePage
+};

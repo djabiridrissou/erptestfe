@@ -77,10 +77,24 @@ const CreateExpensePO = ({ setOpen, refetch, order }: any) => {
         extra_expenses: values.extra_expenses,
         currency: "USD",
       };
-      try {
-        await createPO(payload);
-      } catch (error) {
-        console.error("Error submitting purchase order:", error);
+
+      const result = await Swal.fire({
+        title: "Confirm Expense PO?",
+        text: "You are about to create a new Expense Purchase Order. This action cannot be undone. Please confirm to proceed.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#0000ee",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, Create Expense PO",
+        cancelButtonText: "Cancel",
+      });
+
+      if (result.isConfirmed) {
+        try {
+          await createPO(payload);
+        } catch (error) {
+          console.error("Error submitting expense purchase order:", error);
+        }
       }
     },
   });
@@ -186,7 +200,6 @@ const CreateExpensePO = ({ setOpen, refetch, order }: any) => {
                     <span className="font-semibold text-black">Item Code:</span>{" "}
                     <span className="">{item?.product_id?.category}</span>
                   </p>
-                 
                 </div>
 
                 {/* Right Column */}
@@ -197,8 +210,6 @@ const CreateExpensePO = ({ setOpen, refetch, order }: any) => {
                     </span>{" "}
                     <span className="">{item?.quantity}</span>{" "}
                   </p>
-               
-              
                 </div>
               </section>
             ))}

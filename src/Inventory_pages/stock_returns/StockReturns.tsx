@@ -1,16 +1,12 @@
-import { FaEdit } from "react-icons/fa";
-import { AiFillDelete, AiOutlineSearch } from "react-icons/ai";
+import { AiOutlineSearch } from "react-icons/ai";
 import { Pagination } from "antd";
 import { useState } from "react";
 import { LiaPlusSquareSolid } from "react-icons/lia";
 import { styles } from "../../styles";
 import { PageTitle } from "../../utils/PageTitle";
-import { formatDate4 } from "../../utils/helperFunction";
-import Swal from "sweetalert2";
 import EditModal from "../../utils/EditModal";
 import EditStock from "../stock/EditStock";
 import ReturnItem from "./ReturnItem";
-import { useFetchDistributionLogQuery } from "../../redux/features/finance/issuance";
 import { useFetchReturnedLogQuery } from "../../redux/features/inventory/return";
 
 const StockReturns = () => {
@@ -110,9 +106,7 @@ const StockReturns = () => {
                 <th className={`${styles.wide_tb_th} border`}>Action By</th>
                 <th className={`${styles.wide_tb_th} border`}>Returned By</th>
                 <th className={`${styles.wide_tb_th} border`}>Reason</th>
-                <th className={`${styles.wide_tb_th} border`}>
-                  Item Name
-                </th>
+                <th className={`${styles.wide_tb_th} border`}>Item Name</th>
               </tr>
             </thead>
             <tbody className="text-xs">
@@ -123,7 +117,9 @@ const StockReturns = () => {
                     index % 2 === 0 ? "bg-white" : "bg-gray-50"
                   } hover:bg-gray-100 hover:cursor-pointer `}
                 >
-                  <td className={`${styles.td} border`}>{index + 1}</td>
+                  <td className={`${styles.td} border`}>
+                    {(page - 1) * limit + index + 1}
+                  </td>
                   <td
                     className={`${styles.td} border truncate-25`}
                     title={item.issureturn_no}
@@ -138,20 +134,23 @@ const StockReturns = () => {
                   </td>
                   <td
                     className={`${styles.td} border`}
-                    title={item?.product_id?.code}
+                    title={item?.quantity_returned}
                   >
                     {item?.quantity_returned}
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}
-                    title={item?.product_id?.description}
+                    title={item?.received_by?.lastname}
                   >
                     {item?.received_by &&
                       item?.received_by?.firstname +
                         " " +
                         item?.received_by?.lastname}
                   </td>
-                  <td className={`${styles.td} border truncate-25`}>
+                  <td
+                    className={`${styles.td} border truncate-25`}
+                    title={item?.returned_by?.lastname}
+                  >
                     {item?.returned_by &&
                       item?.returned_by?.firstname +
                         " " +
@@ -165,7 +164,7 @@ const StockReturns = () => {
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}
-                    title={item.reason}
+                    title={item?.product_id?.description}
                   >
                     {item?.product_id?.description}
                   </td>
@@ -178,7 +177,7 @@ const StockReturns = () => {
           <Pagination
             current={page}
             pageSize={limit}
-            total={1}
+            total={returnedLogData?.pagination?.total || 1}
             onChange={handleChangePage}
             showSizeChanger={false}
           />
