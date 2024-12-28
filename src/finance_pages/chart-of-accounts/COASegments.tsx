@@ -25,7 +25,15 @@ const segmentRoutes = {
 };
 
 const COASegments = () => {
-  const { data } = useSegmentsListQuery({});
+  // const { data } = useSegmentsListQuery({});
+  const data = [
+    "project",
+    "location",
+    "fund",
+    "naturalAccount",
+    "cashPoint",
+    "costCenter"
+]
 
   const [activeTab, setActiveTab] = useState("naturalAccount");
 
@@ -41,7 +49,7 @@ const COASegments = () => {
     }
   };
 
-  const tabs = Array.isArray(data?.data) ? [...data.data] : [];
+  const tabs = Array.isArray(data) ? [...data] : [];
 
   // Add "Estimate Schedule Assignment" to the array
   // tabs.push("estimateScheduleAssignment");
