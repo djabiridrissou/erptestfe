@@ -33,7 +33,7 @@ const AccountPayableDashboard = () => {
 
   return (
     <div className="p-6 space-y-6 bg-gray-50 min-h-screen">
-      <h1 className="text-2xl font-bold text-gray-700">
+      <h1 className="text-xl font-bold text-gray-700">
         Accounts Payable Dashboard
       </h1>
 
