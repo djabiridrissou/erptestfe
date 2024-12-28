@@ -107,7 +107,7 @@ const AccountPayableDashboard = () => {
               </tr>
             </thead>
             <tbody>
-              {overdueData.map((item, index) => (
+              {overdueData?.map((item, index) => (
                 <tr key={index}>
                   <td className="border border-gray-300 px-4 py-2 text-center">
                     {item.invoice_no}
@@ -158,11 +158,11 @@ const MonthlyPaymentTrends: React.FC<MonthlyPaymentTrendsProps> = ({
 }) => {
   // Data for the chart
   const chartData = {
-    labels: trendsData.map((data) => data.month), // Months
+    labels: trendsData?.map((data) => data.month), // Months
     datasets: [
       {
         label: "Total Payments ($)",
-        data: trendsData.map((data) => data.totalPaid),
+        data: trendsData?.map((data) => data.totalPaid),
         backgroundColor: "rgba(54, 162, 235, 0.2)",
         borderColor: "rgba(54, 162, 235, 1)",
         borderWidth: 2,
