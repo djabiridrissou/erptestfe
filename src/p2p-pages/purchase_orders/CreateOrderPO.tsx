@@ -64,6 +64,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
       due_date: "",
       supplier_id: "",
       extra_expenses: [{ description: "", amount: "" }],
+      withholdings: [{ description: "", amount: "" }],
     },
     validationSchema: schema,
     onSubmit: async (values) => {
@@ -82,6 +83,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
         ],
         due_date: values.due_date,
         extra_expenses: values.extra_expenses,
+        withholdings: values.withholdings,
         currency: "USD",
       };
 
@@ -174,20 +176,37 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
   };
 
   const removeExtraExpenses = (index) => {
-    const updatedQualifications = formik.values.extra_expenses.filter(
+    const updatedExtras = formik.values.extra_expenses.filter(
       (_, i) => i !== index
     );
-    formik.setFieldValue("extra_expenses", updatedQualifications);
+    formik.setFieldValue("extra_expenses", updatedExtras);
   };
 
-  console.log("extra", values.extra_expenses);
+  //witholdings
+  const handleWithholdingsChange = (index, value, name) => {
+    formik.setFieldValue(`withholdings[${index}].${name}`, value);
+  };
+
+  const addWithholdings = () => {
+    formik.setFieldValue("withholdings", [
+      ...formik.values.withholdings,
+      { description: "", amount: "" },
+    ]);
+  };
+
+  const removeWithholdings = (index) => {
+    const updatedWitholdings = formik.values.extra_expenses.filter(
+      (_, i) => i !== index
+    );
+    formik.setFieldValue("withholdings", updatedWitholdings);
+  };
 
   return (
     <div
       className="fixed inset-0 z-[1000] flex items-center h-screen w-full mx-auto justify-center overflow-x-hidden bg-[#00000080] fade-in"
       onClick={handleClose}
     >
-      <div className="fixed top-0 right-0 h-screen 800px:w-[25%] flex flex-col justify-between bg-white  overflow-y-auto cart-pop-up">
+      <div className="fixed top-0 right-0 h-screen max-sm:w-10/12 w-[50%] flex flex-col justify-between bg-white  overflow-y-auto cart-pop-up">
         <div className="p-4">
           <div className="flex items-center justify-center fade-in">
             <img src="/images/jodi-logo.png" alt="" />
@@ -388,8 +407,11 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
 
             <br />
 
-            <label htmlFor="extra_expenses" className={`${styles.label}`}>
-              Extra Cost (if appliable)
+            <label
+              htmlFor="extra_expenses"
+              className={`${styles.label} font-bold text-black`}
+            >
+              Extra Cost (if applicable)
             </label>
             {/* {values.extra_expenses?.map((expense, index) => (
               <section className="flex gap-3" key={index}>
@@ -447,7 +469,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                         handleExtraExpensesChange(index, value, "description")
                       } // Update the description field
                       className="w-full"
-                      placeholder="Select Parent Cost Code E.g Steel"
+                      placeholder="Select Parent Cost Code"
                       optionFilterProp="children" // Enables filtering based on option text
                     >
                       <Option value="" label="choose">
@@ -496,6 +518,83 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                     type="button"
                     className="bg-green-500 text-white py-1 px-2.5 rounded-sm"
                     onClick={addExtraExpenses}
+                  >
+                    +
+                  </button>
+                </div>
+              </section>
+            ))}
+
+            <br />
+            <label
+              htmlFor="withholdings"
+              className={`${styles.label} font-bold text-black`}
+            >
+              Witholdings (if applicable)
+            </label>
+
+            {values.withholdings?.map((withholding, index) => (
+              <section className="flex gap-3" key={index}>
+                <div className="flex w-11/12 gap-4">
+                  <div className="w-1/2">
+                    <label className={`${styles.label}`}>Description</label>
+                    <Select
+                      id={`description-${index}`}
+                      showSearch
+                      value={withholding.description} // Bind the selected value
+                      onChange={(value) =>
+                        handleWithholdingsChange(index, value, "description")
+                      } // Update the description field
+                      className="w-full"
+                      placeholder="Select Parent Cost Code E.g Steel"
+                      optionFilterProp="children" // Enables filtering based on option text
+                    >
+                      <Option value="" label="choose">
+                        - - - -
+                      </Option>
+                      {accountSubSubItems?.data &&
+                        accountSubSubItems?.data.map((item, i) => (
+                          <Option
+                            key={i}
+                            value={item?.description} // Set the value as item.id
+                            label={`${item.description}`}
+                          >
+                            {item.description}
+                          </Option>
+                        ))}
+                    </Select>
+                  </div>
+
+                  <div className="w-1/2">
+                    <label className={`${styles.label}`}>Amount</label>
+                    <Input
+                      type="number"
+                      name="amount"
+                      value={withholding.amount}
+                      placeholder="Ex: 350.34"
+                      onChange={(e) =>
+                        handleWithholdingsChange(
+                          index,
+                          e.target.value,
+                          "amount"
+                        )
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1 mt-4">
+                  <button
+                    type="button"
+                    className="bg-red-500 text-white py-1 px-2.5 rounded-sm"
+                    onClick={() => removeWithholdings(index)}
+                  >
+                    -
+                  </button>
+                  <button
+                    type="button"
+                    className="bg-green-500 text-white py-1 px-2.5 rounded-sm"
+                    onClick={addWithholdings}
                   >
                     +
                   </button>

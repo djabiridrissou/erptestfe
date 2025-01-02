@@ -207,7 +207,7 @@ const AllExpenseRequisitions = () => {
               </div>
 
               {/* Center Section */}
-              <div className="text-xs">
+              <div className="text-xs w-[40%]">
                 <p className="truncate-60" title={order.description}>
                   <span className="font-medium">
                     Reason: {order?.description}
@@ -381,7 +381,7 @@ const ApprovedOrderRequisitions = () => {
               </div>
 
               {/* Center Section */}
-              <div className="text-xs">
+              <div className="text-xs w-[40%]">
                 <p className="truncate-60" title={order.description}>
                   <span className="font-medium">
                     Reason: {order?.description}
@@ -555,7 +555,7 @@ const PendingExpenseRequisitions = () => {
               </div>
 
               {/* Center Section */}
-              <div className="text-xs">
+              <div className="text-xs w-[40%]">
                 <p className="truncate-60" title={order.description}>
                   <span className="font-medium">
                     Reason: {order?.description}
@@ -730,7 +730,7 @@ const DeniedExpenseRequisitions = () => {
               </div>
 
               {/* Center Section */}
-              <div className="text-xs">
+              <div className="text-xs w-[40%]">
                 <p className="truncate-60" title={order.description}>
                   <span className="font-medium">
                     Reason: {order?.description}

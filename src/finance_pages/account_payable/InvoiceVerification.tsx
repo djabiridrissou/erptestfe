@@ -11,13 +11,22 @@ import {
   useFetchBillsQuery,
   useApproveBillMutation,
 } from "../../redux/features/finance/accounts_payable";
+import InvoiceDetails from "./InvoiceDetails";
 
 const InvoiceVerification = () => {
-  PageTitle("Stock Returns | Inventory");
+  PageTitle("Invoice Verification | AP");
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
+
+  const [view, setView] = useState(false);
+  const [invoice, setInvoice] = useState({});
+
+  const handleViewDetails = async (order) => {
+    setView(true);
+    setInvoice(order);
+  };
 
   const { data: billData, refetch } = useFetchBillsQuery({
     page,
@@ -154,7 +163,6 @@ const InvoiceVerification = () => {
     { data: verifiedData, isSuccess: verified, error: verificationError },
   ] = useApproveBillMutation();
 
-
   const handleInvoiceVerification = async (validate, invoice_id) => {
     const result = await Swal.fire({
       title: "Confirm Invoice Verification",
@@ -217,6 +225,14 @@ const InvoiceVerification = () => {
 
   return (
     <>
+      {view && (
+        <InvoiceDetails
+          setOpen={setView}
+          refetch={refetch}
+          type="Verification"
+          invoice={invoice}
+        />
+      )}
       <h1 className="text-black font-bold px-4 mt-2 text-base uppercase">
         Verify Invoices{" "}
       </h1>
@@ -258,105 +274,131 @@ const InvoiceVerification = () => {
           <table className={`${styles.table} border-collapse`}>
             <thead className={`${styles.thead} text-xs`}>
               <tr>
-                <th className={styles.th}>#</th>
-                <th className={styles.th}>No</th>
+                <th className={`${styles.th} border`}>#</th>
+                <th className={`${styles.th} border`}>No</th>
                 <th className={`${styles.wide_tb_th} border`}>Invoice No</th>
                 <th className={`${styles.wide_tb_th} border`}>Invoice Date</th>
-                <th className={`${styles.wide_tb_th} border`}>PO No</th>
-                {/* <th className={`${styles.wide_tb_th} border`}>GR No</th> */}
+                {/* <th className={`${styles.wide_tb_th} border`}>PO No</th> */}
+                <th className={`${styles.wide_tb_th} border`}>GR No</th>
                 <th className={`${styles.wide_tb_th} border`}>
                   Total Invoice Amount ($)
                 </th>
-                <th className={`${styles.wide_tb_th} border`}>Attached Doc</th>
+                {/* <th className={`${styles.wide_tb_th} border`}>Attached Doc</th> */}
                 <th className={`${styles.wide_tb_th} border`}>Status</th>
-                <th className={`${styles.th} text-center`}>Actions</th>
+                {/* <th className={`${styles.wide_tb_th} border`}>Created At</th>
+                <th className={`${styles.wide_tb_th} border`}>Updated At</th> */}
+                {/* <th className={`${styles.th} text-center`}>Actions</th> */}
               </tr>
             </thead>
             <tbody className="text-xs">
-              {billData?.data?.map((item, index) => (
-                <tr
-                  key={index}
-                  className={`${
-                    index % 2 === 0 ? "bg-white" : "bg-gray-50"
-                  } hover:bg-gray-100 hover:cursor-pointer `}
-                >
-                  <td className={`${styles.td} border`}>
-                    {(page - 1) * limit + index + 1}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item.invoice_no}
+              {billData?.data && billData?.data?.length ? (
+                billData?.data?.map((item, index) => (
+                  <tr
+                    onClick={() => handleViewDetails(item)}
+                    key={index}
+                    className={`${
+                      index % 2 === 0 ? "bg-white" : "bg-gray-50"
+                    } hover:bg-gray-100 hover:cursor-pointer `}
                   >
-                    {item?.invoice_no}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item.supplier_invoice_no}
+                    <td className={`${styles.td} border`}>
+                      {(page - 1) * limit + index + 1}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item.invoice_no}
+                    >
+                      {item?.invoice_no}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item.supplier_invoice_no}
+                    >
+                      {item?.supplier_invoice_no}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item.supplier_invoice_date}
+                    >
+                      {formatDate2(item?.supplier_invoice_date)}
+                    </td>
+                    {/* <td
+                    onClick={() => handleViewDetails(item)}
+                    className={`${styles.td} border`}
+                    title={item?.po_id?.po_no}
                   >
-                    {item?.supplier_invoice_no}
-                  </td>
-                  <td
+                    {item?.po_id?.po_no}
+                  </td> */}
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item?.pr_id?.gr_no}
+                    >
+                      {item?.pr_id?.gr_no}
+                    </td>
+                    <td className={`${styles.td} border truncate-25`}>
+                      {formatNumber(item?.gross_amount)}
+                    </td>
+                    {/* <td className={`${styles.td} border truncate-25`}>
+                    <span className="flex items-center gap-4">
+                      <span
+                        className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex  items-center py-0.5 px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                        title="View Document"
+                      >
+                        <AiOutlineFilePdf size={14} /> Docs
+                      </span>
+                    </span>{" "}
+                  </td> */}
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item.status}
+                    >
+                      {item?.status}
+                    </td>
+                    {/* <td
                     className={`${styles.td} border truncate-25`}
                     title={item.createdAt}
                   >
                     {formatDate2(item?.createdAt)}
                   </td>
                   <td
-                    className={`${styles.td} border`}
-                    title={item?.po_id?.po_no}
-                  >
-                    {item?.po_id?.po_no}
-                  </td>
-                  {/* <td
                     className={`${styles.td} border truncate-25`}
-                    title={item?.pr_id?.gr_no}
+                    title={item.updatedAt}
                   >
-                    {item?.pr_id?.gr_no}
+                    {formatDate2(item?.updatedAt)}
                   </td> */}
-                  <td className={`${styles.td} border truncate-25`}>
-                    {formatNumber(item?.gross_amount)}
-                  </td>
-                  <td className={`${styles.td} border truncate-25`}>
-                    <span className="flex items-center gap-4">
-                      <span
-                        className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex  items-center py-1 px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
-                        title="View Document"
-                        onClick={() => viewDocument(item?._id)}
-                      >
-                        <AiOutlineFilePdf size={14} /> Docs
+                    <td className={`${styles.td} border hidden`}>
+                      <span className="flex items-center gap-4">
+                        <span
+                          className="border bg-green-600 border-[#4caf50] text-[#fff] hover:text-[white] flex gap-2 items-center py-1 px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                          title="Approve"
+                          onClick={() =>
+                            handleInvoiceVerification(true, item?._id)
+                          }
+                        >
+                          <FaThumbsUp size={14} /> Approve
+                        </span>
+                        <span
+                          className="border bg-red-600 border-red-500 text-[#fff] hover:text-[white] flex gap-2 items-center py-1 px-3 rounded-full hover:bg-red-500 transition-all duration-300 cursor-pointer"
+                          title="Approve"
+                          onClick={() =>
+                            handleInvoiceVerification(false, item?._id)
+                          }
+                        >
+                          <FaThumbsDown size={14} /> Discrepant
+                        </span>
                       </span>
-                    </span>{" "}
-                  </td>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
                   <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item.status}
+                    className="text-center py-4 text-red-500 font-bold"
+                    colSpan={9}
                   >
-                    {item?.status}
-                  </td>
-                  <td className={`${styles.td} border`}>
-                    <span className="flex items-center gap-4">
-                      <span
-                        className="border bg-green-600 border-[#4caf50] text-[#fff] hover:text-[white] flex gap-2 items-center py-1 px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
-                        title="Approve"
-                        onClick={() =>
-                          handleInvoiceVerification(true, item?._id)
-                        }
-                      >
-                        <FaThumbsUp size={14} /> Approve
-                      </span>
-                      <span
-                        className="border bg-red-600 border-red-500 text-[#fff] hover:text-[white] flex gap-2 items-center py-1 px-3 rounded-full hover:bg-red-500 transition-all duration-300 cursor-pointer"
-                        title="Approve"
-                        onClick={() =>
-                          handleInvoiceVerification(false, item?._id)
-                        }
-                      >
-                        <FaThumbsDown size={14} /> Discrepant
-                      </span>
-                    </span>
+                    No data
                   </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>

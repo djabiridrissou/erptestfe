@@ -11,11 +11,15 @@ import {
   useDeleteStockItemMutation,
   useFetchStockItemsQuery,
 } from "../../redux/features/inventory/stock";
-import { formatDate2, formatNumber, getSupplierNames } from "../../utils/helperFunction";
+import {
+  formatDate2,
+  formatNumber,
+  getSupplierNames,
+} from "../../utils/helperFunction";
 import Swal from "sweetalert2";
 import EditModal from "../../utils/EditModal";
 import EditStock from "./EditStock";
-
+import StockItemDetails from "./StockItemDetails";
 
 const Stock = () => {
   PageTitle("Stock | Inventory");
@@ -23,9 +27,16 @@ const Stock = () => {
   const [edit, setEdit] = useState(false);
   const [stock, setStock] = useState(false);
 
+  const [view, setView] = useState(false);
+
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
+
+  const handleViewDetails = async (order) => {
+    setView(true);
+    setStock(order);
+  };
 
   const handleEditPopUp = (bank: any) => {
     setStock(bank);
@@ -112,61 +123,7 @@ const Stock = () => {
         />
       )}
 
-      <section className="pt-5 px-2 rounded-md w-full shadow-sm border bg-white hidden">
-        <h3 className="text-[20px] font-[600]">Overall Inventory</h3>
-        <div className="w-full mt-8 flex justify-between overflow-x-auto">
-          <section className="flex flex-col gap-3 min-w-[200px]">
-            <h2 className="text-blue-400 text-[17px]">Categories</h2>
-            <strong className="text-[18px]">14</strong>
-            <span className="block">Last 7 days</span>
-            <br />
-          </section>
-          <section className="flex flex-col gap-3  min-w-[200px]">
-            <h2 className="text-orange-400 text-[17px]">Total Products</h2>
-            <div className="flex gap-20">
-              <div className="flex flex-col gap-3">
-                <strong className="text-[18px]">
-                  {stockInventoryData?.data?.length}
-                </strong>
-                <span className="block">Last 7 days</span>
-              </div>
-              <div className="flex flex-col gap-3">
-                <strong className="text-[18px]">{"GHS 299,999"}</strong>
-                <span className="block">Revenue</span>
-              </div>
-            </div>
-            <br />
-          </section>
-          <section className="flex flex-col gap-3 min-w-[200px]">
-            <h2 className="text-purple-400 text-[17px]">Most Returned</h2>
-            <div className="flex gap-20">
-              <div className="flex flex-col gap-3">
-                <strong className="text-[18px]">{"5"}</strong>
-                <span className="block">Last 7 days</span>
-              </div>
-              <div className="flex flex-col gap-3">
-                <strong className="text-[18px]">{"GHS 42,495"}</strong>
-                <span className="block">Cost</span>
-              </div>
-            </div>
-            <br />
-          </section>
-          <section className="flex flex-col gap-3 min-w-[200px]">
-            <h2 className="text-red-400 text-[17px]">Low Stocks</h2>
-            <div className="flex gap-20">
-              <div className="flex flex-col gap-3">
-                <strong className="text-[18px]">{"15"}</strong>
-                <span className="block">ordered</span>
-              </div>
-              <div className="flex flex-col gap-3">
-                <strong className="text-[18px]">{"4"}</strong>
-                <span className="block">Not in stock</span>
-              </div>
-            </div>
-            <br />
-          </section>
-        </div>
-      </section>
+      {view && <StockItemDetails setOpen={setView} stock={stock} />}
 
       <div className="bg-white mt-5 p-4">
         <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">
@@ -294,12 +251,14 @@ const Stock = () => {
             <tbody>
               {stockInventoryData?.data?.map((item, index) => (
                 <tr
+                  // onClick={() => handleViewDetails(item)}
                   key={index}
                   className={`${
                     index % 2 === 0 ? "bg-white" : "bg-gray-50"
                   } hover:bg-gray-100 hover:cursor-pointer `}
                 >
                   <td
+                    onClick={() => handleViewDetails(item)}
                     className={`${styles.td} border`}
                     style={{
                       position: "sticky",
@@ -311,6 +270,7 @@ const Stock = () => {
                     {(page - 1) * limit + index + 1}
                   </td>
                   <td
+                    onClick={() => handleViewDetails(item)}
                     className={`${styles.td} border`}
                     style={{
                       position: "sticky",
@@ -322,6 +282,7 @@ const Stock = () => {
                     {item?.parent_cost_item?.naturalCode}
                   </td>
                   <td
+                    onClick={() => handleViewDetails(item)}
                     className={`${styles.td} border`}
                     style={{
                       position: "sticky",
@@ -333,6 +294,7 @@ const Stock = () => {
                     {item?.code}
                   </td>
                   <td
+                    onClick={() => handleViewDetails(item)}
                     className={`${styles.td} border`}
                     style={{
                       position: "sticky",
@@ -344,6 +306,7 @@ const Stock = () => {
                     {item?.pat_number}
                   </td>
                   <td
+                    onClick={() => handleViewDetails(item)}
                     className={`${styles.td} border truncate-25`}
                     title={item.description}
                     style={{
@@ -356,55 +319,81 @@ const Stock = () => {
                     {item?.description}
                   </td>
                   <td
+                    onClick={() => handleViewDetails(item)}
                     className={`${styles.td} border truncate-25`}
                     title={item.category}
                   >
                     {item.category}
                   </td>
-                  <td className={`${styles.td} border`}>
+                  <td
+                    className={`${styles.td} border`}
+                    onClick={() => handleViewDetails(item)}
+                  >
                     {item?.specifications}
                   </td>
-                  <td className={`${styles.td} border`}>
+                  <td
+                    className={`${styles.td} border`}
+                    onClick={() => handleViewDetails(item)}
+                  >
                     {item?.unit_of_measure}
                   </td>
-                  <td className={`${styles.td} border truncate-25`}>
+                  <td
+                    className={`${styles.td} border truncate-25`}
+                    onClick={() => handleViewDetails(item)}
+                  >
                     {item?.in_stock}
                   </td>
-                  <td className={`${styles.td} border `}>
+                  <td
+                    className={`${styles.td} border `}
+                    onClick={() => handleViewDetails(item)}
+                  >
                     {item?.reorder_level}
                   </td>
-                  <td className={`${styles.td} border`}>
+                  <td
+                    className={`${styles.td} border`}
+                    onClick={() => handleViewDetails(item)}
+                  >
                     {item?.maximum_stock_level}
                   </td>
                   <td
+                    onClick={() => handleViewDetails(item)}
                     className={`${styles.td} border truncate-25`}
                     title={item.stock_location}
                   >
                     {item?.stock_location}
                   </td>
                   <td
+                    onClick={() => handleViewDetails(item)}
                     className={`${styles.td} border truncate-25`}
                     title={getSupplierNames(item.suppliers)}
                   >
                     {getSupplierNames(item.suppliers)}
                   </td>
-                 
+
                   <td
+                    onClick={() => handleViewDetails(item)}
                     className={`${styles.td} border truncate-25`}
                     title={item.average_price}
                   >
                     {formatNumber(item?.average_price)}
                   </td>
                   <td
+                    onClick={() => handleViewDetails(item)}
                     className={`${styles.td} border truncate-25`}
                     title={item?.availabiliy}
                   >
                     {item?.availability || "In Stock"}
                   </td>
-                  <td className={`${styles.td} border truncate-25`}>
+                  <td
+                    className={`${styles.td} border truncate-25`}
+                    onClick={() => handleViewDetails(item)}
+                  >
                     {formatDate2(item?.createdAt)}
                   </td>
-                  <td className={`${styles.td} border truncate-25`}>
+                  <td
+                    className={`${styles.td} border truncate-25`}
+                    onClick={() => handleViewDetails(item)}
+                  >
                     {formatDate2(item?.updatedAt)}
                   </td>
                   <td className={`${styles.td} border`}>

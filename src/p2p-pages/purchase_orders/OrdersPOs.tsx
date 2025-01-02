@@ -1,7 +1,7 @@
-import { Pagination } from "antd";
+import { Modal, Pagination } from "antd";
 import { useState } from "react";
 import { AiOutlineSearch } from "react-icons/ai";
-import { FaClipboardList, FaUserCircle } from "react-icons/fa";
+import { FaClipboardList, FaFileDownload, FaUserCircle } from "react-icons/fa";
 import { PiExportBold } from "react-icons/pi";
 import { styles } from "../../styles";
 import { formatDate2, formatNumber } from "../../utils/helperFunction";
@@ -14,6 +14,8 @@ import CreateOrderPO from "./CreateOrderPO";
 import PoDetails from "./PoDetails";
 import OrderDetails from "../requisitions/OrderDetails";
 import { BiSolidPurchaseTag } from "react-icons/bi";
+import GeneratePO from "./GeneratePO";
+import { company } from "../../utils/generalData";
 
 const OrdersPOs = () => {
   const [page, setPage] = useState(1);
@@ -158,7 +160,7 @@ const UnprocessedOrderRequest = () => {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2">
             <button
               className={`${styles.primary_button}`}
               // onClick={() => exportData("employees/export", "Employee_list")}
@@ -200,7 +202,7 @@ const UnprocessedOrderRequest = () => {
               </div>
 
               {/* Center Section */}
-              <div className="text-xs">
+              <div className="text-xs w-[40%]">
                 <p className="truncate-60" title={order.description}>
                   <span className="font-medium">
                     Reason: {order?.description}
@@ -275,6 +277,7 @@ const UnprocessedOrderRequest = () => {
 
 const CreatedOrderPOs = () => {
   const [view, setView] = useState(false);
+  const [po, setPO] = useState(false);
   const [order, setOrder] = useState({});
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
@@ -285,6 +288,16 @@ const CreatedOrderPOs = () => {
   const handleViewDetails = async (order) => {
     setView(true);
     setOrder(order);
+  };
+
+  const handleDownloadPO = async (order) => {
+    setPO(true);
+    setOrder(order);
+  };
+
+  const handleDownloadPOClose = async (order) => {
+    setPO(false);
+    setOrder({});
   };
 
   const handleChangePage = (page: any) => {
@@ -305,6 +318,15 @@ const CreatedOrderPOs = () => {
   return (
     <div>
       {view && <PoDetails setOpen={setView} refetch={refetch} order={order} />}
+
+      <Modal
+        width={"90%"}
+        open={po}
+        onCancel={handleDownloadPOClose}
+        footer={null}
+      >
+        <GeneratePO data={order} company={company} />
+      </Modal>
       <main className="bg-white p-2">
         <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">
           <div className="flex gap-1 items-center">
@@ -339,7 +361,7 @@ const CreatedOrderPOs = () => {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2">
             <button
               className={`${styles.primary_button}`}
               // onClick={() => exportData("employees/export", "Employee_list")}
@@ -353,8 +375,10 @@ const CreatedOrderPOs = () => {
         <div className="max-h-[60vh] overflow-y-auto bg-white rounded-sm shadow-sm">
           {data?.data?.map((order) => (
             <div
+              onClick={() => handleViewDetails(order)}
               key={order._id}
-              className="px-4 py-2 border shadow-sm flex justify-between items-center"
+              title="Click to see details"
+              className="px-4 py-2 border shadow-sm flex justify-between items-center cursor-pointer"
             >
               {/* Left Section */}
               <div className="flex gap-10">
@@ -375,7 +399,7 @@ const CreatedOrderPOs = () => {
               </div>
 
               {/* Center Section */}
-              <div className="text-xs">
+              <div className="text-xs w-[40%]">
                 <p>
                   <span className="font-medium">Supplier:</span>{" "}
                   {order?.supplier_id?.name}
@@ -402,11 +426,18 @@ const CreatedOrderPOs = () => {
                 <div className="">
                   <span className="flex items-center justify-center gap-4">
                     <span
-                      className="border border-[#4caf50] text-[#4caf50] text-xs py-1 hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                      className="border border-[#4caf50] text-[#4caf50] text-xs py-1 hover:text-[white] hidden justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
                       title="View Document"
                       onClick={() => handleViewDetails(order)}
                     >
                       <CiViewList size={14} /> Details
+                    </span>
+                    <span
+                      className="border border-blue-500 text-blue-600 text-xs py-1 hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-blue-500 transition-all duration-300 cursor-pointer"
+                      title="View Document"
+                      onClick={() => handleDownloadPO(order)}
+                    >
+                      <FaFileDownload size={14} />
                     </span>
                   </span>
                 </div>
@@ -424,6 +455,8 @@ const CreatedOrderPOs = () => {
           />
         </div>
       </main>
+
+      {/* <GeneratePO data={order} company={company} /> */}
     </div>
   );
 };

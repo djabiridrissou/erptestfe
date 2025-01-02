@@ -35,6 +35,7 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
     page: 1,
     limit: -1,
     searchTerm: "",
+    accountClass: accountClassId
   });
 
   const handleChangePage = (page: any) => {
@@ -207,11 +208,11 @@ const AddNaturalAccount = ({ setOpen, refetch }: any) => {
     limit: -1,
     searchTerm: "",
   });
-  const { data: accountSubItemsData } = useNaturalAccountSubItemsQuery({
-    page: 1,
-    limit: -1,
-    searchTerm: "",
-  });
+  // const { data: accountSubItemsData } = useNaturalAccountSubItemsQuery({
+  //   page: 1,
+  //   limit: -1,
+  //   searchTerm: "",
+  // });
 
   const [accountSubSubItemStore, { data, isSuccess, isLoading, error }] =
     useCreateAccountSubSubItemMutation();
@@ -264,6 +265,15 @@ const AddNaturalAccount = ({ setOpen, refetch }: any) => {
 
   const { errors, touched, values, setValues, handleChange, handleSubmit } =
     formik;
+
+
+    const { data: accountSubItemsData } = useNaturalAccountSubItemsQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    accountClass: values.accountClassId
+  });
+
 
   return (
     <>

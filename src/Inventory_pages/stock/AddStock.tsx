@@ -275,7 +275,7 @@ const AddStock = ({ setOpen, refetch }: any) => {
         <section className="flex justify-between gap-6">
           <div className="w-1/2">
             <label htmlFor="average_price" className={`${styles.label}`}>
-              Average Price ($) <span className="text-[red]">*</span>
+              Price ($) <span className="text-[red]">*</span>
             </label>
             <Input
               type="number"

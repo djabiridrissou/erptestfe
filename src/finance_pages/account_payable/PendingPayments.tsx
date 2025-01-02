@@ -17,16 +17,24 @@ import {
 } from "../../redux/features/finance/accounts_payable";
 import axios from "axios";
 import TextArea from "antd/es/input/TextArea";
-import { useNaturalAccountSubSubItemsQuery } from "../../redux/features/accounts/chart_of_accounts";
+import { useFetchAllBankAccountsAndAssociatedCashbookQuery } from "../../redux/features/finance/banks";
+import InvoiceDetails from "./InvoiceDetails";
 
 const PendingPayments = () => {
-  PageTitle("Stock Returns | Inventory");
+  PageTitle("Pending Payments | AP");
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
   const [pay, setPay] = useState(false);
   const [invoice, setInvoice] = useState([]);
+
+  const [view, setView] = useState(false);
+
+  const handleViewDetails = async (order) => {
+    setView(true);
+    setInvoice(order);
+  };
 
   const handlePayNow = async (order) => {
     setPay(true);
@@ -165,7 +173,16 @@ const PendingPayments = () => {
 
   return (
     <>
-      {pay && <PayNow setOpen={setPay} invoice={invoice} refetch={refetch}/>}
+      {pay && <PayNow setOpen={setPay} invoice={invoice} refetch={refetch} />}
+
+      {view && (
+        <InvoiceDetails
+          setOpen={setView}
+          refetch={refetch}
+          type="Payments"
+          invoice={invoice}
+        />
+      )}
 
       <h1 className="text-black font-bold px-4 mt-2 text-base uppercase">
         Pending Payments{" "}
@@ -212,98 +229,115 @@ const PendingPayments = () => {
                 <th className={styles.th}>No</th>
                 <th className={`${styles.wide_tb_th} border`}>Invoice No</th>
                 <th className={`${styles.wide_tb_th} border`}>Invoice Date</th>
-                <th className={`${styles.wide_tb_th} border`}>PO No</th>
-                {/* <th className={`${styles.wide_tb_th} border`}>GR No</th> */}
+                {/* <th className={`${styles.wide_tb_th} border`}>PO No</th> */}
+                <th className={`${styles.wide_tb_th} border`}>GR No</th>
                 <th className={`${styles.wide_tb_th} border`}>
                   Total Invoice Amount ($)
                 </th>
-                <th className={`${styles.wide_tb_th} border`}>Due Date</th>
-                <th className={`${styles.wide_tb_th} border`}>Supplier</th>
-                <th className={`${styles.wide_tb_th} border`}>Attached Doc</th>
+                {/* <th className={`${styles.wide_tb_th} border`}>Due Date</th> */}
+                {/* <th className={`${styles.wide_tb_th} border`}>Supplier</th> */}
+                {/* <th className={`${styles.wide_tb_th} border`}>Attached Doc</th> */}
                 <th className={`${styles.wide_tb_th} border`}>Status</th>
-                <th className={`${styles.th} text-center border`}>Action</th>
+                {/* <th className={`${styles.th} text-center border`}>Action</th> */}
               </tr>
             </thead>
             <tbody className="text-xs">
-              {billData?.data?.map((item, index) => (
-                <tr
-                  key={index}
-                  className={`${
-                    index % 2 === 0 ? "bg-white" : "bg-gray-50"
-                  } hover:bg-gray-100 hover:cursor-pointer `}
-                >
-                  <td className={`${styles.td} border`}>
-                    {(page - 1) * limit + index + 1}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item.invoice_no}
+              {billData?.data && billData?.data?.length ? (
+                billData?.data?.map((item, index) => (
+                  <tr
+                    onClick={() => handleViewDetails(item)}
+                    key={index}
+                    className={`${
+                      index % 2 === 0 ? "bg-white" : "bg-gray-50"
+                    } hover:bg-gray-100 hover:cursor-pointer `}
                   >
-                    {item?.invoice_no}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item.supplier_invoice_no}
-                  >
-                    {item?.supplier_invoice_no}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item.createdAt}
-                  >
-                    {formatDate2(item?.createdAt)}
-                  </td>
-                  <td
+                    <td className={`${styles.td} border`}>
+                      {(page - 1) * limit + index + 1}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item.invoice_no}
+                    >
+                      {item?.invoice_no}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item.supplier_invoice_no}
+                    >
+                      {item?.supplier_invoice_no}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item.createdAt}
+                    >
+                      {formatDate2(item?.createdAt)}
+                    </td>
+                    {/* <td
+                    onClick={() => handleViewDetails(item)}
                     className={`${styles.td} border`}
                     title={item?.po_id?.po_no}
                   >
                     {item?.po_id?.po_no}
-                  </td>
-                  {/* <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item?.pr_id?.gr_no}
-                  >
-                    {item?.pr_id?.gr_no}
                   </td> */}
-                  <td className={`${styles.td} border truncate-25`}>
-                    {formatNumber(item?.gross_amount)}
-                  </td>
-                  <td className={`${styles.td} border truncate-25`}>
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item?.pr_id?.gr_no}
+                    >
+                      {item?.pr_id?.gr_no}
+                    </td>
+                    <td className={`${styles.td} border truncate-25`}>
+                      {formatNumber(item?.gross_amount)}
+                    </td>
+                    {/* <td
+                    className={`${styles.td} border truncate-25`}
+                    onClick={() => handleViewDetails(item)}
+                  >
                     {formatDate2(item?.due_date)}
-                  </td>
-                  <td
+                  </td> */}
+                    {/* <td
+                    onClick={() => handleViewDetails(item)}
                     className={`${styles.td} border truncate-25`}
                     title={item.supplier_id.name}
                   >
                     {item?.supplier_id?.name}
-                  </td>
-                  <td className={`${styles.td} border truncate-25`}>
-                    <span className="flex items-center gap-4">
-                      <span
-                        className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex  items-center py-1 px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
-                        title="View Document"
-                        onClick={() => viewDocument(item?._id)}
-                      >
-                        <AiOutlineFilePdf size={14} /> Docs
+                  </td> */}
+                    <td className={`${styles.td} border truncate-25 hidden`}>
+                      <span className="flex items-center gap-4">
+                        <span
+                          className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex  items-center py-0.5 px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                          title="View Document"
+                          onClick={() => viewDocument(item?._id)}
+                        >
+                          <AiOutlineFilePdf size={14} /> Docs
+                        </span>
                       </span>
-                    </span>{" "}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item.status}
-                  >
-                    {item?.status}
-                  </td>
-                  <td className={`${styles.td} border truncate-25`}>
-                    <button
-                      onClick={() => handlePayNow(item)}
-                      className={`bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-2 rounded focus:outline-none focus:shadow-outline transition duration-300 ease-in-out `}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item.status}
                     >
-                      Pay Now
-                    </button>
+                      {item?.status}
+                    </td>
+                    <td className={`${styles.td} border truncate-25 hidden`}>
+                      <button
+                        onClick={() => handlePayNow(item)}
+                        className={`bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-2 rounded focus:outline-none focus:shadow-outline transition duration-300 ease-in-out `}
+                      >
+                        Pay Now
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td
+                    className="text-center py-4 text-red-500 font-bold"
+                    colSpan={9}
+                  >
+                    No data
                   </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>
@@ -324,29 +358,12 @@ const PendingPayments = () => {
 const schema = Yup.object().shape({
   payment_date: Yup.date().required("Payment date is required"),
   payment_method: Yup.string().required("Payment method is required."),
-
-  //   debit_account: Yup.string().when(
-  //     "payment_method",
-  //     (payment_method, schema) => {
-  //       if (
-  //         typeof payment_method === "string" &&
-  //         (payment_method === "Bank Transfer" || payment_method === "Cheque")
-  //       ) {
-  //         return schema.required(
-  //           "Debit account is required for Bank Transfer or Cheque."
-  //         );
-  //       }
-  //       return schema.nullable();
-  //     }
-  //   ),
-
-  //   reference_number: Yup.string().required("Reference number is required."),
-
+  debit_account: Yup.string().required("Debit account number is required."),
   doc: Yup.mixed()
-    .required("Payment document is required")
+    .nullable()
     .test(
       "fileFormat",
-      "Unsupported file format. Please select a .pdf, .jpg, or .png file",
+      "Unsupported file format. Please select a .pdf, .jpg, .jpeg or .png file",
       (values: any) => {
         if (!values || values.length === 0) return true;
 
@@ -354,7 +371,12 @@ const schema = Yup.object().shape({
           if (!value || !value.type) return false;
 
           if (
-            !["application/pdf", "image/jpeg", "image/png"].includes(value.type)
+            ![
+              "application/pdf",
+              "image/jpeg",
+              "image/png",
+              "image/jpg",
+            ].includes(value.type)
           ) {
             return false;
           }
@@ -371,13 +393,14 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
     }
   };
 
-  const { data: accountSubSubItems } = useNaturalAccountSubSubItemsQuery({
-    page: 1,
-    limit: -1,
-    searchTerm: "",
-    sortField: "description",
-    sortOrder: "asc",
-  });
+  const { data: bankAccountsData } =
+    useFetchAllBankAccountsAndAssociatedCashbookQuery({
+      page: 1,
+      limit: -1,
+      searchTerm: "",
+      sortField: "createdAt",
+      sortOrder: "desc",
+    });
 
   const [makePayment, { data, isSuccess, isLoading, error }] =
     usePayBillMutation();
@@ -388,7 +411,7 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
       payment_date: "",
       debit_account: "",
       reference_number: "",
-      doc: null,
+      doc: [],
       notes: "",
     },
     validationSchema: schema,
@@ -454,15 +477,9 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
     }
   }, [isSuccess, error]);
 
-  const {
-    errors,
-    touched,
-    values,
-    setValues,
-    setFieldValue,
-    handleChange,
-    handleSubmit,
-  } = formik;
+  const { errors, touched, values, setValues, handleChange, handleSubmit } =
+    formik;
+
 
   return (
     <div
@@ -535,9 +552,9 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
                   <Option value="Check" label="choose">
                     Cheque
                   </Option>
-                  <Option value="Cash" label="choose">
+                  {/* <Option value="Cash" label="choose">
                     Cash
-                  </Option>
+                  </Option> */}
                 </Select>
                 {errors.payment_method && touched.payment_method && (
                   <span className="text-red-500 pt-2 block fade-in">
@@ -572,7 +589,7 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
             <section className="flex justify-between gap-6">
               <div className="w-1/2">
                 <label htmlFor="type" className={`${styles.label}`}>
-                  Debit Account
+                  Debit Account <span className="text-[red]">*</span>
                 </label>
                 <Select
                   id="parent_cost_item"
@@ -591,14 +608,14 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
                   <Option value="" label="choose">
                     - - - -
                   </Option>
-                  {accountSubSubItems?.data &&
-                    accountSubSubItems?.data.map((item: any, i: number) => (
+                  {bankAccountsData?.data &&
+                    bankAccountsData?.data.map((item: any, i: number) => (
                       <Option
                         key={i}
-                        value={item?.id}
-                        label={`${item.description}`}
+                        value={item?._id}
+                        label={`${item?.coa_id?.description}`}
                       >
-                        {item.description}
+                        {item?.coa_id?.description}
                       </Option>
                     ))}
                 </Select>
@@ -638,7 +655,7 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
                   multiple
                   onChange={(event: any) => {
                     const files = Array.from(event.currentTarget.files);
-                    formik.setFieldValue("doc", files); 
+                    formik.setFieldValue("doc", files);
                   }}
                   accept=".pdf, .jpg, .jpeg, .png"
                   className="border hover:border-blue-400 ring-1 transition-all duration-300 w-full rounded-md"

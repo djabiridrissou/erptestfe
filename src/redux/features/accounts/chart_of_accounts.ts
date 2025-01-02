@@ -88,8 +88,9 @@ export const coaApi = accountSlice.injectEndpoints({
         sortOrder = "asc",
         sortField = "",
         searchTerm,
+        accountClass
       }) => ({
-        url: `/account_sub_item?page=${page}&limit=${limit}&sortOrder=${sortOrder}&sortField=${sortField}&searchQuery=${searchTerm}`,
+        url: `/account_sub_item?page=${page}&limit=${limit}&sortOrder=${sortOrder}&sortField=${sortField}&searchQuery=${searchTerm}&accountClass=${accountClass}`,
         method: "GET",
         credentials: "include",
       }),

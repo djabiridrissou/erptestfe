@@ -154,7 +154,7 @@ const AllExpenseRequisitions = () => {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2">
             <button
               className={`${styles.primary_button}`}
               // onClick={() => exportData("employees/export", "Employee_list")}
@@ -342,7 +342,7 @@ const ApprovedOrderRequisitions = () => {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2">
             <button
               className={`${styles.primary_button}`}
               // onClick={() => exportData("employees/export", "Employee_list")}
@@ -517,7 +517,7 @@ const PendingExpenseRequisitions = () => {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2">
             <button
               className={`${styles.primary_button}`}
               // onClick={() => exportData("employees/export", "Employee_list")}
@@ -687,7 +687,7 @@ const DeniedExpenseRequisitions = () => {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2">
             <button
               className={`${styles.primary_button}`}
               // onClick={() => exportData("employees/export", "Employee_list")}

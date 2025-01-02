@@ -1,20 +1,43 @@
 import { AiOutlineFilePdf, AiOutlineSearch } from "react-icons/ai";
-import { Pagination } from "antd";
+import { Modal, Pagination } from "antd";
 import { useState } from "react";
 import { styles } from "../../styles";
 import { PageTitle } from "../../utils/PageTitle";
 import { formatDate2, formatNumber } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
-
 import { useFetchBillsQuery } from "../../redux/features/finance/accounts_payable";
 import axios from "axios";
+import PaymentVoucher from "./PaymentVoucher";
+import { FaFileDownload } from "react-icons/fa";
+import { company } from "../../utils/generalData";
+import InvoiceDetails from "./InvoiceDetails";
 
 const PaidInvoices = () => {
-  PageTitle("Stock Returns | Inventory");
+  PageTitle("Paid Invoices | AP");
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
+  const [voucher, setVoucher] = useState({});
+  const [showVoucher, setShowVoucer] = useState(false);
+  const [invoice, setInvoice] = useState([]);
+
+  const [view, setView] = useState(false);
+
+  const handleViewDetails = async (order) => {
+    setView(true);
+    setInvoice(order);
+  };
+
+  const handleDownloadVoucher = async (order) => {
+    setShowVoucer(true);
+    setVoucher(order);
+  };
+
+  const handleDownloadVoucherClose = async (order) => {
+    setShowVoucer(false);
+    setVoucher({});
+  };
 
   const { data: billData, refetch } = useFetchBillsQuery({
     page,
@@ -148,8 +171,19 @@ const PaidInvoices = () => {
 
   return (
     <>
+      {view && (
+        <InvoiceDetails setOpen={setView} refetch={refetch} invoice={invoice} />
+      )}
+      <Modal
+        width={"90%"}
+        open={showVoucher}
+        onCancel={handleDownloadVoucherClose}
+        footer={null}
+      >
+        <PaymentVoucher data={voucher} company={company} />
+      </Modal>
       <h1 className="text-black font-bold px-4 mt-2 text-base uppercase">
-        Paid Payments{" "}
+        Paid Invoices{" "}
       </h1>
       <div className="bg-white mt-5 p-4">
         <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">
@@ -197,102 +231,141 @@ const PaidInvoices = () => {
                 <th className={`${styles.wide_tb_th} border`}>
                   Payment Method
                 </th>
-                <th className={`${styles.wide_tb_th} border`}>PO No</th>
-                <th className={`${styles.wide_tb_th} border`}>Supplier</th>
-                <th className={`${styles.wide_tb_th} border`}>Attached Doc</th>
+                <th className={`${styles.th} border`}>PV</th>
+                {/* <th className={`${styles.wide_tb_th} border`}>PO No</th> */}
+                {/* <th className={`${styles.wide_tb_th} border`}>GR No</th> */}
+                {/* <th className={`${styles.wide_tb_th} border`}>Supplier</th> */}
+                {/* <th className={`${styles.wide_tb_th} border`}>Attached Doc</th> */}
                 <th className={`${styles.wide_tb_th} border`}>Status</th>
-                <th className={`${styles.wide_tb_th} border`}>Notes</th>
-                <th className={`${styles.wide_tb_th} border`}>Action By</th>
-                <th className={`${styles.wide_tb_th} border`}>Role</th>
+                {/* <th className={`${styles.wide_tb_th} border`}>Notes</th> */}
+                {/* <th className={`${styles.wide_tb_th} border`}>Action By</th> */}
+                {/* <th className={`${styles.wide_tb_th} border`}>Role</th> */}
               </tr>
             </thead>
             <tbody className="text-xs">
-              {billData?.data?.map((item, index) => (
-                <tr
-                  key={index}
-                  className={`${
-                    index % 2 === 0 ? "bg-white" : "bg-gray-50"
-                  } hover:bg-gray-100 hover:cursor-pointer `}
-                >
-                  <td className={`${styles.td} border`}>
-                    {(page - 1) * limit + index + 1}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item.invoice_no}
+              {billData?.data && billData?.data?.length ? (
+                billData?.data?.map((item, index) => (
+                  <tr
+                    onClick={() => handleViewDetails(item)}
+                    key={index}
+                    className={`${
+                      index % 2 === 0 ? "bg-white" : "bg-gray-50"
+                    } hover:bg-gray-100 hover:cursor-pointer `}
                   >
-                    {item?.invoice_no}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item.supplier_invoice_no}
-                  >
-                    {item?.supplier_invoice_no}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item.createdAt}
-                  >
-                    {formatDate2(item?.payment_date)}
-                  </td>
-                  <td className={`${styles.td} border truncate-25`}>
-                    {formatNumber(item?.gross_amount)}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item.supplier_id.name}
-                  >
-                    {"Cash"}
-                  </td>
-                  <td
-                    className={`${styles.td} border`}
-                    title={item?.po_id?.po_no}
-                  >
-                    {item?.po_id?.po_no}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item.supplier_id.name}
-                  >
-                    {item?.supplier_id?.name}
-                  </td>
-                  <td className={`${styles.td} border truncate-25`}>
-                    <span className="flex items-center gap-4">
-                      <span
-                        className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex  items-center py-1 px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
-                        title="View Document"
-                        onClick={() => viewDocument(item?._id)}
-                      >
-                        <AiOutlineFilePdf size={14} /> Docs
+                    <td className={`${styles.td} border`}>
+                      {(page - 1) * limit + index + 1}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item.invoice_no}
+                    >
+                      {item?.invoice_no}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item.supplier_invoice_no}
+                    >
+                      {item?.supplier_invoice_no}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item.payment_date}
+                    >
+                      {formatDate2(item?.payment_date)}
+                    </td>
+                    <td className={`${styles.td} border truncate-25`}>
+                      {formatNumber(item?.gross_amount)}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item.payment_method}
+                    >
+                      {item?.payment_method}
+                    </td>
+                    <td className={`${styles.td} border`}>
+                      <span className="flex items-center gap-4">
+                        <span
+                          className="border border-blue-500 text-blue-600 text-xs py-1 hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-blue-500 transition-all duration-300 cursor-pointer"
+                          title="View Document"
+                          onClick={() => handleDownloadVoucher(item)}
+                        >
+                          <FaFileDownload size={14} />
+                        </span>
                       </span>
-                    </span>{" "}
-                  </td>
+                    </td>
+                    {/* <td
+                      className={`${styles.td} border`}
+                      title={item?.po_id?.po_no}
+                    >
+                      {item?.po_id?.po_no}
+                    </td> */}
+                    {/* <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item?.pr_id?.gr_no}
+                    >
+                      {item?.pr_id?.gr_no}
+                    </td> */}
+                    {/* <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item.supplier_id.name}
+                    >
+                      {item?.supplier_id?.name}
+                    </td> */}
+                    <td className={`${styles.td} border hidden`}>
+                      <span className="flex items-center gap-4">
+                        <span
+                          className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex  items-center py-0.5 px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                          title="View Document"
+                          onClick={() => viewDocument(item?._id)}
+                        >
+                          <AiOutlineFilePdf size={14} /> Docs
+                        </span>
+                      </span>{" "}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item.status}
+                    >
+                      {item?.status}
+                    </td>
+                    {/* <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item.notes}
+                    >
+                      {item?.notes}
+                    </td> */}
+                    <td
+                      className={`${styles.td} border truncate-25 hidden`}
+                      title={
+                        item?.updated_by &&
+                        item?.updated_by?.firstname +
+                          " " +
+                          item?.updated_by?.lastname
+                      }
+                    >
+                      {item?.updated_by &&
+                        item?.updated_by?.firstname +
+                          " " +
+                          item?.updated_by?.lastname}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25 hidden`}
+                      title={item.notes}
+                    >
+                      {item?.updated_by?.type}
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
                   <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item.status}
+                    className="text-center py-4 text-red-500 font-bold"
+                    colSpan={9}
                   >
-                    {item?.status}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item.notes}
-                  >
-                    {item?.notes}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item?.updated_by && item?.updated_by?.firstname + " " + item?.updated_by?.lastname}
-                  >
-                    {item?.updated_by && item?.updated_by?.firstname + " " + item?.updated_by?.lastname}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item.notes}
-                  >
-                    {item?.updated_by?.type}
+                    No data
                   </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>
@@ -306,6 +379,8 @@ const PaidInvoices = () => {
           />
         </div>
       </div>
+
+      {/* <PaymentVoucher/> */}
     </>
   );
 };

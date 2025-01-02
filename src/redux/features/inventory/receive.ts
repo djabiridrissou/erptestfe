@@ -26,7 +26,24 @@ export const issuancepi = inventorySlice.injectEndpoints({
         credentials: "include",
       }),
     }),
+
+
+    fetchGRWithoutInvoice: builder.query({
+      query: ({
+        page,
+        limit,
+        searchTerm,
+        sortOrder,
+        sortField,
+        po_id,
+        created_by,
+      }) => ({
+        url: `/catalog/delivery/without-invoice?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}`,
+        method: "GET",
+        credentials: "include",
+      }),
+    }),
   }),
 });
 
-export const { useReceiveStockItemMutation, useFetchReceivingLogQuery } = issuancepi;
+export const { useReceiveStockItemMutation, useFetchReceivingLogQuery, useFetchGRWithoutInvoiceQuery } = issuancepi;

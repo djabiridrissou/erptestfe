@@ -10,7 +10,6 @@ import {
   useFetchPurchaseOrdersQuery,
   useFetchPurchaseRequestsWithoutPOsQuery,
 } from "../../redux/features/p2p/procurements";
-import CreateOrderPO from "./CreateOrderPO";
 import PoDetails from "./PoDetails";
 import OrderDetails from "../requisitions/OrderDetails";
 import CreateExpensePO from "./CreateExpensePO";
@@ -163,7 +162,7 @@ const UnprocessedExpenseRequest = () => {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2">
             <button
               className={`${styles.primary_button}`}
               // onClick={() => exportData("employees/export", "Employee_list")}
@@ -354,7 +353,7 @@ const CreatedExpensePOs = () => {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2">
             <button
               className={`${styles.primary_button}`}
               // onClick={() => exportData("employees/export", "Employee_list")}

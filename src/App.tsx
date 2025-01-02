@@ -79,6 +79,7 @@ import {
   COASegments,
   GeneralCOA,
   AccountPayablePage,
+  BanksAndCashbooks
 } from "./routes/finance.routes";
 
 const App = () => {
@@ -468,7 +469,7 @@ const App = () => {
           {/* ===============================finance routes ================================*/}
           {/* Finance routes with access control */}
           <Route
-            path="chart-of-accounts"
+            path="finance/chart-of-accounts"
             element={
               <ProtectedRoute hasAccess={hasFinanceAccess}>
                 <COASegments />
@@ -476,7 +477,7 @@ const App = () => {
             }
           />
           <Route
-            path="chart-of-accounts/:segment"
+            path="finance/chart-of-accounts/:segment"
             element={
               <ProtectedRoute hasAccess={hasFinanceAccess}>
                 <GeneralCOA />
@@ -485,10 +486,19 @@ const App = () => {
           />
 
           <Route
-            path="accounts-payable"
+            path="finance/accounts-payable"
             element={
               <ProtectedRoute hasAccess={hasFinanceAccess}>
                 <AccountPayablePage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="finance/bank-accounts"
+            element={
+              <ProtectedRoute hasAccess={hasFinanceAccess}>
+                <BanksAndCashbooks />
               </ProtectedRoute>
             }
           />

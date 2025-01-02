@@ -310,3 +310,8 @@ textarea {
 
 
 
+.swal-custom-popup {
+  z-index: 10000000 !important; /* Ensures it's higher than all other elements */
+}
+
+

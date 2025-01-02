@@ -154,7 +154,7 @@ const AllOrderRequisons = () => {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2">
             <button
               className={`${styles.primary_button}`}
               // onClick={() => exportData("employees/export", "Employee_list")}
@@ -173,7 +173,7 @@ const AllOrderRequisons = () => {
         </div>
         <hr />
         <div className="max-h-[60vh] overflow-y-auto bg-white rounded-sm shadow-sm">
-        {data?.data?.map((order) => (
+          {data?.data?.map((order) => (
             <div
               key={order._id}
               className="px-4 py-2 border shadow-sm flex justify-between items-center"
@@ -215,8 +215,8 @@ const AllOrderRequisons = () => {
               </div>
 
               {/* Center Section */}
-              <div className="text-xs">
-              <p className="truncate-60" title={order.description}>
+              <div className="text-xs w-[40%]">
+                <p className="truncate-60" title={order.description}>
                   <span className="font-medium">
                     Reason: {order?.description}
                   </span>
@@ -343,7 +343,7 @@ const ApprovedOrderRequisons = () => {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2">
             <button
               className={`${styles.primary_button}`}
               // onClick={() => exportData("employees/export", "Employee_list")}
@@ -362,7 +362,7 @@ const ApprovedOrderRequisons = () => {
         </div>
         <hr />
         <div className="max-h-[60vh] overflow-y-auto bg-white rounded-sm shadow-sm">
-        {data?.data?.map((order) => (
+          {data?.data?.map((order) => (
             <div
               key={order._id}
               className="px-4 py-2 border shadow-sm flex justify-between items-center"
@@ -391,8 +391,8 @@ const ApprovedOrderRequisons = () => {
               </div>
 
               {/* Center Section */}
-              <div className="text-xs">
-              <p className="truncate-60" title={order.description}>
+              <div className="text-xs w-[40%]">
+                <p className="truncate-60" title={order.description}>
                   <span className="font-medium">
                     Reason: {order?.description}
                   </span>
@@ -519,7 +519,7 @@ const PendingOrderRequisons = () => {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2">
             <button
               className={`${styles.primary_button}`}
               // onClick={() => exportData("employees/export", "Employee_list")}
@@ -538,7 +538,7 @@ const PendingOrderRequisons = () => {
         </div>
         <hr />
         <div className="max-h-[60vh] overflow-y-auto bg-white rounded-sm shadow-sm">
-        {data?.data?.map((order) => (
+          {data?.data?.map((order) => (
             <div
               key={order._id}
               className="px-4 py-2 border shadow-sm flex justify-between items-center"
@@ -567,8 +567,8 @@ const PendingOrderRequisons = () => {
               </div>
 
               {/* Center Section */}
-              <div className="text-xs">
-              <p className="truncate-60" title={order.description}>
+              <div className="text-xs w-[40%]">
+                <p className="truncate-60" title={order.description}>
                   <span className="font-medium">
                     Reason: {order?.description}
                   </span>
@@ -691,7 +691,7 @@ const DeniedOrderRequisons = () => {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2">
             <button
               className={`${styles.primary_button}`}
               // onClick={() => exportData("employees/export", "Employee_list")}
@@ -710,7 +710,7 @@ const DeniedOrderRequisons = () => {
         </div>
         <hr />
         <div className="max-h-[60vh] overflow-y-auto bg-white rounded-sm shadow-sm">
-        {data?.data?.map((order) => (
+          {data?.data?.map((order) => (
             <div
               key={order._id}
               className="px-4 py-2 border shadow-sm flex justify-between items-center"
@@ -744,8 +744,8 @@ const DeniedOrderRequisons = () => {
               </div>
 
               {/* Center Section */}
-              <div className="text-xs">
-              <p className="truncate-60" title={order.description}>
+              <div className="text-xs w-[40%]">
+                <p className="truncate-60" title={order.description}>
                   <span className="font-medium">
                     Reason: {order?.description}
                   </span>

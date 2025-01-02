@@ -15,8 +15,9 @@ import Loader from "../../components/Loader";
 import { formatDate2, formatNumber } from "../../utils/helperFunction";
 
 const AccountPayableDashboard = () => {
+  PageTitle("Dashboard | AP");
+
   const { data: apData, isLoading } = useFetchAPDashboardDataQuery({});
-  // Mock Data
   const paymentStatusData = apData && apData?.data?.paymentStatusData;
 
   const barChartData = apData?.data?.barChartData;
@@ -25,7 +26,11 @@ const AccountPayableDashboard = () => {
 
   const trendsData = apData?.data?.monthlyPaymentTrends;
 
-  const COLORS = ["#FFBB28", "#00C49F", "#FF8042"];
+  const COLORS = {
+    Unpaid: "#FFBB28",
+    Paid: "#00C49F",
+    PartiallyPaid: "#FF8042",
+  };
 
   if (isLoading) {
     return <Loader />;
@@ -55,10 +60,7 @@ const AccountPayableDashboard = () => {
                 dataKey="value"
               >
                 {paymentStatusData?.map((entry, index) => (
-                  <Cell
-                    key={`cell-${index}`}
-                    fill={COLORS[index % COLORS.length]}
-                  />
+                  <Cell key={`cell-${index}`} fill={COLORS[entry.name]} />
                 ))}
               </Pie>
               <Legend />
@@ -96,10 +98,10 @@ const AccountPayableDashboard = () => {
           <table className="min-w-full table-auto border-collapse border border-gray-200">
             <thead>
               <tr>
-                <th className="border border-gray-300 px-4 py-2">
-                   No.
+                <th className="border border-gray-300 px-4 py-2">No.</th>
+                <th className="border border-gray-300 px-4 py-2 hidden">
+                  Supplier
                 </th>
-                <th className="border border-gray-300 px-4 py-2 hidden">Supplier</th>
                 <th className="border border-gray-300 px-4 py-2">Due Date</th>
                 <th className="border border-gray-300 px-4 py-2 text-right">
                   Amount
@@ -134,10 +136,10 @@ const AccountPayableDashboard = () => {
         <div className="bg-white shadow rounded p-4">
           <h2 className="text-lg font-semibold text-gray-700">Quick Actions</h2>
           <ul className="list-disc pl-6 space-y-2">
-            <li className="text-gray-600">Upload New Supplier Invoice</li>
+            <li className="text-gray-600">Process New Supplier Invoice</li>
             <li className="text-gray-600">Review Pending Payments</li>
             <li className="text-gray-600">Resolve Overdue Invoices</li>
-            <li className="text-gray-600">Generate Payment Report</li>
+            <li className="text-gray-600">Generate Payment Vouchers</li>
           </ul>
         </div>
       </section>
@@ -148,6 +150,7 @@ const AccountPayableDashboard = () => {
 
 import React from "react";
 import { Line } from "react-chartjs-2";
+import { PageTitle } from "../../utils/PageTitle";
 
 interface MonthlyPaymentTrendsProps {
   trendsData: { month: string; totalPaid: number }[];

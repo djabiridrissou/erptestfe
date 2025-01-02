@@ -4,6 +4,8 @@ import COASegments from "../finance_pages/chart-of-accounts/COASegments.tsx";
 import GeneralCOA from "../finance_pages/chart-of-accounts/GeneralCOA.tsx";
 import NaturalAccountsCOA from "../finance_pages/chart-of-accounts/NaturalAccountsCOA.tsx";
 import AccountPayablePage from "../finance_pages/account_payable/AccountPayablePage.tsx";
+import BanksAndCashbooks from "../finance_pages/Banks/BanksAndCashbooks.tsx";
+
 
 
 export {
@@ -12,5 +14,6 @@ export {
   COASegments,
   GeneralCOA,
   NaturalAccountsCOA,
-  AccountPayablePage
+  AccountPayablePage,
+  BanksAndCashbooks
 };

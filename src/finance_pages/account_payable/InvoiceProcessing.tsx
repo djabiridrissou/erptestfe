@@ -1,4 +1,4 @@
-import { AiOutlineFilePdf, AiOutlineSearch } from "react-icons/ai";
+import { AiOutlineSearch } from "react-icons/ai";
 import { Pagination } from "antd";
 import { useState, useEffect } from "react";
 import { LiaPlusSquareSolid } from "react-icons/lia";
@@ -11,50 +11,28 @@ import { Select } from "antd";
 const { Option } = Select;
 import { formatDate2, formatNumber } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
-import { useFetchReceivingLogQuery } from "../../redux/features/inventory/receive";
+import { useFetchGRWithoutInvoiceQuery } from "../../redux/features/inventory/receive";
 import { useNaturalAccountSubSubItemsQuery } from "../../redux/features/accounts/chart_of_accounts";
 import {
   useCreateBillMutation,
   useFetchBillsQuery,
 } from "../../redux/features/finance/accounts_payable";
 import axios from "axios";
-
-function calculateTotalExtraExpenses(extraExpenses) {
-  if (!Array.isArray(extraExpenses)) {
-    throw new Error("Invalid input, expected an array of extra expenses.");
-  }
-
-  return extraExpenses.reduce((total, expense) => {
-    const amount = parseFloat(expense.amount) || 0; // Ensure the amount is numeric
-    return total + amount;
-  }, 0);
-}
-
-function calculateTotal(amount, extraExpenses, discount) {
-  const totalAmount = parseFloat(amount) || 0;
-  const totalExtraExpenses = Array.isArray(extraExpenses)
-    ? extraExpenses.reduce((total, expense) => {
-        return total + (parseFloat(expense.amount) || 0);
-      }, 0)
-    : 0;
-  const totalDiscount = parseFloat(discount) || 0;
-
-  return totalAmount + totalExtraExpenses - totalDiscount;
-}
+import InvoiceDetails from "./InvoiceDetails";
 
 const InvoiceProcessing = () => {
-  PageTitle("Stock Returns | Inventory");
+  PageTitle("Invoice Processing | AP");
   const [add, setAdd] = useState(false);
-  const [edit, setEdit] = useState(false);
-  const [stock, setStock] = useState(false);
+  const [view, setView] = useState(false);
+  const [invoice, setInvoice] = useState({});
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
 
-  const handleEditPopUp = (bank: any) => {
-    setStock(bank);
-    setEdit(true);
+  const handleViewDetails = async (order) => {
+    setView(true);
+    setInvoice(order);
   };
 
   const { data: billData, refetch } = useFetchBillsQuery({
@@ -191,6 +169,15 @@ const InvoiceProcessing = () => {
     <>
       {add && <CreateBill setOpen={setAdd} refetch={refetch} />}
 
+      {view && (
+        <InvoiceDetails
+          setOpen={setView}
+          refetch={refetch}
+          type="Processing"
+          invoice={invoice}
+        />
+      )}
+
       <h1 className="text-black font-bold px-4 mt-2 text-base uppercase">
         Processed Invoices{" "}
       </h1>
@@ -245,38 +232,86 @@ const InvoiceProcessing = () => {
                 <th className={styles.th}>No</th>
                 <th className={`${styles.wide_tb_th} border`}>Invoice No</th>
                 <th className={`${styles.wide_tb_th} border`}>Invoice Date</th>
-                <th className={`${styles.wide_tb_th} border`}>PO No</th>
+                {/* <th className={`${styles.wide_tb_th} border`}>PO No</th> */}
                 <th className={`${styles.wide_tb_th} border`}>GR No</th>
                 <th className={`${styles.wide_tb_th} border`}>
                   Total Invoice Amount ($)
                 </th>
-                <th className={`${styles.wide_tb_th} border`}>Attached Doc</th>
+                {/* <th className={`${styles.wide_tb_th} border`}>Attached Doc</th> */}
                 <th className={`${styles.wide_tb_th} border`}>Status</th>
-                <th className={`${styles.wide_tb_th} border`}>Comment</th>
+                {/* <th className={`${styles.wide_tb_th} border`}>Comment</th> */}
+                {/* <th className={`${styles.wide_tb_th} border`}>Created At</th>
+                <th className={`${styles.wide_tb_th} border`}>Updated At</th> */}
               </tr>
             </thead>
             <tbody className="text-xs">
-              {billData?.data?.map((item, index) => (
-                <tr
-                  key={index}
-                  className={`${
-                    index % 2 === 0 ? "bg-white" : "bg-gray-50"
-                  } hover:bg-gray-100 hover:cursor-pointer `}
-                >
-                  <td className={`${styles.td} border`}>
-                    {(page - 1) * limit + index + 1}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item.invoice_no}
+              {billData?.data && billData?.data?.length ? (
+                billData?.data?.map((item, index) => (
+                  <tr
+                    onClick={() => handleViewDetails(item)}
+                    key={index}
+                    className={`${
+                      index % 2 === 0 ? "bg-white" : "bg-gray-50"
+                    } hover:bg-gray-100 hover:cursor-pointer `}
                   >
-                    {item?.invoice_no}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item.supplier_invoice_no}
+                    <td className={`${styles.td} border`}>
+                      {(page - 1) * limit + index + 1}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item.invoice_no}
+                    >
+                      {item?.invoice_no}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item.supplier_invoice_no}
+                    >
+                      {item?.supplier_invoice_no}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item.supplier_invoice_date}
+                    >
+                      {formatDate2(item?.supplier_invoice_date)}
+                    </td>
+                    {/* <td
+                    className={`${styles.td} border`}
+                    title={item?.po_id?.po_no}
                   >
-                    {item?.supplier_invoice_no}
+                    {item?.po_id?.po_no}
+                  </td> */}
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item?.pr_id?.gr_no}
+                    >
+                      {item?.pr_id?.gr_no}
+                    </td>
+                    <td className={`${styles.td} border truncate-25`}>
+                      {formatNumber(item?.gross_amount)}
+                    </td>
+                    {/* <td className={`${styles.td} border truncate-25`}>
+                    <span className="flex items-center gap-4">
+                      <span
+                        className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex items-center py-0.5 px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                        title="View Document"
+                        onClick={() => viewDocument(item?._id)}
+                      >
+                        <AiOutlineFilePdf size={14} /> Docs
+                      </span>
+                    </span>
+                  </td> */}
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item.status}
+                    >
+                      {item?.status}
+                    </td>
+                    {/* <td
+                    className={`${styles.td} border truncate-25`}
+                    title={item.comments}
+                  >
+                    {item?.comments}
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}
@@ -285,45 +320,23 @@ const InvoiceProcessing = () => {
                     {formatDate2(item?.createdAt)}
                   </td>
                   <td
-                    className={`${styles.td} border`}
-                    title={item?.po_id?.po_no}
-                  >
-                    {item?.po_id?.po_no}
-                  </td>
-                  <td
                     className={`${styles.td} border truncate-25`}
-                    title={item?.pr_id?.gr_no}
+                    title={item.updatedAt}
                   >
-                    {item?.pr_id?.gr_no}
-                  </td>
-                  <td className={`${styles.td} border truncate-25`}>
-                    {formatNumber(item?.gross_amount)}
-                  </td>
-                  <td className={`${styles.td} border truncate-25`}>
-                    <span className="flex items-center gap-4">
-                      <span
-                        className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex  items-center py-1 px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
-                        title="View Document"
-                        onClick={() => viewDocument(item?._id)}
-                      >
-                        <AiOutlineFilePdf size={14} /> Docs
-                      </span>
-                    </span>{" "}
-                  </td>
+                    {formatDate2(item?.updatedAt)}
+                  </td> */}
+                  </tr>
+                ))
+              ) : (
+                <tr>
                   <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item.status}
+                    className="text-center py-4 text-red-500 font-bold"
+                    colSpan={9}
                   >
-                    {item?.status}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item.comments}
-                  >
-                    {item?.comments}
+                    No data
                   </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>
@@ -384,6 +397,8 @@ const CreateBill = ({ setOpen, refetch }: any) => {
   const [selectedPO, setSelectedPO] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
 
+  console.log("selected po", selectedPO);
+
   const { data: accountSubSubItems } = useNaturalAccountSubSubItemsQuery({
     page: 1,
     limit: -1,
@@ -392,14 +407,12 @@ const CreateBill = ({ setOpen, refetch }: any) => {
     sortOrder: "asc",
   });
 
-  const { data: grData } = useFetchReceivingLogQuery({
+  const { data: grData } = useFetchGRWithoutInvoiceQuery({
     page: 1,
     limit: -1,
     searchTerm,
     sortField: "createdAt",
     sortOrder: "desc",
-    po_id: "",
-    created_by: "",
   });
 
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
@@ -534,7 +547,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
       className="fixed inset-0 z-[1000] flex items-center h-screen w-full mx-auto justify-center overflow-x-hidden bg-[#00000080] fade-in"
       onClick={handleClose}
     >
-      <div className="fixed top-0 right-0 h-screen 800px:w-[25%] flex flex-col justify-between bg-white  overflow-y-auto cart-pop-up">
+      <div className="fixed top-0 right-0 h-screen max-sm:w-10/12 w-[50%] flex flex-col justify-between bg-white  overflow-y-auto cart-pop-up">
         <div className="p-4">
           <div className="flex items-center justify-center fade-in">
             <img src="/images/jodi-logo.png" alt="" />
@@ -588,7 +601,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
             {selectedPO?.items &&
               selectedPO?.items?.map((item, i) => (
                 <section
-                  className="grid grid-cols-3 gap-8 p-6 bg-white border rounded-md shadow-sm mx-auto"
+                  className="w-full grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm"
                   key={i}
                 >
                   {/* Left Column */}
@@ -617,20 +630,28 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                       </span>{" "}
                       <span className="">{item?.code?.code}</span>
                     </p>
-                  </div>
-                  {/* Center Column */}
-                  <div className="space-y-4">
                     <p className="text-sm">
                       <span className="font-semibold text-black">
                         Part Number:
                       </span>{" "}
                       <span className="">{item?.code?.pat_number}</span>
                     </p>
+                  </div>
+                  {/* Right Column */}
+                  <div className="space-y-4">
                     <p className="text-sm">
                       <span className="font-semibold text-black">
                         Unit of Measure:
                       </span>{" "}
                       <span className="">{item?.code?.unit_of_measure}</span>
+                    </p>
+                    <p className="text-sm">
+                      <span className="font-semibold text-black">
+                        Unit Price:
+                      </span>{" "}
+                      <span className="">
+                        ${formatNumber(selectedPO?.po_id?.items[0]?.paid_price)}
+                      </span>{" "}
                     </p>
                     <p className="text-sm">
                       <span className="font-semibold text-black">
@@ -646,56 +667,6 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                       </span>{" "}
                       <span className="">{item?.quantity_received}</span>{" "}
                     </p>
-                  </div>
-
-                  {/* Right Column */}
-                  <div className="space-y-4">
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Unit Price:
-                      </span>{" "}
-                      <span className="">
-                        ${formatNumber(selectedPO?.po_id?.items[0]?.paid_price)}
-                      </span>{" "}
-                    </p>
-
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Total Amount:
-                      </span>{" "}
-                      <span className="">
-                        $
-                        {formatNumber(
-                          selectedPO?.po_id?.total_amount_paid?.toFixed(2)
-                        )}
-                      </span>{" "}
-                    </p>
-
-                    {selectedPO?.po_id?.extra_expenses?.map((expense, i) => (
-                      <p className="text-sm" key={i}>
-                        <span className="font-semibold text-black">
-                          {expense?.description}:
-                        </span>{" "}
-                        <span className="">
-                          ${formatNumber(expense?.amount)}
-                        </span>{" "}
-                      </p>
-                    ))}
-
-                    <hr />
-                    <span className="block text-base">
-                      <span className="font-extrabold">Net Total: </span>{" "}
-                      <span className="font-bold">
-                        ${" "}
-                        {formatNumber(
-                          calculateTotal(
-                            selectedPO?.po_id?.total_amount_paid,
-                            selectedPO?.po_id?.extra_expenses,
-                            0
-                          )
-                        )}
-                      </span>
-                    </span>
                   </div>
                 </section>
               ))}
@@ -746,29 +717,10 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                   </span>
                 )}
               </div>
-              <div className="w-1/2">
-                <label htmlFor="due_date" className={styles.label}>
-                  Due Date <span className="text-[red]">*</span>
-                </label>
-                <input
-                  type="date"
-                  id="due_date"
-                  className={`${styles.input} !py-0.5 text-[#6c757d] ${
-                    errors.due_date && touched.due_date && "border-red-500"
-                  }`}
-                  value={values.due_date}
-                  onChange={handleChange}
-                />
-                {errors.due_date && touched.due_date && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.due_date}
-                  </span>
-                )}
-              </div>
             </section>
 
             <section className="flex justify-between gap-6">
-              <div className="w-1/2">
+              <div className="w-1/2 hidden">
                 <label htmlFor="amount" className={`${styles.label}`}>
                   Total Amount <span className="text-[red]">*</span>
                 </label>
@@ -785,7 +737,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                   </span>
                 )}
               </div>
-              <div className="w-1/2">
+              <div className="w-1/2 hidden">
                 <label htmlFor="discount" className={`${styles.label}`}>
                   Discount
                 </label>
@@ -800,6 +752,25 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                 {errors.discount && touched.discount && (
                   <span className="text-red-500 pt-2 block fade-in">
                     {errors.discount}
+                  </span>
+                )}
+              </div>
+              <div className="w-1/2">
+                <label htmlFor="due_date" className={styles.label}>
+                  Due Date <span className="text-[red]">*</span>
+                </label>
+                <input
+                  type="date"
+                  id="due_date"
+                  className={`${styles.input} !py-0.5 text-[#6c757d] ${
+                    errors.due_date && touched.due_date && "border-red-500"
+                  }`}
+                  value={values.due_date}
+                  onChange={handleChange}
+                />
+                {errors.due_date && touched.due_date && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.due_date}
                   </span>
                 )}
               </div>
@@ -830,25 +801,25 @@ const CreateBill = ({ setOpen, refetch }: any) => {
 
             <label
               htmlFor="extra_expenses"
-              className={`${styles.label} text-black`}
+              className={`${styles.label} text-black hidden`}
             >
               Extra Cost
             </label>
             {values.extra_expenses?.map((expense, index) => (
-              <section className="flex gap3" key={index}>
+              <section className=" gap3 hidden" key={index}>
                 <div className="flex w-11/12 gap-4">
                   <div className="w-1/2">
                     <label className={`${styles.label}`}>Description</label>
                     <Select
                       id={`description-${index}`}
                       showSearch
-                      value={expense.description} // Bind the selected value
+                      value={expense.description}
                       onChange={(value) =>
                         handleExtraExpensesChange(index, value, "description")
-                      } // Update the description field
+                      }
                       className="w-full"
                       placeholder="Select Parent Cost Code E.g Steel"
-                      optionFilterProp="children" // Enables filtering based on option text
+                      optionFilterProp="children"
                     >
                       <Option value="" label="choose">
                         - - - -
@@ -857,7 +828,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                         accountSubSubItems?.data.map((item, i) => (
                           <Option
                             key={i}
-                            value={item?.description} // Set the value as item.id
+                            value={item?.description}
                             label={`${item.description}`}
                           >
                             {item.description}
@@ -915,38 +886,32 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                 </div>
               </div>
               {/* Right Column */}
-              <div className="space-y-4 border rounded-md p-2 w-[30%]">
+              <div className="space-y-4 border rounded-md p-2 w-[50%]">
                 <p className="text-sm text-black font-semibold flex justify-between">
                   Sub Total:
                   <span className="font-semibold text-right">
                     {formatNumber(values.amount) || "0.00"}
                   </span>
                 </p>
-                <p className="text-sm text-black font-semibold flex justify-between">
-                  Discount:
-                  <span className="font-semibold text-right">
-                    {formatNumber(values.discount) || "0.00"}
-                  </span>
-                </p>
-                <p className="text-sm text-black font-semibold flex justify-between">
-                  Extra:
-                  <span className="font-semibold text-right">
-                    {formatNumber(
-                      calculateTotalExtraExpenses(values.extra_expenses)
-                    ) || "0.00"}
-                  </span>
-                </p>
+
+                {selectedPO?.po_id?.extra_expenses?.map((expense, i) => (
+                  <>
+                    <p className="text-sm text-black font-semibold flex justify-between">
+                      {expense?.description}:
+                      <span className="font-semibold text-right">
+                        {expense.type === "Withholdings"
+                          ? `($${formatNumber(expense?.amount)})`
+                          : "$" + formatNumber(expense?.amount)}
+                      </span>
+                    </p>
+                  </>
+                ))}
+
                 <hr />
-                <p className="text-sm text-black font-semibold flex justify-between">
-                  Total:
-                  <span className="font-semibold text-right">
-                    {formatNumber(
-                      calculateTotal(
-                        values.amount,
-                        values.extra_expenses,
-                        values.discount
-                      ) || "0.00"
-                    )}
+                <p className="text-sm text-black font-semibold flex justify-between ">
+                  Net Total:
+                  <span className="font-extrabold text-right">
+                    ${formatNumber(selectedPO?.po_id?.gross_amount) || "0.00"}
                   </span>
                 </p>
               </div>

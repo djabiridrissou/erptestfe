@@ -85,7 +85,7 @@ const COASegments = () => {
                       : "text-gray-400"
                   }`}
                   hidden={
-                    tab == "location" || tab == "fund" || tab == "cashPoint"
+                    tab == "location" || tab == "fund" || tab == "cashPoint" || tab == "project"
                   }
                 >
                   {segmentDisplayNames[tab] || tab}

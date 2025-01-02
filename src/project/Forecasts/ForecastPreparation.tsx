@@ -223,7 +223,7 @@ const ForecastPreparation = () => {
 
         <div className="flex gap-4 justify-end mb-3">
           <button
-            className={`${styles.primary_button} bg-blue-600 hover:bg-blue-800`}
+            className={`${styles.primary_button} hidden bg-blue-600 hover:bg-blue-800`}
             onClick={() => setAdd(true)}
           >
             <LiaPlusSquareSolid size={20} />
@@ -307,7 +307,7 @@ const ForecastPreparation = () => {
                 {forecastHeaders?.map((forecast, i) => (
                   <th
                     title="Click to remove this forecast"
-                    onClick={()=> handleRemoveMilestone(forecast.index)}
+                    // onClick={()=> handleRemoveMilestone(forecast.index)}
                     key={i}
                     className={`${styles.wide_tb_th} border text-right bg-red-700 text-white !cursor-pointer`}
                   >

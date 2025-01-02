@@ -6,7 +6,7 @@ import Swal from "sweetalert2";
 import { Input } from "antd";
 import { useNaturalAccountSubSubItemsQuery } from "../../redux/features/accounts/chart_of_accounts";
 import { Select } from "antd";
-import {  useEditStockItemMutation } from "../../redux/features/inventory/stock";
+import { useEditStockItemMutation } from "../../redux/features/inventory/stock";
 import { useFetchSuppliersQuery } from "../../redux/features/finance/suppliers";
 const { Option } = Select;
 
@@ -47,8 +47,8 @@ const schema = Yup.object().shape({
   reorder_level: Yup.string().required("Reorder level is required."),
 });
 
-const EditStock = ({ setOpen, refetch,itemData }: any) => {
-  console.log("item", itemData)
+const EditStock = ({ setOpen, refetch, itemData }: any) => {
+  console.log("item", itemData);
   const [searchTerm, setSearchTerm] = useState("");
   const { data: accountSubSubItems } = useNaturalAccountSubSubItemsQuery({
     page: 1,
@@ -58,7 +58,6 @@ const EditStock = ({ setOpen, refetch,itemData }: any) => {
     sortOrder: "asc",
   });
 
-  
   const { data: suppliersData } = useFetchSuppliersQuery({
     page: 1,
     limit: -1,
@@ -68,27 +67,27 @@ const EditStock = ({ setOpen, refetch,itemData }: any) => {
   });
 
   const [updateProduct, { data, isSuccess, isLoading, error }] =
-  useEditStockItemMutation();
+    useEditStockItemMutation();
   const formik = useFormik({
     initialValues: {
       parent_cost_item: (itemData?.parent_cost_item?.id as string) || "",
-      code: (itemData?.code as string) ||"",
-      pat_number: (itemData?.pat_number as string) ||"",
+      code: (itemData?.code as string) || "",
+      pat_number: (itemData?.pat_number as string) || "",
       description: (itemData?.description as string) || "",
-      category: (itemData?.category as string) ||"",
-      specifications: (itemData?.specifications as string) ||"",
-      unit_of_measure:(itemData?.unit_of_measure as string) || "",
-      measure:(itemData?.measure as string) || "",
-      reorder_level:(itemData?.reorder_level as string) || "",
-      maximum_stock_level:(itemData?.maximum_stock_level as string) || "",
-      in_stock: 0,
-      stock_location:(itemData?.stock_location as string) || "",
-      average_price:(itemData?.average_price as string) || "",
-      supplier_id:(itemData?.suppliers[0]?.supplier_id._id as string) || "",
+      category: (itemData?.category as string) || "",
+      specifications: (itemData?.specifications as string) || "",
+      unit_of_measure: (itemData?.unit_of_measure as string) || "",
+      measure: (itemData?.measure as string) || "",
+      reorder_level: (itemData?.reorder_level as string) || "",
+      maximum_stock_level: (itemData?.maximum_stock_level as string) || "",
+      in_stock: (itemData?.in_stock as string) || 0,
+      stock_location: (itemData?.stock_location as string) || "",
+      average_price: (itemData?.average_price as string) || "",
+      supplier_id: (itemData?.suppliers[0]?.supplier_id._id as string) || "",
     },
     validationSchema: schema,
     onSubmit: async () => {
-      await updateProduct({reqBody: values, id:itemData?._id});
+      await updateProduct({ reqBody: values, id: itemData?._id });
     },
   });
 

@@ -33,7 +33,6 @@ const AllSuppliers = () => {
     searchTerm,
   });
 
-  console.log("suppliers data", suppliersData);
   const [
     deleteSupplier,
     { data: deletedData, isSuccess: isDeletingSuccess, error: deletionError },
@@ -219,7 +218,7 @@ const AllSuppliers = () => {
                   Items/Service Supplied
                 </th>
                 <th className={`${styles.wide_tb_th} border`}>Location Type</th>
-                <th className={`${styles.wide_tb_th} border`}>Cureency</th>
+                {/* <th className={`${styles.wide_tb_th} border`}>Cureency</th> */}
                 <th className={`${styles.wide_tb_th} border`}>Status</th>
                 <th className={`${styles.wide_tb_th} border`}>Created At</th>
                 <th className={`${styles.wide_tb_th} border`}>Updated At</th>
@@ -308,7 +307,7 @@ const AllSuppliers = () => {
                   <td className={`${styles.td} border truncate-25`}>
                     {item?.location_type}
                   </td>
-                  <td className={`${styles.td} border`}>{item?.currency}</td>
+                  {/* <td className={`${styles.td} border`}>{item?.currency}</td> */}
                   <td className={`${styles.td} border truncate-25`}>
                     {item?.status}
                   </td>
@@ -359,7 +358,6 @@ const AllSuppliers = () => {
 
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { useLoadEmployeeDataMutation } from "../../redux/features/employee/employeeApi";
 import {
   useDeleteSuppliersMutation,
   useFetchSuppliersQuery,

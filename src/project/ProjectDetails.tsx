@@ -45,12 +45,11 @@ const ProjectDetails = () => {
     "Suppl. Budget",
     "Forecast & Actual",
     "Forecast Transfer",
-    "P2P",
-    // "Documents",
+    // "P2P",
+    "Documents",
     // "Request for Quotes",
     // "Purchase Order",
     // "Requisitions",
-    // "Stores",
     "Project Ledger",
   ];
 

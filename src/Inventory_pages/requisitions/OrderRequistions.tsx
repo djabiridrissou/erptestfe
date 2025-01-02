@@ -81,7 +81,6 @@ const OrderRequistions = () => {
 const AllOrderRequisons = () => {
   const [view, setView] = useState(false);
   const [order, setOrder] = useState({});
-  const [add, setAdd] = useState(false);
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
@@ -146,20 +145,13 @@ const AllOrderRequisons = () => {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2">
             <button
               className={`${styles.primary_button}`}
               // onClick={() => exportData("employees/export", "Employee_list")}
             >
               <PiExportBold size={15} />
               <span className="ml-2 max-md:hidden font-medium">Export</span>
-            </button>
-            <button
-              className={`${styles.primary_button} text-xs hidden`}
-              onClick={() => setAdd(true)}
-            >
-              <FiPlus size={15} />
-              <span className="max-md:hidden">Request Order</span>
             </button>
           </div>
         </div>
@@ -207,8 +199,8 @@ const AllOrderRequisons = () => {
               </div>
 
               {/* Center Section */}
-              <div className="text-xs">
-              <p className="truncate-60" title={order.description}>
+              <div className="text-xs w-[40%]">
+                <p className="truncate-60" title={order.description}>
                   <span className="font-medium">
                     Reason: {order?.description}
                   </span>
@@ -333,7 +325,7 @@ const ApprovedOrderRequisons = () => {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2">
             <button
               className={`${styles.primary_button}`}
               // onClick={() => exportData("employees/export", "Employee_list")}
@@ -381,8 +373,8 @@ const ApprovedOrderRequisons = () => {
               </div>
 
               {/* Center Section */}
-              <div className="text-xs">
-              <p className="truncate-60" title={order.description}>
+              <div className="text-xs w-[40%]">
+                <p className="truncate-60" title={order.description}>
                   <span className="font-medium">
                     Reason: {order?.description}
                   </span>
@@ -506,7 +498,7 @@ const PendingOrderRequisons = () => {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2">
             <button
               className={`${styles.primary_button}`}
               // onClick={() => exportData("employees/export", "Employee_list")}
@@ -547,7 +539,7 @@ const PendingOrderRequisons = () => {
               </div>
 
               {/* Center Section */}
-              <div className="text-xs">
+              <div className="text-xs w-[40%]">
                 <p className="truncate-60" title={order.description}>
                   <span className="font-medium">
                     Reason: {order?.description}
@@ -668,7 +660,7 @@ const DeniedOrderRequisons = () => {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2">
             <button
               className={`${styles.primary_button}`}
               // onClick={() => exportData("employees/export", "Employee_list")}
@@ -721,7 +713,7 @@ const DeniedOrderRequisons = () => {
               </div>
 
               {/* Center Section */}
-              <div className="text-xs">
+              <div className="text-xs w-[40%]">
                 <p className="truncate-60" title={order.description}>
                   <span className="font-medium">
                     Reason: {order?.description}

@@ -404,12 +404,13 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                 {
                   key: "p2p-dashboard",
                   label: <Link to="/procure-to-pay">Dashboard</Link>,
+                  className:"!hidden"
                 },
                 {
                   key: "p2p-request",
                   label: (
                     <Link to="/procure-to-pay/purchase-requests">
-                      Purcahse Requests
+                      Purchase Requests
                     </Link>
                   ),
                 },
@@ -446,70 +447,6 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
               }`,
             },
 
-            //Budget
-            {
-              key: "budgeting",
-              icon: <IoMdCalculator size={17} />,
-              label: "Budgeting",
-              children: [
-                {
-                  key: "/]budget-cycles",
-                  label: <Link to="/budget/budget-cycles">Budget Cycles</Link>,
-                },
-                {
-                  key: "budget-estimates",
-                  label: <Link to="/general-ledger">Budget Estimates</Link>,
-                },
-                {
-                  key: "approve-budgets",
-                  label: <Link to="/approve-budgets">Approve Budgets</Link>,
-                },
-                {
-                  key: "budget-commitments",
-                  label: (
-                    <Link to="/budget-commitment">Budget Commitments</Link>
-                  ),
-                },
-                {
-                  key: "modify-budgets",
-                  label: <Link to="/modify-budgets">Modify Budget</Link>,
-                },
-                {
-                  key: "close-budgets",
-                  label: <Link to="/close-budgets">Close Budget</Link>,
-                },
-                {
-                  key: "budget-reports",
-                  icon: <IoDocumentTextSharp size={17} />,
-                  label: "Reports",
-                  children: [
-                    {
-                      key: "summary-budget-reports",
-                      label: (
-                        <Link to="/summary-budget-reports" title="Detailed">
-                          Detailed
-                        </Link>
-                      ),
-                    },
-                    {
-                      key: "detailed-budget-reports",
-                      label: (
-                        <Link to="/detailed-budget-reports" title="Summary">
-                          Summary
-                        </Link>
-                      ),
-                    },
-                  ],
-                  className: `${!hasFinalReportAccess && "hidden"}`,
-                },
-              ],
-              // className: `${
-              //   import.meta.env.VITE_NODE_ENV !== "development" && "hidden"
-              // }`,
-
-              className: "hidden",
-            },
-
             //finance and accounting module
             {
               key: "finance",
@@ -518,16 +455,20 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
               children: [
                 {
                   key: "chart-of-accounts",
-                  label: <Link to="/chart-of-accounts">Chart of Accounts</Link>,
+                  label: <Link to="/finance/chart-of-accounts">Chart of Accounts</Link>,
                 },
                 {
                   key: "accounts-payable",
-                  label: <Link to="/accounts-payable">Accounts Payable</Link>,
+                  label: <Link to="/finance/accounts-payable">Accounts Payable</Link>,
                 },
                 {
                   key: "general-ledger",
-                  label: <Link to="/general-ledger">General Ledger</Link>,
-                  className:"!hidden"
+                  label: <Link to="/finance/general-ledger">General Ledger</Link>,
+                  className: "!hidden",
+                },
+                {
+                  key: "banks",
+                  label: <Link to="/finance/bank-accounts">Bank Accounts</Link>,
                 },
                 // {
                 //   key: "accounts-receivable",
@@ -540,7 +481,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                   label: (
                     <Link to="/financial-reports">Financial Reporting</Link>
                   ),
-                  className:"!hidden"
+                  className: "!hidden",
                 },
               ],
               className: `${
