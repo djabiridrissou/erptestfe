@@ -88,7 +88,7 @@ export const coaApi = accountSlice.injectEndpoints({
         sortOrder = "asc",
         sortField = "",
         searchTerm,
-        accountClass
+        accountClass,
       }) => ({
         url: `/account_sub_item?page=${page}&limit=${limit}&sortOrder=${sortOrder}&sortField=${sortField}&searchQuery=${searchTerm}&accountClass=${accountClass}`,
         method: "GET",
@@ -121,11 +121,7 @@ export const coaApi = accountSlice.injectEndpoints({
     }),
 
     createAccountSubSubItem: builder.mutation({
-      query: ({
-        description,
-        accountClassId,
-        accountSubItemId,
-      }) => ({
+      query: ({ description, accountClassId, accountSubItemId }) => ({
         url: "/account_sub_sub_item/create",
         method: "POST",
         body: {
@@ -135,6 +131,42 @@ export const coaApi = accountSlice.injectEndpoints({
         },
         credentials: "include",
       }),
+    }),
+
+    createCostCode: builder.mutation({
+      query: ({ description, code, coa_id }) => ({
+        url: "/cost_code/create",
+        method: "POST",
+        body: {
+          description,
+          code,
+          coa_id,
+        },
+        credentials: "include",
+      }),
+    }),
+
+    fetchCostCodes: builder.query({
+      query: ({ page, limit, sortOrder, sortField, searchTerm, coa_id }) => ({
+        url: `/cost_code?page=${page}&limit=${limit}&sortOrder=${sortOrder}&sortField=${sortField}&searchQuery=${searchTerm}&coa_id=${coa_id}`,
+        method: "GET",
+        credentials: "include",
+      }),
+    }),
+
+    loadCostCodesData: builder.mutation({
+      query: ({ doc }) => {
+        const formData = new FormData();
+
+        formData.append("file", doc);
+
+        return {
+          url: "/cost_code/upload",
+          method: "POST",
+          body: formData,
+          credentials: "include" as const,
+        };
+      },
     }),
   }),
 });
@@ -151,5 +183,8 @@ export const {
   useNaturalAccountSubItemsQuery,
   useNaturalAccountSubSubItemsQuery,
   useFetchNaturalAccountsQuery,
-  useCreateAccountSubSubItemMutation
+  useCreateAccountSubSubItemMutation,
+  useCreateCostCodeMutation,
+  useFetchCostCodesQuery,
+  useLoadCostCodesDataMutation
 } = coaApi;

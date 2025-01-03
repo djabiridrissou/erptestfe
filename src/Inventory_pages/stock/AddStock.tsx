@@ -7,7 +7,9 @@ import { Input } from "antd";
 import { Select } from "antd";
 const { Option } = Select;
 import { useCreateStockItemMutation } from "../../redux/features/inventory/stock";
-import { useNaturalAccountSubSubItemsQuery } from "../../redux/features/accounts/chart_of_accounts";
+import {
+  useFetchCostCodesQuery,
+} from "../../redux/features/accounts/chart_of_accounts";
 import { units } from "../../utils/generalData";
 import { useFetchSuppliersQuery } from "../../redux/features/finance/suppliers";
 
@@ -25,12 +27,13 @@ const schema = Yup.object().shape({
 });
 
 const AddStock = ({ setOpen, refetch }: any) => {
-  const { data: accountSubSubItems } = useNaturalAccountSubSubItemsQuery({
+  const { data: costCodes } = useFetchCostCodesQuery({
     page: 1,
     limit: -1,
     searchTerm: "",
     sortField: "description",
     sortOrder: "asc",
+    coa_id: ""
   });
 
   const { data: suppliersData } = useFetchSuppliersQuery({
@@ -133,14 +136,14 @@ const AddStock = ({ setOpen, refetch }: any) => {
               <Option value="" label="choose">
                 - - - -
               </Option>
-              {accountSubSubItems?.data &&
-                accountSubSubItems?.data.map((item: any, i: number) => (
+              {costCodes?.data &&
+                costCodes?.data.map((item: any, i: number) => (
                   <Option
                     key={i}
-                    value={item?.id}
+                    value={item?._id}
                     label={`${item.description}`}
                   >
-                    {item.description}
+                    {`${item.description} - (${item.code})`}
                   </Option>
                 ))}
             </Select>
@@ -275,7 +278,7 @@ const AddStock = ({ setOpen, refetch }: any) => {
         <section className="flex justify-between gap-6">
           <div className="w-1/2">
             <label htmlFor="average_price" className={`${styles.label}`}>
-              Price ($) <span className="text-[red]">*</span>
+             Unit Price ($) <span className="text-[red]">*</span>
             </label>
             <Input
               type="number"
@@ -292,7 +295,7 @@ const AddStock = ({ setOpen, refetch }: any) => {
           </div>
           <div className="w-1/2">
             <label htmlFor="unit" className={`${styles.label}`}>
-              Unit of Measure
+              Unit of Measure <span className="text-[red]">*</span>
             </label>
             <Select
               id="unit_of_measure"

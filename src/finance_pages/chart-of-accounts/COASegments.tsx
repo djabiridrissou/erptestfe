@@ -1,41 +1,36 @@
-import { useRef, useState } from "react";
-import { useSegmentsListQuery } from "../../redux/features/accounts/chart_of_accounts";
+import { useEffect, useRef, useState } from "react";
 import { MdOutlineSkipNext, MdOutlineSkipPrevious } from "react-icons/md";
 import NaturalAccountsCOA from "./NaturalAccountsCOA";
 import DepartmentCodes from "./DepartmentCodes";
 import EstimateScheduleAssignment from "./EstimateScheduleAssignment";
+import CostCodes from "./CostCodes";
 
 const segmentDisplayNames = {
   project: "Project",
   location: "Location",
   fund: "Fund",
   naturalAccount: "Natural Account",
+  costCodes: "Cost Codes",
   cashPoint: "Cash Point",
   costCenter: "Cost Center",
   // estimateScheduleAssignment: "Estimate Schedule Assignment",
 };
 
-const segmentRoutes = {
-  project: "project",
-  location: "location",
-  fund: "fund",
-  naturalAccount: "natural-account",
-  cashPoint: "cash-point",
-  costCenter: "cost-center",
-};
-
 const COASegments = () => {
   // const { data } = useSegmentsListQuery({});
   const data = [
+    "naturalAccount",
+    "costCodes",
+    "costCenter",
     "project",
     "location",
     "fund",
-    "naturalAccount",
     "cashPoint",
-    "costCenter"
-]
+  ];
 
-  const [activeTab, setActiveTab] = useState("naturalAccount");
+  const [activeTab, setActiveTab] = useState(
+    localStorage.getItem("activeTab") || "naturalAccount"
+  );
 
   const tabContainerRef = useRef(null);
 
@@ -50,6 +45,14 @@ const COASegments = () => {
   };
 
   const tabs = Array.isArray(data) ? [...data] : [];
+
+  useEffect(() => {
+    localStorage.setItem("activeTab", activeTab);
+
+    return () => {
+      localStorage.removeItem("activeTab");
+    };
+  }, [activeTab]);
 
   // Add "Estimate Schedule Assignment" to the array
   // tabs.push("estimateScheduleAssignment");
@@ -85,7 +88,10 @@ const COASegments = () => {
                       : "text-gray-400"
                   }`}
                   hidden={
-                    tab == "location" || tab == "fund" || tab == "cashPoint" || tab == "project"
+                    tab == "location" ||
+                    tab == "fund" ||
+                    tab == "cashPoint" ||
+                    tab == "project"
                   }
                 >
                   {segmentDisplayNames[tab] || tab}
@@ -103,6 +109,7 @@ const COASegments = () => {
       </div>
       {activeTab === "naturalAccount" && <NaturalAccountsCOA />}
       {activeTab == "costCenter" && <DepartmentCodes />}
+      {activeTab == "costCodes" && <CostCodes />}
       {activeTab == "estimateScheduleAssignment" && (
         <EstimateScheduleAssignment />
       )}

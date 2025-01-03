@@ -58,10 +58,9 @@ const ForecastPreparation = () => {
     { data: finalizedData, isSuccess: finalizedSuccess, error: finalError },
   ] = useCompleteBudgetForecastMutation();
 
-
   const [
     removeForecast,
-    { data: removedForecast, isSuccess: removedSucess, error:removeError },
+    { data: removedForecast, isSuccess: removedSucess, error: removeError },
   ] = useDeleteBudgetForecastMutation();
 
   const forecastHeaders = data?.data[0]?.sections
@@ -169,7 +168,6 @@ const ForecastPreparation = () => {
     }
   };
 
-
   useEffect(() => {
     if (removedSucess) {
       const message = `${removedForecast?.message}` || "Completed";
@@ -200,7 +198,6 @@ const ForecastPreparation = () => {
       }
     }
   }, [removedSucess, removeError]);
-
 
   if (isLoading) {
     return <Loader />;
@@ -271,7 +268,7 @@ const ForecastPreparation = () => {
                     background: "#fff",
                   }}
                 >
-                  Natural Code
+                  Cost Code
                 </th>
                 <th
                   className={`${styles.th} border text-center`}
@@ -443,17 +440,22 @@ const ForecastPreparation = () => {
                     textAlign: "center",
                   }}
                 >
-                  {Math.round(data?.data[0]?.sections[0]?.totals?.percentage) +
-                    "%"}
+                  {(data?.data[0]?.sections[0]?.totals?.percentage &&
+                    Math.round(data?.data[0]?.sections[0]?.totals?.percentage) +
+                      "%") ||
+                    "-"}
                 </td>
                 <td className={`${styles.td} text-right border text-base`}>
-                  {formatNumber(data?.data[0]?.sections[0]?.budgetUsed) || "0.00"}
+                  {formatNumber(data?.data[0]?.sections[0]?.budgetUsed) ||
+                    "0.00"}
                 </td>
 
                 <td className={`${styles.td} text-center border text-base`}>
-                  {Math.round(
-                    data?.data[0]?.sections[0]?.totals?.budgetUsedPercentage
-                  ) + "%"}
+                  {(data?.data[0]?.sections[0]?.totals?.budgetUsedPercentage &&
+                    Math.round(
+                      data?.data[0]?.sections[0]?.totals?.budgetUsedPercentage
+                    ) + "%") ||
+                    "-"}
                 </td>
 
                 <td className={`${styles.td} text-right border text-base`}>
@@ -463,9 +465,13 @@ const ForecastPreparation = () => {
                 </td>
 
                 <td className={`${styles.td} text-center border text-base`}>
-                  {Math.round(
-                    data?.data[0]?.sections[0]?.totals?.budgetBalancePercentage
-                  ) + "%"}
+                  {(data?.data[0]?.sections[0]?.totals
+                    ?.budgetBalancePercentage &&
+                    Math.round(
+                      data?.data[0]?.sections[0]?.totals
+                        ?.budgetBalancePercentage
+                    ) + "%") ||
+                    "-"}
                 </td>
 
                 {/* Render unique forecast headers */}
@@ -606,18 +612,23 @@ const ForecastPreparation = () => {
                     textAlign: "center",
                   }}
                 >
-                  {Math.round(data?.data[0]?.sections[1]?.totals?.percentage) +
-                    "%"}
+                  {(data?.data[0]?.sections[1]?.totals?.percentage &&
+                    Math.round(data?.data[0]?.sections[1]?.totals?.percentage) +
+                      "%") ||
+                    "-"}
                 </td>
 
                 <td className={`${styles.td} text-right border text-base`}>
-                  {formatNumber(data?.data[0]?.sections[1]?.budgetUsed) || "0.00"}
+                  {formatNumber(data?.data[0]?.sections[1]?.budgetUsed) ||
+                    "0.00"}
                 </td>
 
                 <td className={`${styles.td} text-center border text-base`}>
-                  {Math.round(
-                    data?.data[0]?.sections[1]?.totals?.budgetUsedPercentage
-                  ) + "%"}
+                  {(data?.data[0]?.sections[1]?.totals?.budgetUsedPercentage &&
+                    Math.round(
+                      data?.data[0]?.sections[1]?.totals?.budgetUsedPercentage
+                    ) + "%") ||
+                    "-"}
                 </td>
 
                 <td className={`${styles.td} text-right border text-base`}>
@@ -626,9 +637,13 @@ const ForecastPreparation = () => {
                   ) || "0.00"}
                 </td>
                 <td className={`${styles.td} text-center border text-base`}>
-                  {Math.round(
-                    data?.data[0]?.sections[1]?.totals?.budgetBalancePercentage
-                  ) + "%"}
+                  {(data?.data[0]?.sections[1]?.totals
+                    ?.budgetBalancePercentage &&
+                    Math.round(
+                      data?.data[0]?.sections[1]?.totals
+                        ?.budgetBalancePercentage
+                    ) + "%") ||
+                    "-"}
                 </td>
                 {/* Render unique forecast headers */}
                 {forecastHeaders?.map((_, index) => (
@@ -687,7 +702,9 @@ const ForecastPreparation = () => {
                     textAlign: "center",
                   }}
                 >
-                  {Math.round(data?.data[0]?.totals?.totalPercentage) + "%"}
+                  {(data?.data[0]?.totals?.totalPercentage &&
+                    Math.round(data?.data[0]?.totals?.totalPercentage) + "%") ||
+                    "-"}
                 </td>
                 <td
                   className={`${styles.td} text-right border font-extrabold text-lg`}
@@ -705,9 +722,11 @@ const ForecastPreparation = () => {
                 <td
                   className={`${styles.td} text-center border font-extrabold text-lg`}
                 >
-                  {Math.round(
-                    data?.data[0]?.totals?.totalBudgetUsedPercentage
-                  ) + "%" || "-"}
+                  {(data?.data[0]?.totals?.totalBudgetUsedPercentage &&
+                    Math.round(
+                      data?.data[0]?.totals?.totalBudgetUsedPercentage
+                    ) + "%") ||
+                    "-"}
                 </td>
 
                 <td
@@ -719,9 +738,11 @@ const ForecastPreparation = () => {
                 <td
                   className={`${styles.td} text-center border font-extrabold text-lg`}
                 >
-                  {Math.round(
-                    data?.data[0]?.totals?.totalBudgetBalancePercentage
-                  ) + "%"}
+                  {(data?.data[0]?.totals?.totalBudgetBalancePercentage &&
+                    Math.round(
+                      data?.data[0]?.totals?.totalBudgetBalancePercentage
+                    ) + "%") ||
+                    "-"}
                 </td>
                 {/* Render unique forecast headers */}
                 {forecastHeaders?.map((_, index) => (

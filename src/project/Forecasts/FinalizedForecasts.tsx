@@ -242,7 +242,7 @@ const FinalizedForecasts = () => {
                     background: "#fff",
                   }}
                 >
-                  Natural Code
+                  Cost Code
                 </th>
                 <th
                   className={`${styles.wide_tb_th} border`}

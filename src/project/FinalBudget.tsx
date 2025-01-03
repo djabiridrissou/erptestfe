@@ -79,7 +79,7 @@ const ItemTable = () => {
                 }}
               >
                 <span className="flex flex-col items-center">
-                  Natural
+                  Cost
                   <span>Code</span>
                 </span>{" "}
               </th>
@@ -236,17 +236,20 @@ const ItemTable = () => {
                   textAlign: "center",
                 }}
               >
-                {Math.round(data?.data[0]?.sections[0]?.totals?.percentage) +
-                  "%"}
+                {(data?.data[0]?.sections[0]?.totals?.percentage &&
+                  Math.round(data?.data[0]?.sections[0]?.totals?.percentage) +
+                    "%") ||
+                  "-"}
               </td>
               <td className={`${styles.td} text-right border text-base`}>
                 {formatNumber(data?.data[0]?.sections[0]?.budgetUsed) || "-"}
               </td>
 
               <td className={`${styles.td} text-center border text-base`}>
-                {Math.round(
-                  data?.data[0]?.sections[0]?.totals?.budgetUsedPercentage
-                ) + "%"}
+                {data?.data[0]?.sections[0]?.totals?.budgetUsedPercentage &&
+                  Math.round(
+                    data?.data[0]?.sections[0]?.totals?.budgetUsedPercentage
+                  ) + "%"}
               </td>
 
               <td className={`${styles.td} text-right border text-base`}>
@@ -256,9 +259,11 @@ const ItemTable = () => {
               </td>
 
               <td className={`${styles.td} text-center border text-base`}>
-                {Math.round(
-                  data?.data[0]?.sections[0]?.totals?.budgetBalancePercentage
-                ) + "%"}
+                {(data?.data[0]?.sections[0]?.totals?.budgetBalancePercentage &&
+                  Math.round(
+                    data?.data[0]?.sections[0]?.totals?.budgetBalancePercentage
+                  ) + "%") ||
+                  "-"}
               </td>
             </tr>
           </tbody>
@@ -380,8 +385,10 @@ const ItemTable = () => {
                   textAlign: "center",
                 }}
               >
-                {Math.round(data?.data[0]?.sections[1]?.totals?.percentage) +
-                  "%"}
+                {(data?.data[0]?.sections[1]?.totals?.percentage &&
+                  Math.round(data?.data[0]?.sections[1]?.totals?.percentage) +
+                    "%") ||
+                  "-"}
               </td>
 
               <td className={`${styles.td} text-right border text-base`}>
@@ -389,9 +396,11 @@ const ItemTable = () => {
               </td>
 
               <td className={`${styles.td} text-center border text-base`}>
-                {Math.round(
-                  data?.data[0]?.sections[1]?.totals?.budgetUsedPercentage
-                ) + "%"}
+                {(data?.data[0]?.sections[1]?.totals?.budgetUsedPercentage &&
+                  Math.round(
+                    data?.data[0]?.sections[1]?.totals?.budgetUsedPercentage
+                  ) + "%") ||
+                  "-"}
               </td>
 
               <td className={`${styles.td} text-right border text-base`}>
@@ -400,9 +409,11 @@ const ItemTable = () => {
                 ) || "-"}
               </td>
               <td className={`${styles.td} text-center border text-base`}>
-                {Math.round(
-                  data?.data[0]?.sections[1]?.totals?.budgetBalancePercentage
-                ) + "%"}
+                {(data?.data[0]?.sections[1]?.totals?.budgetBalancePercentage &&
+                  Math.round(
+                    data?.data[0]?.sections[1]?.totals?.budgetBalancePercentage
+                  ) + "%") ||
+                  "-"}
               </td>
             </tr>
           </tbody>
@@ -438,7 +449,7 @@ const ItemTable = () => {
                   background: "#f0fdf4",
                 }}
               >
-                {formatNumber(data?.data[0]?.totals?.totalBudget)}
+                {formatNumber(data?.data[0]?.totals?.totalBudget) || "-"}
               </td>
               <td
                 className={`${styles.td} text-center border text-lg`}
@@ -450,7 +461,9 @@ const ItemTable = () => {
                   textAlign: "center",
                 }}
               >
-                {Math.round(data?.data[0]?.totals?.totalPercentage) + "%"}
+                {(data?.data[0]?.totals?.totalPercentage &&
+                  Math.round(data?.data[0]?.totals?.totalPercentage) + "%") ||
+                  "-"}
               </td>
               <td
                 className={`${styles.td} text-right border text-lg`}
@@ -466,17 +479,21 @@ const ItemTable = () => {
               </td>
 
               <td className={`${styles.td} text-center border text-lg`}>
-                {Math.round(data?.data[0]?.totals?.totalBudgetUsedPercentage) +
-                  "%" || "-"}
+                {(data?.data[0]?.totals?.totalBudgetUsedPercentage &&
+                  Math.round(data?.data[0]?.totals?.totalBudgetUsedPercentage) +
+                    "%") ||
+                  "-"}
               </td>
 
               <td className={`${styles.td} text-right border  text-lg`}>
                 {formatNumber(data?.data[0]?.totals?.totalBudgetBalance) || "-"}
               </td>
               <td className={`${styles.td} text-center border  text-lg`}>
-                {Math.round(
-                  data?.data[0]?.totals?.totalBudgetBalancePercentage
-                ) + "%"}
+                {(data?.data[0]?.totals?.totalBudgetBalancePercentage &&
+                  Math.round(
+                    data?.data[0]?.totals?.totalBudgetBalancePercentage
+                  ) + "%") ||
+                  "-"}
               </td>
             </tr>
           </tbody>

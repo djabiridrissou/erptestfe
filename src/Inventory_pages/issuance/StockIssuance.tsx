@@ -23,10 +23,12 @@ const StockIssuance = () => {
   const [add, setAdd] = useState(false);
   const [edit, setEdit] = useState(false);
   const [stock, setStock] = useState(false);
-
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
+  const [sortField, setSortField] = useState("createdAt")
+  const [sortOrder, setSortOrder] = useState("desc")
+
 
   const handleEditPopUp = (bank: any) => {
     setStock(bank);
@@ -37,6 +39,8 @@ const StockIssuance = () => {
     page,
     limit,
     searchTerm,
+    sortField,
+    sortOrder
   });
 
   const [

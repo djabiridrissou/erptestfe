@@ -256,6 +256,7 @@ const Stock = () => {
                   className={`${
                     index % 2 === 0 ? "bg-white" : "bg-gray-50"
                   } hover:bg-gray-100 hover:cursor-pointer `}
+                  title="Click to view batch details"
                 >
                   <td
                     onClick={() => handleViewDetails(item)}
@@ -279,7 +280,7 @@ const Stock = () => {
                       background: index % 2 === 0 ? "#fff" : "#f7fafc",
                     }}
                   >
-                    {item?.parent_cost_item?.naturalCode}
+                    {`${item?.parent_cost_item?.description} - ${item?.parent_cost_item?.code}`}
                   </td>
                   <td
                     onClick={() => handleViewDetails(item)}

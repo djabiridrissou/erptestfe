@@ -4,7 +4,7 @@ import * as Yup from "yup";
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { Input } from "antd";
-import { useNaturalAccountSubSubItemsQuery } from "../../redux/features/accounts/chart_of_accounts";
+import { useFetchCostCodesQuery } from "../../redux/features/accounts/chart_of_accounts";
 import { Select } from "antd";
 import { useEditStockItemMutation } from "../../redux/features/inventory/stock";
 import { useFetchSuppliersQuery } from "../../redux/features/finance/suppliers";
@@ -48,14 +48,13 @@ const schema = Yup.object().shape({
 });
 
 const EditStock = ({ setOpen, refetch, itemData }: any) => {
-  console.log("item", itemData);
-  const [searchTerm, setSearchTerm] = useState("");
-  const { data: accountSubSubItems } = useNaturalAccountSubSubItemsQuery({
+  const { data: costCodes } = useFetchCostCodesQuery({
     page: 1,
     limit: -1,
-    searchTerm,
+    searchTerm: "",
     sortField: "description",
     sortOrder: "asc",
+    coa_id: "",
   });
 
   const { data: suppliersData } = useFetchSuppliersQuery({
@@ -70,7 +69,7 @@ const EditStock = ({ setOpen, refetch, itemData }: any) => {
     useEditStockItemMutation();
   const formik = useFormik({
     initialValues: {
-      parent_cost_item: (itemData?.parent_cost_item?.id as string) || "",
+      parent_cost_item: (itemData?.parent_cost_item?._id as string) || "",
       code: (itemData?.code as string) || "",
       pat_number: (itemData?.pat_number as string) || "",
       description: (itemData?.description as string) || "",
@@ -130,9 +129,9 @@ const EditStock = ({ setOpen, refetch, itemData }: any) => {
       <div className="flex items-center justify-center fade-in">
         <img src="/images/jodi-logo.png" alt="" />
       </div>
-      {/* <h1 className="text-center text-lg text-[#000] font-medium my-3">
-        Add New Item
-      </h1> */}
+      <h1 className="text-center text-lg text-[#000] font-medium my-3">
+        Edit Item
+      </h1>
       <form className="space-y-4" onSubmit={handleSubmit}>
         <section className="flex justify-between gap-6">
           <div className="w-1/2">
@@ -143,6 +142,7 @@ const EditStock = ({ setOpen, refetch, itemData }: any) => {
               id="parent_cost_item"
               showSearch
               value={values.parent_cost_item}
+              disabled
               onChange={(value) => {
                 setValues((prev) => ({
                   ...prev,
@@ -156,14 +156,14 @@ const EditStock = ({ setOpen, refetch, itemData }: any) => {
               <Option value="" label="choose">
                 - - - -
               </Option>
-              {accountSubSubItems?.data &&
-                accountSubSubItems?.data.map((item: any, i: number) => (
+              {costCodes?.data &&
+                costCodes?.data.map((item: any, i: number) => (
                   <Option
                     key={i}
-                    value={item?.id}
+                    value={item?._id}
                     label={`${item.description}`}
                   >
-                    {item.description}
+                    {`${item.description} - (${item.code})`}
                   </Option>
                 ))}
             </Select>
@@ -302,6 +302,7 @@ const EditStock = ({ setOpen, refetch, itemData }: any) => {
             </label>
             <Input
               type="number"
+              disabled
               id="average_price"
               value={values.average_price}
               onChange={handleChange}
