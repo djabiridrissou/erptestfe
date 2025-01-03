@@ -694,7 +694,7 @@ const EAssignmentPlan = () => {
                                             </td>
 
                                             <td className="px-4 py-2">
-                                              <span className="flex items-center justify-end gap-3 hidden">
+                                              <span className=" items-center justify-end gap-3 hidden">
                                                 <span
                                                   className="border border-red-600 bg-[#f43f5e] text-[#fff] hover:text-[#6c757d] flex justify-center items-center p-[5px] hover:bg-red-700 transition-all duration-300 cursor-pointer"
                                                   title="Delete"
