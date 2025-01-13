@@ -2,6 +2,23 @@ import { inventorySlice } from "../api/inventorySlice";
 
 export const procumentApi = inventorySlice.injectEndpoints({
   endpoints: (builder) => ({
+    fetchPurchaseRequestsWithoutRFQs: builder.query({
+      query: ({
+        page,
+        limit,
+        searchTerm,
+        sortOrder,
+        sortField,
+        scope,
+        type,
+        status,
+      }) => ({
+        url: `catalog/purchase/request/fetch-all-without-rfq?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&scope=${scope}&type=${type}&status=${status}`,
+        method: "GET",
+        credentials: "include",
+      }),
+    }),
+
     createPO: builder.mutation({
       query: (reqBody) => ({
         url: "/catalog/purchase/create-po",
@@ -45,6 +62,22 @@ export const procumentApi = inventorySlice.injectEndpoints({
       }),
     }),
 
+    fetchPOsWithoutGR: builder.query({
+      query: ({
+        page,
+        limit,
+        searchTerm,
+        sortOrder,
+        sortField,
+        scope,
+        type,
+        status,
+      }) => ({
+        url: `catalog//purchase/order/without-gr?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&scope=${scope}&type=${type}&status=${status}`,
+        method: "GET",
+        credentials: "include",
+      }),
+    }),
     fetchPRDashboardData: builder.query({
       query: () => ({
         url: `catalog/purchase/request/dashboard`,
@@ -64,9 +97,11 @@ export const procumentApi = inventorySlice.injectEndpoints({
 });
 
 export const {
+  useFetchPurchaseRequestsWithoutRFQsQuery,
   useCreatePOMutation,
   useFetchPurchaseRequestsWithoutPOsQuery,
   useFetchPurchaseOrdersQuery,
+  useFetchPOsWithoutGRQuery,
   useFetchPRDashboardDataQuery,
   useFetchPODashboardDataQuery,
 } = procumentApi;

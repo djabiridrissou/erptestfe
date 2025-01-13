@@ -41,14 +41,13 @@ export const requisitionsApi = inventorySlice.injectEndpoints({
         sortField,
         scope,
         type,
-        status
+        status,
       }) => ({
         url: `catalog/purchase/request/fetch-all?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&scope=${scope}&type=${type}&status=${status}`,
         method: "GET",
         credentials: "include",
       }),
     }),
-
 
     validatePRs: builder.mutation({
       query: ({ id, valid, comments }) => ({
@@ -58,8 +57,6 @@ export const requisitionsApi = inventorySlice.injectEndpoints({
         credentials: "include",
       }),
     }),
-
- 
   }),
 });
 

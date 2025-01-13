@@ -11,6 +11,8 @@ import { useCreatePOMutation } from "../../redux/features/p2p/procurements";
 import { useFetchSuppliersQuery } from "../../redux/features/finance/suppliers";
 import { formatNumber } from "../../utils/helperFunction";
 import { useNaturalAccountSubSubItemsQuery } from "../../redux/features/accounts/chart_of_accounts";
+import { AiOutlineFilePdf } from "react-icons/ai";
+import axios from "axios";
 
 const schema = Yup.object().shape({
   quantity: Yup.number()
@@ -49,6 +51,124 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
     sortField: "name",
     sortOrder: "asc",
   });
+
+  const viewDocument = async (id) => {
+    try {
+      const response = await axios.get(
+        `${
+          import.meta.env.VITE_PUBLIC_SERVER_URI_INVENTORY
+        }/rfq/documents?id=${id}`,
+        { withCredentials: true }
+      );
+
+      const documents = response?.data?.data;
+
+      if (documents && documents.length > 0) {
+        const popup = window.open(
+          "",
+          "DocumentsPopup",
+          "width=1000,height=800,scrollbars=yes,resizable=yes"
+        );
+
+        if (!popup) {
+          Swal.fire({
+            title: "Popup Blocked",
+            text: "Your browser blocked the document popups. Please allow popups for this site.",
+            icon: "warning",
+            confirmButtonColor: "#727cf5",
+            showConfirmButton: true,
+          });
+          return;
+        }
+
+        popup.document.write(
+          "<html><head><title>Documents</title></head><body>"
+        );
+        popup.document.write("<h1>Available Documents</h1>");
+        popup.document.write(
+          "<div style='display: flex; flex-direction: column;'>"
+        );
+
+        documents.forEach((doc, index) => {
+          const { base64, mimeType, name } = doc;
+
+          if (base64) {
+            try {
+              const base64Data = base64.includes(",")
+                ? base64.split(",")[1]
+                : base64;
+              const sanitizedBase64 = base64Data.replace(
+                /[^A-Za-z0-9+/=]/g,
+                ""
+              );
+              const paddedBase64 = sanitizedBase64.padEnd(
+                Math.ceil(sanitizedBase64.length / 4) * 4,
+                "="
+              );
+
+              const byteCharacters = atob(paddedBase64);
+              const byteNumbers = Array.from(byteCharacters, (char) =>
+                char.charCodeAt(0)
+              );
+              const byteArray = new Uint8Array(byteNumbers);
+
+              const blob = new Blob([byteArray], {
+                type: mimeType || "application/pdf",
+              });
+              const blobUrl = URL.createObjectURL(blob);
+
+              // Create a div element to display each document as an iframe or embed element
+              popup.document.write(`
+                <div style="margin-bottom: 20px;">
+                  <h3>${name || `Document ${index + 1}`}</h3>
+                  <embed src="${blobUrl}" type="${
+                mimeType || "application/pdf"
+              }" width="800" height="600" />
+                </div>
+              `);
+
+              // Revoke Blob URL after a while to release memory
+              setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+            } catch (error) {
+              console.error(`Error opening document ${doc.id}:`, error);
+              popup.document.write(`
+                <div>
+                  <p>Error opening document ${doc.id}</p>
+                </div>
+              `);
+            }
+          } else {
+            popup.document.write(`
+              <div>
+                <p>Missing content for document ${doc.id || "unknown"}.</p>
+              </div>
+            `);
+          }
+        });
+
+        popup.document.write("</div></body></html>");
+        popup.document.close();
+      } else {
+        Swal.fire({
+          title: "No Documents",
+          text: "No documents are available for this requisition.",
+          icon: "info",
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
+      }
+    } catch (error) {
+      Swal.fire({
+        title: "Oops...",
+        text: error?.response?.data?.error || "Something went wrong!",
+        icon: "error",
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      });
+      console.error("Failed to fetch document content:", error);
+    }
+  };
+
   const [createPO, { data, isSuccess, isLoading, error }] =
     useCreatePOMutation();
 
@@ -56,13 +176,13 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
     initialValues: {
       id: order._id || "",
       quantity: order?.items[0]?.quantity || "",
-      paid_price: "",
+      paid_price: order?.rfq_id?.suppliers[0]?.unit_price || "",
       paid_total: calculatedPrice || "",
       projected_price: order?.items[0]?.projected_price || "",
       projected_total: order?.items[0]?.projected_total || "",
       product_id: order.items[0]?.product_id?._id || "",
       due_date: "",
-      supplier_id: "",
+      supplier_id: order?.rfq_id?.suppliers[0]?.supplier_id || "",
       extra_expenses: [{ description: "", amount: "" }],
       withholdings: [{ description: "", amount: "" }],
     },
@@ -121,6 +241,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
         if (result.isConfirmed || result.isDismissed) {
           setOpen(false);
           refetch();
+          window.location.reload();
         }
       });
     }
@@ -287,6 +408,21 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                       {item?.product_id?.maximum_stock_level}
                     </span>{" "}
                   </p>
+
+                  <p className="text-sm flex gap-2">
+                    <span className="font-semibold text-black">
+                      Attached RFQ DOC:
+                    </span>{" "}
+                    <span className="flex items-center justify-center gap-4">
+                      <span
+                        className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                        title="View Document"
+                        onClick={() => viewDocument(order?.rfq_id?._id)}
+                      >
+                        <AiOutlineFilePdf size={14} /> Docs
+                      </span>
+                    </span>
+                  </p>
                 </div>
               </section>
             ))}
@@ -300,6 +436,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                 </label>
                 <Select
                   id="supplier_id"
+                  disabled
                   showSearch
                   value={values.supplier_id}
                   onChange={(value) => {
@@ -321,7 +458,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                 </Select>
                 {errors.supplier_id && touched.supplier_id && (
                   <span className="text-red-500 pt-2 block fade-in">
-                    {errors.supplier_id}
+                    {errors.supplier_id as string}
                   </span>
                 )}
               </div>
@@ -374,10 +511,11 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                   value={values.paid_price}
                   onChange={handleChange}
                   placeholder="Ex.20.98"
+                  disabled
                 />
                 {errors.paid_price && touched.paid_price && (
                   <span className="text-red-500 pt-2 block fade-in">
-                    {errors.paid_price}
+                    {errors.paid_price as string}
                   </span>
                 )}
               </div>

@@ -13,6 +13,7 @@ import { useProjectsListQuery } from "../../redux/features/finance/projects";
 import { units } from "../../utils/generalData";
 import TextArea from "antd/es/input/TextArea";
 import { useCreatePurchaseRequestMutation } from "../../redux/features/catalog/requisitons";
+import axios from "axios";
 
 const schema = Yup.object().shape({
   type: Yup.string().required("PO type is required."),
@@ -57,6 +58,8 @@ const CreateOrderRequest = ({ setOpen }: any) => {
     }
   };
 
+
+
   const { data: stockInventoryData, refetch } = useFetchStockItemsQuery({
     page: 1,
     limit: -1,
@@ -91,7 +94,6 @@ const CreateOrderRequest = ({ setOpen }: any) => {
     },
     validationSchema: schema,
     onSubmit: async (values) => {
-      console.log("docs", values.doc);
       const payload = {
         items: [
           {
@@ -139,6 +141,7 @@ const CreateOrderRequest = ({ setOpen }: any) => {
         if (result.isConfirmed || result.isDismissed) {
           setOpen(false);
           refetch();
+          window.location.reload()
         }
       });
     }

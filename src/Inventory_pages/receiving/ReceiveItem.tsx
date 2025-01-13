@@ -7,7 +7,7 @@ const { Option } = Select;
 import { useEffect, useState } from "react";
 import { formatDate, formatNumber } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
-import { useFetchPurchaseOrdersQuery } from "../../redux/features/p2p/procurements";
+import { useFetchPOsWithoutGRQuery, useFetchPurchaseOrdersQuery } from "../../redux/features/p2p/procurements";
 import { useReceiveStockItemMutation } from "../../redux/features/inventory/receive";
 
 const schema = Yup.object().shape({
@@ -20,7 +20,7 @@ const ReceiveItem = ({ setOpen, refetch }: any) => {
   const [selectedPO, setSelectedPO] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
 
-  const { data: poData } = useFetchPurchaseOrdersQuery({
+  const { data: poData } = useFetchPOsWithoutGRQuery({
     page: 1,
     limit: 10,
     searchTerm,
@@ -259,18 +259,24 @@ const ReceiveItem = ({ setOpen, refetch }: any) => {
                   </p>
 
                   <p className="text-sm">
-                    <span className="font-semibold text-black">
-                      Total Amount:
+                    <span className="font-semibold bg-amber-50 text-black">
+                      Sub Amount:
                     </span>{" "}
-                    <span className="">${formatNumber(item?.paid_total)}</span>{" "}
+                    <span className="bg-amber-50">${formatNumber(item?.paid_total)}</span>{" "}
                   </p>
 
+                
+
                   {selectedPO?.extra_expenses?.map((expense, i) => (
-                    <p className="text-sm" key={i}>
-                      <span className="font-semibold text-black">
+                    <p className="text-sm bg-amber-50" key={i}>
+                      <span className="font-bold text-black">
                         {expense?.description}:
                       </span>{" "}
-                      <span className="">${formatNumber(expense?.amount)}</span>{" "}
+                      <span className="">
+                        {expense.type === "Withholdings"
+                          ? `($${formatNumber(expense?.amount)})`
+                          : "$" + formatNumber(expense?.amount)}
+                      </span>{" "}
                     </p>
                   ))}
 
@@ -278,7 +284,7 @@ const ReceiveItem = ({ setOpen, refetch }: any) => {
                   <span className="block text-base">
                     <span className="font-extrabold">Total Cost: </span>{" "}
                     <span className="font-bold">
-                      ${selectedPO?.total_amount}
+                      ${selectedPO?.gross_amount}
                     </span>
                   </span>
                 </div>

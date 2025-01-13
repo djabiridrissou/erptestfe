@@ -22,7 +22,7 @@ import { FaFile } from "react-icons/fa";
 const CostCodes = () => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
-  const [sortField, setSortField] = useState("naturalCode");
+  const [sortField, setSortField] = useState("code");
   const [sortOrder, setSorOrder] = useState("asc");
   const [searchTerm, setSearchTerm] = useState("");
   const [add, setAdd] = useState(false);

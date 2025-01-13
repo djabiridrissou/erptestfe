@@ -64,7 +64,6 @@ import {
   Batch_overtime,
 } from "./routes/routes";
 
-COASegments;
 import ProtectedRoute from "./protectedRoutes/ProtectedRoute";
 import { BudgetCycles } from "./routes/budgets.routes";
 import { Projects, ProjectDetails } from "./routes/projects.routes";
@@ -73,6 +72,7 @@ import {
   P2PDashboard,
   Requests,
   Requisitions,
+  RFQs,
   PurchaseOrders,
 } from "./routes/p2p";
 import {
@@ -527,6 +527,7 @@ const App = () => {
           <Route path="procure-to-pay">
             <Route index element={<P2PDashboard />} />
             <Route path="purchase-requests" element={<Requisitions />} />
+            <Route path="request-for-quotations" element={<RFQs />} />
             <Route path="purchase-orders" element={<PurchaseOrders />} />
           </Route>
         </Route>

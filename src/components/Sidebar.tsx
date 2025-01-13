@@ -367,22 +367,6 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                   key: "all",
                   label: <Link to="/project/all">List</Link>,
                 },
-                // {
-                //   key: "allocation",
-                //   label: (
-                //     <Link to="/resource-allocation" title="Resource Allocation">
-                //       Resource Allocation
-                //     </Link>
-                //   ),
-                // },
-                // {
-                //   key: "Budgeting",
-                //   label: <Link to="/budgeting">Budgeting</Link>,
-                // },
-                // {
-                //   key: "/project-reports",
-                //   label: <Link to="/project-reports">Reports</Link>,
-                // },
               ],
               className: "hiddens",
             },
@@ -404,7 +388,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                 {
                   key: "p2p-dashboard",
                   label: <Link to="/procure-to-pay">Dashboard</Link>,
-                  className:"!hidden"
+                  className: "!hidden",
                 },
                 {
                   key: "p2p-request",
@@ -415,17 +399,20 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                   ),
                 },
                 {
-                  key: "p2p-procure",
+                  key: "p2p-rfq",
+                  label: (
+                    <Link to="/procure-to-pay/request-for-quotations">Request for Quotation</Link>
+                  ),
+                },
+
+                {
+                  key: "p2p-po",
                   label: (
                     <Link to="/procure-to-pay/purchase-orders">
                       Purchase Orders
                     </Link>
                   ),
                 },
-                // {
-                //   key: "p2p-receive",
-                //   label: <Link to="/procure-to-pay/receive">Receive</Link>,
-                // },
 
                 //Spend
                 // {
@@ -455,15 +442,23 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
               children: [
                 {
                   key: "chart-of-accounts",
-                  label: <Link to="/finance/chart-of-accounts">Chart of Accounts</Link>,
+                  label: (
+                    <Link to="/finance/chart-of-accounts">
+                      Chart of Accounts
+                    </Link>
+                  ),
                 },
                 {
                   key: "accounts-payable",
-                  label: <Link to="/finance/accounts-payable">Accounts Payable</Link>,
+                  label: (
+                    <Link to="/finance/accounts-payable">Accounts Payable</Link>
+                  ),
                 },
                 {
                   key: "general-ledger",
-                  label: <Link to="/finance/general-ledger">General Ledger</Link>,
+                  label: (
+                    <Link to="/finance/general-ledger">General Ledger</Link>
+                  ),
                   className: "!hidden",
                 },
                 {

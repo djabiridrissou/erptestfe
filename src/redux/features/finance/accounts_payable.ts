@@ -1,6 +1,6 @@
 import { financeSlice } from "../api/financeSlice";
 
-export const rfqApi = financeSlice.injectEndpoints({
+export const apApi = financeSlice.injectEndpoints({
   endpoints: (builder) => ({
     createBill: builder.mutation({
       query: (formData) => ({
@@ -55,4 +55,4 @@ export const {
   useApproveBillMutation,
   useFetchAPDashboardDataQuery,
   usePayBillMutation
-} = rfqApi;
+} = apApi;

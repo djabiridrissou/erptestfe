@@ -140,6 +140,7 @@ const CreateOrderRequest = ({ setOpen }: any) => {
         if (result.isConfirmed || result.isDismissed) {
           setOpen(false);
           refetch();
+          window.location.reload();
         }
       });
     }

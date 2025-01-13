@@ -16,6 +16,7 @@ export const styles = {
   small_btn:
     "flex flex-row justify-center item-center py-2 rounded-full cursor-pointer bg-[#727cf5] hover:bg-[#5b65c7] min-h-[30px] w-[150px] text-[13px] font-[600] text-white transition-all duration-300",
   wide_tb_th: "min-w-[205px] relative px-3",
+  wide_tb_th2: "min-w-[150px] relative px-3",
   sort_span: "flex justify-start gap-x-3 items-center cursor-pointer",
   thead: `sticky top-0 bg-gray-100 text-left text-gray-600 uppercase font-semibold text-[13px] border-b border-gray-200`,
   td: `px-4 py-2 text-left `,
