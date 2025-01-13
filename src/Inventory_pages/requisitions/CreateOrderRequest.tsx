@@ -445,7 +445,7 @@ const CreateOrderRequest = ({ setOpen }: any) => {
             <section className="flex justify-between gap-6">
               <div className="w-1/2">
                 <label htmlFor="reason" className={`${styles.label}`}>
-                  Reason/Justification for Expense
+                  Reason/Justification
                 </label>
                 <TextArea
                   id="reason"

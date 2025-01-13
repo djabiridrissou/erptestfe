@@ -9,9 +9,10 @@ import { useCreateProjectMutation } from "../redux/features/finance/projects";
 const schema = Yup.object().shape({
   description: Yup.string().required("Project description is required."),
   customer_name: Yup.string().required("Customer name is required."),
-  expected_start: Yup.date().required().typeError("Invalid date format"),
+  expected_start: Yup.date().required("Expected start date is required").typeError("Invalid date format"),
   expected_closure: Yup.date()
-    .nullable()
+  .required("Expected closure date is required")
+    // .nullable()
     .min(
       Yup.ref("expected_start"),
       "Expected closure date cannot be earlier than the start date"

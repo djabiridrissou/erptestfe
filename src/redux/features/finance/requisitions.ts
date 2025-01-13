@@ -3,31 +3,9 @@ import { financeSlice } from "../api/financeSlice";
 export const requisitionsApi = financeSlice.injectEndpoints({
   endpoints: (builder) => ({
     createRequisitions: builder.mutation({
-      query: ({
-        subject,
-        quantity,
-        item_id,
-        estimate_schedule_id,
-        budget_schedule_id,
-        files,
-      }) => {
-        // Create FormData and append fields
-        const formData = new FormData();
-        formData.append("subject", subject);
-        formData.append("quantity", quantity.toString());
-        formData.append("item_id", item_id || "");
-        formData.append("estimate_schedule_id", estimate_schedule_id || "");
-        formData.append("budget_schedule_id", budget_schedule_id || "");
-
-        // Append files to FormData only if they exist
-        if (files && files.length > 0) {
-          files.forEach((file: File) => {
-            formData.append("files", file);
-          });
-        }
-
+      query: (formData) => {
         return {
-          url: "/requisition/make-requisition",
+          url: "/purchase/expense/create",
           method: "POST",
           body: formData,
           credentials: "include",
@@ -36,27 +14,26 @@ export const requisitionsApi = financeSlice.injectEndpoints({
     }),
 
     fetchAllRequisitions: builder.query({
-      query: ({ projectScheduleId }) => ({
-        url: `/requisition/all?projectScheduleId=${projectScheduleId}`,
+      query: ({
+        page,
+        limit,
+        searchTerm,
+        sortField,
+        sortOrder,
+        project_id,
+        status,
+      }) => ({
+        url: `/purchase/expense/fetch-all?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&project_id=${project_id}&status=${status}`,
         method: "GET",
         credentials: "include",
       }),
     }),
 
-    makeRequestDecision: builder.mutation({
-      query: ({ valid, id, notes }) => ({
-        url: `/requisition/update?id=${id}`,
-        method: "PATCH",
-        body: { valid, notes },
-        credentials: "include",
-      }),
-    }),
-
-    shortageRequestDecision: builder.mutation({
-      query: ({ id }) => ({
-        url: `/requisition/shortage-requisition?id=${id}`,
-        method: "PATCH",
-        // body: { valid },
+    validateExpenseRequest: builder.mutation({
+      query: ({ req_id, valid, comments }) => ({
+        url: "purchase/expense/validate",
+        method: "POST",
+        body: { req_id, valid, comments },
         credentials: "include",
       }),
     }),
@@ -66,6 +43,5 @@ export const requisitionsApi = financeSlice.injectEndpoints({
 export const {
   useCreateRequisitionsMutation,
   useFetchAllRequisitionsQuery,
-  useMakeRequestDecisionMutation,
-  useShortageRequestDecisionMutation,
+  useValidateExpenseRequestMutation,
 } = requisitionsApi;

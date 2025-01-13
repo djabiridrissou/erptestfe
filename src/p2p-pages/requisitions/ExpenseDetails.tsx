@@ -5,14 +5,35 @@ import {
   formatNumber,
 } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
-import { styles } from "../../styles";
-import { IoMdCheckmark } from "react-icons/io";
-import { TiCancel } from "react-icons/ti";
-import { useValidatePRsMutation } from "../../redux/features/catalog/requisitons";
-import axios from "axios";
 import { AiOutlineFilePdf } from "react-icons/ai";
+import axios from "axios";
+import { FaThumbsDown, FaThumbsUp } from "react-icons/fa";
+import { useValidateExpenseRequestMutation } from "../../redux/features/finance/requisitions";
 
-const ExpenseDetails = ({ order, setOpen, refetch }: any) => {
+function listEmployees(employees) {
+  // Limit for display
+  const DISPLAY_LIMIT = 10;
+
+  // Map the names with index
+  const namesWithIndex = employees.map(
+    (employee, index) =>
+      `${employee.firstname} ${employee.lastname} (${employee.staff_id})`
+  );
+
+  // Handle cases where the length exceeds the display limit
+  if (namesWithIndex.length > DISPLAY_LIMIT) {
+    const visibleNames = namesWithIndex.slice(0, DISPLAY_LIMIT).join(", ");
+    const remaining = namesWithIndex.length - DISPLAY_LIMIT;
+    return `${visibleNames}, and ${remaining} others`;
+  }
+
+  // If within the limit, join all names
+  return namesWithIndex.join(", ");
+}
+
+const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
+  const [add, setAdd] = useState(false);
+
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     if (e.target === e.currentTarget) {
       // setOrder()
@@ -24,85 +45,98 @@ const ExpenseDetails = ({ order, setOpen, refetch }: any) => {
     try {
       const response = await axios.get(
         `${
-          import.meta.env.VITE_PUBLIC_SERVER_URI_INVENTORY
-        }/catalog/purchase/request/documents?id=${id}`,
+          import.meta.env.VITE_PUBLIC_SERVER_URI_FINACE
+        }/purchase/expense/documents?id=${id}`,
         { withCredentials: true }
       );
 
       const documents = response?.data?.data;
 
       if (documents && documents.length > 0) {
-        let delay = 0;
+        const popup = window.open(
+          "",
+          "DocumentsPopup",
+          "width=1000,height=800,scrollbars=yes,resizable=yes"
+        );
+
+        if (!popup) {
+          Swal.fire({
+            title: "Popup Blocked",
+            text: "Your browser blocked the document popups. Please allow popups for this site.",
+            icon: "warning",
+            confirmButtonColor: "#727cf5",
+            showConfirmButton: true,
+          });
+          return;
+        }
+
+        popup.document.write(
+          "<html><head><title>Documents</title></head><body>"
+        );
+        popup.document.write("<h1>Available Documents</h1>");
+        popup.document.write(
+          "<div style='display: flex; flex-direction: column;'>"
+        );
 
         documents.forEach((doc, index) => {
-          const { base64, mimeType } = doc;
+          const { base64, mimeType, name } = doc;
 
           if (base64) {
             try {
-              // Check if base64 includes a data URL prefix and remove it if necessary
-              let base64Data = base64;
-              if (base64.includes(",")) {
-                base64Data = base64.split(",")[1];
-              }
-
-              // Sanitize base64 string by removing invalid characters
+              const base64Data = base64.includes(",")
+                ? base64.split(",")[1]
+                : base64;
               const sanitizedBase64 = base64Data.replace(
                 /[^A-Za-z0-9+/=]/g,
                 ""
               );
-
-              // Ensure the base64 string length is a multiple of 4 (for correct padding)
               const paddedBase64 = sanitizedBase64.padEnd(
                 Math.ceil(sanitizedBase64.length / 4) * 4,
                 "="
               );
 
-              // Convert base64 to binary data
               const byteCharacters = atob(paddedBase64);
-              const byteNumbers = new Array(byteCharacters.length);
-              for (let i = 0; i < byteCharacters.length; i++) {
-                byteNumbers[i] = byteCharacters.charCodeAt(i);
-              }
+              const byteNumbers = Array.from(byteCharacters, (char) =>
+                char.charCodeAt(0)
+              );
               const byteArray = new Uint8Array(byteNumbers);
 
-              // Create a Blob and open the document
               const blob = new Blob([byteArray], {
                 type: mimeType || "application/pdf",
               });
               const blobUrl = URL.createObjectURL(blob);
 
-              // Add a small delay between opening documents
-              setTimeout(() => {
-                window.open(
-                  blobUrl,
-                  "DocumentPopup" + index,
-                  "width=800,height=900,scrollbars=yes,resizable=yes"
-                );
-                // Cleanup Blob URL
-                setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
-              }, delay);
+              // Create a div element to display each document as an iframe or embed element
+              popup.document.write(`
+                <div style="margin-bottom: 20px;">
+                  <h3>${name || `Document ${index + 1}`}</h3>
+                  <embed src="${blobUrl}" type="${
+                mimeType || "application/pdf"
+              }" width="800" height="600" />
+                </div>
+              `);
 
-              // Increment delay for the next document
-              delay += 500; // 500ms delay between popups
-            } catch (decodeError) {
-              console.error(
-                `Failed to process document ${doc.id}:`,
-                decodeError
-              );
-              Swal.fire({
-                title: "Invalid Document",
-                text: `The document ${doc.id} could not be opened due to encoding issues.`,
-                icon: "warning",
-                confirmButtonColor: "#727cf5",
-                showConfirmButton: true,
-              });
+              // Revoke Blob URL after a while to release memory
+              setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+            } catch (error) {
+              console.error(`Error opening document ${doc.id}:`, error);
+              popup.document.write(`
+                <div>
+                  <p>Error opening document ${doc.id}</p>
+                </div>
+              `);
             }
           } else {
-            console.warn(
-              `Document content for ${doc.id || "unknown"} is missing.`
-            );
+            popup.document.write(`
+              <div>
+                <p>Missing content for document ${doc.id || "unknown"}.</p>
+              </div>
+            `);
           }
         });
+
+        popup.document.write("</div></body></html>");
+        popup.document.close();
       } else {
         Swal.fire({
           title: "No Documents",
@@ -115,9 +149,7 @@ const ExpenseDetails = ({ order, setOpen, refetch }: any) => {
     } catch (error) {
       Swal.fire({
         title: "Oops...",
-        text: error?.response?.data?.error
-          ? error?.response?.data?.error
-          : "Something went wrong!",
+        text: error?.response?.data?.error || "Something went wrong!",
         icon: "error",
         confirmButtonColor: "#727cf5",
         showConfirmButton: true,
@@ -129,9 +161,10 @@ const ExpenseDetails = ({ order, setOpen, refetch }: any) => {
   const [
     makeDecision,
     { data: decisionData, isSuccess: decisionMade, error: decisionError },
-  ] = useValidatePRsMutation();
+  ] = useValidateExpenseRequestMutation();
 
   const handleDecisionMaking = async (validate, order_id) => {
+    console.log("order id", order_id);
     const result = await Swal.fire({
       title: "Confirm Your Decision",
       text: validate
@@ -159,7 +192,7 @@ const ExpenseDetails = ({ order, setOpen, refetch }: any) => {
 
       await makeDecision({
         valid: validate,
-        id: order_id,
+        req_id: order_id,
         comments: note,
       });
     }
@@ -197,203 +230,369 @@ const ExpenseDetails = ({ order, setOpen, refetch }: any) => {
   }, [decisionMade, decisionError]);
 
   return (
-    <div
-      className="fixed inset-0 z-[1000] flex items-center h-screen w-full mx-auto justify-center overflow-x-hidden bg-[#00000080] fade-in"
-      onClick={handleClose}
-    >
-      <div className="fixed top-0 right-0 h-screen max-sm:w-10/12 w-[50%] flex flex-col justify-between bg-white  overflow-y-auto cart-pop-up">
-        <div className="p-4">
-          <div className="flex items-center justify-center fade-in">
-            <img src="/images/jodi-logo.png" alt="" />
-          </div>
-          <h1 className="text-center text-xl text-[#000] font-bold my-3 uppercase">
-            Expense Details
-          </h1>
+    <>
+      <div
+        className="fixed inset-0 z-[1000] flex items-center h-screen w-full mx-auto justify-center overflow-x-hidden bg-[#00000080] fade-in"
+        onClick={handleClose}
+      >
+        <div className="fixed top-0 right-0 h-screen max-sm:w-10/12 w-[50%] flex flex-col justify-between bg-white  overflow-y-auto cart-pop-up">
+          <div className="p-4">
+            <div className="flex items-center justify-center fade-in">
+              <img src="/images/jodi-logo.png" alt="" />
+            </div>
+            <h1 className="text-center text-xl text-[#000] font-bold my-3 uppercase">
+              Expense Details
+            </h1>
 
-          <div className="text-black">
-            <h1 className="font-bold">General Details</h1>
-            <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
-              {/* Left Column */}
-              <div className="space-y-4">
-                <p className="text-sm">
-                  <span className="font-semibold text-black">PR NO:</span>{" "}
-                  <span className="">{order?.po_req_no}</span>
-                </p>
-                <p className="text-sm">
-                  <span className="font-semibold text-black">Date:</span>{" "}
-                  <span className="">{formatDate(new Date())}</span>
-                </p>
-                <p className="text-sm">
-                  <span className="font-semibold text-black">Status:</span>{" "}
-                  <span className="">{order?.status || "-"}</span>
-                </p>
-                <p className="text-sm">
-                  <span className="font-semibold text-black">
-                    Total Amount:
-                  </span>{" "}
-                  <span className="">${formatNumber(order?.total_amount)}</span>
-                </p>
-                <p className="text-sm" title={order.description}>
-                  <span className="font-semibold text-black">Reason:</span>{" "}
-                  <span className="">{order?.description}</span>
-                </p>
-              </div>
-
-              {/* Right Column */}
-              <div className="space-y-4">
-                <p className="text-sm">
-                  <span className="font-semibold text-black">
-                    Requested By:
-                  </span>{" "}
-                  <span className="">
-                    {order?.created_by?.firstname +
-                      " " +
-                      order?.created_by?.lastname || "-"}
-                  </span>
-                </p>
-                <p className="text-sm">
-                  <span className="font-semibold text-black">Currency:</span>{" "}
-                  <span className="">{order?.currency || "-"}</span>
-                </p>
-                <p className="text-sm">
-                  <span className="font-semibold text-black">
-                    Priority Level:
-                  </span>{" "}
-                  <span className="">{order?.priority || "-"}</span>
-                </p>
-                <p className="text-sm">
-                  <span className="font-semibold text-black">Due Date:</span>{" "}
-                  <span className="">{formatDate2(order?.due_date)}</span>
-                </p>
-                <p className="text-sm flex gap-2">
-                  <span className="font-semibold text-black">
-                    Attached Doc:
-                  </span>{" "}
-                  <span className="flex items-center justify-center gap-4">
-                    <span
-                      className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
-                      title="View Document"
-                      onClick={() => viewDocument(order?._id)}
-                    >
-                      <AiOutlineFilePdf size={14} /> Docs
+            <div className="text-black">
+              <h1 className="font-bold">General Details</h1>
+              <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
+                {/* Left Column */}
+                <div className="space-y-4">
+                  <p className="text-sm">
+                    <span className="font-semibold text-black bg-amber-50">
+                      Expense No:
+                    </span>{" "}
+                    <span className="bg-amber-50">
+                      {expense?.expense_req_no}
                     </span>
-                  </span>
-                </p>
-              </div>
-            </section>
+                  </p>
+                  <p className="text-sm">
+                    <span className="font-semibold text-black bg-amber-50">
+                      Expense Type:
+                    </span>{" "}
+                    <span className="bg-amber-50">{expense?.type || "-"}</span>
+                  </p>
+                  <p className="text-sm">
+                    <span className="font-semibold text-black">Date:</span>{" "}
+                    <span className="">{formatDate(expense.createdAt)}</span>
+                  </p>
+                </div>
 
-            <br />
+                {/* Right Column */}
+                <div className="space-y-4">
+                  <p className="text-sm">
+                    <span className="font-semibold text-black bg-amber-50">
+                      Status:
+                    </span>{" "}
+                    <span className="bg-amber-50">
+                      {expense?.status || "-"}
+                    </span>
+                  </p>
 
-            <h1 className="font-bold">Line item</h1>
-            {order?.items &&
-              order?.items?.map((item, i) => (
-                <section
-                  className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm"
-                  key={i}
-                >
+                  <p className="text-sm">
+                    <span className="font-semibold text-black">
+                      Created By:
+                    </span>{" "}
+                    <span className="">
+                      {expense?.created_by &&
+                        expense?.created_by?.firstname +
+                          " " +
+                          expense?.created_by?.lastname}{" "}
+                    </span>
+                  </p>
+                  <p className="text-sm">
+                    <span className="font-semibold text-black">Action By:</span>{" "}
+                    <span className="">
+                      {expense?.validated_by &&
+                        expense?.validated_by?.firstname +
+                          " " +
+                          expense?.validated_by?.lastname}{" "}
+                    </span>
+                  </p>
+                </div>
+              </section>
+
+              <br />
+
+              <h1 className="font-bold">Line item(s)</h1>
+
+              {expense.type === "Fuel" && expense?.fuelDetails && (
+                <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
                   {/* Left Column */}
                   <div className="space-y-4">
                     <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Item Name:
+                      <span className="font-semibold text-black bg-amber-50">
+                        Cost Code Item:
                       </span>{" "}
-                      <span className="">{item?.product_id?.description}</span>
+                      <span className="bg-amber-50 font-extrabold">
+                        {expense?.fuelDetails?.cc_id?.code +
+                          ". " +
+                          expense?.fuelDetails?.cc_id?.description}
+                      </span>
+                    </p>
+                    <p className="text-sm">
+                      <span className="font-semibold text-black bg-amber-50">
+                        Amount($):
+                      </span>{" "}
+                      <span className="bg-amber">
+                        {formatNumber(expense?.fuelDetails?.amount) || "0.00"}
+                      </span>
                     </p>
                     <p className="text-sm">
                       <span className="font-semibold text-black">
-                        Item Code:
+                        Usage Duration:
                       </span>{" "}
-                      <span className="">{item?.product_id?.naturalCode}</span>
-                    </p>
-
-                    <hr />
-                    <span className="block">
-                      <span className="font-extrabold">Estimated Cost: </span>{" "}
                       <span className="">
-                        ${formatNumber(item?.projected_price)}
+                        {expense?.fuelDetails?.expected_hours + " hrs"}
                       </span>
-                    </span>
+                    </p>
+                    <p className="text-sm">
+                      <span className="font-semibold text-black bg-amber-50">
+                        Equipments to be Allocated:
+                      </span>{" "}
+                      <span className="bg-amber-50">
+                        {expense?.fuelDetails?.equipments}
+                      </span>
+                    </p>
                   </div>
 
                   {/* Right Column */}
-                  <div className="space-y-4 hidden">
+                  <div className="space-y-4">
                     <p className="text-sm">
                       <span className="font-semibold text-black">
-                        Quantity Ordered:
-                      </span>{" "}
-                      <span className="">{item?.product_id?.in_stock}</span>{" "}
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Average Unit Price:
+                        Start Date of Fuel Usage:
                       </span>{" "}
                       <span className="">
-                        ${formatNumber(item?.product_id?.average_price)}
-                      </span>{" "}
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Quantity In Stock:
-                      </span>{" "}
-                      <span className="">{item?.product_id?.in_stock}</span>{" "}
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Reorder Level:
-                      </span>{" "}
-                      <span className="">
-                        {item?.product_id?.reorder_level}
-                      </span>{" "}
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Maximum Stock Level:
-                      </span>{" "}
-                      <span className="">
-                        {item?.product_id?.maximum_stock_level}
-                      </span>{" "}
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Stock Location:
-                      </span>{" "}
-                      <span className="">
-                        {item?.product_id?.stock_location}
-                      </span>{" "}
-                    </p>
-                    <hr />
-                    <span className="block">
-                      <span className="font-extrabold">Estimated Cost: </span>{" "}
-                      <span className="">
-                        ${formatNumber(item?.projected_price)}
+                        {formatDate2(expense?.fuelDetails?.from)}
                       </span>
-                    </span>
+                    </p>
+                    <p className="text-sm">
+                      <span className="font-semibold text-black">
+                        End Date of Fuel Usage:
+                      </span>{" "}
+                      <span className="">
+                        {formatDate2(expense?.fuelDetails?.to)}
+                      </span>
+                    </p>
+                    <p className="text-sm flex gap-2">
+                      <span className="font-semibold text-black">
+                        Attached DOC:
+                      </span>{" "}
+                      <span className="flex items-center justify-center gap-4">
+                        <span
+                          className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                          title="View Document"
+                          onClick={() => viewDocument(expense?._id)}
+                        >
+                          <AiOutlineFilePdf size={14} /> Docs
+                        </span>
+                      </span>
+                    </p>
                   </div>
                 </section>
-              ))}
+              )}
 
-            <span className="flex gap-20 justify-center mt-20">
-              <button
-                className={`${styles.primary_button} !bg-green-700 hover:bg-green-600 disabled:!bg-green-100 disabled:pointer-events-none`}
-                onClick={() => handleDecisionMaking(true, order?._id)}
-                disabled={order.status !== "Pending"}
-              >
-                <IoMdCheckmark size={18} />
-                {"Approve"}
-              </button>
-              <button
-                className={`${styles.primary_button} !bg-red-700 hover:bg-reed-600 disabled:!bg-red-100 disabled:pointer-events-none`}
-                onClick={() => handleDecisionMaking(false, order?._id)}
-                disabled={order.status !== "Pending"}
-              >
-                <TiCancel size={18} />
-                {"Deny"}
-              </button>
-            </span>
+              {expense.type === "Travel" && expense?.travelDetails && (
+                <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
+                  {/* Left Column */}
+                  <div className="space-y-4">
+                    <p className="text-sm">
+                      <span className="font-semibold text-black bg-amber-50">
+                        Cost Code Item:
+                      </span>{" "}
+                      <span className="bg-amber-50 font-extrabold">
+                        {expense?.travelDetails?.cc_id?.code +
+                          ". " +
+                          expense?.travelDetails?.cc_id?.description}
+                      </span>
+                    </p>
+                    <p className="text-sm">
+                      <span className="font-semibold text-black bg-amber-50">
+                        Amount($):
+                      </span>{" "}
+                      <span className="bg-amber">
+                        {formatNumber(expense?.travelDetails?.amount) || "0.00"}
+                      </span>
+                    </p>
+
+                    <p className="text-sm">
+                      <span className="font-semibold text-black bg-amber-50">
+                        Justification
+                      </span>{" "}
+                      <span className="bg-amber">
+                        {expense?.travelDetails?.justification}
+                      </span>
+                    </p>
+                    <p className="text-sm flex gap-2">
+                      <span className="font-semibold text-black">
+                        Attached DOC:
+                      </span>{" "}
+                      <span className="flex items-center justify-center gap-4">
+                        <span
+                          className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                          title="View Document"
+                          onClick={() => viewDocument(expense?._id)}
+                        >
+                          <AiOutlineFilePdf size={14} /> Docs
+                        </span>
+                      </span>
+                    </p>
+                  </div>
+
+                  {/* Right Column */}
+                  <div className="space-y-4">
+                    <p className="text-sm">
+                      <span className="font-semibold text-black bg-amber-50">
+                        Traveler(s)
+                      </span>{" "}
+                      <span className="bg-amber">
+                        {listEmployees(expense?.travelDetails?.individuals)}
+                      </span>
+                    </p>
+                  </div>
+                </section>
+              )}
+
+              {expense.type === "Petty Cash" &&
+                expense?.pettyCashDetails &&
+                expense?.pettyCashDetails?.map((item, i) => (
+                  <section
+                    className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm"
+                    key={i}
+                  >
+                    {/* Left Column */}
+                    <div className="space-y-4">
+                      <p className="text-sm">
+                        <span className="font-semibold text-black bg-amber-50">
+                          Cost Code Item:
+                        </span>{" "}
+                        <span className="bg-amber-50">
+                          {item?.cc_id?.code + ". " + item?.cc_id?.description}
+                        </span>
+                      </p>
+                      <p className="text-sm">
+                        <span className="font-semibold text-black">
+                          Justification:
+                        </span>{" "}
+                        <span className="">{item?.justify_provision}</span>
+                      </p>
+
+                      <p className="text-sm">
+                        <span className="font-semibold text-black bg-amber-50">
+                          Amount($):
+                        </span>{" "}
+                        <span className="bg-amber-50">
+                          {formatNumber(item?.amount)}
+                        </span>
+                      </p>
+                    </div>
+
+                    {/* Right Column */}
+                    <div className="space-y-4">
+                      <p className="text-sm flex gap-2">
+                        <span className="font-semibold text-black">
+                          Attached DOC:
+                        </span>{" "}
+                        <span className="flex items-center justify-center gap-4">
+                          <span
+                            className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                            title="View Document"
+                            onClick={() => viewDocument(expense?._id)}
+                          >
+                            <AiOutlineFilePdf size={14} /> Docs
+                          </span>
+                        </span>
+                      </p>
+                    </div>
+                  </section>
+                ))}
+
+              {expense.type === "Job Card" &&
+                expense?.jobCardDetails &&
+                expense?.jobCardDetails?.map((item, i) => (
+                  <section
+                    className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm"
+                    key={i}
+                  >
+                    {/* Left Column */}
+                    <div className="space-y-4">
+                      <p className="text-sm">
+                        <span className="font-semibold text-black bg-amber-50">
+                          Cost Code Item:
+                        </span>{" "}
+                        <span className="bg-amber-50">
+                          {item?.cc_id?.code + ". " + item?.cc_id?.description}
+                        </span>
+                      </p>
+                      <p className="text-sm">
+                        <span className="font-semibold text-black">
+                          Equipment Name:
+                        </span>{" "}
+                        <span className="">{item?.equipment_name}</span>
+                      </p>
+                      <p className="text-sm">
+                        <span className="font-semibold text-black">
+                          Equipment No.:
+                        </span>{" "}
+                        <span className="">{item?.equipment_no}</span>
+                      </p>
+                      <p className="text-sm">
+                        <span className="font-semibold text-black">
+                          Part(s) to be serviced.:
+                        </span>{" "}
+                        <span className="">{item?.part_replaced}</span>
+                      </p>
+                    </div>
+
+                    {/* Right Column */}
+                    <div className="space-y-4">
+                      <p className="text-sm">
+                        <span className="font-semibold text-black">
+                          Service Description:
+                        </span>{" "}
+                        <span className="">{item?.description}</span>
+                      </p>
+
+                      <p className="text-sm">
+                        <span className="font-semibold text-black bg-amber-50">
+                          Amount($):
+                        </span>{" "}
+                        <span className="bg-amber-50">
+                          {formatNumber(item?.amount)}
+                        </span>
+                      </p>
+                      <p className="text-sm flex gap-2">
+                        <span className="font-semibold text-black">
+                          Attached DOC:
+                        </span>{" "}
+                        <span className="flex items-center justify-center gap-4">
+                          <span
+                            className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                            title="View Document"
+                            onClick={() => viewDocument(expense?._id)}
+                          >
+                            <AiOutlineFilePdf size={14} /> Docs
+                          </span>
+                        </span>
+                      </p>
+                    </div>
+                  </section>
+                ))}
+
+              <span className="flex gap-20 justify-center mt-20">
+                <button
+                  className="border bg-green-600 border-[#4caf50] text-[#fff] hover:text-[white] flex gap-2 items-center py-1 px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer disabled:!bg-green-100 disabled:pointer-events-none"
+                  onClick={() => handleDecisionMaking(true, expense?._id)}
+                  disabled={expense.status !== "Pending"}
+                >
+                  <FaThumbsUp size={18} />
+                  {"Approve"}
+                </button>
+                <button
+                  className="border bg-red-600 border-red-500 text-[#fff] hover:text-[white] flex gap-2 items-center py-1 px-3 rounded-full hover:bg-red-500 transition-all duration-300 cursor-pointer disabled:!bg-red-100 disabled:pointer-events-none"
+                  onClick={() => handleDecisionMaking(false, expense?._id)}
+                  disabled={expense.status !== "Pending"}
+                >
+                  <FaThumbsDown size={18} />
+                  {"Deny"}
+                </button>
+              </span>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

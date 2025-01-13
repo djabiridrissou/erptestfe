@@ -13,9 +13,6 @@ import { useSelector } from "react-redux";
 import Documents from "./Documents";
 import MDApprovals from "./MDApprovals";
 import ProjectsReport from "./ProjectsReport";
-import Requisitions from "./Requisitions/Requisitions";
-import RFQ from "./RFQ/RFQ";
-import Stores from "./Stores/Stores";
 import BreakdownInput from "./BreakdownInput";
 import ForecastAndActual from "./Forecasts/ForecastAndActual";
 import ForecastAndTransfer from "./Forecasts/ForecastAndTransfer";
@@ -45,11 +42,9 @@ const ProjectDetails = () => {
     "Suppl. Budget",
     "Forecast & Actual",
     "Forecast Transfer",
-    // "P2P",
+    "Requisitions",
     "Documents",
-    // "Request for Quotes",
-    // "Purchase Order",
-    // "Requisitions",
+  
     "Project Ledger",
   ];
 
@@ -134,13 +129,10 @@ const ProjectDetails = () => {
       {activeTab === "Project Budget" && <FinalBudget />}
       {activeTab === "Forecast & Actual" && <ForecastAndActual />}
       {activeTab === "Forecast Transfer" && <ForecastAndTransfer />}
-      {activeTab === "P2P" && <Procuments />}
 
       {activeTab === "Documents" && <Documents />}
       {activeTab === "Reports" && <ProjectsReport />}
-      {activeTab === "Requisitions" && <Requisitions />}
-      {activeTab === "Request for Quotes" && <RFQ />}
-      {activeTab === "Stores" && <Stores />}
+      {activeTab === "Requisitions" && <Procuments />}
 
       {activeTab === "Actions" && user?.type === "CHIEF EXECUTIVE OFFICER" ? (
         <MDApprovals />

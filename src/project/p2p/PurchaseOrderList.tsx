@@ -1,4 +1,4 @@
-import { FaEdit } from "react-icons/fa";
+import { FaClipboardList, FaEdit } from "react-icons/fa";
 import { AiFillDelete, AiOutlineSearch } from "react-icons/ai";
 import { Pagination } from "antd";
 import { useEffect, useState } from "react";
@@ -6,15 +6,21 @@ import { LiaPlusSquareSolid } from "react-icons/lia";
 import { styles } from "../../styles";
 import { PageTitle } from "../../utils/PageTitle";
 import { useDeleteStockItemMutation } from "../../redux/features/inventory/stock";
-import { formatDate2, formatDate4 } from "../../utils/helperFunction";
+import { formatDate2, formatNumber } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
 import EditModal from "../../utils/EditModal";
-import { useFetchDistributionLogQuery } from "../../redux/features/finance/issuance";
 import EditStock from "../../Inventory_pages/stock/EditStock";
-import CreatePO from "./CreatePO";
+import CreateExpenseRequest from "./CreateExpenseRequest";
+import { useFetchAllRequisitionsQuery } from "../../redux/features/finance/requisitions";
+import { useParams } from "react-router-dom";
+import ExpenseDetails from "./ExpenseDetails";
 
 const PurchaseOrderList = () => {
   PageTitle("Procurements | Project");
+  const { id: project_id } = useParams();
+
+  const [view, setView] = useState(false);
+  const [expense, setExpense] = useState({});
 
   const [add, setAdd] = useState(false);
   const [edit, setEdit] = useState(false);
@@ -23,41 +29,33 @@ const PurchaseOrderList = () => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
+  const [sortField, setSortField] = useState("createdAt");
+  const [sortOrder, setSortOrder] = useState("desc");
 
   const handleEditPopUp = (bank: any) => {
     setStock(bank);
     setEdit(true);
   };
 
-  const { data: distributionLogData, refetch } = useFetchDistributionLogQuery({
+  const handleViewDetails = async (order) => {
+    setView(true);
+    setExpense(order);
+  };
+
+  const { data: expenseRequests, refetch } = useFetchAllRequisitionsQuery({
     page,
     limit,
     searchTerm,
+    sortField,
+    sortOrder,
+    project_id,
+    status: "",
   });
 
-  console.log(distributionLogData);
   const [
     deleteProduct,
     { data: deletedData, isSuccess: isDeletingSuccess, error: deletionError },
   ] = useDeleteStockItemMutation();
-
-  const handleDeleteButtonClick = async (item: any) => {
-    const result = await Swal.fire({
-      title: "Delete Item",
-      text: `Are you sure you want to delete the ${item.description} item?.`,
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#d33",
-      cancelButtonColor: "#6b6a66",
-      confirmButtonText: "Yes, delete it!",
-      cancelButtonText: "Cancel",
-    });
-
-    if (result.isConfirmed) {
-      await deleteProduct({ id: item?._id });
-      refetch();
-    }
-  };
 
   useEffect(() => {
     if (isDeletingSuccess) {
@@ -90,7 +88,11 @@ const PurchaseOrderList = () => {
 
   return (
     <>
-      {add && <CreatePO setOpen={setAdd} />}
+      {add && <CreateExpenseRequest setOpen={setAdd} refetch={refetch} />}
+
+      {view && (
+        <ExpenseDetails setOpen={setView} refetch={refetch} expense={expense} />
+      )}
 
       {edit && (
         <EditModal
@@ -106,7 +108,7 @@ const PurchaseOrderList = () => {
       <div className="bg-white mt-5 p-4">
         <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">
           <div className="flex gap-1 items-center">
-            <span className="max-md:hidden">Show</span>
+            <span className="max-md:hidden">Shows</span>
             <select
               name="limit"
               id="limit"
@@ -142,7 +144,7 @@ const PurchaseOrderList = () => {
               onClick={() => setAdd(true)}
             >
               <LiaPlusSquareSolid size={15} />
-              <span className="max-md:hidden">Create PO</span>
+              <span className="max-md:hidden">Request</span>
             </button>
           </div>
         </div>
@@ -150,169 +152,98 @@ const PurchaseOrderList = () => {
           <table className={`${styles.table} border-collapse`}>
             <thead className={`${styles.thead} text-xs`}>
               <tr>
-                <th
-                  className={styles.th}
-                  style={{
-                    position: "sticky",
-                    left: 0,
-                    zIndex: 10,
-                    background: "#f4f4f5",
-                  }}
-                >
-                  No
+                <th className={`${styles.th} border`}>No</th>
+                <th className={`${styles.wide_tb_th2} border`}>Request No.</th>
+                <th className={`${styles.wide_tb_th2} border`}>Type</th>
+                <th className={`${styles.wide_tb_th2} border text-right`}>
+                  Total Amount ($)
                 </th>
-                <th
-                  className={`${styles.wide_tb_th} border`}
-                  style={{
-                    position: "sticky",
-                    left: 50,
-                    zIndex: 10,
-                    background: "#f4f4f5",
-                  }}
-                >
-                  PO Number
-                </th>
-                <th
-                  className={`${styles.wide_tb_th} border`}
-                  style={{
-                    position: "sticky",
-                    left: 170,
-                    zIndex: 10,
-                    background: "#f4f4f5",
-                  }}
-                >
-                  Date Created
-                </th>
-                <th
-                  className={`${styles.wide_tb_th} border`}
-                  style={{
-                    position: "sticky",
-                    left: 290,
-                    zIndex: 10,
-                    background: "#f4f4f5",
-                  }}
-                >
-                  Supplier
-                </th>
-                <th
-                  className={`${styles.wide_tb_th} border`}
-                  style={{
-                    position: "sticky",
-                    left: 410,
-                    zIndex: 10,
-                    background: "#f4f4f5",
-                  }}
-                >
-                  Item Type
-                </th>
-                <th className={`${styles.wide_tb_th} border`}>Total Amount</th>
-                <th className={`${styles.wide_tb_th} border`}>Status</th>
-                <th className={`${styles.wide_tb_th} border`}>Due Date</th>
                 <th className={`${styles.wide_tb_th} border`}>Created By</th>
-                <th className={`${styles.th} text-center`}>Actions</th>
+                <th className={`${styles.wide_tb_th2} border`}>Created At</th>
+                <th className={`${styles.th} text-center border hidden`}>
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody className="text-xs">
-              {distributionLogData?.data?.map((item, index) => (
-                <tr
-                  key={index}
-                  className={`${
-                    index % 2 === 0 ? "bg-white" : "bg-gray-50"
-                  } hover:bg-gray-100 hover:cursor-pointer `}
-                >
-                  <td
-                    className={`${styles.td} border`}
-                    style={{
-                      position: "sticky",
-                      left: 0,
-                      zIndex: 12,
-                      background: index % 2 === 0 ? "#fff" : "#f7fafc",
-                    }}
+              {expenseRequests?.data && expenseRequests?.data?.length > 0 ? (
+                expenseRequests?.data?.map((item, index) => (
+                  <tr
+                    title="Click to view details"
+                    key={index}
+                    className={`${
+                      index % 2 === 0 ? "bg-white" : "bg-gray-50"
+                    } hover:bg-gray-100 hover:cursor-pointer `}
                   >
-                    {index + 1}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    style={{
-                      position: "sticky",
-                      left: 50,
-                      zIndex: 10,
-                      background: index % 2 === 0 ? "#fff" : "#f7fafc",
-                    }}
-                  >
-                    {item?.product_id?.category}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item.address}
-                    style={{
-                      position: "sticky",
-                      left: 170,
-                      zIndex: 10,
-                      background: index % 2 === 0 ? "#fff" : "#f7fafc",
-                    }}
-                  >
-                    {formatDate4(item?.createdAt)}
-                  </td>
-                  <td
-                    className={`${styles.td} border`}
-                    title={item?.product_id?.code}
-                    style={{
-                      position: "sticky",
-                      left: 290,
-                      zIndex: 10,
-                      background: index % 2 === 0 ? "#fff" : "#f7fafc",
-                    }}
-                  >
-                    {item?.product_id?.code}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item?.product_id?.description}
-                    style={{
-                      position: "sticky",
-                      left: 410,
-                      zIndex: 10,
-                      background: index % 2 === 0 ? "#fff" : "#f7fafc",
-                    }}
-                  >
-                    {item?.product_id?.description}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item.quantity_issued}
-                  >
-                    {item?.quantity_issued}
-                  </td>
-                  <td className={`${styles.td} border truncate-25`}>
-                    {item?.product_id?.unit_of_measure}
-                  </td>
-                  <td className={`${styles.td} border`}>
-                    {formatDate2(item?.createdAt)}
-                  </td>
-                  <td className={`${styles.td} border`}>
-                    {formatDate4(item?.createdAt)}
-                  </td>
-                  <td className={`${styles.td} border`}>
-                    <span className="flex items-center justify-center gap-4">
-                      <span
-                        className="border border-yellow-500 text-yellow-500 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer"
-                        title="Edit"
-                        onClick={() => handleEditPopUp(item)}
-                      >
-                        <FaEdit size={14} className="" />
+                    <td
+                      className={`${styles.td} border`}
+                      onClick={() => handleViewDetails(item)}
+                    >
+                      {(page - 1) * limit + index + 1}
+                    </td>
+                    <td
+                      onClick={() => handleViewDetails(item)}
+                      className={`${styles.td} border truncate-25`}
+                      title={item.expense_req_no}
+                    >
+                      <span className="flex items-center gap-4">
+                        <span
+                          className={`${
+                            item?.status == "Approved"
+                              ? "bg-green-800"
+                              : item?.status == "Denied" && "bg-red-600"
+                          } bg-amber-400 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white `}
+                        >
+                          <FaClipboardList className="text-[12px]" />
+                          {item?.expense_req_no}
+                        </span>
                       </span>
-                      <span
-                        className="border border-[#f43f5e] text-[#f43f5e] hover:text-[#6c757d] hidden justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#f43f5e] transition-all duration-300 cursor-pointer"
-                        title="Delete"
-                        onClick={() => handleDeleteButtonClick(item)}
-                      >
-                        <AiFillDelete size={14} />
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      onClick={() => handleViewDetails(item)}
+                    >
+                      {item?.type}
+                    </td>
+                    <td
+                      className={`${styles.td} border text-right`}
+                      onClick={() => handleViewDetails(item)}
+                    >
+                      {formatNumber(item?.total_amount)}
+                    </td>
+                    <td
+                      className={`${styles.td} border`}
+                      onClick={() => handleViewDetails(item)}
+                    >
+                      {item?.created_by &&
+                        item?.created_by?.firstname +
+                          " " +
+                          item?.created_by?.lastname}{" "}
+                    </td>
+                    <td className={`${styles.td} border`}>
+                      {formatDate2(item?.createdAt)}
+                    </td>
+
+                    <td className={`${styles.td} border hidden`}>
+                      <span className="flex items-center justify-center gap-4">
+                        <span
+                          className="border border-yellow-500 text-yellow-500 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer"
+                          title="Edit"
+                          onClick={() => handleEditPopUp(item)}
+                        >
+                          <FaEdit size={14} className="" />
+                        </span>
                       </span>
-                    </span>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td className="border-y text-center py-2" colSpan={12}>
+                    <span className="text-red-500 font-bold">No data</span>
                   </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>
@@ -320,7 +251,7 @@ const PurchaseOrderList = () => {
           <Pagination
             current={page}
             pageSize={limit}
-            total={1}
+            total={expenseRequests?.pagination?.total || 1}
             onChange={handleChangePage}
             showSizeChanger={false}
           />

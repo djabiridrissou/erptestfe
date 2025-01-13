@@ -241,7 +241,7 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
                   </p>
                   <p className="text-sm">
                     <span className="font-semibold text-black">Date:</span>{" "}
-                    <span className="">{formatDate(new Date())}</span>
+                    <span className="">{formatDate(order.createdAt)}</span>
                   </p>
                   <p className="text-sm">
                     <span className="font-semibold text-black">Status:</span>{" "}
