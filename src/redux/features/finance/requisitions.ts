@@ -29,6 +29,14 @@ export const requisitionsApi = financeSlice.injectEndpoints({
       }),
     }),
 
+    fetchRequisitionsWithoutInvoice: builder.query({
+      query: ({ page, limit, sortField, sortOrder }) => ({
+        url: `/purchase/expense/without-invoice?page=${page}&limit=${limit}&sortOrder=${sortOrder}&sortField=${sortField}}`,
+        method: "GET",
+        credentials: "include",
+      }),
+    }),
+
     validateExpenseRequest: builder.mutation({
       query: ({ req_id, valid, comments }) => ({
         url: "purchase/expense/validate",
@@ -44,4 +52,5 @@ export const {
   useCreateRequisitionsMutation,
   useFetchAllRequisitionsQuery,
   useValidateExpenseRequestMutation,
+  useFetchRequisitionsWithoutInvoiceQuery
 } = requisitionsApi;

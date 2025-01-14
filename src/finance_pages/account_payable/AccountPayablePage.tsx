@@ -31,7 +31,6 @@ const AccountPayablePage = () => {
     "Paid Invoices",
   ];
 
-
   useEffect(() => {
     localStorage.setItem("activeTab", activeTab);
 
@@ -40,13 +39,12 @@ const AccountPayablePage = () => {
     };
   }, [activeTab]);
 
-
   return (
     <div className="">
       <div className="w-full bg-gray-800 ">
         <div className="text-base flex gap-10 py-3 px-2 border-b-2 border-gray-600 font-bold text-[#aaa]">
           <div className="flex items-center gap-2">
-            <h1 className="mb-3 font-bold">Accounts Payable</h1>
+            <h1 className="mb-3 font-bold">Accounts Payable (Order)</h1>
           </div>
         </div>
 
@@ -90,7 +88,6 @@ const AccountPayablePage = () => {
       {activeTab === "Pending Payments" && <PendingPayments />}
       {activeTab === "Paid Invoices" && <PaidInvoices />}
       {activeTab === "Dashboard" && <AccountPayableDashboard />}
-      
     </div>
   );
 };

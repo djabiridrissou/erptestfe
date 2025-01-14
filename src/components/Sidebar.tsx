@@ -401,7 +401,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                 {
                   key: "p2p-rfq",
                   label: (
-                    <Link to="/procure-to-pay/request-for-quotations">Request for Quotation</Link>
+                    <Link to="/procure-to-pay/request-for-quotations">
+                      Request for Quotation
+                    </Link>
                   ),
                 },
 
@@ -449,10 +451,16 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                   ),
                 },
                 {
-                  key: "accounts-payable",
+                  key: "purchase-payable",
                   label: (
-                    <Link to="/finance/accounts-payable">Accounts Payable</Link>
+                    <Link to="/finance/purchase-payable">
+                      Purchase Payable
+                    </Link>
                   ),
+                },
+                {
+                  key: "expense-payable",
+                  label: <Link to="/finance/expense-payable">Expense Payable</Link>,
                 },
                 {
                   key: "general-ledger",

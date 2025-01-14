@@ -44,8 +44,8 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
     try {
       const response = await axios.get(
         `${
-          import.meta.env.VITE_PUBLIC_SERVER_URI_FINACE
-        }/purchase/expense/documents?id=${id}`,
+          import.meta.env.VITE_PUBLIC_SERVER_URI_FINANCE
+        }/purchase/expense/fetch-documents?id=${id}`,
         { withCredentials: true }
       );
 
@@ -156,80 +156,6 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
       console.error("Failed to fetch document content:", error);
     }
   };
-
-  const [
-    makeDecision,
-    { data: decisionData, isSuccess: decisionMade, error: decisionError },
-  ] = useAwardPOToSupplierMutation();
-
-  const handleDecisionMaking = async (
-    validate,
-    rfq_id,
-    supplier_index,
-    supplier
-  ) => {
-    console.log(rfq_id, validate, supplier_index);
-    const result = await Swal.fire({
-      title: "Award PO",
-      text: validate
-        ? `You are about to award PO to ${supplier}.`
-        : "You are about to deny this request. Please provide a note explaining your decision. This action cannot be undone.",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: validate ? "#28a745" : "#d33",
-      cancelButtonColor: "#6b6a66",
-      confirmButtonText: validate ? "Yes" : "Yes",
-      cancelButtonText: "Cancel",
-      ...(validate === false && {
-        input: "textarea",
-        inputPlaceholder: "Enter your note here...",
-        inputValidator: (value) => {
-          if (!value) {
-            return "Please provide a note before proceeding.";
-          }
-        },
-      }),
-    });
-
-    if (result.isConfirmed) {
-      await makeDecision({
-        valid: validate,
-        rfq_id,
-        supplier_index,
-      });
-    }
-  };
-
-  useEffect(() => {
-    if (decisionMade) {
-      const message = `${decisionData?.message}` || "Completed";
-      Swal.fire({
-        title: message,
-        icon: "success",
-        timer: 5000,
-        confirmButtonColor: "#727cf5",
-        showConfirmButton: true,
-      }).then((result) => {
-        if (result.isConfirmed || result.isDismissed) {
-          refetch();
-          setOpen();
-        }
-      });
-    }
-    if (decisionError) {
-      if ("data" in decisionError) {
-        const errorData = decisionError as any;
-        Swal.fire({
-          title: "Oops...",
-          text: errorData?.data?.error || "Something went wrong!",
-          icon: "error",
-          // timer: 5000,
-          confirmButtonColor: "#727cf5",
-          showConfirmButton: true,
-        });
-      }
-    }
-  }, [decisionMade, decisionError]);
 
   console.log("expense", expense);
 
@@ -405,7 +331,7 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                       <span className="font-semibold text-black bg-amber-50">
                         Amount($):
                       </span>{" "}
-                      <span className="bg-amber">
+                      <span className="bg-amber-50">
                         {formatNumber(expense?.travelDetails?.amount) || "0.00"}
                       </span>
                     </p>
@@ -414,7 +340,7 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                       <span className="font-semibold text-black bg-amber-50">
                         Justification
                       </span>{" "}
-                      <span className="bg-amber">
+                      <span className="bg-amber-50">
                         {expense?.travelDetails?.justification}
                       </span>
                     </p>
@@ -573,6 +499,78 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                     </div>
                   </section>
                 ))}
+
+              {expense.type === "Compensation" &&
+                expense?.compensationDetails && (
+                  <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
+                    {/* Left Column */}
+                    <div className="space-y-4">
+                      <p className="text-sm">
+                        <span className="font-semibold text-black bg-amber-50">
+                          Cost Code Item:
+                        </span>{" "}
+                        <span className="bg-amber-50 font-extrabold">
+                          {expense?.compensationDetails?.cc_id?.code +
+                            ". " +
+                            expense?.compensationDetails?.cc_id?.description}
+                        </span>
+                      </p>
+                      <p className="text-sm">
+                        <span className="font-semibold text-black bg-amber-50">
+                          Compensation Type
+                        </span>{" "}
+                        <span className="bg-amber-50">
+                          {expense?.compensationDetails?.type}
+                        </span>
+                      </p>
+                      <p className="text-sm">
+                        <span className="font-semibold text-black bg-amber-50">
+                          Amount($):
+                        </span>{" "}
+                        <span className="bg-amber-50">
+                          {formatNumber(expense?.compensationDetails?.amount) ||
+                            "0.00"}
+                        </span>
+                      </p>
+                    </div>
+
+                    {/* Right Column */}
+                    <div className="space-y-4">
+                      <p className="text-sm"
+                      hidden={!expense?.compensationDetails?.consultant?.name}
+                      >
+                        <span className="font-semibold text-black bg-amber-50">
+                          Recipient:
+                        </span>{" "}
+                        <span className="bg-amber-50">
+                          {expense?.compensationDetails?.consultant?.name}
+                        </span>
+                      </p>
+                      <p className="text-sm">
+                        <span className="font-semibold text-black">
+                          Description
+                        </span>{" "}
+                        <span className="bg-amber">
+                          {expense?.compensationDetails?.description}
+                        </span>
+                      </p>
+                      <p className="text-sm flex gap-2">
+                        <span className="font-semibold text-black">
+                          Attached DOC:
+                        </span>{" "}
+                        <span className="flex items-center justify-center gap-4">
+                          <span
+                            className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                            title="View Document"
+                            onClick={() => viewDocument(expense?._id)}
+                          >
+                            <AiOutlineFilePdf size={14} /> Docs
+                          </span>
+                        </span>
+                      </p>
+                    </div>
+                  </section>
+                )}
             </div>
           </div>
         </div>

@@ -45,8 +45,8 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
     try {
       const response = await axios.get(
         `${
-          import.meta.env.VITE_PUBLIC_SERVER_URI_FINACE
-        }/purchase/expense/documents?id=${id}`,
+          import.meta.env.VITE_PUBLIC_SERVER_URI_FINANCE
+        }/purchase/expense/fetch-documents?id=${id}`,
         { withCredentials: true }
       );
 
@@ -325,7 +325,7 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                       <span className="font-semibold text-black bg-amber-50">
                         Amount($):
                       </span>{" "}
-                      <span className="bg-amber">
+                      <span className="bg-amber-50 font-extrabold">
                         {formatNumber(expense?.fuelDetails?.amount) || "0.00"}
                       </span>
                     </p>
@@ -401,8 +401,8 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                       <span className="font-semibold text-black bg-amber-50">
                         Amount($):
                       </span>{" "}
-                      <span className="bg-amber">
-                        {formatNumber(expense?.travelDetails?.amount) || "0.00"}
+                      <span className="bg-amber-50 font-extrabold">
+                      {formatNumber(expense?.travelDetails?.amount) || "0.00"}
                       </span>
                     </p>
 
@@ -472,8 +472,8 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                         <span className="font-semibold text-black bg-amber-50">
                           Amount($):
                         </span>{" "}
-                        <span className="bg-amber-50">
-                          {formatNumber(item?.amount)}
+                        <span className="bg-amber-50 font-extrabold">
+                        {formatNumber(item?.amount)}
                         </span>
                       </p>
                     </div>
@@ -569,6 +569,79 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                     </div>
                   </section>
                 ))}
+
+              {expense.type === "Compensation" &&
+                expense?.compensationDetails && (
+                  <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
+                    {/* Left Column */}
+                    <div className="space-y-4">
+                      <p className="text-sm">
+                        <span className="font-semibold text-black bg-amber-50">
+                          Cost Code Item:
+                        </span>{" "}
+                        <span className="bg-amber-50 font-extrabold">
+                          {expense?.compensationDetails?.cc_id?.code +
+                            ". " +
+                            expense?.compensationDetails?.cc_id?.description}
+                        </span>
+                      </p>
+                      <p className="text-sm">
+                        <span className="font-semibold text-black bg-amber-50">
+                          Compensation Type
+                        </span>{" "}
+                        <span className="bg-amber-50">
+                          {expense?.compensationDetails?.type}
+                        </span>
+                      </p>
+                      <p className="text-sm">
+                        <span className="font-semibold text-black bg-amber-50">
+                          Amount($):
+                        </span>{" "}
+                        <span className="bg-amber-50 font-extrabold">
+                        {formatNumber(expense?.compensationDetails?.amount) ||
+                            "0.00"}
+                        </span>
+                      </p>
+                    </div>
+
+                    {/* Right Column */}
+                    <div className="space-y-4">
+                      <p
+                        className="text-sm"
+                        hidden={!expense?.compensationDetails?.consultant?.name}
+                      >
+                        <span className="font-semibold text-black bg-amber-50">
+                          Recipient:
+                        </span>{" "}
+                        <span className="bg-amber-50">
+                          {expense?.compensationDetails?.consultant?.name}
+                        </span>
+                      </p>
+                      <p className="text-sm">
+                        <span className="font-semibold text-black">
+                          Description
+                        </span>{" "}
+                        <span className="bg-amber">
+                          {expense?.compensationDetails?.description}
+                        </span>
+                      </p>
+                      <p className="text-sm flex gap-2">
+                        <span className="font-semibold text-black">
+                          Attached DOC:
+                        </span>{" "}
+                        <span className="flex items-center justify-center gap-4">
+                          <span
+                            className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                            title="View Document"
+                            onClick={() => viewDocument(expense?._id)}
+                          >
+                            <AiOutlineFilePdf size={14} /> Docs
+                          </span>
+                        </span>
+                      </p>
+                    </div>
+                  </section>
+                )}
 
               <span className="flex gap-20 justify-center mt-20">
                 <button

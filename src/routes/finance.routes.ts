@@ -5,8 +5,7 @@ import GeneralCOA from "../finance_pages/chart-of-accounts/GeneralCOA.tsx";
 import NaturalAccountsCOA from "../finance_pages/chart-of-accounts/NaturalAccountsCOA.tsx";
 import AccountPayablePage from "../finance_pages/account_payable/AccountPayablePage.tsx";
 import BanksAndCashbooks from "../finance_pages/Banks/BanksAndCashbooks.tsx";
-
-
+import ExpensePayablePage from "../finance_pages/account_payable_expense/ExpensePayablePage.tsx";
 
 export {
   //Finance Module
@@ -15,5 +14,6 @@ export {
   GeneralCOA,
   NaturalAccountsCOA,
   AccountPayablePage,
-  BanksAndCashbooks
+  ExpensePayablePage,
+  BanksAndCashbooks,
 };

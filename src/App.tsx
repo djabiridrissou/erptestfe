@@ -79,7 +79,8 @@ import {
   COASegments,
   GeneralCOA,
   AccountPayablePage,
-  BanksAndCashbooks
+  ExpensePayablePage,
+  BanksAndCashbooks,
 } from "./routes/finance.routes";
 
 const App = () => {
@@ -486,10 +487,19 @@ const App = () => {
           />
 
           <Route
-            path="finance/accounts-payable"
+            path="finance/purchase-payable"
             element={
               <ProtectedRoute hasAccess={hasFinanceAccess}>
                 <AccountPayablePage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="finance/expense-payable"
+            element={
+              <ProtectedRoute hasAccess={hasFinanceAccess}>
+                <ExpensePayablePage />
               </ProtectedRoute>
             }
           />

@@ -1500,7 +1500,7 @@ const CreateCompensationRequest = ({
         id: values.type,
         amount: values.amount,
         description: values.justification,
-        individuals: values.employees,
+        supplier_id: values.supplier_id
       };
 
       if (values.doc && Array.isArray(values.doc)) {
@@ -1600,8 +1600,8 @@ const CreateCompensationRequest = ({
               <Option value="" label="choose">
                 - - - -
               </Option>
-              <Option value="Establised" label="Establised">
-                Establised
+              <Option value="Established" label="Established">
+                Established
               </Option>
               <Option value="Non Established" label="Non Establised">
                 Non Established

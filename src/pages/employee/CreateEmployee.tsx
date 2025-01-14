@@ -37,9 +37,13 @@ const schema = Yup.object().shape({
     /^[A-Za-z\s]+$/,
     "Bank account name must contain only letters"
   ),
+  // ghana_card_number: Yup.string().matches(
+  //   /^GHA-\d{9}-\d$/,
+  //   "Ghana Card Number must be in the format: GHA-716548672-0"
+  // ),
   ghana_card_number: Yup.string().matches(
-    /^GHA-\d{9}-\d$/,
-    "Ghana Card Number must be in the format: GHA-716548672-0"
+    /^[A-Z]{3}-\d{9}-\d$/,
+    "Ghana Card Number must be in the format: ABC-123456789-0"
   ),
   hire_start_date: Yup.date().nullable().typeError("Invalid date format"),
   hire_end_date: Yup.date()
