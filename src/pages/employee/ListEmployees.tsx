@@ -613,26 +613,81 @@ const ListEmployees = () => {
                         employee.status === "Separated" &&
                         "bg-red-200 hover:bg-red-100"
                       }`}
-                      onClick={() => navigate(`/edit-employee/${employee._id}`)}
+                      // onClick={() => navigate(`/edit-employee/${employee._id}`)}
                       title="Click edit employee"
                     >
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {(page - 1) * limit + i + 1}
                       </td>
-                      <td className={`${styles.td} border`}>{employee.staff_id}</td>
-                      <td className={`${styles.td} border`}>{employee.lastname}</td>
-                      <td className={`${styles.td} border`}>{employee.firstname}</td>
-                      <td className={`${styles.td} border`}>{employee.other_names}</td>
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.staff_id}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.lastname}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.firstname}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.other_names}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee?.date_of_birth &&
                           formatDate2(employee?.date_of_birth)}
                       </td>
-                      <td className={`${styles.td} border`}>{employee.gender}</td>
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.gender}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.marital_status &&
                           capitalizeFirstLetter(employee.marital_status)}
                       </td>
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.phone_number_1}
                       </td>
                       <td className={`${styles.td} border`}>
@@ -646,84 +701,254 @@ const ListEmployees = () => {
                           </span>
                         </span>
                       </td>
-                      <td className={`${styles.td} border`}>{employee.email}</td>
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.email}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.personal_email}
                       </td>
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.ghana_card_number}
                       </td>
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.ssnit_number}
                       </td>
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.ssnit_tier2_number}
                       </td>
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.ssnit_tier3_number}
                       </td>
-                      <td className={`${styles.td} border`}>{employee.tin_number}</td>
-                      <td className={`${styles.td} border`}>{employee.bank}</td>
-                      <td className={`${styles.td} border`}>{employee.bank_branch}</td>
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.tin_number}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.bank}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.bank_branch}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.bank_account_number}
                       </td>
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.bank_account_name}
                       </td>
-                      <td className={`${styles.td} border`}>{employee.nok_name}</td>
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.nok_name}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.nok_relationship}
                       </td>
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.nok_phone || employee.nok_phone_number}
                       </td>
-                      <td className={`${styles.td} border`}>{employee.nok_email}</td>
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.nok_email}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.emergency_contact_name}
                       </td>
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.emergency_contact_number}
                       </td>
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {capitalizeFirstLetter(
                           employee.emergency_contact_relationship
                         ) || ""}
                       </td>
-                      <td className={`${styles.td} border`}>{employee.country}</td>
-                      <td className={`${styles.td} border`}>{employee.entity}</td>
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.country}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.entity}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {capitalizeFirstLetter(employee?.entity_designation) ||
                           ""}
                       </td>
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.gra_employment_type &&
                           capitalizeFirstLetter(employee.gra_employment_type)}
                       </td>
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.gra_position &&
                           capitalizeFirstLetter(employee.gra_position)}
                       </td>
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.gra_resident ? "Resident" : "Non-Resident"}
                       </td>
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.hire_start_date &&
                           formatDate2(employee.hire_start_date)}
                       </td>
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.hire_end_date &&
                           formatDate2(employee?.hire_end_date)}
                       </td>
-                      <td className={`${styles.td} border`}>{employee.grade}</td>
-                      <td className={`${styles.td} border`}>{employee.status}</td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.grade}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.status}
+                      </td>
                       <td className={`${styles.td} border`}>
                         {capitalizeFirstLetter(employee.wage_type)}
                       </td>
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.allowable_leave_days}
                       </td>
-                      <td className={`${styles.td} border`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.remaining_leave_days}
                       </td>
                       <td className="text-center border">

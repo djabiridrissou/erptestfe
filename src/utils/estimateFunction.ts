@@ -29,3 +29,15 @@ export function calculateTenderPriceTotal(priceSchedules) {
 
   return tenderPriceTotal;
 }
+
+export const formatPercentage = (percentage) => {
+  // Isolate the integer part of the percentage
+  const intPart = Math.floor(percentage);
+
+  // Check if the given percentage is equal to the integer
+  if (percentage === intPart) {
+    return `${intPart}%`; // Show 5%
+  }
+  // Else, format the value to two decimals
+  return `${percentage.toFixed(2)}%`;
+};

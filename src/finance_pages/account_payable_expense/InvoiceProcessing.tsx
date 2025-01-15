@@ -13,12 +13,31 @@ import { formatDate2, formatNumber } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
 import { useNaturalAccountSubSubItemsQuery } from "../../redux/features/accounts/chart_of_accounts";
 import axios from "axios";
-import InvoiceDetails from "./InvoiceDetails";
 import { useFetchRequisitionsWithoutInvoiceQuery } from "../../redux/features/finance/requisitions";
 import {
   useCreateExpenseBillMutation,
   useFetchExpenseBillsQuery,
 } from "../../redux/features/finance/expense_payable";
+import ExpenseInvoiceDetails from "./ExpenseInvoiceDetails";
+
+function calculateFinalAmount(totalAmount, extraExpenses, withholdings) {
+  // Calculate total extra expenses
+  const extraExpensesSum = extraExpenses.reduce((sum, item) => {
+    const amount = parseFloat(item.amount) || 0;
+    return sum + amount;
+  }, 0);
+
+  // Calculate total withholdings
+  const withholdingsSum = withholdings.reduce((sum, item) => {
+    const amount = parseFloat(item.amount) || 0;
+    return sum + amount;
+  }, 0);
+
+  // Calculate the final amount
+  const finalAmount = totalAmount + extraExpensesSum - withholdingsSum;
+
+  return finalAmount;
+}
 
 function listEmployees(employees) {
   // Limit for display
@@ -191,7 +210,7 @@ const InvoiceProcessing = () => {
       {add && <CreateBill setOpen={setAdd} refetch={refetch} />}
 
       {view && (
-        <InvoiceDetails
+        <ExpenseInvoiceDetails
           setOpen={setView}
           refetch={refetch}
           type="Processing"
@@ -1257,28 +1276,45 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                 <p className="text-sm text-black font-semibold flex justify-between">
                   Sub Total:
                   <span className="font-semibold text-right">
-                    {formatNumber(values.amount) || "0.00"}
+                    {formatNumber(selectedPO?.total_amount) || "0.00"}
                   </span>
                 </p>
-
-                {selectedPO?.po_id?.extra_expenses?.map((expense, i) => (
-                  <>
-                    <p className="text-sm text-black font-semibold flex justify-between">
-                      {expense?.description}:
-                      <span className="font-semibold text-right">
-                        {expense.type === "Withholdings"
-                          ? `($${formatNumber(expense?.amount)})`
-                          : "$" + formatNumber(expense?.amount)}
-                      </span>
-                    </p>
-                  </>
+                {values?.extra_expenses?.map((expense, i) => (
+                  <p
+                    className="text-sm text-black font-semibold flex justify-between"
+                    key={i}
+                  >
+                    {expense?.description}:
+                    <span className="font-semibold text-right">
+                      {expense?.amount
+                        ? `${formatNumber(expense.amount)}`
+                        : "0"}
+                    </span>
+                  </p>
                 ))}
-
+                {values?.withholdings?.map((expense, i) => (
+                  <p
+                    className="text-sm text-black font-semibold flex justify-between"
+                    key={i}
+                  >
+                    {expense?.description}:
+                    <span className="font-semibold text-right">
+                      {expense?.amount
+                        ? `(${formatNumber(expense.amount)})`
+                        : "(0)"}
+                    </span>
+                  </p>
+                ))}
+                `
                 <hr />
-                <p className="text-sm text-black font-semibold flex justify-between ">
-                  Net Total:
+                <p className="text-sm text-black font-bold flex justify-between ">
+                  Net Total($):
                   <span className="font-extrabold text-right">
-                    ${formatNumber(selectedPO?.po_id?.gross_amount) || "0.00"}
+                    {calculateFinalAmount(
+                      selectedPO?.total_amount || 0,
+                      values?.extra_expenses || [],
+                      values?.withholdings || []
+                    )}
                   </span>
                 </p>
               </div>

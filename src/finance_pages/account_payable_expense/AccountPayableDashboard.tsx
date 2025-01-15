@@ -10,15 +10,14 @@ import {
   Pie,
   Cell,
 } from "recharts";
-import { useFetchAPDashboardDataQuery } from "../../redux/features/finance/accounts_payable";
 import Loader from "../../components/Loader";
 import { formatDate2, formatNumber } from "../../utils/helperFunction";
 
 const AccountPayableDashboard = () => {
   PageTitle("Dashboard | AP");
 
-  const { data: apData, isLoading } = useFetchAPDashboardDataQuery({});
-  const paymentStatusData = apData && apData?.data?.paymentStatusData;
+  const { data: apData, isLoading } = useFetchExpenseAPDashboardDataQuery({});
+  const paymentStatusData = apData && apData?.data?.invoiceStatusBreakdown;
 
   const barChartData = apData?.data?.barChartData;
 
@@ -151,6 +150,7 @@ const AccountPayableDashboard = () => {
 import React from "react";
 import { Line } from "react-chartjs-2";
 import { PageTitle } from "../../utils/PageTitle";
+import { useFetchExpenseAPDashboardDataQuery } from "../../redux/features/finance/expense_payable";
 
 interface MonthlyPaymentTrendsProps {
   trendsData: { month: string; totalPaid: number }[];

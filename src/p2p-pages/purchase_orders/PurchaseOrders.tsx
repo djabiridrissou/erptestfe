@@ -7,8 +7,6 @@ import CreateOrderRequest from "../requisitions/CreateOrderRequest";
 import OrdersPOs from "./OrdersPOs";
 import ExpensePOs from "./ExpensePOs";
 
-
-
 const PurchaseOrders = () => {
   PageTitle("Procurements | P2P");
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -32,11 +30,11 @@ const PurchaseOrders = () => {
       {selectedForm === "Expense" && (
         <CreateExpenseRequest setOpen={openForm} />
       )}
-      <h1 className="text-xl font-semibold px-4 py-2 text-black">
-        Purchase Orders (Order and Expense) Status
+      <h1 className="text-xl font-bold px-4 py-2 text-black ">
+        Purchase Orders Status
       </h1>
       <div className="flex justify-center px-4 mt-2">
-        <nav className=" shadow-sm text-black font-bold text-base">
+        <nav className=" shadow-sm text-black font-bold text-base hidden">
           <div className="flex gap-4">
             <button
               className={`w-[80px] border-b-2 ${

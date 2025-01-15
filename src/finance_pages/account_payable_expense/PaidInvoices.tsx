@@ -5,12 +5,12 @@ import { styles } from "../../styles";
 import { PageTitle } from "../../utils/PageTitle";
 import { formatDate2, formatNumber } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
-import { useFetchBillsQuery } from "../../redux/features/finance/accounts_payable";
 import axios from "axios";
 import PaymentVoucher from "./PaymentVoucher";
 import { FaFileDownload } from "react-icons/fa";
 import { company } from "../../utils/generalData";
-import InvoiceDetails from "./InvoiceDetails";
+import InvoiceDetails from "./ExpenseInvoiceDetails";
+import { useFetchExpenseBillsQuery } from "../../redux/features/finance/expense_payable";
 
 const PaidInvoices = () => {
   PageTitle("Paid Invoices | AP");
@@ -39,12 +39,12 @@ const PaidInvoices = () => {
     setVoucher({});
   };
 
-  const { data: billData, refetch } = useFetchBillsQuery({
+  const { data: billData, refetch } = useFetchExpenseBillsQuery({
     page,
     limit,
     searchTerm,
     sortOrder: "desc",
-    sortField: "createdAt",
+    sortField: "updatedAt",
     status: "Paid",
   });
 
@@ -225,21 +225,13 @@ const PaidInvoices = () => {
               <tr>
                 <th className={styles.th}>#</th>
                 <th className={styles.th}>No</th>
-                <th className={`${styles.wide_tb_th} border`}>Invoice No</th>
                 <th className={`${styles.wide_tb_th} border`}>Payment Date</th>
                 <th className={`${styles.wide_tb_th} border`}>Paid Amount</th>
                 <th className={`${styles.wide_tb_th} border`}>
                   Payment Method
                 </th>
                 <th className={`${styles.th} border`}>PV</th>
-                {/* <th className={`${styles.wide_tb_th} border`}>PO No</th> */}
-                {/* <th className={`${styles.wide_tb_th} border`}>GR No</th> */}
-                {/* <th className={`${styles.wide_tb_th} border`}>Supplier</th> */}
-                {/* <th className={`${styles.wide_tb_th} border`}>Attached Doc</th> */}
                 <th className={`${styles.wide_tb_th} border`}>Status</th>
-                {/* <th className={`${styles.wide_tb_th} border`}>Notes</th> */}
-                {/* <th className={`${styles.wide_tb_th} border`}>Action By</th> */}
-                {/* <th className={`${styles.wide_tb_th} border`}>Role</th> */}
               </tr>
             </thead>
             <tbody className="text-xs">
@@ -260,12 +252,6 @@ const PaidInvoices = () => {
                       title={item.invoice_no}
                     >
                       {item?.invoice_no}
-                    </td>
-                    <td
-                      className={`${styles.td} border truncate-25`}
-                      title={item.supplier_invoice_no}
-                    >
-                      {item?.supplier_invoice_no}
                     </td>
                     <td
                       className={`${styles.td} border truncate-25`}

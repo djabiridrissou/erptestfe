@@ -164,7 +164,6 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
   ] = useValidateExpenseRequestMutation();
 
   const handleDecisionMaking = async (validate, order_id) => {
-    console.log("order id", order_id);
     const result = await Swal.fire({
       title: "Confirm Your Decision",
       text: validate
@@ -267,10 +266,26 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                     <span className="font-semibold text-black">Date:</span>{" "}
                     <span className="">{formatDate(expense.createdAt)}</span>
                   </p>
+                  <p className="text-sm">
+                    <span className="font-semibold text-black bg-amber-50">
+                      Project Name:
+                    </span>{" "}
+                    <span className="bg-amber-50">
+                      {expense.project_id?.description}
+                    </span>
+                  </p>
                 </div>
 
                 {/* Right Column */}
                 <div className="space-y-4">
+                  <p className="text-sm">
+                    <span className="font-semibold text-black bg-amber-50">
+                      Project Code:
+                    </span>{" "}
+                    <span className="bg-amber-50">
+                      {expense.project_id?.project_code}
+                    </span>
+                  </p>
                   <p className="text-sm">
                     <span className="font-semibold text-black bg-amber-50">
                       Status:
@@ -305,7 +320,14 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
 
               <br />
 
-              <h1 className="font-bold">Line item(s)</h1>
+              <h1 className="font-bold flex justify-between">
+                Line item(s){" "}
+                {expense?.total_amount && (
+                  <div className="flex gap-3">
+                    Overall Total($): {formatNumber(expense?.total_amount)}
+                  </div>
+                )}
+              </h1>
 
               {expense.type === "Fuel" && expense?.fuelDetails && (
                 <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
@@ -402,7 +424,7 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                         Amount($):
                       </span>{" "}
                       <span className="bg-amber-50 font-extrabold">
-                      {formatNumber(expense?.travelDetails?.amount) || "0.00"}
+                        {formatNumber(expense?.travelDetails?.amount) || "0.00"}
                       </span>
                     </p>
 
@@ -473,7 +495,7 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                           Amount($):
                         </span>{" "}
                         <span className="bg-amber-50 font-extrabold">
-                        {formatNumber(item?.amount)}
+                          {formatNumber(item?.amount)}
                         </span>
                       </p>
                     </div>
@@ -598,7 +620,7 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                           Amount($):
                         </span>{" "}
                         <span className="bg-amber-50 font-extrabold">
-                        {formatNumber(expense?.compensationDetails?.amount) ||
+                          {formatNumber(expense?.compensationDetails?.amount) ||
                             "0.00"}
                         </span>
                       </p>
@@ -642,6 +664,7 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                     </div>
                   </section>
                 )}
+              <br />
 
               <span className="flex gap-20 justify-center mt-20">
                 <button

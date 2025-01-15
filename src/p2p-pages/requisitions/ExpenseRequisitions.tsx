@@ -184,7 +184,7 @@ const AllExpenseRequisitions = () => {
               className="absolute right-3 top-[50%] transform -translate-y-1/2 text-gray-500"
             />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="items-center gap-2 hidden">
             <button
               className={`${styles.primary_button} text-xs`}
               onClick={() => setAdd(true)}
@@ -399,7 +399,7 @@ const ApprovedExpenseRequisitions = () => {
               className="absolute right-3 top-[50%] transform -translate-y-1/2 text-gray-500"
             />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="items-center gap-2 hidden">
             <button
               className={`${styles.primary_button} text-xs`}
               onClick={() => setAdd(true)}
@@ -614,7 +614,7 @@ const PendingExpenseRequisitions = () => {
               className="absolute right-3 top-[50%] transform -translate-y-1/2 text-gray-500"
             />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2">
             <button
               className={`${styles.primary_button} text-xs`}
               onClick={() => setAdd(true)}
@@ -829,7 +829,7 @@ const DeniedExpenseRequisitions = () => {
               className="absolute right-3 top-[50%] transform -translate-y-1/2 text-gray-500"
             />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2">
             <button
               className={`${styles.primary_button} text-xs`}
               onClick={() => setAdd(true)}

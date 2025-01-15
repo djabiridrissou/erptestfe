@@ -174,7 +174,7 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
           <table className={`${styles.table}`}>
             <thead className={`${styles.thead} text-xs`}>
               <tr className="">
-                {/* <th className={`${styles.th}`}>No</th> */}
+                <th className={`${styles.th}`}>No</th>
                 <th className={`${styles.th} border`}>Account Class</th>
                 <th className={`${styles.th} border`}>Sub Item</th>
                 <th className={`${styles.th} border`}>Sub Sub Item</th>
@@ -189,7 +189,9 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
                     index % 2 === 0 ? "bg-white" : "bg-gray-50"
                   } hover:bg-gray-100 hover:cursor-pointer `}
                 >
-                  {/* <td className={`${styles.td}`}>{index1 + 1}</td> */}
+                  <td className={`${styles.td} border`}>
+                    {(page - 1) * limit + index + 1}
+                  </td>{" "}
                   <td className={`${styles.td} border`}>
                     {item?.accountClass?.description}
                   </td>
@@ -364,7 +366,8 @@ const AddNaturalAccount = ({ setOpen, refetch }: any) => {
 
           <div className="w-full mb-3">
             <label htmlFor="description" className={`${styles.label}`}>
-              Account Sub Sub Item Description <span className="text-[red]">*</span>
+              Account Sub Sub Item Description{" "}
+              <span className="text-[red]">*</span>
             </label>
             <input
               type="text"

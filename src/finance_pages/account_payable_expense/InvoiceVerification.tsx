@@ -10,8 +10,9 @@ import { FaThumbsDown, FaThumbsUp } from "react-icons/fa";
 import {
   useApproveBillMutation,
 } from "../../redux/features/finance/accounts_payable";
-import InvoiceDetails from "./InvoiceDetails";
 import { useFetchExpenseBillsQuery } from "../../redux/features/finance/expense_payable";
+import ExpenseInvoiceDetails from "./ExpenseInvoiceDetails";
+
 
 const InvoiceVerification = () => {
   PageTitle("Invoice Verification | AP");
@@ -226,7 +227,7 @@ const InvoiceVerification = () => {
   return (
     <>
       {view && (
-        <InvoiceDetails
+        <ExpenseInvoiceDetails
           setOpen={setView}
           refetch={refetch}
           type="Verification"

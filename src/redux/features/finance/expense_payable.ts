@@ -19,26 +19,26 @@ export const apApi = financeSlice.injectEndpoints({
       }),
     }),
 
-    approveBill: builder.mutation({
+    approveExpenseBill: builder.mutation({
       query: ({ invoice_id, valid, comments }) => ({
-        url: "payment-invoice/approve-invoice",
+        url: "purchase/expense/invoice/approve",
         method: "POST",
         body: { invoice_id, valid, comments },
         credentials: "include",
       }),
     }),
 
-    fetchAPDashboardData: builder.query({
+    fetchExpenseAPDashboardData: builder.query({
       query: () => ({
-        url: `/payment-invoice/dashboard`,
+        url: `/purchase/expense/dashboard`,
         method: "GET",
         credentials: "include",
       }),
     }),
 
-    payBill: builder.mutation({
+    payExpenseBill: builder.mutation({
       query: (formData) => ({
-        url: "payment-invoice/mark-paid",
+        url: "purchase/expense/invoice/mark-paid",
         method: "POST",
         body: formData,
         credentials: "include",
@@ -50,7 +50,7 @@ export const apApi = financeSlice.injectEndpoints({
 export const {
   useCreateExpenseBillMutation,
   useFetchExpenseBillsQuery,
-  useApproveBillMutation,
-  useFetchAPDashboardDataQuery,
-  usePayBillMutation,
+  useApproveExpenseBillMutation,
+  useFetchExpenseAPDashboardDataQuery,
+  usePayExpenseBillMutation,
 } = apApi;

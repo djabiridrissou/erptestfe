@@ -115,14 +115,14 @@ const PaymentVoucher = ({ data, company }) => {
 
         {/* Total Amount */}
         <div className="flex justify-end">
-          <div className="mt-6 space-y-3 w-[25%]">
+          <div className="mt-6 space-y-3 w-[30%]">
             <p className="text-sm text-black font-semibold flex justify-between">
               Sub Total:
               <span className="font-semibold text-right">
                 {formatNumber(data?.amount) || "0.00"}
               </span>
             </p>
-            {data?.extras_details?.map((expense, i) => (
+            {data?.extra_expenses?.map((expense, i) => (
               <p
                 className="text-sm text-black font-semibold flex justify-between"
                 key={i}
@@ -136,8 +136,8 @@ const PaymentVoucher = ({ data, company }) => {
               </p>
             ))}
 
-<hr className="border-1 border-gray-800 my-4" />
-<p className="text-sm text-black font-bold flex justify-between">
+            <hr className="border-1 border-gray-800 my-4" />
+            <p className="text-sm text-black font-bold flex justify-between">
               Net Total:
               <span className="font-bold text-right">
                 $ {formatNumber(data?.gross_amount) || "0.00"}

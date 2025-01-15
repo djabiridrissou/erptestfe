@@ -235,8 +235,14 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
 
               <br />
 
-              <h1 className="font-bold">Line item(s)</h1>
-
+              <h1 className="font-bold flex justify-between">
+                Line item(s){" "}
+                {expense?.total_amount && (
+                  <div className="flex gap-3">
+                    Overall Total($): {formatNumber(expense?.total_amount)}
+                  </div>
+                )}
+              </h1>
               {expense.type === "Fuel" && expense?.fuelDetails && (
                 <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
                   {/* Left Column */}

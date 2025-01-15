@@ -3,22 +3,19 @@ import * as Yup from "yup";
 import { Input } from "antd";
 import { Select } from "antd";
 const { Option } = Select;
-import { AiOutlineFilePdf, AiOutlineSearch } from "react-icons/ai";
+import { AiOutlineSearch } from "react-icons/ai";
 import { Pagination } from "antd";
 import { useEffect, useState } from "react";
 import { styles } from "../../styles";
 import { PageTitle } from "../../utils/PageTitle";
 import { formatDate2, formatNumber } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
-
-import {
-  useFetchBillsQuery,
-  usePayBillMutation,
-} from "../../redux/features/finance/accounts_payable";
+import { usePayBillMutation } from "../../redux/features/finance/accounts_payable";
 import axios from "axios";
 import TextArea from "antd/es/input/TextArea";
 import { useFetchAllBankAccountsAndAssociatedCashbookQuery } from "../../redux/features/finance/banks";
-import InvoiceDetails from "./InvoiceDetails";
+import ExpenseInvoiceDetails from "./ExpenseInvoiceDetails";
+import { useFetchExpenseBillsQuery } from "../../redux/features/finance/expense_payable";
 
 const PendingPayments = () => {
   PageTitle("Pending Payments | AP");
@@ -41,7 +38,7 @@ const PendingPayments = () => {
     setInvoice(order);
   };
 
-  const { data: billData, refetch } = useFetchBillsQuery({
+  const { data: billData, refetch } = useFetchExpenseBillsQuery({
     page,
     limit,
     searchTerm,
@@ -176,7 +173,7 @@ const PendingPayments = () => {
       {pay && <PayNow setOpen={setPay} invoice={invoice} refetch={refetch} />}
 
       {view && (
-        <InvoiceDetails
+        <ExpenseInvoiceDetails
           setOpen={setView}
           refetch={refetch}
           type="Payments"
@@ -225,20 +222,14 @@ const PendingPayments = () => {
           <table className={`${styles.table} border-collapse`}>
             <thead className={`${styles.thead} text-xs`}>
               <tr>
-                <th className={styles.th}>#</th>
-                <th className={styles.th}>No</th>
-                <th className={`${styles.wide_tb_th} border`}>Invoice No</th>
+                <th className={`${styles.th} border`}>#</th>
+                <th className={`${styles.wide_tb_th2} border`}>No</th>
                 <th className={`${styles.wide_tb_th} border`}>Invoice Date</th>
-                {/* <th className={`${styles.wide_tb_th} border`}>PO No</th> */}
-                <th className={`${styles.wide_tb_th} border`}>GR No</th>
+                <th className={`${styles.wide_tb_th} border`}>Request No</th>
                 <th className={`${styles.wide_tb_th} border`}>
-                  Total Invoice Amount ($)
+                  Total Amount ($)
                 </th>
-                {/* <th className={`${styles.wide_tb_th} border`}>Due Date</th> */}
-                {/* <th className={`${styles.wide_tb_th} border`}>Supplier</th> */}
-                {/* <th className={`${styles.wide_tb_th} border`}>Attached Doc</th> */}
                 <th className={`${styles.wide_tb_th} border`}>Status</th>
-                {/* <th className={`${styles.th} text-center border`}>Action</th> */}
               </tr>
             </thead>
             <tbody className="text-xs">
@@ -262,69 +253,27 @@ const PendingPayments = () => {
                     </td>
                     <td
                       className={`${styles.td} border truncate-25`}
-                      title={item.supplier_invoice_no}
+                      title={item.due_date}
                     >
-                      {item?.supplier_invoice_no}
+                      {formatDate2(item?.due_date)}
                     </td>
                     <td
                       className={`${styles.td} border truncate-25`}
-                      title={item.createdAt}
+                      title={item?.req_id?.expense_req_no}
                     >
-                      {formatDate2(item?.createdAt)}
+                      {item?.req_id?.expense_req_no}
                     </td>
-                    {/* <td
-                    onClick={() => handleViewDetails(item)}
-                    className={`${styles.td} border`}
-                    title={item?.po_id?.po_no}
-                  >
-                    {item?.po_id?.po_no}
-                  </td> */}
                     <td
-                      className={`${styles.td} border truncate-25`}
-                      title={item?.pr_id?.gr_no}
+                      className={`${styles.td} border truncate-25 text-right`}
                     >
-                      {item?.pr_id?.gr_no}
-                    </td>
-                    <td className={`${styles.td} border truncate-25`}>
                       {formatNumber(item?.gross_amount)}
                     </td>
-                    {/* <td
-                    className={`${styles.td} border truncate-25`}
-                    onClick={() => handleViewDetails(item)}
-                  >
-                    {formatDate2(item?.due_date)}
-                  </td> */}
-                    {/* <td
-                    onClick={() => handleViewDetails(item)}
-                    className={`${styles.td} border truncate-25`}
-                    title={item.supplier_id.name}
-                  >
-                    {item?.supplier_id?.name}
-                  </td> */}
-                    <td className={`${styles.td} border truncate-25 hidden`}>
-                      <span className="flex items-center gap-4">
-                        <span
-                          className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex  items-center py-0.5 px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
-                          title="View Document"
-                          onClick={() => viewDocument(item?._id)}
-                        >
-                          <AiOutlineFilePdf size={14} /> Docs
-                        </span>
-                      </span>
-                    </td>
+
                     <td
                       className={`${styles.td} border truncate-25`}
                       title={item.status}
                     >
                       {item?.status}
-                    </td>
-                    <td className={`${styles.td} border truncate-25 hidden`}>
-                      <button
-                        onClick={() => handlePayNow(item)}
-                        className={`bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-2 rounded focus:outline-none focus:shadow-outline transition duration-300 ease-in-out `}
-                      >
-                        Pay Now
-                      </button>
                     </td>
                   </tr>
                 ))
@@ -479,7 +428,6 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
 
   const { errors, touched, values, setValues, handleChange, handleSubmit } =
     formik;
-
 
   return (
     <div

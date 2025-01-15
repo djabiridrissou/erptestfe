@@ -1427,13 +1427,7 @@ const compensationSchema = Yup.object().shape({
   cc_id: Yup.string().required("Cost Cod is required."),
   amount: Yup.string().required("Amount is required."),
   justification: Yup.string().required("Reason/Justification is required."),
-  supplier_id: Yup.string().when("type", (type: any, schema) => {
-    if (type === "Non Established") {
-      return schema.required("Supplier ID is required for Non Established.");
-    }
-    return schema.notRequired(); // Optional for all other cases
-  }),
-
+  supplier_id: Yup.string().optional(),
   doc: Yup.mixed()
     .nullable()
     .test(
@@ -1495,12 +1489,26 @@ const CreateCompensationRequest = ({
     onSubmit: async (values) => {
       const formData = new FormData();
 
+
+      if (values.type === "Non Established" && !values.supplier_id) {
+        Swal.fire({
+          title: "Validation Error",
+          text: "Supplier is required for Non Established compensation type.",
+          icon: "error",
+          confirmButtonText: "Ok",
+          customClass: {
+            popup: "swal-custom-popup",
+          },
+        });
+        return; // Exit submission if validation fails
+      }
+
       const details = {
         cc_id: values.cc_id,
         id: values.type,
         amount: values.amount,
         description: values.justification,
-        supplier_id: values.supplier_id
+        supplier_id: values.supplier_id,
       };
 
       if (values.doc && Array.isArray(values.doc)) {
