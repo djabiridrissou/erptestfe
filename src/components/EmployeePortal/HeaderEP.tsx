@@ -8,6 +8,7 @@ import {
 import {
   MdAvTimer,
   MdManageHistory,
+  MdOutlineInventory,
   MdOutlineNotificationsNone,
   MdOutlinePassword,
 } from "react-icons/md";
@@ -21,10 +22,18 @@ import Loader from "../Loader";
 import toast from "react-hot-toast";
 import { useEffect } from "react";
 import { useEmployeeLogoutMutation } from "../../redux/features/employee-portal-api/authApi";
+import { TfiEmail } from "react-icons/tfi";
+import { useAllTimelineMessagesQuery } from "../../redux/features/employee-portal-api/projects";
 
 const HeaderEP = ({ changPsd, setChangePsd }: any) => {
   const navigate = useNavigate();
   const { employee } = useSelector((state: RootState) => state.employee_auth);
+
+  const { data: inboxData } = useAllTimelineMessagesQuery({
+    category: "inbox",
+    page: 1,
+    limit: 1,
+  });
 
   const [logout, { data, isSuccess, error }] = useEmployeeLogoutMutation();
 
@@ -84,11 +93,19 @@ const HeaderEP = ({ changPsd, setChangePsd }: any) => {
 
             <div className="flex items-center gap-4 mr-5">
               <Link
+                to={"/employee-portal/messages"}
+                className="text-white relative mr-3"
+              >
+                <TfiEmail className="text-[24px] md:text-[30px]" />
+                <span className="absolute text-[10px] md:text-[12px] bg-red-600 text-white top-0 -right-2 w-4 h-4 md:w-5 md:h-5 rounded-full flex items-center justify-center">
+                  {inboxData?.unreadMessagesCount || 0}
+                </span>
+              </Link>
+              <Link
                 to={"/employee-portal/notifications"}
                 className="text-white relative"
               >
                 <MdOutlineNotificationsNone className="text-[24px] md:text-[30px]" />
-                {/* Smaller icon on mobile */}
                 <span className="absolute text-[10px] md:text-[12px] bg-red-600 text-white top-0 right-0 w-4 h-4 md:w-5 md:h-5 rounded-full flex items-center justify-center">
                   {notificationData && notificationData.data.unread?.length}
                 </span>
@@ -136,6 +153,16 @@ const HeaderEP = ({ changPsd, setChangePsd }: any) => {
                         </Space>
                       </Link>
                     )}
+
+                    <Link
+                      to={"/employee-portal/projects"}
+                      className="p-2 md:p-4 flex items-center hover:bg-gray-100 cursor-pointer"
+                    >
+                      <Space>
+                        <MdOutlineInventory className="mr-2 text-xl" />
+                        <span>Projects</span>
+                      </Space>
+                    </Link>
                     <li
                       className="p-2 md:p-4 flex items-center hover:bg-gray-100 cursor-pointer"
                       onClick={() => setChangePsd(true)}

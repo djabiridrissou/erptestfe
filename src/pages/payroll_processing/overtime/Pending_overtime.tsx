@@ -7,7 +7,7 @@ import EditModal from "../../../utils/EditModal";
 import Loader from "../../../components/Loader";
 import {
   capitalizeFirstLetter,
-  formatDate,
+  formatDate2,
 } from "../../../utils/helperFunction";
 import { Link } from "react-router-dom";
 import { PageTitle } from "../../../utils/PageTitle";
@@ -231,26 +231,27 @@ const Pending_overtime = () => {
           <button
             className={`${styles.primary_button}`}
             onClick={() => setAdd(true)}
+            title="Add overtime for employees"
           >
             <LiaPlusSquareSolid size={18} />
             <span className="ml-2 max-md:hidden font-medium">New</span>
           </button>
         </div>
-        <div className="table-wrapper max-h-[50vh] overflow-y-auto bg-white rounded-md shadow-lg border border-gray-200">
+        <div className="table-wrapper max-h-[50vh] overflow-y-auto bg-white border-gray-200">
           <table className={`${styles.table}`}>
-            <thead className={`${styles.thead}`}>
+            <thead className={`${styles.thead} text-xs`}>
               <tr>
                 <th className={`${styles.th}`}>No</th>
-                <th className={`${styles.th}`}>Staff ID</th>
-                <th className={`${styles.th}`}>Employee Name</th>
-                <th className={`${styles.th}`}>Overtime Type</th>
-                <th className={`${styles.th}`}>Overtime Date</th>
-                <th className={`${styles.th}`}>Requested Date</th>
-                <th className={`${styles.th}`}>Status</th>
-                <th className={`${styles.th} !text-center`}>Action</th>
+                <th className={`${styles.wide_tb_th2}`}>Staff ID</th>
+                <th className={`${styles.wide_tb_th2}`}>Employee Name</th>
+                <th className={`${styles.wide_tb_th2}`}>Overtime Type</th>
+                <th className={`${styles.wide_tb_th2}`}>Overtime Date</th>
+                <th className={`${styles.wide_tb_th2}`}>Requested Date</th>
+                <th className={`${styles.wide_tb_th2}`}>Status</th>
+                <th className={`${styles.wide_tb_th2} !text-center`}>Action</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="text-xs">
               {pendingList?.data?.overtime_data &&
               pendingList?.data?.overtime_data.length > 0 ? (
                 pendingList?.data?.overtime_data?.map(
@@ -268,16 +269,16 @@ const Pending_overtime = () => {
                       <td className={`${styles.td} !text-left`}>
                         {overtime?.firstname + " " + overtime?.lastname}
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td className={`${styles.td} truncate-25`}>
                         {overtime?.overtime_name}
                       </td>
                       <td className={`${styles.td}`}>
                         {overtime?.overtime_date &&
-                          formatDate(overtime?.overtime_date)}
+                          formatDate2(overtime?.overtime_date)}
                       </td>
                       <td className={`${styles.td}`}>
                         {overtime?.created_at &&
-                          formatDate(overtime?.created_at)}
+                          formatDate2(overtime?.created_at)}
                       </td>
                       <td className={`${styles.td}`}>
                         <span className="text-yellow-600 font-semibold">

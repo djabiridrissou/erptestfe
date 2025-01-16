@@ -403,7 +403,7 @@ const ReportOnTestRunPage = () => {
           </h1>
           <div className="flex gap-x-4">
             <button
-              className="flex items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
+              className=" hidden items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
               title="Export"
               onClick={() => handleViewAllPaySlips("")}
             >
@@ -506,7 +506,17 @@ const ReportOnTestRunPage = () => {
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
-
+                 
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} `}
+                        onClick={() => handleSort("ghana_card_number")}
+                      >
+                        <span>Ghana Card No</span>
+                        {sortField === "ghana_card_number" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span}`}
@@ -630,6 +640,18 @@ const ReportOnTestRunPage = () => {
                       </span>
                     </th>
 
+                    
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} justify-end`}
+                        onClick={() => handleSort("total_exemptions")}
+                      >
+                        <span>Total Exemptions</span>
+                        {sortField === "total_exemptions" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
+
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span} justify-end`}
@@ -637,6 +659,16 @@ const ReportOnTestRunPage = () => {
                       >
                         <span>Welfare</span>
                         {sortField === "welfare" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} justify-end`}
+                        onClick={() => handleSort("found_deductions")}
+                      >
+                        <span>Other Contributions</span>
+                        {sortField === "found_deductions" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
@@ -719,8 +751,11 @@ const ReportOnTestRunPage = () => {
                         <td className={`${styles.td} border`}>
                           {employee.full_name}
                         </td>
-                        <td className={`${styles.td} border`}>
+                        <td className={`${styles.td} border truncate-25`}>
                           {employee.grade}
+                        </td>
+                        <td className={`${styles.td} border`}>
+                          {employee?.ghana_card_number}
                         </td>
                         <td className="text-center border">
                           {employee?.entity}
@@ -760,7 +795,13 @@ const ReportOnTestRunPage = () => {
                           {formatNumber(employee?.tier_3) || "0.00"}
                         </td>
                         <td className="text-right border">
+                          {formatNumber(employee?.total_exemptions) || "0.00"}
+                        </td>
+                        <td className="text-right border">
                           {formatNumber(employee?.welfare) || "0.00"}
+                        </td>
+                        <td className="text-right border">
+                          {formatNumber(employee?.other_contributions) || "0.00"}
                         </td>
                         <td className="text-right border">
                           {formatNumber(employee?.total_reliefs) || "0.00"}
@@ -778,7 +819,7 @@ const ReportOnTestRunPage = () => {
                           {formatNumber(employee?.net_amount) || "0.00"}
                         </td>
 
-                        <td className="text-center p-[10px]">
+                        <td className="text-center p-[10px] border">
                           <span className="flex items-center justify-center gap-4">
                             <span
                               className=" border border-[#f43f5e] text-[#f43f5e] hover:text-[#6c757d] hidden justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#f43f5e] transition-all duration-300 cursor-pointer"

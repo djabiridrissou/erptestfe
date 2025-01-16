@@ -4,6 +4,7 @@ const { Sider } = Layout;
 import {
   FaCalendarAlt,
   FaFileInvoiceDollar,
+  FaShoppingCart,
   FaUserFriends,
 } from "react-icons/fa";
 import { IoMdSettings, IoMdHome, IoMdCalculator } from "react-icons/io";
@@ -18,12 +19,20 @@ import {
   MdAssessment,
   MdOutlineInventory,
 } from "react-icons/md";
+import { TfiEmail } from "react-icons/tfi";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "../redux/store";
+import { useAllTimelineMessagesQuery } from "../redux/features/finance/projects";
 
 const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
+  const { data: inboxData } = useAllTimelineMessagesQuery({
+    category: "inbox",
+    page: 1,
+    limit: 1,
+  });
+
   const { privileges } = useSelector((state: RootState) => state.auth);
 
   const [openKeys, setOpenKeys] = useState([]);
@@ -75,7 +84,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
     >
       <Sider
         theme="dark"
-        width={256}
+        width={230}
         collapsedWidth={56}
         collapsed={!sidebarOpen}
         trigger={null}
@@ -243,6 +252,14 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                       ),
                     },
                     {
+                      key: "tax-relief",
+                      label: (
+                        <Link to="/tax-relief" title="Tax Relief">
+                          Tax Relief
+                        </Link>
+                      ),
+                    },
+                    {
                       key: "SSNIT/Other",
                       label: (
                         <Link to="/ssnit" title="SSNIT/Other">
@@ -348,133 +365,80 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
               className: `${!hasPayrollAccess && "hidden"}`,
             },
 
-            // Inventory
-            {
-              key: "inventory",
-              icon: <MdOutlineInventory size={17} />,
-              label: "Inventory",
-              children: [
-                {
-                  key: "categories",
-                  label: <Link to="/categories">Categories</Link>,
-                },
-                {
-                  key: "products",
-                  label: <Link to="/products">Products</Link>,
-                },
-                {
-                  key: "suppliers",
-                  label: <Link to="/suppliers">Suppliers</Link>,
-                },
-                {
-                  key: "orders",
-                  label: <Link to="/orders">Orders</Link>,
-                },
-                {
-                  key: "/inventory-reports",
-                  label: <Link to="/inventory-reports">Reports</Link>,
-                },
-              ],
-              className: `${!hasInventoryAccess && "hidden"}`,
-            },
-
             // Project Management
             {
               key: "project-mgt",
               icon: <MdOutlineInventory size={17} />,
-              label: "Project Mgt",
+              label: "Projects",
               children: [
                 {
-                  key: "planning",
-                  label: <Link to="/project-planning">Planning</Link>,
+                  key: "all",
+                  label: <Link to="/project/all">List</Link>,
+                },
+              ],
+              className: ` ${
+                import.meta.env.VITE_NODE_ENV !== "development" && "hidden"
+              }`,
+            },
+
+            // Inventory
+            {
+              key: "inventory",
+              icon: <MdOutlineInventory size={17} />,
+              label: <Link to="/inventory">Inventory</Link>,
+              className: "!text-base !text-white !font-medium",
+            },
+
+            {
+              key: "procure-to-pay",
+              icon: <FaShoppingCart size={17} />,
+              label: "Procure-to-Pay",
+              children: [
+                //Purchase
+                {
+                  key: "p2p-dashboard",
+                  label: <Link to="/procure-to-pay">Dashboard</Link>,
+                  className: "!hidden",
                 },
                 {
-                  key: "allocation",
+                  key: "p2p-request",
                   label: (
-                    <Link to="/resource-allocation" title="Resource Allocation">
-                      Resource Allocation
+                    <Link to="/procure-to-pay/purchase-requests">
+                      Purchase Requests
                     </Link>
                   ),
                 },
                 {
-                  key: "Budgeting",
-                  label: <Link to="/budgeting">Budgeting</Link>,
-                },
-                {
-                  key: "/project-reports",
-                  label: <Link to="/project-reports">Reports</Link>,
-                },
-              ],
-              className: "hidden",
-            },
-
-            //finance and accounting module
-            {
-              key: "budgeting",
-              icon: <IoMdCalculator size={17} />,
-              label: "Budgeting",
-              children: [
-                {
-                  key: "/]budget-cycles",
-                  label: <Link to="/budget/budget-cycles">Budget Cycles</Link>,
-                },
-                {
-                  key: "budget-estimates",
-                  label: <Link to="/general-ledger">Budget Estimates</Link>,
-                },
-                {
-                  key: "approve-budgets",
-                  label: <Link to="/approve-budgets">Approve Budgets</Link>,
-                },
-                {
-                  key: "budget-commitments",
+                  key: "p2p-rfq",
                   label: (
-                    <Link to="/budget-commitment">Budget Commitments</Link>
+                    <Link to="/procure-to-pay/request-for-quotations">
+                      Request for Quotation
+                    </Link>
                   ),
                 },
+
                 {
-                  key: "modify-budgets",
-                  label: <Link to="/modify-budgets">Modify Budget</Link>,
+                  key: "p2p-po",
+                  label: (
+                    <Link to="/procure-to-pay/purchase-orders">
+                      Purchase Orders
+                    </Link>
+                  ),
                 },
-                {
-                  key: "close-budgets",
-                  label: <Link to="/close-budgets">Close Budget</Link>,
-                },
-                {
-                  key: "budget-reports",
-                  icon: <IoDocumentTextSharp size={17} />,
-                  label: "Reports",
-                  children: [
-                    {
-                      key: "summary-budget-reports",
-                      label: (
-                        <Link to="/summary-budget-reports" title="Detailed">
-                          Detailed
-                        </Link>
-                      ),
-                    },
-                    {
-                      key: "detailed-budget-reports",
-                      label: (
-                        <Link to="/detailed-budget-reports" title="Summary">
-                          Summary
-                        </Link>
-                      ),
-                    },
-                  ],
-                  className: `${!hasFinalReportAccess && "hidden"}`,
-                },
+
+                //Spend
                 // {
-                //   key: "accounts-receivable",
+                //   key: "p2p-payment",
                 //   label: (
-                //     <Link to="/accounts-receivable">Accounts Receivable</Link>
+                //     <Link to="/procure-to-pay/payment-voucher">
+                //       Payment Voucher
+                //     </Link>
                 //   ),
                 // },
+
                 // {
-                //   key: "financial-reports",
-                //   label: (
-                //     <Link to="/financial-reports">Financial Reporting</Link>
-                //   ),
+                //   key: "p2p-accounts-payable",
+                //   label: <Link to="/accounts-payable">Accounts Payable</Link>,
                 // },
               ],
               className: `${
@@ -490,28 +454,48 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
               children: [
                 {
                   key: "chart-of-accounts",
-                  label: <Link to="/chart-of-accounts">Chart of Accounts</Link>,
+                  label: (
+                    <Link to="/finance/chart-of-accounts">
+                      Chart of Accounts
+                    </Link>
+                  ),
                 },
-                // {
-                //   key: "general-ledger",
-                //   label: <Link to="/general-ledger">General Ledger</Link>,
-                // },
-                // {
-                //   key: "accounts-payable",
-                //   label: <Link to="/accounts-payable">Accounts Payable</Link>,
-                // },
+                {
+                  key: "purchase-payable",
+                  label: (
+                    <Link to="/finance/purchase-payable">Purchase Payable</Link>
+                  ),
+                },
+                {
+                  key: "expense-payable",
+                  label: (
+                    <Link to="/finance/expense-payable">Expense Payable</Link>
+                  ),
+                },
+                {
+                  key: "general-ledger",
+                  label: (
+                    <Link to="/finance/general-ledger">General Ledger</Link>
+                  ),
+                  className: "!hidden",
+                },
+                {
+                  key: "banks",
+                  label: <Link to="/finance/bank-accounts">Bank Accounts</Link>,
+                },
                 // {
                 //   key: "accounts-receivable",
                 //   label: (
                 //     <Link to="/accounts-receivable">Accounts Receivable</Link>
                 //   ),
                 // },
-                // {
-                //   key: "financial-reports",
-                //   label: (
-                //     <Link to="/financial-reports">Financial Reporting</Link>
-                //   ),
-                // },
+                {
+                  key: "financial-reports",
+                  label: (
+                    <Link to="/financial-reports">Financial Reporting</Link>
+                  ),
+                  className: "!hidden",
+                },
               ],
               className: `${
                 import.meta.env.VITE_NODE_ENV !== "development" && "hidden"
@@ -542,6 +526,21 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
               label: <Link to="/change-log">Changes Log</Link>,
               className: "!text-base !text-white !font-medium",
             },
+
+            // // Messages
+            // {
+            //   key: "messages",
+            //   icon: <TfiEmail size={17} />,
+            //   label: (
+            //     <div className="relative">
+            //       <Link to="/messages">Messages</Link>
+            //       <span className="absolute text-[12px] bg-red-600 text-white top-0  left-20 w-5 h-5 rounded-full flex items-center justify-center">
+            //         {inboxData?.unreadMessagesCount || 0}
+            //       </span>
+            //     </div>
+            //   ),
+            //   className: "!text-base !text-white !font-medium hidden",
+            // },
           ]}
         />
       </Sider>

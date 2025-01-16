@@ -242,8 +242,8 @@ const Ranks = () => {
             <table className={`${styles.table}`}>
               <thead className={`${styles.thead}`}>
                 <tr className="">
-                  <th className={`${styles.th}`}>No</th>
-                  <th className={`${styles.th}`}>
+                  <th className={`${styles.th} border`}>No</th>
+                  <th className={`${styles.th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("name")}
@@ -253,7 +253,7 @@ const Ranks = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.th}`}>
+                  <th className={`${styles.th} border`}>
                     <span
                       className={`${styles.sort_span} justify-end`}
                       onClick={() => handleSort("basic_salary")}
@@ -263,7 +263,7 @@ const Ranks = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.th}`}>
+                  <th className={`${styles.th} border`}>
                     <span
                       className={`${styles.sort_span} justify-end`}
                       onClick={() => handleSort("hourly_rate")}
@@ -273,8 +273,8 @@ const Ranks = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.th}`}>Allowances</th>
-                  <th className={`${styles.th}`}>Deduction</th>
+                  <th className={`${styles.th} border`}>Allowances</th>
+                  <th className={`${styles.th} border`}>Deduction</th>
                   {/* <th className={`${styles.th}`}>
                     <span
                       className={`${styles.sort_span}`}
@@ -285,7 +285,7 @@ const Ranks = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th> */}
-                  <th className={`${styles.th} !text-center`}>Action</th>
+                  <th className={`${styles.th} !text-center border`}>Action</th>
                 </tr>
               </thead>
               <tbody className="text-sm">
@@ -297,27 +297,27 @@ const Ranks = () => {
                         index % 2 === 0 ? "bg-white" : "bg-gray-50"
                       } hover:bg-gray-100`}
                     >
-                      <td className={`${styles.td}`}>
+                      <td className={`${styles.td} border`}>
                         {(page - 1) * limit + index + 1}
                       </td>
-                      <td className={`${styles.td}`}>{rank?.name}</td>
-                      <td className={`${styles.td} text-right`}>
+                      <td className={`${styles.td} border`}>{rank?.name}</td>
+                      <td className={`${styles.td} text-right border`}>
                         {formatNumber(rank?.basic_salary) || "0.00"}
                       </td>
-                      <td className={`${styles.td} text-right`}>
+                      <td className={`${styles.td} text-right border`}>
                         {formatNumber(rank?.hourly_rate) || "0.00"}
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td className={`${styles.td} border`}>
                         {formatNames(rank?.allowance_names)}
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td className={`${styles.td} border`}>
                         {formatNames(rank?.deduction_names)}
                       </td>
 {/* 
                       <td className={`${styles.td}`}>
                         {rank?.allowable_leave_days}
                       </td> */}
-                      <td className={`${styles.td}`}>
+                      <td className={`${styles.td} border`}>
                         <span className="flex items-center justify-center gap-4">
                           <span
                             className="border border-yellow-500 text-yellow-500 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer"

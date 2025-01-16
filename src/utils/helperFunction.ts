@@ -127,6 +127,22 @@ export function formatDate3(dateString: string): string {
   return date.toLocaleDateString("en-US", options);
 }
 
+
+export function formatDate4(dateString: string): string {
+  const date = new Date(dateString);
+  const options: Intl.DateTimeFormatOptions = {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true, // AM/PM time format
+  };
+  return date.toLocaleString("en-US", options);
+}
+
+
 export function formatDateMonthYear(dateString: string): string {
   const date = new Date(dateString);
   const options: Intl.DateTimeFormatOptions = {
@@ -136,7 +152,7 @@ export function formatDateMonthYear(dateString: string): string {
   return date.toLocaleDateString("en-US", options);
 }
 
-export function capitalizeFirstLetter(word: string): string {
+export function capitalizeFirstLetter(word: any): string {
   if (!word) return "";
   return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
 }
@@ -172,3 +188,127 @@ export const monthMap = {
   november: 11,
   december: 12,
 };
+
+export function calculateDaysLeft(submitBy: string): string {
+  const submissionDate = new Date(submitBy).getTime();
+  const today = new Date().getTime();
+
+  const timeDifference = submissionDate - today;
+  const daysLeft = Math.ceil(timeDifference / (1000 * 60 * 60 * 24));
+
+  if (daysLeft > 0) {
+    return `${daysLeft} day(s) left until submission.`;
+  } else if (daysLeft === 0) {
+    return "Submission is due today!";
+  } else {
+    return `Submission was due ${Math.abs(daysLeft)} day(s) ago.`;
+  }
+}
+
+export function isSubmissionOverdue(submitBy: string): boolean {
+  const submissionDate = new Date(submitBy);
+  const today = new Date();
+
+  // Reset time to midnight to compare only the date part
+  submissionDate.setHours(0, 0, 0, 0);
+  today.setHours(0, 0, 0, 0);
+
+  return submissionDate < today;
+}
+
+// export function transformData(data) {
+//   // Check if the data is valid and not empty
+//   if (!data || data.length === 0) {
+//     return {
+//       items_to_assign: [], // Return an empty array if data is not provided or empty
+//     };
+//   }
+
+//   // Transform the data if valid
+//   return {
+//     items_to_assign: data.map((item) => {
+//       // Split the item_description to extract the description, natural code, and ID
+//       const [description, naturalCode, accountId] =
+//         item.item_description?.split("-");
+
+//       return {
+//         item_description: description?.trim(), // Extracted description
+//         item_natural_code: naturalCode?.trim(), // Extracted natural code
+//         item_quantity: parseInt(item?.item_quantity, 10), // Convert to number
+//         item_unit_cost: parseFloat(item?.item_unit_cost), // Convert to number
+//         account_sub_sub_item_id: accountId?.trim(), // Extracted ID (ensure it's valid)
+//       };
+//     }),
+//   };
+// }
+
+export function transformData(data) {
+  // Check if the data is valid and not empty
+  if (!data || data.length === 0) {
+    return {
+      items_to_assign: [], // Return an empty array if data is not provided or empty
+    };
+  }
+
+  // Transform the data if valid
+  return {
+    items_to_assign: data.map((item) => {
+      // Split the item_description to extract the description, natural code, and ID
+      const [description, naturalCode, accountId] =
+        item.item_description?.split(">") || [];
+
+      return {
+        item_description: description?.trim() || item.item_description, // Maintain existing value if extracted is empty
+        item_natural_code: naturalCode?.trim() || item.item_natural_code, // Maintain existing value if extracted is empty
+        item_quantity:
+          item?.item_quantity !== undefined && item?.item_quantity !== null
+            ? parseInt(item?.item_quantity, 10)
+            : item.item_quantity, // Maintain existing value if new value is invalid
+        item_unit_cost:
+          item?.item_unit_cost !== undefined && item?.item_unit_cost !== null
+            ? parseFloat(item?.item_unit_cost)
+            : item.item_unit_cost, // Maintain existing value if new value is invalid
+        account_sub_sub_item_id:
+          accountId?.trim() || item.account_sub_sub_item_id, // Maintain existing value if extracted is empty
+      };
+    }),
+  };
+}
+
+export const exportProjectsData = async (route: string, file_name: string) => {
+  try {
+    const response = await axios.get(
+      `${import.meta.env.VITE_PUBLIC_SERVER_URI_FINANCE}${route}`,
+      {
+        withCredentials: true,
+        responseType: "blob",
+      }
+    );
+
+    const blob = new Blob([response.data], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
+
+    // Create a download link
+    const link = document.createElement("a");
+    link.href = window.URL.createObjectURL(blob);
+    link.download = `${file_name}.xlsx`;
+    link.click();
+  } catch (error) {
+    console.error("Error during export:", error);
+    toast.error("Error during export");
+  }
+};
+
+
+
+export function getSupplierNames(suppliers) {
+  if (!suppliers || !Array.isArray(suppliers)) {
+    return "";
+  }
+
+  return suppliers
+    .map(supplier => supplier.supplier_id?.name) 
+    .filter(name => name) 
+    .join(", ");
+}

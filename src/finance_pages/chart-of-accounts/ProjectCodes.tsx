@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSegmentsCodesQuery } from "../../redux/features/finance/chart_of_accounts";
+import { useSegmentsCodesQuery } from "../../redux/features/accounts/chart_of_accounts";
 import { Pagination } from "antd";
 import { AiFillDelete, AiOutlineSearch } from "react-icons/ai";
 import { FaEdit } from "react-icons/fa";

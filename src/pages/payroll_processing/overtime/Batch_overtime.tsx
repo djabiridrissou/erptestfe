@@ -218,20 +218,26 @@ const Batch_overtime = () => {
             </span>
           </div>
         </div>
-        <div className="table-wrapper max-h-[40vh] overflow-y-auto bg-white rounded-sm shadow-sm">
+        <div className="table-wrapper max-h-[40vh] overflow-y-auto bg-white shadow-sm">
           <table className={`${styles.table}`}>
-            <thead className={`${styles.thead}`}>
+            <thead className={`${styles.thead} text-xs`}>
               <tr>
-                <th className="px-4 py-2">No</th>
-                <th className="px-4 py-2">Employees</th>
-                <th className="px-4 py-2">Overtime Type</th>
-                <th className="px-4 py-2">Overtime Date</th>
-                <th className="px-4 py-2">Requested Date</th>
+                <th className={`${styles.th} border`}>No</th>
+                <th className={`${styles.wide_tb_th2} border`}>Employees</th>
+                <th className={`${styles.wide_tb_th2} border`}>
+                  Overtime Type
+                </th>
+                <th className={`${styles.wide_tb_th2} border`}>
+                  Overtime Date
+                </th>
+                <th className={`${styles.wide_tb_th2} border`}>
+                  Requested Date
+                </th>
                 <th className="px-4 py-2">Status</th>
                 <th className={`${styles.th} text-center`}>Action</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="text-xs">
               {batchList?.data?.overtime_data &&
               batchList?.data?.overtime_data.length > 0 ? (
                 batchList?.data?.overtime_data?.map((overtime: any, i: any) => (
