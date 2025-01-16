@@ -386,7 +386,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
               key: "inventory",
               icon: <MdOutlineInventory size={17} />,
               label: <Link to="/inventory">Inventory</Link>,
-              className: "!text-base !text-white !font-medium",
+              className: `!text-base !text-white !font-medium ${
+                import.meta.env.VITE_NODE_ENV !== "development" && "!hidden"
+              }`,
             },
 
             {
