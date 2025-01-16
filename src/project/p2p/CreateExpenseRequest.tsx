@@ -88,7 +88,7 @@ const CreateExpenseRequest = ({ setOpen, refetch }: any) => {
                     Petty Cash & Incidentals
                   </Option>
                   <Option value="Travel" label="Travel">
-                    Travel
+                    Travels
                   </Option>
                   <Option value="Fuel" label="Fuel">
                     Fuel

@@ -139,7 +139,16 @@ const TaxReportOnTestRunPage = () => {
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
-
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} `}
+                        onClick={() => handleSort("ghana_card_number")}
+                      >
+                        <span>Ghana Card No</span>
+                        {sortField === "ghana_card_number" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span}`}
@@ -296,6 +305,9 @@ const TaxReportOnTestRunPage = () => {
                         </td>
                         <td className={`${styles.td} border`}>
                           {employee.full_name}
+                        </td>
+                        <td className={`${styles.td} border`}>
+                          {employee?.ghana_card_number}
                         </td>
                         <td className={`${styles.td} border`}>
                           {employee.employment_type}

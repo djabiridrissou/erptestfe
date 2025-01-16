@@ -113,7 +113,7 @@ const SsnitReport1 = () => {
             <input
               type="month"
               id="month"
-              className={`${styles.input} text-[#6c757d] border-black border-[1px]`}
+              className={`${styles.period_date_input}`}
               value={selectedMonth}
               onChange={handleDateChange}
             />
@@ -240,6 +240,16 @@ const SsnitReport1 = () => {
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} `}
+                        onClick={() => handleSort("ghana_card_number")}
+                      >
+                        <span>Ghana Card No</span>
+                        {sortField === "ghana_card_number" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="text-sm">
@@ -270,6 +280,9 @@ const SsnitReport1 = () => {
                         <td className="text-right border">
                           {formatNumber(employee?.tier_1_contribution) ||
                             "0.00"}
+                        </td>
+                        <td className={`${styles.td} border`}>
+                          {employee?.ghana_card_number}
                         </td>
                       </tr>
                     ))

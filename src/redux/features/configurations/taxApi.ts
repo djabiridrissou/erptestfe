@@ -68,6 +68,23 @@ export const taxApi = apiSlice.injectEndpoints({
         credentials: "include",
       }),
     }),
+
+    taxReliefList: builder.query({
+      query: () => ({
+        url: `/configs/tax_exemptions`,
+        method: "GET",
+        credentials: "include" as const,
+      }),
+    }),
+
+    taxReliefUpdate: builder.mutation({
+      query: ({ tax }) => ({
+        url: "/configs/tax_exemptions",
+        method: "PATCH",
+        body: { tax },
+        credentials: "include",
+      }),
+    }),
   }),
 });
 
@@ -81,4 +98,7 @@ export const {
   useOvertimeTaxRateUpdateMutation,
   useBonusTaxRateListQuery,
   useBonusTaxRateUpdateMutation,
+
+  useTaxReliefListQuery,
+  useTaxReliefUpdateMutation,
 } = taxApi;

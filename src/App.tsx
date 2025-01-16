@@ -54,6 +54,7 @@ import {
   BackupAndRestore,
   ChangeLog,
   TaxConfiguration,
+  TaxRelief,
   SsnitConfiguration,
   OvertimeConfig,
   AddRankIncrement,
@@ -440,6 +441,14 @@ const App = () => {
             element={
               <ProtectedRoute hasAccess={hasPayrollAccess}>
                 <TaxConfiguration />
+              </ProtectedRoute>
+            }
+          />
+           <Route
+            path="tax-relief"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <TaxRelief />
               </ProtectedRoute>
             }
           />

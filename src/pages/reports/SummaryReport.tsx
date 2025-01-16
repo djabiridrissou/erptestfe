@@ -36,11 +36,11 @@ const SummaryReport = () => {
   const [sortOrder, setSortOrder] = useState("");
   const [forecast, setForecast] = useState("0");
 
-  const { data: reportsData, isLoading: reportLoading } =
-    useReportsDashboardDataQuery({
-      year: year1,
-      pay_month,
-    });
+  // const { data: reportsData, isLoading: reportLoading } =
+  //   useReportsDashboardDataQuery({
+  //     year: year1,
+  //     pay_month,
+  //   });
 
   let monthYear = selectedMonth.split("-");
   let year = monthYear[0];
@@ -128,7 +128,7 @@ const SummaryReport = () => {
             <input
               type="month"
               id="month"
-              className={`${styles.input} text-[#6c757d] border-black border-[1px]`}
+              className={`${styles.period_date_input}`}
               value={selectedMonth}
               onChange={handleDateChange}
             />

@@ -24,6 +24,7 @@ import { Select as AntdSelect } from "antd";
 const { Option } = AntdSelect;
 import countryList from "react-select-country-list";
 import { MdNavigateBefore, MdNavigateNext } from "react-icons/md";
+import { useTaxReliefListQuery } from "../../redux/features/configurations/taxApi";
 
 // const formatDate = (dateString) => {
 //   const [month, day, year] = dateString.split("-");
@@ -91,6 +92,7 @@ const EditEmployee = () => {
   const { data: entityFullList } = useEntityFullListQuery({});
   const { data: rankList } = useRankFullListQuery({});
   const { data: statusList } = useStatusFullListQuery({});
+  const { data: taxReliefData } = useTaxReliefListQuery({});
 
   const { data: employeeInfo, refetch: refetchEmployee } =
     useGetEmployeeByIdQuery({
@@ -166,6 +168,7 @@ const EditEmployee = () => {
         status_id,
         wage_type,
         is_head,
+        subcontractor,
         consultant,
         is_tax_payer,
         is_ssnit_payer,
@@ -235,7 +238,7 @@ const EditEmployee = () => {
         personnal_pme_ids: personnal_pme_ids || [],
         status: status_id || "",
         wage_type: wage_type || "",
-
+        subcontractor: subcontractor ? true : false,
         consultant: consultant ? true : false,
         is_head: is_head ? true : false,
         is_tax_payer: is_tax_payer ? true : false,
@@ -323,6 +326,7 @@ const EditEmployee = () => {
       status: "",
       wage_type: "",
       is_head: false,
+      subcontractor: false,
       consultant: false,
       is_tax_payer: true,
       is_ssnit_payer: true,
@@ -496,7 +500,6 @@ const EditEmployee = () => {
     id: values.bank_id,
   });
 
-  console.log("remaining", values.remaining_leave_days);
 
   return (
     <>
@@ -1748,7 +1751,7 @@ const EditEmployee = () => {
                   </tr>
                 </tbody>
                 <tbody className="divide-y">
-                  <tr className="flex flex-col md:flex-row ">
+                  <tr className="flex flex-col md:flex-row  items-center">
                     <td className="w-full md:w-1/2 p-2">
                       {/* <div className="flex items-center gap-2 mt-2">
                       <input
@@ -1763,6 +1766,23 @@ const EditEmployee = () => {
                         A Head
                       </label>
                     </div> */}
+
+                      <div className="flex items-center gap-2 mt-2">
+                        <input
+                          type="checkbox"
+                          name="subcontractor"
+                          id="subcontractor"
+                          checked={values.subcontractor}
+                          onChange={handleChange}
+                          className="w-4 h-4 checked:border-transparent rounded focus:outline-none"
+                        />
+                        <label
+                          htmlFor="subcontractor"
+                          className={`${styles.label}`}
+                        >
+                          A Subcontractor
+                        </label>
+                      </div>
 
                       <div className="flex items-center gap-2 mt-2">
                         <input
@@ -1814,6 +1834,40 @@ const EditEmployee = () => {
                           A SSNIT Payer
                         </label>
                       </div>
+                    </td>
+                    <td className="w-full md:w-1/2 p-2">
+                      <label className={`${styles.label} font-extrabold text-[#ff5733]`}>
+                        Select Applicable Tax Reliefs
+                      </label>
+                      <AntdSelect
+                        mode="multiple"
+                        showSearch
+                        autoFocus
+                        id="exemptions"
+                        style={{ width: "100%" }}
+                        placeholder="Choose..."
+                        value={formik.values.exemptions} // Bind to Formik's employees value
+                        optionFilterProp="label"
+                        filterOption={(input, option) =>
+                          (option?.label as string)
+                            .toLowerCase()
+                            .includes(input.toLowerCase())
+                        }
+                        onChange={(selectedOptions: any) => {
+                          formik.setFieldValue("exemptions", selectedOptions);
+                        }}
+                      >
+                        {taxReliefData &&
+                          taxReliefData?.data?.map((relief: any, i: number) => (
+                            <Option
+                              key={i}
+                              value={relief._id}
+                              label={`${relief.name}`} // Set label for search
+                            >
+                              {`${relief.name} (${relief.amount})`}
+                            </Option>
+                          ))}
+                      </AntdSelect>
                     </td>
                   </tr>
                 </tbody>

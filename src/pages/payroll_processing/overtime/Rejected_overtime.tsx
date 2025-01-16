@@ -229,24 +229,24 @@ const Rejected_overtime = () => {
             />
           </div>
         </div>
-        <div className="table-wrapper max-h-[50vh] overflow-y-auto bg-white rounded-md shadow-lg border border-gray-200">
+        <div className="table-wrapper max-h-[50vh] overflow-y-auto bg-white border-gray-200">
           <table className={`${styles.table}`}>
-            <thead className={`${styles.thead}`}>
+            <thead className={`${styles.thead} text-xs`}>
               <tr>
                 <th className={`${styles.th}`}>No</th>
-                <th className={`${styles.th}`}>Staff ID</th>
-                <th className={`${styles.th}`}>Employee Name</th>
-                <th className={`${styles.th}`}>Overtime Type</th>
-                <th className={`${styles.th}`}>Overtime Date</th>
-                <th className={`${styles.th}`}>Requested Date</th>
-                <th className={`${styles.th}`}>Status</th>
-                <th className={`${styles.th}`}>Decision Note</th>
-                <th className={`${styles.th}`}>Action Taken By</th>
-                <th className={`${styles.th}`}>Role</th>
-                <th className={`${styles.th}`}>Action</th>
+                <th className={`${styles.wide_tb_th2}`}>Staff ID</th>
+                <th className={`${styles.wide_tb_th2}`}>Employee Name</th>
+                <th className={`${styles.wide_tb_th2}`}>Overtime Type</th>
+                <th className={`${styles.wide_tb_th2}`}>Overtime Date</th>
+                <th className={`${styles.wide_tb_th2}`}>Requested Date</th>
+                <th className={`${styles.wide_tb_th2}`}>Status</th>
+                <th className={`${styles.wide_tb_th2}`}>Decision Note</th>
+                <th className={`${styles.wide_tb_th2}`}>Action Taken By</th>
+                <th className={`${styles.wide_tb_th2}`}>Role</th>
+                <th className={`${styles.wide_tb_th2}`}>Action</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="text-xs">
               {rejectedList?.data?.overtime_data &&
               rejectedList?.data?.overtime_data.length > 0 ? (
                 rejectedList?.data?.overtime_data?.map(
@@ -264,7 +264,7 @@ const Rejected_overtime = () => {
                       <td className={`${styles.td} !text-left`}>
                         {overtime?.firstname + " " + overtime?.lastname}
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td className={`${styles.td} truncate-25`}>
                         {overtime?.overtime_name}
                       </td>
                       <td className={`${styles.td}`}>

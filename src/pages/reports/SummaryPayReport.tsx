@@ -107,7 +107,7 @@ const SummaryPayReport = () => {
             <input
               type="month"
               id="month"
-              className={`${styles.input} text-[#6c757d] border-black border-[1px]`}
+              className={`${styles.period_date_input}`}
               value={selectedMonth}
               onChange={handleDateChange}
             />
@@ -191,7 +191,6 @@ const SummaryPayReport = () => {
                       </span>
                     </th>
 
-                    {/* Repeat the same structure for other headers */}
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span}`}
@@ -199,6 +198,17 @@ const SummaryPayReport = () => {
                       >
                         <span>Rank</span>
                         {sortField === "grade" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
+
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} `}
+                        onClick={() => handleSort("ghana_card_number")}
+                      >
+                        <span>Ghana Card No</span>
+                        {sortField === "ghana_card_number" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
@@ -329,10 +339,32 @@ const SummaryPayReport = () => {
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span} justify-end`}
+                        onClick={() => handleSort("total_exemptions")}
+                      >
+                        <span>Total Exemptions</span>
+                        {sortField === "total_exemptions" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
+
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} justify-end`}
                         onClick={() => handleSort("welfare")}
                       >
                         <span>Welfare</span>
                         {sortField === "welfare" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
+
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} justify-end`}
+                        onClick={() => handleSort("found_deductions")}
+                      >
+                        <span>Other Contributions</span>
+                        {sortField === "found_deductions" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
@@ -409,8 +441,11 @@ const SummaryPayReport = () => {
                         <td className={`${styles.td} border`}>
                           {employee.full_name}
                         </td>
-                        <td className={`${styles.td} border`}>
+                        <td className={`${styles.td} border truncate-25`}>
                           {employee.grade}
+                        </td>
+                        <td className={`${styles.td} border`}>
+                          {employee?.ghana_card_number}
                         </td>
                         <td className="text-center border">
                           {employee.entity}
@@ -448,7 +483,14 @@ const SummaryPayReport = () => {
                           {formatNumber(employee?.tier_3) || "0.00"}
                         </td>
                         <td className="text-right border">
+                          {formatNumber(employee?.total_exemptions) || "0.00"}
+                        </td>
+                        <td className="text-right border">
                           {formatNumber(employee?.welfare) || "0.00"}
+                        </td>
+                        <td className="text-right border">
+                          {formatNumber(employee?.other_contributions) ||
+                            "0.00"}
                         </td>
                         <td className="text-right border">
                           {formatNumber(employee?.total_reliefs) || "0.00"}

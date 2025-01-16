@@ -252,6 +252,14 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                       ),
                     },
                     {
+                      key: "tax-relief",
+                      label: (
+                        <Link to="/tax-relief" title="Tax Relief">
+                          Tax Relief
+                        </Link>
+                      ),
+                    },
+                    {
                       key: "SSNIT/Other",
                       label: (
                         <Link to="/ssnit" title="SSNIT/Other">
@@ -368,7 +376,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                   label: <Link to="/project/all">List</Link>,
                 },
               ],
-              className: "hiddens",
+              className: ` ${
+                import.meta.env.VITE_NODE_ENV !== "development" && "hidden"
+              }`,
             },
 
             // Inventory
@@ -453,14 +463,14 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                 {
                   key: "purchase-payable",
                   label: (
-                    <Link to="/finance/purchase-payable">
-                      Purchase Payable
-                    </Link>
+                    <Link to="/finance/purchase-payable">Purchase Payable</Link>
                   ),
                 },
                 {
                   key: "expense-payable",
-                  label: <Link to="/finance/expense-payable">Expense Payable</Link>,
+                  label: (
+                    <Link to="/finance/expense-payable">Expense Payable</Link>
+                  ),
                 },
                 {
                   key: "general-ledger",

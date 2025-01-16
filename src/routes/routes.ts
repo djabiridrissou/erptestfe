@@ -39,6 +39,7 @@ import SsnitReport3 from "../pages/reports/SsnitReport3.tsx";
 import BackupAndRestore from "../pages/settings/BackupAndRestore";
 import ChangeLog from "../pages/settings/ChangeLog";
 import TaxConfiguration from "../pages/configurations/tax/TaxConfiguration.tsx";
+import TaxRelief from "../pages/configurations/tax/TaxRelief.tsx";
 import SsnitConfiguration from "../pages/configurations/ssnit/SsnitConfiguration.tsx";
 import OvertimeConfig from "../pages/configurations/overtime/OvertimeConfig.tsx";
 import Pending_leaves from "../pages/leaves/Pending_leaves.tsx";
@@ -108,9 +109,8 @@ export {
   BackupAndRestore,
   ChangeLog,
   TaxConfiguration,
+  TaxRelief,
   SsnitConfiguration,
   OvertimeConfig,
   AddRankIncrement,
-
-
 };

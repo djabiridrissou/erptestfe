@@ -92,7 +92,7 @@ const ListEmployees = () => {
         });
       }
     }
-  }, [isDeletingSuccess, deletionError, deletedData]);
+  }, [isDeletingSuccess, deletionError]);
 
   //view qualifications
   const handleViewQualification = (employee: any) => {
@@ -608,7 +608,7 @@ const ListEmployees = () => {
                     <tr
                       key={i}
                       className={`${
-                        i % 2 === 0 ? "bg-white" : "bg-gray-50"
+                        i % 2 === 0 ? `${employee.status ==="Separated" ? "bg-red-200": "bg-white"}` : "bg-gray-50"
                       } hover:bg-gray-100 hover:cursor-pointer ${
                         employee.status === "Separated" &&
                         "bg-red-200 hover:bg-red-100"
@@ -917,7 +917,7 @@ const ListEmployees = () => {
                           formatDate2(employee?.hire_end_date)}
                       </td>
                       <td
-                        className={`${styles.td} border`}
+                        className={`${styles.td} border truncate-25`}
                         onClick={() =>
                           navigate(`/edit-employee/${employee._id}`)
                         }

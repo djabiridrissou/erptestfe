@@ -381,7 +381,7 @@ const PaySlipReport = () => {
               <input
                 type="month"
                 id="accumulation-start-month"
-                className={`${styles.input} text-[#6c757d] border-black border-[1px]`}
+                className={`${styles.period_date_input}`}
                 value={accumulationStartMonth}
                 onChange={handleStartDateChange}
               />
@@ -393,7 +393,7 @@ const PaySlipReport = () => {
               <input
                 type="month"
                 id="month"
-                className={`${styles.input} text-[#6c757d] border-black border-[1px]`}
+                className={`${styles.period_date_input}`}
                 value={selectedMonth}
                 onChange={handleDateChange}
               />
@@ -504,7 +504,16 @@ const PaySlipReport = () => {
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
-
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} `}
+                        onClick={() => handleSort("ghana_card_number")}
+                      >
+                        <span>Ghana Card No</span>
+                        {sortField === "ghana_card_number" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span}`}
@@ -620,6 +629,16 @@ const PaySlipReport = () => {
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span} justify-end`}
+                        onClick={() => handleSort("total_exemptions")}
+                      >
+                        <span>Total Exemptions</span>
+                        {sortField === "total_exemptions" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} justify-end`}
                         onClick={() => handleSort("welfare")}
                       >
                         <span>Welfare</span>
@@ -627,7 +646,16 @@ const PaySlipReport = () => {
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
-
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} justify-end`}
+                        onClick={() => handleSort("found_deductions")}
+                      >
+                        <span>Other Contributions</span>
+                        {sortField === "found_deductions" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span} justify-end`}
@@ -706,8 +734,11 @@ const PaySlipReport = () => {
                         <td className={`${styles.td} border`}>
                           {employee.full_name}
                         </td>
-                        <td className={`${styles.td} border`}>
+                        <td className={`${styles.td} border truncate-25`}>
                           {employee.grade}
+                        </td>
+                        <td className={`${styles.td} border`}>
+                          {employee?.ghana_card_number}
                         </td>
                         <td className={`${styles.td} border`}>
                           {employee.department}
@@ -741,7 +772,14 @@ const PaySlipReport = () => {
                           {formatNumber(employee.tier_3) || "0.00"}
                         </td>
                         <td className="text-right border">
+                          {formatNumber(employee?.total_exemptions) || "0.00"}
+                        </td>
+                        <td className="text-right border">
                           {formatNumber(employee.welfare) || "0.00"}
+                        </td>
+                        <td className="text-right border">
+                          {formatNumber(employee?.other_contributions) ||
+                            "0.00"}
                         </td>
                         <td className="text-right border">
                           {formatNumber(employee.total_reliefs) || "0.00"}
@@ -758,7 +796,7 @@ const PaySlipReport = () => {
                         <td className="text-right border">
                           {formatNumber(employee.net_amount) || "0.00"}
                         </td>
-                        <td className="text-center p-[10px]">
+                        <td className="text-center p-[10px] border">
                           <span className="flex items-center justify-center gap-4">
                             <span
                               className="border border-[#39afd1] text-[#39afd1] hover:text-[white] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#39afd1] transition-all duration-300 cursor-pointer"

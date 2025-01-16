@@ -221,7 +221,7 @@ const Attendants = () => {
               <input
                 type="month"
                 id="month"
-                className={`${styles.input} text-[#6c757d] border-black border-[1px] !text-sm`}
+                className={`${styles.period_date_input}`}
                 value={selectedMonth}
                 onChange={handleDateChange}
               />
@@ -242,7 +242,7 @@ const Attendants = () => {
             {hasAttendanceUploadAccess && (
               <div className="flex items-center gap-2">
                 <button
-                  className="flex items-center justify-center gap-1 bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
+                  className="flex items-center justify-center gap-1 bg-[#39afd1] text-white py-[4px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
                   onClick={() => setAdd(true)}
                   disabled={!hasAttendanceUploadAccess}
                 >
@@ -262,7 +262,7 @@ const Attendants = () => {
               </div>
             )}
           </div>
-          <div className="table-wrapper max-h-[65vh] overflow-auto bg-white rounded-sm shadow-sm">
+          <div className="table-wrapper max-h-[65vh] overflow-auto bg-white shadow-sm">
             <div className="overflow-auto">
               <table className={`${styles.table}`}>
                 <thead className={`${styles.thead}`}>
