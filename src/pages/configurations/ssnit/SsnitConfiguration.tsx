@@ -14,6 +14,7 @@ import {
   useSsnitTier2UpdateMutation,
 } from "../../../redux/features/configurations/ssnitApi";
 import { styles } from "../../../styles";
+import { PageTitle } from "../../../utils/PageTitle";
 
 interface TableData {
   contribution_name: string;
@@ -22,6 +23,8 @@ interface TableData {
 }
 
 const SsnitConfiguration: React.FC = () => {
+  PageTitle("SSNIT config | Payroll");
+
   const [tableDataEmployer, setTableDataEmployer] = useState<TableData[]>([
     { contribution_name: "", rate: 0, effective_date: "" },
   ]);
