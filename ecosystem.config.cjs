@@ -1,7 +1,7 @@
 module.exports = {
   apps: [
     {
-      name: "jodi_construction_fe",
+      name: "jodi_drilling_fe",
       script: "build/server.cjs",
       cwd: "./",
       autorestart: true,
