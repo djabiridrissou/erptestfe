@@ -6,6 +6,7 @@ import {
 import Loader from "../../../components/Loader";
 import { toast } from "react-hot-toast";
 import { styles } from "../../../styles";
+import { PageTitle } from "../../../utils/PageTitle";
 
 interface TableData {
   name: string;
@@ -13,6 +14,8 @@ interface TableData {
 }
 
 const TaxRelief: React.FC = () => {
+  PageTitle("Tax Relief config | Payroll");
+
   const [tableData, setTableData] = useState<TableData[]>([
     { name: "", amount: 0 },
   ]);
