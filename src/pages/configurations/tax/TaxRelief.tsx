@@ -56,7 +56,7 @@ const TaxRelief: React.FC = () => {
 
   const handleSubmit = async () => {
     try {
-      await updateTax({ tax: tableData })
+      await updateTax({ tax_exemptions: tableData })
         .unwrap()
         .then((res) => {
           toast.success(res?.message);

@@ -78,10 +78,10 @@ export const taxApi = apiSlice.injectEndpoints({
     }),
 
     taxReliefUpdate: builder.mutation({
-      query: ({ tax }) => ({
+      query: ({ tax_exemptions }) => ({
         url: "/configs/tax_exemptions",
         method: "PATCH",
-        body: { tax },
+        body: { tax_exemptions },
         credentials: "include",
       }),
     }),
