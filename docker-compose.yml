@@ -1,8 +1,8 @@
 services:
   frontend:
-    image: jodi_drilling_fe
+    image: jodi_construction_fe
     build: .
-    container_name: jodi_drilling_fe
+    container_name: jodi_construction_fe
     ports:
       - "8892:8892"
     env_file:
