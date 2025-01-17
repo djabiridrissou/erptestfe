@@ -21,6 +21,6 @@ export default defineConfig({
     port: port,
     strictPort: true,
     host: true,
-    // origin: "http://0.0.0.0:9090",
+    origin: "http://0.0.0.0:9090",
   },
 });

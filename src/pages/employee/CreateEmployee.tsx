@@ -37,9 +37,13 @@ const schema = Yup.object().shape({
     /^[A-Za-z\s]+$/,
     "Bank account name must contain only letters"
   ),
+  // ghana_card_number: Yup.string().matches(
+  //   /^GHA-\d{9}-\d$/,
+  //   "Ghana Card Number must be in the format: GHA-716548672-0"
+  // ),
   ghana_card_number: Yup.string().matches(
-    /^GHA-\d{9}-\d$/,
-    "Ghana Card Number must be in the format: GHA-716548672-0"
+    /^[A-Z]{3}-\d{9}-\d$/,
+    "Ghana Card Number must be in the format: ABC-123456789-0"
   ),
   hire_start_date: Yup.date().nullable().typeError("Invalid date format"),
   hire_end_date: Yup.date()
@@ -130,6 +134,7 @@ const CreateEmployee = () => {
       status: "",
       wage_type: "",
       is_head: false,
+      subcontractor: false,
       consultant: false,
       is_tax_payer: true,
       is_ssnit_payer: true,
@@ -529,7 +534,7 @@ const CreateEmployee = () => {
                         htmlFor="phone_number_1"
                         className={`${styles.label}`}
                       >
-                        Phone Number
+                        Phone Number <span className="text-[red]">*</span>
                       </label>
                       <input
                         type="text"
@@ -1100,7 +1105,6 @@ const CreateEmployee = () => {
                         className={`${styles.form_input}`}
                       >
                         <option value="">------</option>
-
                         <option value="resident">Resident</option>
                         <option value="non_resident">Non-Resident</option>
                       </select>
@@ -1594,6 +1598,19 @@ const CreateEmployee = () => {
                       </label>
                     </div> */}
 
+                    <div className="flex items-center gap-2 mt-2">
+                      <input
+                        type="checkbox"
+                        name="subcontractor"
+                        id="subcontractor"
+                        checked={values.subcontractor}
+                        onChange={handleChange}
+                        className="w-4 h-4 checked:border-transparent rounded focus:outline-none"
+                      />
+                      <label htmlFor="subcontractor" className={`${styles.label}`}>
+                        A Subcontractor
+                      </label>
+                    </div>
                     <div className="flex items-center gap-2 mt-2">
                       <input
                         type="checkbox"

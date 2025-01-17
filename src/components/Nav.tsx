@@ -84,7 +84,8 @@ const Nav = ({ changPsd, setChangePsd }: any) => {
     <>
       <nav className="header-nav ms-auto mr-4 text-primary-black dark:text-white">
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-4 mr-5">
+          <div className="flex items-center gap-8 mr-5">
+            {/* timelines notifications */}
             <Menu as="div" className="relative">
               <MenuButton className="relative focus:outline-none">
                 <MdOutlineNotificationsNone size={30} />

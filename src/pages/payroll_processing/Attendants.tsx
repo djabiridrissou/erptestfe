@@ -221,7 +221,7 @@ const Attendants = () => {
               <input
                 type="month"
                 id="month"
-                className={`${styles.input} text-[#6c757d] border-black border-[1px] !text-sm`}
+                className={`${styles.period_date_input}`}
                 value={selectedMonth}
                 onChange={handleDateChange}
               />
@@ -242,7 +242,7 @@ const Attendants = () => {
             {hasAttendanceUploadAccess && (
               <div className="flex items-center gap-2">
                 <button
-                  className="flex items-center justify-center gap-1 bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
+                  className="flex items-center justify-center gap-1 bg-[#39afd1] text-white py-[4px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
                   onClick={() => setAdd(true)}
                   disabled={!hasAttendanceUploadAccess}
                 >
@@ -262,7 +262,7 @@ const Attendants = () => {
               </div>
             )}
           </div>
-          <div className="table-wrapper max-h-[65vh] overflow-auto bg-white rounded-sm shadow-sm">
+          <div className="table-wrapper max-h-[65vh] overflow-auto bg-white shadow-sm">
             <div className="overflow-auto">
               <table className={`${styles.table}`}>
                 <thead className={`${styles.thead}`}>
@@ -564,8 +564,8 @@ const AwardHours = ({ isOpen, refetch, onClose, calendarData }) => {
   return (
     <Dialog open={isOpen} onClose={onClose}>
       <div className="fixed inset-0 bg-black/30" aria-hidden="true" />
-      <div className="fixed inset-0 flex items-center justify-center p-4">
-        <Dialog.Panel className="mx-auto max-w-md rounded bg-white p-6">
+      <div className="fixed inset-0 flex items-center justify-center">
+        <Dialog.Panel className="mx-auto max-w-md rounded bg-white p-6 max-h-[80vh] flex flex-col">
           <Dialog.Title className="text-lg font-medium leading-6 text-gray-900">
             Award Hours
           </Dialog.Title>
@@ -573,7 +573,9 @@ const AwardHours = ({ isOpen, refetch, onClose, calendarData }) => {
             Please enter the hours to award for the following days without
             clock-out.
           </Dialog.Description>
-          <div className="mt-4">
+
+          {/* Scrollable Content */}
+          <div className="mt-4 flex-grow overflow-y-auto px-5">
             <p className="text-black font-bold">
               Staff ID : {calendarData?.staff_id}
             </p>
@@ -600,6 +602,8 @@ const AwardHours = ({ isOpen, refetch, onClose, calendarData }) => {
                 </div>
               ))}
           </div>
+
+          {/* Footer */}
           <div className="mt-4 flex justify-end">
             <button
               className="mr-2 rounded-md bg-gray-300 px-4 py-2 text-sm text-gray-700"
@@ -617,6 +621,62 @@ const AwardHours = ({ isOpen, refetch, onClose, calendarData }) => {
         </Dialog.Panel>
       </div>
     </Dialog>
+
+    // <Dialog open={isOpen} onClose={onClose}>
+    //   <div className="fixed inset-0 bg-black/30" aria-hidden="true" />
+    //   <div className="fixed inset-0 flex items-center justify-center">
+    //     <Dialog.Panel className="mx-auto max-w-md rounded bg-white p-6">
+    //       <Dialog.Title className="text-lg font-medium leading-6 text-gray-900">
+    //         Award Hours
+    //       </Dialog.Title>
+    //       <Dialog.Description className="mt-2 text-sm text-gray-500">
+    //         Please enter the hours to award for the following days without
+    //         clock-out.
+    //       </Dialog.Description>
+    //       <div className="mt-4">
+    //         <p className="text-black font-bold">
+    //           Staff ID : {calendarData?.staff_id}
+    //         </p>
+    //         <br />
+    //         <br />
+    //         {daysWithClockInDetails.length > 0 &&
+    //           daysWithClockInDetails.map((entry, index) => (
+    //             <div
+    //               key={index}
+    //               className="flex items-center justify-between mb-4"
+    //             >
+    //               <div className="flex flex-col">
+    //                 <span className="text-gray-700">{entry.date}</span>
+    //                 <span className="text-gray-500">{entry.clockInTime}</span>
+    //               </div>
+    //               <input
+    //                 type="text" // Make sure this is text for flexibility in numeric parsing
+    //                 placeholder="Hours to Award"
+    //                 className="border border-gray-300 rounded px-2 py-1"
+    //                 style={{ width: "150px" }}
+    //                 value={hoursData[index]?.hours || ""} // Bind to the hours state
+    //                 onChange={(e) => handleHoursChange(index, e.target.value)} // Handle input change
+    //               />
+    //             </div>
+    //           ))}
+    //       </div>
+    //       <div className="mt-4 flex justify-end">
+    //         <button
+    //           className="mr-2 rounded-md bg-gray-300 px-4 py-2 text-sm text-gray-700"
+    //           onClick={onClose}
+    //         >
+    //           Cancel
+    //         </button>
+    //         <button
+    //           className="rounded-md bg-blue-600 px-4 py-2 text-sm text-white"
+    //           onClick={onSubmit}
+    //         >
+    //           Submit
+    //         </button>
+    //       </div>
+    //     </Dialog.Panel>
+    //   </div>
+    // </Dialog>
   );
 };
 

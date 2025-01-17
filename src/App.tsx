@@ -1,13 +1,10 @@
-import Payroll from "./Apps/Payroll";
-import Hr from "./Apps/Hr";
-import Inventory from "./Apps/Inventory";
 import EmployeePortal from "./Apps/EmployeePortal";
 import { Toaster } from "react-hot-toast";
 import { useSelector } from "react-redux";
 import { RootState } from "./redux/store";
 import { useLoadUserQuery } from "./redux/features/api/apiSlice";
 import Loader from "./components/Loader";
-import { Routes, Route, useNavigate, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import {
   Login,
   Activate_account,
@@ -19,6 +16,7 @@ import {
   Dashboard,
   MainLayout,
   Notifications,
+  TimelineMessages,
 
   //HR module routes
   Departments,
@@ -56,6 +54,7 @@ import {
   BackupAndRestore,
   ChangeLog,
   TaxConfiguration,
+  TaxRelief,
   SsnitConfiguration,
   OvertimeConfig,
   AddRankIncrement,
@@ -64,13 +63,26 @@ import {
   Pending_overtime,
   Approved_overtime,
   Batch_overtime,
-
-  //Finance Module
-  COASegments,
-  GeneralCOA,
 } from "./routes/routes";
+
 import ProtectedRoute from "./protectedRoutes/ProtectedRoute";
 import { BudgetCycles } from "./routes/budgets.routes";
+import { Projects, ProjectDetails } from "./routes/projects.routes";
+import { InventoryModule } from "./routes/inventory.routes";
+import {
+  P2PDashboard,
+  Requests,
+  Requisitions,
+  RFQs,
+  PurchaseOrders,
+} from "./routes/p2p";
+import {
+  COASegments,
+  GeneralCOA,
+  AccountPayablePage,
+  ExpensePayablePage,
+  BanksAndCashbooks,
+} from "./routes/finance.routes";
 
 const App = () => {
   const { isLoading } = useLoadUserQuery({});
@@ -128,6 +140,7 @@ const App = () => {
         >
           <Route index element={<Dashboard />} />
           <Route path="notifications" element={<Notifications />} />
+          <Route path="messages" element={<TimelineMessages />} />
           <Route
             path="users"
             element={
@@ -431,6 +444,14 @@ const App = () => {
               </ProtectedRoute>
             }
           />
+           <Route
+            path="tax-relief"
+            element={
+              <ProtectedRoute hasAccess={hasPayrollAccess}>
+                <TaxRelief />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="overtime-config"
             element={
@@ -458,7 +479,7 @@ const App = () => {
           {/* ===============================finance routes ================================*/}
           {/* Finance routes with access control */}
           <Route
-            path="chart-of-accounts"
+            path="finance/chart-of-accounts"
             element={
               <ProtectedRoute hasAccess={hasFinanceAccess}>
                 <COASegments />
@@ -466,18 +487,37 @@ const App = () => {
             }
           />
           <Route
-            path="chart-of-accounts"
-            element={
-              <ProtectedRoute hasAccess={hasFinanceAccess}>
-                <COASegments />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="chart-of-accounts/:segment"
+            path="finance/chart-of-accounts/:segment"
             element={
               <ProtectedRoute hasAccess={hasFinanceAccess}>
                 <GeneralCOA />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="finance/purchase-payable"
+            element={
+              <ProtectedRoute hasAccess={hasFinanceAccess}>
+                <AccountPayablePage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="finance/expense-payable"
+            element={
+              <ProtectedRoute hasAccess={hasFinanceAccess}>
+                <ExpensePayablePage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="finance/bank-accounts"
+            element={
+              <ProtectedRoute hasAccess={hasFinanceAccess}>
+                <BanksAndCashbooks />
               </ProtectedRoute>
             }
           />
@@ -486,6 +526,28 @@ const App = () => {
           {/* budget routes with access control */}
           <Route path="budget">
             <Route path="budget-cycles" element={<BudgetCycles />} />
+          </Route>
+
+          {/* ===============================Project Modules routes ================================*/}
+          {/* project routes with access control */}
+          <Route path="project">
+            <Route path="all" element={<Projects />} />
+            <Route path="details/:id" element={<ProjectDetails />} />
+          </Route>
+
+          {/* ===============================Inventory Modules routes ================================*/}
+          {/* project routes with access control */}
+          <Route path="inventory">
+            <Route index element={<InventoryModule />} />
+          </Route>
+
+          {/* ===============================P2P Modules routes ================================*/}
+          {/* project routes with access control */}
+          <Route path="procure-to-pay">
+            <Route index element={<P2PDashboard />} />
+            <Route path="purchase-requests" element={<Requisitions />} />
+            <Route path="request-for-quotations" element={<RFQs />} />
+            <Route path="purchase-orders" element={<PurchaseOrders />} />
           </Route>
         </Route>
       </Routes>

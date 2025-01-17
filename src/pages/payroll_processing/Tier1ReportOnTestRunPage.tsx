@@ -183,6 +183,16 @@ const SsnitReport1OnTestRunPage = () => {
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} `}
+                        onClick={() => handleSort("ghana_card_number")}
+                      >
+                        <span>Ghana Card No</span>
+                        {sortField === "ghana_card_number" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="text-sm">
@@ -216,6 +226,9 @@ const SsnitReport1OnTestRunPage = () => {
                         <td className="text-right border">
                           {formatNumber(employee?.tier_1_contribution) ||
                             "0.00"}
+                        </td>
+                        <td className={`${styles.td} border`}>
+                          {employee?.ghana_card_number}
                         </td>
                       </tr>
                     ))

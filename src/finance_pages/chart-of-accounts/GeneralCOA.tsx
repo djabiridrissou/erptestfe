@@ -30,9 +30,9 @@ const GeneralCOA = () => {
         <h1 className="text-lg mb-3 font-bold">
           Manage {segmentDisplayNames[segment]} Codes
         </h1>
-        {segment === "cost-center" && (
+        {/* {segment === "cost-center" && (
           <DepartmentCodes segment={segment} segmentParams={segmentParams} />
-        )}
+        )} */}
         {segment === "project" && (
           <ProjectCodes segment={segment} segmentParams={segmentParams} />
         )}

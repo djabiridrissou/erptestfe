@@ -17,6 +17,9 @@ body {
   font-family: "Nunito", sans-serif;
 }
 
+
+
+
 span,
 table,
 p,
@@ -28,6 +31,7 @@ h5,
 h6 {
   font-family: "Nunito", sans-serif;
 }
+
 
 /* sidebar css starts */
 .custom-sider {
@@ -94,6 +98,16 @@ textarea {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+
+.truncate-60 {
+  max-width: 60ch;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
 }
 
 .fade-in {
@@ -281,3 +295,23 @@ textarea {
   font-size: 1rem;
   color: #333;
 }
+
+/* Custom scrollbar styles */
+.scrollbar-thin::-webkit-scrollbar {
+  height: 3px; /* Makes scrollbar thin */
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background-color: #d97706; /* Amber 500 */
+  border-radius: 2px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background-color: #e5e7eb; /* Gray 200 */
+}
+
+
+
+.swal-custom-popup {
+  z-index: 10000000 !important; /* Ensures it's higher than all other elements */
+}
+
+

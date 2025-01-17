@@ -84,6 +84,7 @@ export const employeeApi = apiSlice.injectEndpoints({
         status,
         wage_type,
         is_head,
+        subcontractor,
         consultant,
         is_tax_payer,
         is_ssnit_payer,
@@ -156,6 +157,7 @@ export const employeeApi = apiSlice.injectEndpoints({
         formData.append("status", status);
         formData.append("wage_type", wage_type);
         formData.append("is_head", is_head);
+        formData.append("subcontractor", subcontractor);
         formData.append("consultant", consultant);
         formData.append("is_tax_payer", is_tax_payer);
         formData.append("is_ssnit_payer", is_ssnit_payer);
@@ -253,6 +255,7 @@ export const employeeApi = apiSlice.injectEndpoints({
         status,
         wage_type,
         is_head,
+        subcontractor,
         consultant,
         is_tax_payer,
         is_ssnit_payer,
@@ -269,6 +272,7 @@ export const employeeApi = apiSlice.injectEndpoints({
         marital_status,
         hometown,
         allowable_leave_days,
+        remaining_leave_days,
 
         //other
         academic_qualifications,
@@ -326,10 +330,11 @@ export const employeeApi = apiSlice.injectEndpoints({
         formData.append("status", status);
         formData.append("wage_type", wage_type);
         formData.append("is_head", is_head);
+        formData.append("subcontractor", subcontractor);
         formData.append("consultant", consultant);
         formData.append("is_tax_payer", is_tax_payer);
         formData.append("is_ssnit_payer", is_ssnit_payer);
-        formData.append("exemptions", JSON.stringify(exemptions));
+        formData.append("tax_exemptions", JSON.stringify(exemptions));
 
         //added
         formData.append("entity_id", entity_id);
@@ -342,6 +347,7 @@ export const employeeApi = apiSlice.injectEndpoints({
         formData.append("marital_status", marital_status);
         formData.append("hometown", hometown);
         formData.append("allowable_leave_days", allowable_leave_days);
+        formData.append("remaining_leave_days", remaining_leave_days);
 
         //other
         formData.append(

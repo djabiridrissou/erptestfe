@@ -17,6 +17,7 @@ import {
   useStatusListQuery,
   useStatusDeleteMutation,
 } from "../../../redux/features/configurations/statusApi";
+import { styles } from "../../../styles";
 useStatusListQuery;
 
 const Status = () => {
@@ -151,20 +152,20 @@ const Status = () => {
             </button>
           </div>
           <div className="max-h-[60vh] overflow-y-auto bg-white rounded-sm shadow-sm">
-            <table className="table-auto w-full bg-white">
-              <thead className="sticky -top-1 text-[14.4px] z-[9] bg-slate-100">
+            <table className={`${styles.table}`}>
+              <thead className={`${styles.thead}`}>
                 <tr className="">
-                  <th className="text-center p-[15px]">No</th>
-                  <th className="text-center p-[15px]">
+                  <th className={`${styles.th} border`}>No</th>
+                  <th className={`${styles.th} border`}>
                     <span
-                      className="flex justify-center relative cursor-pointer"
+                      className="flex relative cursor-pointer"
                       onClick={() => handleSort("name")}
                     >
                       Name
                       <BiSortAlt2 className=" absolute right-0 text-[18px]" />
                     </span>
                   </th>
-                  <th className="text-center p-[15px]">Actions</th>
+                  <th className={`${styles.th} border text-center`}>Actions</th>
                 </tr>
               </thead>
               <tbody className="text-sm">
@@ -174,11 +175,12 @@ const Status = () => {
                       key={index}
                       className={index % 2 === 0 ? "bg-white" : "bg-slate-50"}
                     >
-                      <td className="text-center p-[10px]">
-                        {(page - 1) * limit + index + 1}
+                      <td className={`${styles.td} border`}>
+                      {(page - 1) * limit + index + 1}
                       </td>
-                      <td className="text-center p-[10px]">{status.name}</td>
-                      <td className="text-center p-[10px]">
+                      <td className={`${styles.td} border`}>
+                        {status.name}</td>
+                      <td className={`${styles.td} border`}>
                         <span className="flex items-center justify-center gap-4">
                           <button
                             className="border border-yellow-500 text-yellow-500 disabled:bg-yellow-50 disabled:border-yellow-50 pointer-events-none hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer"
