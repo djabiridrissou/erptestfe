@@ -75,6 +75,14 @@ const TaxRelief: React.FC = () => {
       <div className="pt-4 px-2">
         <h1 className="text-[18px] mb-3 font-bold">Tax Relief Configuration</h1>
         <div className="max-h-[50vh] overflow-y-auto bg-white rounded-sm shadow-sm mt-6 p-2">
+          <div className="flex justify-end py-1">
+            <button
+              className="bg-[#39afd1] text-white px-3 py-[4px] rounded-sm"
+              onClick={handleAddRow}
+            >
+              Add Row
+            </button>
+          </div>
           <table className={`${styles.table}`}>
             <thead className={`${styles.thead}`}>
               <tr>
