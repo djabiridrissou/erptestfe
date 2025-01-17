@@ -300,7 +300,16 @@ const SummaryPayReport = () => {
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
-
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} justify-end`}
+                        onClick={() => handleSort("bonus_amount")}
+                      >
+                        <span>Bonus</span>
+                        {sortField === "bonus_amount" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span} justify-end`}
@@ -470,6 +479,9 @@ const SummaryPayReport = () => {
                         </td>
                         <td className="text-right border">
                           {formatNumber(employee?.total_allowances) || "0.00"}
+                        </td>
+                        <td className="text-right border">
+                          {formatNumber(employee?.bonus_amount) || "0.00"}
                         </td>
                         <td className="text-right border">
                           {formatNumber(employee?.total_earnings) || "0.00"}

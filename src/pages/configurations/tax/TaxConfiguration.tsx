@@ -16,6 +16,7 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import Swal from "sweetalert2";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { PageTitle } from "../../../utils/PageTitle";
 
 interface TableData {
   name: string;
@@ -26,6 +27,8 @@ interface TableData {
 }
 
 const TaxConfiguration: React.FC = () => {
+  PageTitle("Tax config | Payroll");
+
   const [tableData, setTableData] = useState<TableData[]>([
     { name: "Next", amount: 0, rate: 0, start_date: "", end_date: "" },
   ]);
