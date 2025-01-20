@@ -235,14 +235,8 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
 
               <br />
 
-              <h1 className="font-bold flex justify-between">
-                Line item(s){" "}
-                {expense?.total_amount && (
-                  <div className="flex gap-3">
-                    Overall Total($): {formatNumber(expense?.total_amount)}
-                  </div>
-                )}
-              </h1>
+              <h1 className="font-bold">Line item(s)</h1>
+
               {expense.type === "Fuel" && expense?.fuelDetails && (
                 <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
                   {/* Left Column */}
@@ -328,9 +322,7 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                         Cost Code Item:
                       </span>{" "}
                       <span className="bg-amber-50 font-extrabold">
-                        {expense?.travelDetails?.cc_id?.code +
-                          ". " +
-                          expense?.travelDetails?.cc_id?.description}
+                        {`${expense?.travelDetails?.cc_id?.code}. ${expense?.travelDetails?.cc_id?.description}`}
                       </span>
                     </p>
                     <p className="text-sm">
@@ -368,14 +360,26 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
 
                   {/* Right Column */}
                   <div className="space-y-4">
-                    <p className="text-sm">
-                      <span className="font-semibold text-black bg-amber-50">
-                        Traveler(s)
-                      </span>{" "}
-                      <span className="bg-amber">
-                        {listEmployees(expense?.travelDetails?.individuals)}
-                      </span>
-                    </p>
+                    {expense?.travelDetails?.in_system && (
+                      <p className="text-sm">
+                        <span className="font-semibold text-black bg-amber-50">
+                          Traveler(s)
+                        </span>{" "}
+                        <span className="bg-amber">
+                          {listEmployees(expense?.travelDetails?.individuals)}
+                        </span>
+                      </p>
+                    )}
+                    {!expense?.travelDetails?.in_system && (
+                      <p className="text-sm">
+                        <span className="font-semibold text-black bg-amber-50">
+                          Traveler's Details:
+                        </span>{" "}
+                        <span className="bg-amber">
+                          {expense?.travelDetails?.description}
+                        </span>
+                      </p>
+                    )}
                   </div>
                 </section>
               )}
@@ -542,8 +546,9 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
 
                     {/* Right Column */}
                     <div className="space-y-4">
-                      <p className="text-sm"
-                      hidden={!expense?.compensationDetails?.consultant?.name}
+                      <p
+                        className="text-sm"
+                        hidden={!expense?.compensationDetails?.consultant?.name}
                       >
                         <span className="font-semibold text-black bg-amber-50">
                           Recipient:

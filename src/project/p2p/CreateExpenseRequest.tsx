@@ -372,7 +372,7 @@ const CreateFuelRequest = ({ type, project_id, setOpen, refetch }: any) => {
 
           <div className="w-1/2">
             <label htmlFor="amount" className={`${styles.label}`}>
-              Amount <span className="text-[red]">*</span>
+              Amount($) <span className="text-[red]">*</span>
             </label>
             <Input
               type="number"
@@ -474,9 +474,9 @@ const travelSchema = Yup.object().shape({
   cc_id: Yup.string().required("Cost Cod is required."),
   amount: Yup.string().required("Amount is required."),
   justification: Yup.string().required("Reason/Justification is required."),
-  employees: Yup.array()
-    .of(Yup.string().required("Each employee ID is required."))
-    .min(1, "At least one individual must be selected."),
+  // employees: Yup.array()
+  //   .of(Yup.string().required("Each employee ID is required."))
+  //   .min(1, "At least one individual must be selected."),
   doc: Yup.mixed()
     .nullable()
     .test(
@@ -509,6 +509,11 @@ const CreateTravelRequest = ({ type, project_id, setOpen, refetch }: any) => {
     coa_id: "",
   });
 
+  const travelerTypeOptions = [
+    { value: "true", label: "Select from staff" }, // in_system: true
+    { value: "false", label: "Other" }, // in_system: false
+  ];
+
   const { data: employeeList } = useEmployeeFullListQuery({});
 
   const [createRequest, { data, isSuccess, isLoading, error }] =
@@ -517,6 +522,8 @@ const CreateTravelRequest = ({ type, project_id, setOpen, refetch }: any) => {
   const formik = useFormik({
     initialValues: {
       cc_id: "",
+      in_system: "true",
+      description: "",
       justification: "",
       amount: "",
       employees: [],
@@ -526,11 +533,39 @@ const CreateTravelRequest = ({ type, project_id, setOpen, refetch }: any) => {
     onSubmit: async (values) => {
       const formData = new FormData();
 
+      if (JSON.parse(values.in_system) && values.employees.length <= 0) {
+        Swal.fire({
+          title: "Validation Error",
+          text: "At least one individual (Traveler) must be selected..",
+          icon: "error",
+          confirmButtonText: "Ok",
+          customClass: {
+            popup: "swal-custom-popup",
+          },
+        });
+        return; // Exit submission if validation fails
+      }
+
+      if (!JSON.parse(values.in_system) && !values.description) {
+        Swal.fire({
+          title: "Validation Error",
+          text: "Traveler's details required..",
+          icon: "error",
+          confirmButtonText: "Ok",
+          customClass: {
+            popup: "swal-custom-popup",
+          },
+        });
+        return; // Exit submission if validation fails
+      }
+
       const details = {
         cc_id: values.cc_id,
         amount: values.amount,
         justification: values.justification,
         individuals: values.employees,
+        in_system: values.in_system,
+        description: values.description,
       };
 
       if (values.doc && Array.isArray(values.doc)) {
@@ -602,8 +637,15 @@ const CreateTravelRequest = ({ type, project_id, setOpen, refetch }: any) => {
     }
   }, [isSuccess, error]);
 
-  const { errors, touched, values, setValues, handleChange, handleSubmit } =
-    formik;
+  const {
+    errors,
+    touched,
+    values,
+    setValues,
+    setFieldValue,
+    handleChange,
+    handleSubmit,
+  } = formik;
 
   return (
     <div>
@@ -647,80 +689,105 @@ const CreateTravelRequest = ({ type, project_id, setOpen, refetch }: any) => {
               </span>
             )}
           </div>
-
           <div className="w-1/2">
-            <label htmlFor="employees" className={`${styles.label}`}>
-              Select Traveler(s)
+            <label htmlFor="in_system" className={`${styles.label}`}>
+              Who is Traveling?
               <span className="text-[red]">*</span>
             </label>
             <Select
-              mode="multiple"
-              showSearch
-              id="employees"
-              style={{ width: "100%" }}
-              placeholder="Choose..."
-              value={formik.values.employees} // Bind to Formik's employees value
-              optionFilterProp="label"
-              filterOption={(input, option) =>
-                (option?.label as string)
-                  .toLowerCase()
-                  .includes(input.toLowerCase())
-              }
-              onChange={(selectedOptions: any) => {
-                if (selectedOptions.includes("")) {
-                  // "Select All" selected, include all employees
-                  formik.setFieldValue(
-                    "employees",
-                    employeeList.map((employee: any) => employee.id).concat("")
-                  );
-                } else {
-                  // Regular selection update
-                  formik.setFieldValue("employees", selectedOptions);
-                }
-              }}
+              id="in_system"
+              // options={travelerTypeOptions}
+              value={values.in_system}
+              onChange={(selected) => setFieldValue("in_system", selected)}
+              placeholder="Choose traveler type"
+              className="w-full"
             >
-              {/* "Select All" option */}
-              <Option value="" label="Select All">
-                Select All
-              </Option>
-
-              {/* Employee options */}
-              {employeeList &&
-                employeeList.map((employee: any, i: number) => (
-                  <Option
-                    key={i}
-                    value={employee.id}
-                    label={`${employee.staff_id} - ${employee.firstname} ${employee.lastname}`} // Set label for search
-                  >
-                    {employee.staff_id} - {employee.firstname}{" "}
-                    {employee.lastname}
-                  </Option>
-                ))}
+              {travelerTypeOptions.map((type, i) => (
+                <Option key={i} value={type.value} label={type.label}>
+                  {type.label}
+                </Option>
+              ))}
             </Select>
-            {errors.employees && touched.employees && (
-              <span className="text-red-500">{errors.employees as string}</span>
-            )}
           </div>
         </section>
 
         <section className="flex justify-between gap-6">
-          <div className="w-1/2">
-            <label htmlFor="amount" className={`${styles.label}`}>
-              Amount <span className="text-[red]">*</span>
-            </label>
-            <Input
-              type="number"
-              id="amount"
-              value={values.amount}
-              onChange={handleChange}
-              placeholder="Ex. 400.98"
-            />
-            {errors.amount && touched.amount && (
-              <span className="text-red-500 pt-2 block fade-in">
-                {errors.amount}
-              </span>
-            )}
-          </div>
+          {values.in_system && JSON.parse(values.in_system) ? (
+            <div className="w-1/2">
+              <label htmlFor="employees" className={`${styles.label}`}>
+                Select Traveler(s)
+                <span className="text-[red]">*</span>
+              </label>
+              <Select
+                mode="multiple"
+                showSearch
+                id="employees"
+                style={{ width: "100%" }}
+                placeholder="Choose..."
+                value={formik.values.employees} // Bind to Formik's employees value
+                optionFilterProp="label"
+                filterOption={(input, option) =>
+                  (option?.label as string)
+                    .toLowerCase()
+                    .includes(input.toLowerCase())
+                }
+                onChange={(selectedOptions: any) => {
+                  if (selectedOptions.includes("")) {
+                    // "Select All" selected, include all employees
+                    formik.setFieldValue(
+                      "employees",
+                      employeeList
+                        .map((employee: any) => employee.id)
+                        .concat("")
+                    );
+                  } else {
+                    // Regular selection update
+                    formik.setFieldValue("employees", selectedOptions);
+                  }
+                }}
+              >
+                {/* "Select All" option */}
+                <Option value="" label="Select All">
+                  Select All
+                </Option>
+
+                {/* Employee options */}
+                {employeeList &&
+                  employeeList.map((employee: any, i: number) => (
+                    <Option
+                      key={i}
+                      value={employee.id}
+                      label={`${employee.staff_id} - ${employee.firstname} ${employee.lastname}`} // Set label for search
+                    >
+                      {employee.staff_id} - {employee.firstname}{" "}
+                      {employee.lastname}
+                    </Option>
+                  ))}
+              </Select>
+              {errors.employees && touched.employees && (
+                <span className="text-red-500">
+                  {errors.employees as string}
+                </span>
+              )}
+            </div>
+          ) : (
+            <div className="w-1/2">
+              <label htmlFor="description" className={`${styles.label}`}>
+                Traveler's Details <span className="text-[red]">*</span>
+              </label>
+              <TextArea
+                id="description"
+                value={values.description}
+                onChange={handleChange}
+                placeholder="Enter traveler details e.g., Name: John Doe, Contact: 123456789"
+              />
+              {errors.description && touched.description && (
+                <span className="text-red-500 pt-2 block fade-in">
+                  {errors.justification}
+                </span>
+              )}
+            </div>
+          )}
 
           <div className="w-1/2">
             <label htmlFor="justification" className={`${styles.label}`}>
@@ -735,6 +802,26 @@ const CreateTravelRequest = ({ type, project_id, setOpen, refetch }: any) => {
             {errors.justification && touched.justification && (
               <span className="text-red-500 pt-2 block fade-in">
                 {errors.justification}
+              </span>
+            )}
+          </div>
+        </section>
+
+        <section className="flex justify-between gap-6">
+          <div className="w-1/2">
+            <label htmlFor="amount" className={`${styles.label}`}>
+              Amount($) <span className="text-[red]">*</span>
+            </label>
+            <Input
+              type="number"
+              id="amount"
+              value={values.amount}
+              onChange={handleChange}
+              placeholder="Ex. 400.98"
+            />
+            {errors.amount && touched.amount && (
+              <span className="text-red-500 pt-2 block fade-in">
+                {errors.amount}
               </span>
             )}
           </div>
@@ -957,7 +1044,7 @@ const CreatePettyCashRequest = ({
 
                 <div className="w-1/2">
                   <label htmlFor="amount" className={`${styles.label}`}>
-                    Amount <span className="text-[red]">*</span>
+                    Amount($) <span className="text-[red]">*</span>
                   </label>
                   <Input
                     type="number"
@@ -1313,7 +1400,7 @@ const CreateJobCardRequest = ({ type, project_id, setOpen, refetch }: any) => {
               <section className="w-full flex gap-4">
                 <div className="w-1/2">
                   <label htmlFor="amount" className={`${styles.label}`}>
-                    Amount <span className="text-[red]">*</span>
+                    Amount($) <span className="text-[red]">*</span>
                   </label>
                   <Input
                     type="number"
@@ -1423,7 +1510,10 @@ const CreateJobCardRequest = ({ type, project_id, setOpen, refetch }: any) => {
 const compensationSchema = Yup.object().shape({
   type: Yup.string()
     .required("Compensation type is required.")
-    .oneOf(["Established", "Non Established"], "Invalid Compensation Type"),
+    .oneOf(
+      ["Established", "Non Established", "Non Established Batch"],
+      "Invalid Compensation Type"
+    ),
   cc_id: Yup.string().required("Cost Cod is required."),
   amount: Yup.string().required("Amount is required."),
   justification: Yup.string().required("Reason/Justification is required."),
@@ -1489,7 +1579,6 @@ const CreateCompensationRequest = ({
     onSubmit: async (values) => {
       const formData = new FormData();
 
-
       if (values.type === "Non Established" && !values.supplier_id) {
         Swal.fire({
           title: "Validation Error",
@@ -1503,12 +1592,29 @@ const CreateCompensationRequest = ({
         return; // Exit submission if validation fails
       }
 
+      if (values.type === "Non Established Batch" && !values.doc) {
+        Swal.fire({
+          title: "Validation Error",
+          text: "Attach Supporting Documents(s)",
+          icon: "error",
+          confirmButtonText: "Ok",
+          customClass: {
+            popup: "swal-custom-popup",
+          },
+        });
+        return; // Exit submission if validation fails
+      }
+
       const details = {
         cc_id: values.cc_id,
-        id: values.type,
+        id:
+          values.type === "Non Established Batch"
+            ? "Non Established"
+            : values.type,
         amount: values.amount,
         description: values.justification,
         supplier_id: values.supplier_id,
+        is_batch: values.type === "Non Established Batch",
       };
 
       if (values.doc && Array.isArray(values.doc)) {
@@ -1534,6 +1640,7 @@ const CreateCompensationRequest = ({
       }).then(async (result) => {
         if (result.isConfirmed) {
           try {
+            console.log(formData);
             await createRequest(formData);
             Swal.fire(
               "Success",
@@ -1612,7 +1719,10 @@ const CreateCompensationRequest = ({
                 Established
               </Option>
               <Option value="Non Established" label="Non Establised">
-                Non Established
+                Non Established (Single Supplier)
+              </Option>
+              <Option value="Non Established Batch" label="Non Establised">
+                Non Established (Batch)
               </Option>
             </Select>
             {errors.type && touched.type && (
@@ -1664,7 +1774,7 @@ const CreateCompensationRequest = ({
         <section className="flex justify-between gap-6">
           <div className="w-1/2">
             <label htmlFor="amount" className={`${styles.label}`}>
-              Amount <span className="text-[red]">*</span>
+              Amount($) <span className="text-[red]">*</span>
             </label>
             <Input
               type="number"
