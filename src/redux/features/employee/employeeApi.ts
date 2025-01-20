@@ -10,10 +10,13 @@ export const employeeApi = apiSlice.injectEndpoints({
         searchTerm: string;
         sortOrder: string;
         sortField: string;
+        status?: string
+        consultant?: string
+        subcontractor?: string
       }
     >({
-      query: ({ page, limit, searchTerm, sortField, sortOrder }) => ({
-        url: `/employees/list?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}`,
+      query: ({ page, limit, searchTerm, sortField, sortOrder, status,consultant ,subcontractor}) => ({
+        url: `/employees/list?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&status=${status}&consultant=${consultant}&subcontractor=${subcontractor}`,
         method: "GET",
         credentials: "include",
       }),
