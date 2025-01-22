@@ -9,7 +9,7 @@ import { useReportsDashboardDataQuery } from "../../redux/features/dashboard/das
 import Loader from "../../components/Loader";
 import { AiOutlineSearch } from "react-icons/ai";
 import DashboardSummarizedReports from "../../components/DashboardSummarizedReports";
-import { exportZipData, formatNumber } from "../../utils/helperFunction";
+import { exportData, exportZipData, formatNumber } from "../../utils/helperFunction";
 
 const getCurrentMonth = () => {
   const currentDate = new Date();
@@ -130,6 +130,19 @@ const BankReport = () => {
             />
           </div>
           <div>
+          <button
+              className="flex items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
+              title="Export"
+              onClick={() =>
+                exportData(
+                  `reports/export-consolidated-net-pay?forecast=${forecast}&year=${year1}&month=${pay_month}`,
+                  `Consolidated_Bank_report_${pay_month}_${year1}`
+                )
+              }
+            >
+              <MdDownload size={18} />
+              <span className="max-md:hidden flex"> Netpay Summary (Excel)</span>
+            </button>
             <button
               className="flex items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
               onClick={() =>

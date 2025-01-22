@@ -289,7 +289,16 @@ const SummaryPayReport = () => {
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
-
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} justify-end`}
+                        onClick={() => handleSort("overtime_amount")}
+                      >
+                        <span>Overtime Amount</span>
+                        {sortField === "overtime_amount" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span} justify-end`}
@@ -370,10 +379,10 @@ const SummaryPayReport = () => {
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span} justify-end`}
-                        onClick={() => handleSort("found_deductions")}
+                        onClick={() => handleSort("other_deductions")}
                       >
-                        <span>Other Contributions</span>
-                        {sortField === "found_deductions" &&
+                        <span>Other Deductions</span>
+                        {sortField === "other_deductions" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
@@ -478,6 +487,9 @@ const SummaryPayReport = () => {
                           {formatNumber(employee?.basic_salary) || "0.00"}
                         </td>
                         <td className="text-right border">
+                          {formatNumber(employee?.overtime_amount) || "0.00"}
+                        </td>
+                        <td className="text-right border">
                           {formatNumber(employee?.total_allowances) || "0.00"}
                         </td>
                         <td className="text-right border">
@@ -501,8 +513,7 @@ const SummaryPayReport = () => {
                           {formatNumber(employee?.welfare) || "0.00"}
                         </td>
                         <td className="text-right border">
-                          {formatNumber(employee?.other_contributions) ||
-                            "0.00"}
+                          {formatNumber(employee?.other_deductions) || "0.00"}
                         </td>
                         <td className="text-right border">
                           {formatNumber(employee?.total_reliefs) || "0.00"}
