@@ -1,6 +1,27 @@
 import html2pdf from "html2pdf.js";
 import { formatDate2, formatNumber } from "../../utils/helperFunction";
 
+function listEmployees(employees) {
+  // Limit for display
+  const DISPLAY_LIMIT = 10;
+
+  // Map the names with index
+  const namesWithIndex = employees.map(
+    (employee, index) =>
+      `${employee.firstname} ${employee.lastname} (${employee.staff_id})`
+  );
+
+  // Handle cases where the length exceeds the display limit
+  if (namesWithIndex.length > DISPLAY_LIMIT) {
+    const visibleNames = namesWithIndex.slice(0, DISPLAY_LIMIT).join(", ");
+    const remaining = namesWithIndex.length - DISPLAY_LIMIT;
+    return `${visibleNames}, and ${remaining} others`;
+  }
+
+  // If within the limit, join all names
+  return namesWithIndex.join(", ");
+}
+
 const PaymentVoucher = ({ data, company }) => {
   console.log("data", data);
   // Function to generate and download PDF
@@ -47,72 +68,273 @@ const PaymentVoucher = ({ data, company }) => {
           </div>
         </div>
 
-        {/* Supplier Details */}
+        {/* Line item Details */}
         <div className="mb-6 text-sm">
-          <h3 className="text-base font-bold text-black">Supplier</h3>
-          <p>{data?.supplier_id?.name}</p>
-          <p>{data?.supplier_id?.address}</p>
-          <p>{data?.supplier_id?.contact_number}</p>
+          <h3 className="text-base font-bold text-black">Line item(s) {data?.req_id?.type && `(${data?.req_id?.type})`}</h3>
         </div>
 
-        {/* Items Table */}
-        <div className="overflow-x-auto">
-          <table className="table-auto w-full border-collapse border border-gray-300">
-            <thead className="bg-gray-200 text-black text-xs">
-              <tr>
-                <th className="border border-gray-300 px-4 py-2 text-left">
-                  Code
-                </th>
-                <th className="border border-gray-300 px-4 py-2 text-left">
-                  Part No
-                </th>
-                <th className="border border-gray-300 px-4 py-2 text-left">
-                  Description
-                </th>
-                <th className="border border-gray-300 px-4 py-2 text-left">
-                  Unit
-                </th>
-                <th className="border border-gray-300 px-4 py-2 text-right">
-                  Qty Received
-                </th>
-                <th className="border border-gray-300 px-4 py-2 text-right hidden">
-                  Unit Price
-                </th>
-                <th className="border border-gray-300 px-4 py-2 text-right hidden">
-                  Total Price
-                </th>
-              </tr>
-            </thead>
-            <tbody className="text-xs">
-              {data?.pr_id?.items?.map((item, index) => (
-                <tr key={index}>
-                  <td className="border border-gray-300 px-4 py-2">
-                    {item?.code?.code}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2">
-                    {item?.code?.pat_number}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2">
-                    {item?.code?.description}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2">
-                    {item?.code?.unit_of_measure}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2 text-right">
-                    {item?.quantity_received}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2 text-right hidden">
-                    {item?.paid_price?.toFixed(2)}
-                  </td>
-                  <td className="border border-gray-300 px-4 py-2 text-right hidden">
-                    {item?.paid_total?.toFixed(2)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        {data?.req_id?.type === "Fuel" && data?.req_id?.fuelDetails && (
+          <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
+            {/* Left Column */}
+            <div className="space-y-4">
+              <p className="text-sm">
+                <span className="font-semibold text-black bg-amber-50">
+                  Cost Code Item:
+                </span>{" "}
+                <span className="bg-amber-50 font-extrabold">
+                  {data?.req_id?.fuelDetails?.cc_id?.code +
+                    ". " +
+                    data?.req_id?.fuelDetails?.cc_id?.description}
+                </span>
+              </p>
+              <p className="text-sm">
+                <span className="font-semibold text-black bg-amber-50">
+                  Amount($):
+                </span>{" "}
+                <span className="bg-amber-50 font-extrabold">
+                  {formatNumber(data?.req_id?.fuelDetails?.amount) || "0.00"}
+                </span>
+              </p>
+              <p className="text-sm">
+                <span className="font-semibold text-black">
+                  Usage Duration:
+                </span>{" "}
+                <span className="">
+                  {data?.req_id?.fuelDetails?.expected_hours + " hrs"}
+                </span>
+              </p>
+              <p className="text-sm">
+                <span className="font-semibold text-black bg-amber-50">
+                  Equipments to be Allocated:
+                </span>{" "}
+                <span className="bg-amber-50">
+                  {data?.req_id?.fuelDetails?.equipments}
+                </span>
+              </p>
+            </div>
 
+            {/* Right Column */}
+            <div className="space-y-4">
+              <p className="text-sm">
+                <span className="font-semibold text-black">
+                  Start Date of Fuel Usage:
+                </span>{" "}
+                <span className="">
+                  {formatDate2(data?.req_id?.fuelDetails?.from)}
+                </span>
+              </p>
+              <p className="text-sm">
+                <span className="font-semibold text-black">
+                  End Date of Fuel Usage:
+                </span>{" "}
+                <span className="">
+                  {formatDate2(data?.req_id?.fuelDetails?.to)}
+                </span>
+              </p>
+            </div>
+          </section>
+        )}
+
+        {data?.req_id?.type === "Travel" && data?.req_id?.travelDetails && (
+          <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
+            {/* Left Column */}
+            <div className="space-y-4">
+              <p className="text-sm">
+                <span className="font-semibold text-black bg-amber-50">
+                  Cost Code Item:
+                </span>{" "}
+                <span className="bg-amber-50 font-extrabold">
+                  {data?.req_id?.travelDetails?.cc_id?.code +
+                    ". " +
+                    data?.req_id?.travelDetails?.cc_id?.description}
+                </span>
+              </p>
+              <p className="text-sm">
+                <span className="font-semibold text-black bg-amber-50">
+                  Amount($):
+                </span>{" "}
+                <span className="bg-amber-50 font-extrabold">
+                  {formatNumber(data?.req_id?.travelDetails?.amount) || "0.00"}
+                </span>
+              </p>
+
+              <p className="text-sm">
+                <span className="font-semibold text-black bg-amber-50">
+                  Justification
+                </span>{" "}
+                <span className="bg-amber">
+                  {data?.req_id?.travelDetails?.justification}
+                </span>
+              </p>
+            </div>
+
+            {/* Right Column */}
+            <div className="space-y-4">
+              <p className="text-sm">
+                <span className="font-semibold text-black bg-amber-50">
+                  Traveler(s)
+                </span>{" "}
+                <span className="bg-amber">
+                  {listEmployees(data?.req_id?.travelDetails?.individuals)}
+                </span>
+              </p>
+            </div>
+          </section>
+        )}
+
+        {data?.req_id?.type === "Petty Cash" &&
+          data?.req_id?.pettyCashDetails &&
+          data?.req_id?.pettyCashDetails?.map((item, i) => (
+            <section
+              className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm"
+              key={i}
+            >
+              {/* Left Column */}
+              <div className="space-y-4">
+                <p className="text-sm">
+                  <span className="font-semibold text-black bg-amber-50">
+                    Cost Code Item:
+                  </span>{" "}
+                  <span className="bg-amber-50">
+                    {item?.cc_id?.code + ". " + item?.cc_id?.description}
+                  </span>
+                </p>
+                <p className="text-sm">
+                  <span className="font-semibold text-black">
+                    Justification:
+                  </span>{" "}
+                  <span className="">{item?.justify_provision}</span>
+                </p>
+
+                <p className="text-sm">
+                  <span className="font-semibold text-black bg-amber-50">
+                    Amount($):
+                  </span>{" "}
+                  <span className="bg-amber-50 font-extrabold">
+                    {formatNumber(item?.amount)}
+                  </span>
+                </p>
+              </div>
+
+              {/* Right Column */}
+              <div className="space-y-4"></div>
+            </section>
+          ))}
+
+        {data?.req_id?.type === "Job Card" &&
+          data?.req_id?.jobCardDetails &&
+          data?.req_id?.jobCardDetails?.map((item, i) => (
+            <section
+              className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm"
+              key={i}
+            >
+              {/* Left Column */}
+              <div className="space-y-4">
+                <p className="text-sm">
+                  <span className="font-semibold text-black bg-amber-50">
+                    Cost Code Item:
+                  </span>{" "}
+                  <span className="bg-amber-50">
+                    {item?.cc_id?.code + ". " + item?.cc_id?.description}
+                  </span>
+                </p>
+                <p className="text-sm">
+                  <span className="font-semibold text-black">
+                    Equipment Name:
+                  </span>{" "}
+                  <span className="">{item?.equipment_name}</span>
+                </p>
+                <p className="text-sm">
+                  <span className="font-semibold text-black">
+                    Equipment No.:
+                  </span>{" "}
+                  <span className="">{item?.equipment_no}</span>
+                </p>
+                <p className="text-sm">
+                  <span className="font-semibold text-black">
+                    Part(s) to be serviced.:
+                  </span>{" "}
+                  <span className="">{item?.part_replaced}</span>
+                </p>
+              </div>
+
+              {/* Right Column */}
+              <div className="space-y-4">
+                <p className="text-sm">
+                  <span className="font-semibold text-black">
+                    Service Description:
+                  </span>{" "}
+                  <span className="">{item?.description}</span>
+                </p>
+
+                <p className="text-sm">
+                  <span className="font-semibold text-black bg-amber-50">
+                    Amount($):
+                  </span>{" "}
+                  <span className="bg-amber-50">
+                    {formatNumber(item?.amount)}
+                  </span>
+                </p>
+              </div>
+            </section>
+          ))}
+
+        {data?.req_id?.type === "Compensation" &&
+          data?.req_id?.compensationDetails && (
+            <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
+              {/* Left Column */}
+              <div className="space-y-4">
+                <p className="text-sm">
+                  <span className="font-semibold text-black bg-amber-50">
+                    Cost Code Item:
+                  </span>{" "}
+                  <span className="bg-amber-50 font-extrabold">
+                    {data?.req_id?.compensationDetails?.cc_id?.code +
+                      ". " +
+                      data?.req_id?.compensationDetails?.cc_id?.description}
+                  </span>
+                </p>
+                <p className="text-sm">
+                  <span className="font-semibold text-black bg-amber-50">
+                    Compensation Type
+                  </span>{" "}
+                  <span className="bg-amber-50">
+                    {data?.req_id?.compensationDetails?.type}
+                  </span>
+                </p>
+                <p className="text-sm">
+                  <span className="font-semibold text-black bg-amber-50">
+                    Amount($):
+                  </span>{" "}
+                  <span className="bg-amber-50 font-extrabold">
+                    {formatNumber(data?.req_id?.compensationDetails?.amount) ||
+                      "0.00"}
+                  </span>
+                </p>
+              </div>
+
+              {/* Right Column */}
+              <div className="space-y-4">
+                <p
+                  className="text-sm"
+                  hidden={!data?.req_id?.compensationDetails?.consultant?.name}
+                >
+                  <span className="font-semibold text-black bg-amber-50">
+                    Recipient:
+                  </span>{" "}
+                  <span className="bg-amber-50">
+                    {data?.req_id?.compensationDetails?.consultant?.name}
+                  </span>
+                </p>
+                <p className="text-sm">
+                  <span className="font-semibold text-black">Description</span>{" "}
+                  <span className="bg-amber">
+                    {data?.req_id?.compensationDetails?.description}
+                  </span>
+                </p>
+              </div>
+            </section>
+          )}
         {/* Total Amount */}
         <div className="flex justify-end">
           <div className="mt-6 space-y-3 w-[30%]">
@@ -130,8 +352,10 @@ const PaymentVoucher = ({ data, company }) => {
                 {expense?.description}:
                 <span className="font-semibold text-right">
                   {expense.type === "Withholdings"
-                    ? `($${formatNumber(expense?.amount)})`
-                    : "$" + formatNumber(expense?.amount)}
+                    ? `(${formatNumber(expense?.amount)})`
+                    : expense.type == "Tax"
+                    ? `(${formatNumber(expense?.amount)})`
+                    : formatNumber(expense?.amount)}
                 </span>
               </p>
             ))}

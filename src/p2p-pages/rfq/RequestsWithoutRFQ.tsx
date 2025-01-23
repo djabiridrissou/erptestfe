@@ -38,12 +38,12 @@ const RequestsWithoutRFQ = () => {
             Pending RFQs{" "}
           </button>
           <button
-            className={`w-[120px] border-b-2 ${
+            className={`w-[200px] border-b-2 ${
               activeTab === "evaluation" ? "border-b-amber-700" : ""
             } hover:bg-gray-200 hover:font-medium transition-all duration-300`}
             onClick={() => handleTabClick("evaluation")}
           >
-            RFQ Evaluation
+            RFQ Response Evaluation
           </button>
         </div>
       </nav>

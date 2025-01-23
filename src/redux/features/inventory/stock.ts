@@ -21,8 +21,8 @@ export const stockApi = inventorySlice.injectEndpoints({
     }),
 
     fetchStockItems: builder.query({
-      query: ({ page, limit, searchTerm, sortOrder, sortField }) => ({
-        url: `/product/all?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}`,
+      query: ({ page, limit, searchTerm, sortOrder, sortField,project_id }) => ({
+        url: `/product/all?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&project_id=${project_id}`,
         method: "GET",
         credentials: "include",
       }),

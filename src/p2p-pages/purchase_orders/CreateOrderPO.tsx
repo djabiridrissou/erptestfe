@@ -172,19 +172,25 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
   const [createPO, { data, isSuccess, isLoading, error }] =
     useCreatePOMutation();
 
+  const chosenSupplier = order?.rfq_id?.suppliers?.find(
+    (supplier) => supplier.choosen === true
+  );
+
+
   const formik = useFormik({
     initialValues: {
       id: order._id || "",
       quantity: order?.items[0]?.quantity || "",
-      paid_price: order?.rfq_id?.suppliers[0]?.unit_price || "",
+      paid_price: chosenSupplier?.unit_price || "",
       paid_total: calculatedPrice || "",
       projected_price: order?.items[0]?.projected_price || "",
       projected_total: order?.items[0]?.projected_total || "",
       product_id: order.items[0]?.product_id?._id || "",
       due_date: "",
-      supplier_id: order?.rfq_id?.suppliers[0]?.supplier_id || "",
+      supplier_id: chosenSupplier?.supplier_id || "",
       extra_expenses: [{ description: "", amount: "" }],
       withholdings: [{ description: "", amount: "" }],
+      withholdings_gra: [{ description: "", amount: "" }],
     },
     validationSchema: schema,
     onSubmit: async (values) => {
@@ -204,6 +210,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
         due_date: values.due_date,
         extra_expenses: values.extra_expenses,
         withholdings: values.withholdings,
+        taxes: values.withholdings_gra,
         currency: "USD",
       };
 
@@ -320,6 +327,25 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
       (_, i) => i !== index
     );
     formik.setFieldValue("withholdings", updatedWitholdings);
+  };
+
+  //witholdings_gra
+  const handleWithholdingsGRAChange = (index, value, name) => {
+    formik.setFieldValue(`withholdings_gra[${index}].${name}`, value);
+  };
+
+  const addWithholdingsGRA = () => {
+    formik.setFieldValue("withholdings_gra", [
+      ...formik.values.withholdings,
+      { description: "", amount: "" },
+    ]);
+  };
+
+  const removeWithholdingsGRA = (index) => {
+    const updatedWitholdings = formik.values.extra_expenses.filter(
+      (_, i) => i !== index
+    );
+    formik.setFieldValue("withholdings_gra", updatedWitholdings);
   };
 
   return (
@@ -668,7 +694,84 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
               htmlFor="withholdings"
               className={`${styles.label} font-bold text-black`}
             >
-              Witholdings (if applicable)
+              GRA Tax Withholding (if applicable)
+            </label>
+
+            {values.withholdings_gra?.map((withholding, index) => (
+              <section className="flex gap-3" key={index}>
+                <div className="flex w-11/12 gap-4">
+                  <div className="w-1/2">
+                    <label className={`${styles.label}`}>Description</label>
+                    <Select
+                      id={`description-${index}`}
+                      showSearch
+                      value={withholding.description} // Bind the selected value
+                      onChange={(value) =>
+                        handleWithholdingsGRAChange(index, value, "description")
+                      } // Update the description field
+                      className="w-full"
+                      placeholder="Select Parent Cost Code E.g Steel"
+                      optionFilterProp="children" // Enables filtering based on option text
+                    >
+                      <Option value="" label="choose">
+                        - - - -
+                      </Option>
+                      {accountSubSubItems?.data &&
+                        accountSubSubItems?.data.map((item, i) => (
+                          <Option
+                            key={i}
+                            value={item?.description} // Set the value as item.id
+                            label={`${item.description}`}
+                          >
+                            {item.description}
+                          </Option>
+                        ))}
+                    </Select>
+                  </div>
+
+                  <div className="w-1/2">
+                    <label className={`${styles.label}`}>Amount</label>
+                    <Input
+                      type="number"
+                      name="amount"
+                      value={withholding.amount}
+                      placeholder="Ex: 350.34"
+                      onChange={(e) =>
+                        handleWithholdingsGRAChange(
+                          index,
+                          e.target.value,
+                          "amount"
+                        )
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1 mt-4">
+                  <button
+                    type="button"
+                    className="bg-red-500 text-white py-1 px-2.5 rounded-sm"
+                    onClick={() => removeWithholdingsGRA(index)}
+                  >
+                    -
+                  </button>
+                  <button
+                    type="button"
+                    className="bg-green-500 text-white py-1 px-2.5 rounded-sm"
+                    onClick={addWithholdingsGRA}
+                  >
+                    +
+                  </button>
+                </div>
+              </section>
+            ))}
+
+            <br />
+            <label
+              htmlFor="withholdings"
+              className={`${styles.label} font-bold text-black`}
+            >
+              Internal Withholding (if applicable)
             </label>
 
             {values.withholdings?.map((withholding, index) => (

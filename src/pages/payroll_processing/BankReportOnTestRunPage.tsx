@@ -8,6 +8,7 @@ import Loader from "../../components/Loader";
 import { AiOutlineSearch } from "react-icons/ai";
 import {
   capitalizeFirstLetter,
+  exportData,
   exportZipData,
   formatNumber,
 } from "../../utils/helperFunction";
@@ -66,7 +67,20 @@ const BankReportOnTestRunPage = () => {
           <h1 className="text-[15px] font-medium">
             Bank Report | {pay_month + " " + year1}
           </h1>
-          <div>
+          <div className="flex gap-x-4">
+            <button
+              className="flex items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
+              title="Export"
+              onClick={() =>
+                exportData(
+                  `reports/export-consolidated-net-pay?forecast=${forecast}&year=${year1}&month=${pay_month}`,
+                  `Consolidated_Bank_report_${pay_month}_${year1}`
+                )
+              }
+            >
+              <MdDownload size={18} />
+              <span className="max-md:hidden flex"> Netpay Summary (Excel)</span>
+            </button>
             <button
               className="flex items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
               onClick={() =>
@@ -77,7 +91,7 @@ const BankReportOnTestRunPage = () => {
               }
             >
               <MdDownload size={18} />
-              <span className="max-md:hidden flex">Export</span>
+              <span className="max-md:hidden flex">Bank-wise Netpay (ZIP)</span>
             </button>
             <hr />
           </div>

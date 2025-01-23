@@ -9,7 +9,6 @@ import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { PageTitle } from "../../utils/PageTitle";
 import { useParams } from "react-router-dom";
-import { useCreatePOMutation } from "../../redux/features/p2p/procurements";
 import { useProjectsListQuery } from "../../redux/features/finance/projects";
 import { units } from "../../utils/generalData";
 import TextArea from "antd/es/input/TextArea";
@@ -26,7 +25,7 @@ const schema = Yup.object().shape({
   projected_price: Yup.string().required("Estimated cost is required."),
   unit_of_measure: Yup.string().required("Unit of measure is required."),
   due_date: Yup.date().required("Expected date is required"),
-  // work_front: Yup.string().required("Project or work front is required."),
+  work_front: Yup.string().required("Please select the project associated with this purchase request."),
 
   doc: Yup.mixed()
     .optional()
@@ -214,9 +213,49 @@ const CreateOrderRequest = ({ setOpen }: any) => {
           <h1 className="text-center text-xl text-[#000] font-bold my-3 uppercase">
             Create Order Request
           </h1>
-
           <br />
           <form className="space-y-4" onSubmit={handleSubmit}>
+            <section className="flex justify-between">
+              <div className="w-full">
+                <label htmlFor="type" className={`${styles.label}`}>
+                  Select Expense Type <span className="text-[red]">*</span>
+                </label>
+                <Select
+                  id="work_front"
+                  showSearch
+                  value={values.work_front}
+                  onChange={(value) => {
+                    setValues((prev) => ({
+                      ...prev,
+                      work_front: value,
+                    }));
+                  }}
+                  className="w-full"
+                  placeholder="Select the project or work front"
+                  optionFilterProp="children"
+                >
+                  <Option value="" label="choose">
+                    - - - -
+                  </Option>
+                  {projectsData?.data &&
+                    projectsData?.data.map((item: any, i: number) => (
+                      <Option
+                        key={i}
+                        value={item?._id}
+                        label={`${item.description} - ${item.code} `}
+                      >
+                        {item.description} - {item.project_code}
+                      </Option>
+                    ))}
+                </Select>
+                {errors.work_front && touched.work_front && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.work_front}
+                  </span>
+                )}
+              </div>
+            </section>
+
             <section className="flex justify-between gap-6">
               <div className="w-1/2">
                 <label htmlFor="product_id" className={`${styles.label}`}>

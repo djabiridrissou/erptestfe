@@ -19,6 +19,7 @@ import {
   capitalizeFirstLetter,
   exportData,
   formatDate2,
+  formatNumber,
 } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
 import { MdCastForEducation } from "react-icons/md";
@@ -668,6 +669,26 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
+                  <th className={`${styles.wide_tb_th} border`}>
+                    <span
+                      className={`${styles.sort_span} justify-end`}
+                      onClick={() => handleSort("hourly_rate")}
+                    >
+                      Hourly Rate
+                      {sortField === "hourly_rate" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th} border`}>
+                    <span
+                      className={`${styles.sort_span} justify-end`}
+                      onClick={() => handleSort("basic_salary")}
+                    >
+                      Monthly Salary
+                      {sortField === "basic_salary" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
 
                   <th className={`${styles.wide_tb_th} border`}>
                     <span
@@ -1033,6 +1054,22 @@ const ListEmployees = () => {
                         }
                       >
                         {employee.grade}
+                      </td>
+                      <td
+                        className={`${styles.td} border text-right`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {formatNumber(employee.hourly_rate) || "0.00"}
+                      </td>
+                      <td
+                        className={`${styles.td} border text-right`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {formatNumber(employee.basic_salary) || "0.00"}
                       </td>
                       <td
                         className={`${styles.td} border`}

@@ -334,7 +334,7 @@ const InvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                   <p className="text-sm flex bg-amber-50 justify-between">
                     <span className="font-bold text-black">Sub Total:</span>{" "}
                     <span className="font-extrabold">
-                      ${formatNumber(invoice?.amount)}
+                      {formatNumber(invoice?.amount)}
                     </span>{" "}
                   </p>
 
@@ -348,8 +348,8 @@ const InvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                       </span>{" "}
                       <span className="font-extrabold">
                         {expense.type === "Withholdings"
-                          ? `($${formatNumber(expense?.amount)})`
-                          : "$" + formatNumber(expense?.amount)}{" "}
+                          ? `(${formatNumber(expense?.amount)})` : expense.type === "Tax" ? `(${formatNumber(expense?.amount)})`
+                          : "" + formatNumber(expense?.amount)}{" "}
                       </span>{" "}
                     </p>
                   ))}

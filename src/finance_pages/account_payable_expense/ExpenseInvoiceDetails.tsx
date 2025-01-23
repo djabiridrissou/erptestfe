@@ -476,7 +476,7 @@ const ExpenseInvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                   <p className="text-sm flex bg-amber-50 justify-between">
                     <span className="font-bold text-black">Sub Total:</span>{" "}
                     <span className="font-extrabold">
-                      ${formatNumber(invoice?.amount)}
+                      {formatNumber(invoice?.amount)}
                     </span>{" "}
                   </p>
 
@@ -490,8 +490,10 @@ const ExpenseInvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                       </span>{" "}
                       <span className="font-extrabold">
                         {expense.type === "Withholdings"
-                          ? `($${formatNumber(expense?.amount)})`
-                          : "$" + formatNumber(expense?.amount)}{" "}
+                          ? `(${formatNumber(expense?.amount)})`
+                          : expense.type === "Tax"
+                          ? `(${formatNumber(expense?.amount)})`
+                          : formatNumber(expense?.amount)}{" "}
                       </span>
                     </p>
                   ))}
@@ -957,71 +959,76 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
   const [makePayment, { data, isSuccess, isLoading, error }] =
     usePayExpenseBillMutation();
 
-    const formik = useFormik({
-      initialValues: {
-        payment_method: "",
-        payment_date: "",
-        debit_account: "",
-        reference_number: "",
-        doc: [],
-        notes: "",
-      },
-      validationSchema: schema,
-      onSubmit: async (values) => {
-        // Handle conditional logic
-        const { payment_method, debit_account } = values;
-    
-        if ((payment_method === "Bank" || payment_method === "Cheque") && !debit_account) {
-          Swal.fire({
-            title: "Validation Error",
-            text: "Debit account is required for payment methods Bank or Cheque.",
-            icon: "error",
-            confirmButtonText: "Ok",
-            customClass: {
-              popup: "swal-custom-popup",
-            },
-          });
-          return; // Exit submission if validation fails
-        }
-    
-        if ((payment_method === "Cash" || payment_method === "Dummy") && debit_account) {
-          values.debit_account = ""; // Clear the debit account
-        }
-    
-        // Prepare formData
-        const formData = new FormData();
-        values.doc.forEach((file: File) => {
-          formData.append("files", file);
-        });
-    
-        formData.append("payment_method", values.payment_method);
-        formData.append("payment_date", values.payment_date);
-        formData.append("debit_account", values.debit_account);
-        formData.append("reference_number", values.reference_number.toString());
-        formData.append("notes", values.notes);
-        formData.append("invoice_id", invoice._id);
-    
-        // Show confirmation
+  const formik = useFormik({
+    initialValues: {
+      payment_method: "",
+      payment_date: "",
+      debit_account: "",
+      reference_number: "",
+      doc: [],
+      notes: "",
+    },
+    validationSchema: schema,
+    onSubmit: async (values) => {
+      // Handle conditional logic
+      const { payment_method, debit_account } = values;
+
+      if (
+        (payment_method === "Bank" || payment_method === "Cheque") &&
+        !debit_account
+      ) {
         Swal.fire({
-          title: "Confirm Invoice Payment?",
-          text: "You are about to process payment for this invoice. This action cannot be undone.",
-          icon: "warning",
-          showCancelButton: true,
-          confirmButtonColor: "#0000ee",
-          cancelButtonColor: "#d33",
-          confirmButtonText: "Yes, proceed with payment",
-          cancelButtonText: "Cancel",
+          title: "Validation Error",
+          text: "Debit account is required for payment methods Bank or Cheque.",
+          icon: "error",
+          confirmButtonText: "Ok",
           customClass: {
             popup: "swal-custom-popup",
           },
-        }).then(async (result) => {
-          if (result.isConfirmed) {
-            await makePayment(formData);
-          }
         });
-      },
-    });
-    
+        return; // Exit submission if validation fails
+      }
+
+      if (
+        (payment_method === "Cash" || payment_method === "Dummy") &&
+        debit_account
+      ) {
+        values.debit_account = ""; // Clear the debit account
+      }
+
+      // Prepare formData
+      const formData = new FormData();
+      values.doc.forEach((file: File) => {
+        formData.append("files", file);
+      });
+
+      formData.append("payment_method", values.payment_method);
+      formData.append("payment_date", values.payment_date);
+      formData.append("debit_account", values.debit_account);
+      formData.append("reference_number", values.reference_number.toString());
+      formData.append("notes", values.notes);
+      formData.append("invoice_id", invoice._id);
+
+      // Show confirmation
+      Swal.fire({
+        title: "Confirm Invoice Payment?",
+        text: "You are about to process payment for this invoice. This action cannot be undone.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#0000ee",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, proceed with payment",
+        cancelButtonText: "Cancel",
+        customClass: {
+          popup: "swal-custom-popup",
+        },
+      }).then(async (result) => {
+        if (result.isConfirmed) {
+          await makePayment(formData);
+        }
+      });
+    },
+  });
 
   useEffect(() => {
     if (isSuccess) {
@@ -1168,7 +1175,13 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
             </section>
 
             <section className="flex justify-between gap-6">
-              <div className="w-1/2" hidden={values?.payment_method=="Cash" || values.payment_method== "Dummy"}>
+              <div
+                className="w-1/2"
+                hidden={
+                  values?.payment_method == "Cash" ||
+                  values.payment_method == "Dummy"
+                }
+              >
                 <label htmlFor="type" className={`${styles.label}`}>
                   Debit Account <span className="text-[red]">*</span>
                 </label>

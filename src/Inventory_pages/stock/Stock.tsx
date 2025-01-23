@@ -1,4 +1,6 @@
 import { FaEdit } from "react-icons/fa";
+import { Select } from "antd";
+const { Option } = Select;
 import CustomModal from "../../utils/CustomModal";
 import { AiFillDelete, AiOutlineSearch } from "react-icons/ai";
 import { Pagination } from "antd";
@@ -20,6 +22,7 @@ import Swal from "sweetalert2";
 import EditModal from "../../utils/EditModal";
 import EditStock from "./EditStock";
 import StockItemDetails from "./StockItemDetails";
+import { useProjectsListQuery } from "../../redux/features/finance/projects";
 
 const Stock = () => {
   PageTitle("Stock | Inventory");
@@ -32,6 +35,15 @@ const Stock = () => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
+  const [project_id, setProjectId] = useState("");
+
+  const { data: projectsData } = useProjectsListQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "createdAt",
+    sortOrder: "desc",
+  });
 
   const handleViewDetails = async (order) => {
     setView(true);
@@ -47,6 +59,7 @@ const Stock = () => {
     page,
     limit,
     searchTerm,
+    project_id,
   });
   const [
     deleteProduct,
@@ -134,14 +147,42 @@ const Stock = () => {
               id="limit"
               value={limit}
               onChange={(e) => setLimit(parseInt(e.target.value))}
-              className={`text-[14px] px-[1rem] py-[0.2rem] border border-gray-400 rounded-[0.25rem] shadow-md placeholder-[#8391a2] focus:ring-[0.3px] focus:ring-gray-300 focus:border-gray-500`}
-            >
+              className={`${styles.limit_select}`}
+              >
               <option value={25}>25</option>
               <option value={50}>50</option>
               <option value={100}>100</option>
             </select>
             <span className="max-md:hidden">entries</span>
           </div>
+
+          <div className="flex items-center gap-2">
+            <label className="">Project</label>
+            <Select
+              id="work_front"
+              showSearch
+              value={project_id}
+              onChange={(value) => setProjectId(value)}
+              className="w-full"
+              placeholder="Select the project or work front"
+              optionFilterProp="children"
+            >
+              <Option value="" label="choose">
+                - - - - - - - - - -
+              </Option>
+              {projectsData?.data &&
+                projectsData?.data.map((item: any, i: number) => (
+                  <Option
+                    key={i}
+                    value={item?._id}
+                    label={`${item.description} - ${item.code} `}
+                  >
+                    {item.description} - {item.project_code}
+                  </Option>
+                ))}
+            </Select>
+          </div>
+
           <div className="flex relative w-[25%] max-md:w-[55%]">
             <input
               type="text"
@@ -227,19 +268,25 @@ const Stock = () => {
                 >
                   Item Description
                 </th>
+                <th
+                  className={`${styles.wide_tb_th} border bg-amber-100`}
+                  hidden={!project_id}
+                >
+                  Project Stock
+                </th>
                 <th className={`${styles.wide_tb_th} border`}>Category</th>
                 <th className={`${styles.wide_tb_th} border`}>Specification</th>
                 {/* <th className={`${styles.wide_tb_th} border`}>Unit</th> */}
                 <th className={`${styles.wide_tb_th} border`}>
                   Unit of Measure
                 </th>
+
                 <th className={`${styles.wide_tb_th} border`}>Quantity</th>
                 <th className={`${styles.wide_tb_th} border`}>Reorder Level</th>
                 <th className={`${styles.wide_tb_th} border`}>
                   Max Stock Level
                 </th>
                 <th className={`${styles.wide_tb_th} border`}>Location</th>
-
                 <th className={`${styles.wide_tb_th} border`}>Supplier</th>
                 <th className={`${styles.wide_tb_th} border`}>Average Price</th>
                 <th className={`${styles.wide_tb_th} border`}>Availability</th>
@@ -320,6 +367,13 @@ const Stock = () => {
                     {item?.description}
                   </td>
                   <td
+                    className={`${styles.td} border truncate-25 bg-amber-100`}
+                    onClick={() => handleViewDetails(item)}
+                    hidden={!project_id}
+                  >
+                    {item?.project_stock}
+                  </td>
+                  <td
                     onClick={() => handleViewDetails(item)}
                     className={`${styles.td} border truncate-25`}
                     title={item.category}
@@ -338,6 +392,7 @@ const Stock = () => {
                   >
                     {item?.unit_of_measure}
                   </td>
+
                   <td
                     className={`${styles.td} border truncate-25`}
                     onClick={() => handleViewDetails(item)}

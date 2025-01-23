@@ -5,7 +5,7 @@ import {
 } from "../../utils/helperFunction";
 
 const PoDetails = ({ order, setOpen, refetch }: any) => {
-  console.log("PO", order)
+  console.log("PO", order);
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     if (e.target === e.currentTarget) {
       setOpen(false);
@@ -40,12 +40,12 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
                   <span className="">{formatDate(new Date())}</span>
                 </p>
                 <p className="text-sm">
-                  <span className="font-semibold text-black">Status:</span>{" "}
-                  <span className="">{order?.status || "-"}</span>
+                  <span className="font-semibold text-black bg-amber-100">Status:</span>{" "}
+                  <span className="bg-amber-100">{order?.status || "-"}</span>
                 </p>
                 <p className="text-sm">
-                  <span className="font-semibold text-black">Total Cost:</span>{" "}
-                  <span className="">${formatNumber(order?.total_amount)}</span>
+                  <span className="font-semibold text-black bg-amber-100">Total Cost:</span>{" "}
+                  <span className="bg-amber-100 font-bold">${formatNumber(order?.total_amount)}</span>
                 </p>
               </div>
 
@@ -143,9 +143,7 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
                     </p>
 
                     <p className="text-sm bg-amber-50">
-                      <span className="font-bold text-black">
-                        Sub Total:
-                      </span>{" "}
+                      <span className="font-bold text-black">Sub Total:</span>{" "}
                       <span className="">
                         ${formatNumber(item?.paid_total)}
                       </span>{" "}
@@ -157,7 +155,11 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
                           {expense?.description}:
                         </span>{" "}
                         <span className="">
-                          {expense.type === "Withholdings" ? `($${formatNumber(expense?.amount)})` :  "$"+formatNumber(expense?.amount)}
+                          {expense.type === "Withholdings"
+                            ? `($${formatNumber(expense?.amount)})`
+                            : expense.type == "Tax"
+                            ? `($${formatNumber(expense?.amount)}) gra`
+                            : "$" + formatNumber(expense?.amount)}
                         </span>{" "}
                       </p>
                     ))}
@@ -171,7 +173,6 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
                       </span>
                     </span>
                     <hr className="border-1 border-gray-800 my-4" />
-
                   </div>
                 </section>
               ))}

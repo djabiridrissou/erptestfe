@@ -6,6 +6,8 @@ import NaturalAccountsCOA from "../finance_pages/chart-of-accounts/NaturalAccoun
 import AccountPayablePage from "../finance_pages/account_payable/AccountPayablePage.tsx";
 import BanksAndCashbooks from "../finance_pages/Banks/BanksAndCashbooks.tsx";
 import ExpensePayablePage from "../finance_pages/account_payable_expense/ExpensePayablePage.tsx";
+import CurrencyRates from "../finance_pages/rate_card/CurrencyRates.tsx";
+
 
 export {
   //Finance Module
@@ -16,4 +18,5 @@ export {
   AccountPayablePage,
   ExpensePayablePage,
   BanksAndCashbooks,
+  CurrencyRates
 };
