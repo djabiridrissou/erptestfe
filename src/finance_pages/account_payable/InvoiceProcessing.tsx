@@ -900,8 +900,8 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                       {expense?.description}:
                       <span className="font-semibold text-right">
                         {expense.type === "Withholdings"
-                          ? `($${formatNumber(expense?.amount)})`
-                          : "$" + formatNumber(expense?.amount)}
+                          ? `(${formatNumber(expense?.amount)})` : expense.type === "Tax" ? `(${formatNumber(expense?.amount)})`
+                          : "" + formatNumber(expense?.amount)} 
                       </span>
                     </p>
                   </>

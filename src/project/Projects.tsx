@@ -348,7 +348,7 @@ const Projects = () => {
                         className={`${styles.td} border`}
                         onClick={() => navigate(`/project/details/${item._id}`)}
                       >
-                        {capitalizeFirstLetter(item.project_code)}
+                        {item.project_code}
                       </td>
                       <td
                         className={`${styles.td} border`}

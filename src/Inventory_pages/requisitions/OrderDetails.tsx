@@ -142,8 +142,8 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
               {/* Left Column */}
               <div className="space-y-4">
                 <p className="text-sm">
-                  <span className="font-semibold text-black">PR NO:</span>{" "}
-                  <span className="">{order?.po_req_no}</span>
+                  <span className="font-semibold text-black bg-amber-100">PR NO:</span>{" "}
+                  <span className="bg-amber-100">{order?.po_req_no}</span>
                 </p>
                 <p className="text-sm">
                   <span className="font-semibold text-black">Date:</span>{" "}
@@ -157,7 +157,11 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
                   <span className="font-semibold text-black">
                     Estimated Amount:
                   </span>{" "}
-                  <span className="">${formatNumber(order?.total_amount)}</span>
+                  <span className="bg-amber-100">${formatNumber(order?.total_amount)}</span>
+                </p>
+                <p className="text-sm">
+                  <span className="font-semibold text-black bg-amber-100">Project:</span>{" "}
+                  <span className="bg-amber-100">{order?.project_id?.description}</span>
                 </p>
                 <p className="text-sm" title={order.description}>
                   <span className="font-semibold text-black">Reason:</span>{" "}

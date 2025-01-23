@@ -52,6 +52,7 @@ const IssueItem = ({ setOpen, refetch }: any) => {
     page: 1,
     limit: -1,
     searchTerm: "",
+    project_id: ""
   });
 
   const { data: projectsData } = useProjectsListQuery({
@@ -177,7 +178,7 @@ const IssueItem = ({ setOpen, refetch }: any) => {
                     Item Parent CC:
                   </span>{" "}
                   <span className="">
-                    {selectedProduct?.parent_cost_item?.naturalCode || "-"}
+                    {`${selectedProduct?.parent_cost_item?.code}. ${selectedProduct?.parent_cost_item?.description}` || "-"}
                   </span>
                 </p>
                 <p className="text-sm">

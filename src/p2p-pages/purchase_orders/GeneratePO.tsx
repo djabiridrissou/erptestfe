@@ -125,12 +125,13 @@ const GeneratePO = ({ data, company }) => {
                 key={i}
               >
                 {expense?.description}:
-                <span className="font-semibold text-right">
-                  {/* {formatNumber(expense?.amount) || "0.00"} */}
+                <span className="">
                   {expense.type === "Withholdings"
-                    ? `($${formatNumber(expense?.amount)})`
-                    : "$" + formatNumber(expense?.amount)}
-                </span>
+                    ? `(${formatNumber(expense?.amount)})`
+                    : expense.type == "Tax"
+                    ? `(${formatNumber(expense?.amount)})`
+                    : "" + formatNumber(expense?.amount)}
+                </span>{" "}
               </p>
             ))}
 
@@ -141,7 +142,6 @@ const GeneratePO = ({ data, company }) => {
                 $ {formatNumber(data?.gross_amount) || "0.00"}
               </span>
             </p>
-
           </div>
         </div>
 

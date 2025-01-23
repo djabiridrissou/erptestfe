@@ -227,7 +227,7 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
               <img src="/images/jodi-logo.png" alt="" />
             </div>
             <h1 className="text-center text-xl text-[#000] font-bold my-3 uppercase">
-              Evaluate RFQ
+              Review and Evaluate RFQ Responses
             </h1>
 
             <div className="text-black">
