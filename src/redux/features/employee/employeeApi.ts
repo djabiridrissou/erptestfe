@@ -10,10 +10,13 @@ export const employeeApi = apiSlice.injectEndpoints({
         searchTerm: string;
         sortOrder: string;
         sortField: string;
+        status?: string
+        consultant?: string
+        subcontractor?: string
       }
     >({
-      query: ({ page, limit, searchTerm, sortField, sortOrder }) => ({
-        url: `/employees/list?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}`,
+      query: ({ page, limit, searchTerm, sortField, sortOrder, status,consultant ,subcontractor}) => ({
+        url: `/employees/list?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&status=${status}&consultant=${consultant}&subcontractor=${subcontractor}`,
         method: "GET",
         credentials: "include",
       }),
@@ -254,6 +257,8 @@ export const employeeApi = apiSlice.injectEndpoints({
         personnal_pme_ids,
         status,
         wage_type,
+        basic_salary,
+        hourly_rate,
         is_head,
         subcontractor,
         consultant,
@@ -329,6 +334,8 @@ export const employeeApi = apiSlice.injectEndpoints({
         formData.append("personnal_pme_ids", JSON.stringify(personnal_pme_ids));
         formData.append("status", status);
         formData.append("wage_type", wage_type);
+        formData.append("hourly_rate", hourly_rate);
+        formData.append("basic_salary", basic_salary);
         formData.append("is_head", is_head);
         formData.append("subcontractor", subcontractor);
         formData.append("consultant", consultant);

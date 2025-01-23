@@ -167,6 +167,8 @@ const EditEmployee = () => {
         personnal_pme_ids,
         status_id,
         wage_type,
+        basic_salary,
+        hourly_rate,
         is_head,
         subcontractor,
         consultant,
@@ -238,6 +240,8 @@ const EditEmployee = () => {
         personnal_pme_ids: personnal_pme_ids || [],
         status: status_id || "",
         wage_type: wage_type || "",
+        basic_salary: basic_salary || "0",
+        hourly_rate: hourly_rate || "0",
         subcontractor: subcontractor ? true : false,
         consultant: consultant ? true : false,
         is_head: is_head ? true : false,
@@ -325,6 +329,8 @@ const EditEmployee = () => {
       personnal_pme_ids: [],
       status: "",
       wage_type: "",
+      basic_salary: "0",
+      hourly_rate: "0",
       is_head: false,
       subcontractor: false,
       consultant: false,
@@ -499,7 +505,6 @@ const EditEmployee = () => {
   const { data: branchList } = useBranchListByBankIdQuery({
     id: values.bank_id,
   });
-
 
   return (
     <>
@@ -1836,38 +1841,102 @@ const EditEmployee = () => {
                       </div>
                     </td>
                     <td className="w-full md:w-1/2 p-2">
-                      <label className={`${styles.label} font-extrabold text-[#ff5733]`}>
-                        Select Applicable Tax Reliefs
-                      </label>
-                      <AntdSelect
-                        mode="multiple"
-                        showSearch
-                        autoFocus
-                        id="exemptions"
-                        style={{ width: "100%" }}
-                        placeholder="Choose..."
-                        value={formik.values.exemptions} // Bind to Formik's employees value
-                        optionFilterProp="label"
-                        filterOption={(input, option) =>
-                          (option?.label as string)
-                            .toLowerCase()
-                            .includes(input.toLowerCase())
-                        }
-                        onChange={(selectedOptions: any) => {
-                          formik.setFieldValue("exemptions", selectedOptions);
-                        }}
+                      <div
+                        className="mb-3"
+                        hidden={values.wage_type === "established"}
                       >
-                        {taxReliefData &&
-                          taxReliefData?.data?.map((relief: any, i: number) => (
-                            <Option
-                              key={i}
-                              value={relief._id}
-                              label={`${relief.name}`} // Set label for search
-                            >
-                              {`${relief.name} (${relief.amount})`}
-                            </Option>
-                          ))}
-                      </AntdSelect>
+                        <label
+                          htmlFor="hourly_rate"
+                          className={`${styles.label} text-black font-extrabold`}
+                        >
+                          Individual Hourly Override (Overrides Rank Rate)
+                        </label>
+                        <input
+                          type="number"
+                          id="hourly_rate"
+                          value={values.hourly_rate}
+                          onChange={handleChange}
+                          className={`${styles.form_input} border-blue-600 ring-2`}
+                          placeholder="Ex: 200"
+                        />
+                        <p className="text-sm text-gray-500 mt-1">
+                         If a value is entered here,
+                          this rate will be used for payroll calculations
+                          instead of the hourly rate assigned to the employee's
+                          rank. Leave blank to use the rank's default rate. This
+                          applies to hourly/clock-in employees only.
+                        </p>
+                      </div>
+                      <div
+                        className="mb-3"
+                        hidden={values.wage_type === "clock_in"}
+                      >
+                        <label
+                          htmlFor="basic_salary"
+                          className={`${styles.label} text-black font-extrabold`}
+                        >
+                          Individual Monthly Salary Override (Overrides Rank
+                          Salary)
+                        </label>
+                        <input
+                          type="number"
+                          id="basic_salary"
+                          value={values.basic_salary}
+                          onChange={handleChange}
+                          className={`${styles.form_input} border-blue-600 ring-2`}
+                          placeholder="Enter Monthly Basic Salary"
+                        />
+                        <p className="text-sm text-gray-500 mt-1">
+                          If a value is entered here, this monthly salary will
+                          be used for payroll calculations instead of the
+                          monthly salary assigned to the employee's rank. Leave
+                          blank to use the rank's default salary. This applies
+                          to salaried/established employees only.
+                        </p>
+                        {errors.basic_salary && touched.basic_salary && (
+                          <span className="text-red-500 pt-2 block fade-in">
+                            {errors.basic_salary}
+                          </span>
+                        )}
+                      </div>
+                      <div>
+                        <label
+                          className={`${styles.label} font-extrabold text-[#ff5733]`}
+                        >
+                          Select Applicable Tax Reliefs
+                        </label>
+                        <AntdSelect
+                          mode="multiple"
+                          showSearch
+                          autoFocus
+                          id="exemptions"
+                          style={{ width: "100%" }}
+                          placeholder="Choose..."
+                          value={formik.values.exemptions} // Bind to Formik's employees value
+                          optionFilterProp="label"
+                          filterOption={(input, option) =>
+                            (option?.label as string)
+                              .toLowerCase()
+                              .includes(input.toLowerCase())
+                          }
+                          onChange={(selectedOptions: any) => {
+                            formik.setFieldValue("exemptions", selectedOptions);
+                          }}
+                        >
+                          {taxReliefData &&
+                            taxReliefData?.data?.map(
+                              (relief: any, i: number) => (
+                                <Option
+                                  key={i}
+                                  value={relief._id}
+                                  label={`${relief.name}`} // Set label for search
+                                >
+                                  {`${relief.name} (${relief.amount})`}
+                                </Option>
+                              )
+                            )}
+                        </AntdSelect>
+                      </div>
                     </td>
                   </tr>
                 </tbody>

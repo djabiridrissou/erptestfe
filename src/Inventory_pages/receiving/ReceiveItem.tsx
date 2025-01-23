@@ -267,7 +267,7 @@ const ReceiveItem = ({ setOpen, refetch }: any) => {
 
                 
 
-                  {selectedPO?.extra_expenses?.map((expense, i) => (
+                  {/* {selectedPO?.extra_expenses?.map((expense, i) => (
                     <p className="text-sm bg-amber-50" key={i}>
                       <span className="font-bold text-black">
                         {expense?.description}:
@@ -278,7 +278,21 @@ const ReceiveItem = ({ setOpen, refetch }: any) => {
                           : "$" + formatNumber(expense?.amount)}
                       </span>{" "}
                     </p>
-                  ))}
+                  ))} */}
+                     {selectedPO?.extra_expenses?.map((expense, i) => (
+                      <p className="text-sm bg-amber-50" key={i}>
+                        <span className="font-bold text-black">
+                          {expense?.description}:
+                        </span>{" "}
+                        <span className="">
+                          {expense.type === "Withholdings"
+                            ? `($${formatNumber(expense?.amount)})`
+                            : expense.type == "Tax"
+                            ? `($${formatNumber(expense?.amount)}) gra`
+                            : "$" + formatNumber(expense?.amount)}
+                        </span>{" "}
+                      </p>
+                    ))}
 
                   <hr />
                   <span className="block text-base">

@@ -234,6 +234,12 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
                   </span>{" "}
                   <span className="">${formatNumber(order?.total_amount)}</span>
                 </p>
+
+                <p className="text-sm">
+                  <span className="font-semibold text-black bg-amber-100">Project:</span>{" "}
+                  <span className="bg-amber-100">{order?.project_id?.description}</span>
+                </p>
+
                 <p className="text-sm" title={order.description}>
                   <span className="font-semibold text-black">Reason:</span>{" "}
                   <span className="">{order?.description || "-"}</span>

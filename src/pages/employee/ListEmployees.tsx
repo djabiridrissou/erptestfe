@@ -19,10 +19,12 @@ import {
   capitalizeFirstLetter,
   exportData,
   formatDate2,
+  formatNumber,
 } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
 import { MdCastForEducation } from "react-icons/md";
 import Qualifications from "./Qualifications";
+import { useStatusFullListQuery } from "../../redux/features/configurations/statusApi";
 
 const ListEmployees = () => {
   PageTitle("Employees List | HR");
@@ -35,6 +37,11 @@ const ListEmployees = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortField, setSortField] = useState("");
   const [sortOrder, setSortOrder] = useState("asc");
+  const [status, setStatus] = useState("");
+  const [consultant, setConsultant] = useState("");
+  const [subcontractor, setSubcontractor] = useState("");
+
+  const { data: statusList } = useStatusFullListQuery({});
 
   const [
     deleteEmployee,
@@ -45,7 +52,16 @@ const ListEmployees = () => {
     data: employeeListData,
     isLoading: isEmployeeListLoading,
     refetch,
-  } = useEmployeeListQuery({ page, limit, searchTerm, sortField, sortOrder });
+  } = useEmployeeListQuery({
+    page,
+    limit,
+    searchTerm,
+    sortField,
+    sortOrder,
+    status,
+    consultant: consultant, // Convert string to boolean
+    subcontractor: subcontractor,
+  });
 
   const handleChangePage = (page: any) => {
     setPage(page);
@@ -114,6 +130,11 @@ const ListEmployees = () => {
     }
   };
 
+  // Handle filter changes
+  const handleFilterChange = () => {
+    refetch(); // Refetch data with new filters
+  };
+
   // if (isEmployeeListLoading) {
   //   return <Loader />;
   // }
@@ -141,6 +162,70 @@ const ListEmployees = () => {
       <div className="pt-4 px-2">
         <h1 className="text-[18px] mb-3 font-medium">Employees List</h1>
 
+        {/* Filter Section */}
+        <div className="filter-section hidden">
+          <h4 className="filter-header">Filter Employees</h4>
+
+          <div className="filters">
+            {/* Status Dropdown */}
+            <div className="filter-group">
+              <label className="filter-label">
+                Status:
+                <select
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value)}
+                  className="filter-select"
+                >
+                  <option value="">All</option>
+                  {statusList?.data &&
+                    statusList.data.map((status, i) => (
+                      <option key={i} value={status.id}>
+                        {status.name}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            </div>
+
+            {/* Consultant Dropdown */}
+            <div className="filter-group">
+              <label className="filter-label">
+                Consultant:
+                <select
+                  value={consultant}
+                  onChange={(e) => setConsultant(e.target.value)}
+                  className="filter-select"
+                >
+                  <option value="">All</option>
+                  <option value="true">Yes</option>
+                </select>
+              </label>
+            </div>
+
+            {/* Subcontractor Dropdown */}
+            <div className="filter-group">
+              <label className="filter-label">
+                Subcontractor:
+                <select
+                  value={subcontractor}
+                  onChange={(e) => setSubcontractor(e.target.value)}
+                  className="filter-select"
+                >
+                  <option value="">All</option>
+                  <option value="true">Yes</option>
+                </select>
+              </label>
+            </div>
+
+            {/* Apply Filters Button */}
+            <div className="filter-group">
+              <button className="apply-filters" onClick={handleFilterChange}>
+                Apply Filters
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div className="bg-white p-4">
           <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">
             <div className="flex gap-2 items-center">
@@ -161,6 +246,26 @@ const ListEmployees = () => {
               <span className="max-md:hidden text-gray-700 font-medium">
                 entries
               </span>
+            </div>
+
+            {/* Status Dropdown */}
+            <div className="">
+              <label className="">
+                Status:
+                <select
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value)}
+                  className={`${styles.limit_select}`}
+                >
+                  <option value="">All</option>
+                  {statusList?.data &&
+                    statusList.data.map((status, i) => (
+                      <option key={i} value={status.id}>
+                        {status.name}
+                      </option>
+                    ))}
+                </select>
+              </label>
             </div>
 
             <div className="flex relative w-[25%] max-md:w-[55%]">
@@ -564,6 +669,26 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
+                  <th className={`${styles.wide_tb_th} border`}>
+                    <span
+                      className={`${styles.sort_span} justify-end`}
+                      onClick={() => handleSort("hourly_rate")}
+                    >
+                      Hourly Rate
+                      {sortField === "hourly_rate" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th} border`}>
+                    <span
+                      className={`${styles.sort_span} justify-end`}
+                      onClick={() => handleSort("basic_salary")}
+                    >
+                      Monthly Salary
+                      {sortField === "basic_salary" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
 
                   <th className={`${styles.wide_tb_th} border`}>
                     <span
@@ -608,7 +733,13 @@ const ListEmployees = () => {
                     <tr
                       key={i}
                       className={`${
-                        i % 2 === 0 ? `${employee.status ==="Separated" ? "bg-red-200": "bg-white"}` : "bg-gray-50"
+                        i % 2 === 0
+                          ? `${
+                              employee.status === "Separated"
+                                ? "bg-red-200"
+                                : "bg-white"
+                            }`
+                          : "bg-gray-50"
                       } hover:bg-gray-100 hover:cursor-pointer ${
                         employee.status === "Separated" &&
                         "bg-red-200 hover:bg-red-100"
@@ -923,6 +1054,22 @@ const ListEmployees = () => {
                         }
                       >
                         {employee.grade}
+                      </td>
+                      <td
+                        className={`${styles.td} border text-right`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {formatNumber(employee.hourly_rate) || "0.00"}
+                      </td>
+                      <td
+                        className={`${styles.td} border text-right`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {formatNumber(employee.basic_salary) || "0.00"}
                       </td>
                       <td
                         className={`${styles.td} border`}

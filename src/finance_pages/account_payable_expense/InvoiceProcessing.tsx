@@ -20,7 +20,7 @@ import {
 } from "../../redux/features/finance/expense_payable";
 import ExpenseInvoiceDetails from "./ExpenseInvoiceDetails";
 
-function calculateFinalAmount(totalAmount, extraExpenses, withholdings) {
+function calculateFinalAmount(totalAmount, extraExpenses, withholdings,withholdingsGRA) {
   // Calculate total extra expenses
   const extraExpensesSum = extraExpenses.reduce((sum, item) => {
     const amount = parseFloat(item.amount) || 0;
@@ -33,8 +33,14 @@ function calculateFinalAmount(totalAmount, extraExpenses, withholdings) {
     return sum + amount;
   }, 0);
 
+  // Calculate total withholdings
+  const withholdingsGRASum = withholdingsGRA.reduce((sum, item) => {
+    const amount = parseFloat(item.amount) || 0;
+    return sum + amount;
+  }, 0);
+
   // Calculate the final amount
-  const finalAmount = totalAmount + extraExpensesSum - withholdingsSum;
+  const finalAmount = totalAmount + extraExpensesSum - withholdingsSum - withholdingsGRASum;
 
   return finalAmount;
 }
@@ -532,6 +538,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
       discount: "0",
       extra_expenses: [{ description: "", amount: "" }],
       withholdings: [{ description: "", amount: "" }],
+      withholdings_gra: [{ description: "", amount: "" }],
       req_id: "",
       doc: null,
     },
@@ -547,6 +554,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
       formData.append("req_id", values.req_id);
       formData.append("extras", JSON.stringify(values.extra_expenses));
       formData.append("withholdings", JSON.stringify(values.withholdings));
+      formData.append("taxes", JSON.stringify(values.withholdings_gra));
 
       const result = await Swal.fire({
         title: "Confirm Expense Invoice Submission",
@@ -639,6 +647,25 @@ const CreateBill = ({ setOpen, refetch }: any) => {
 
   const { errors, touched, values, setValues, handleChange, handleSubmit } =
     formik;
+
+  //witholdings_gra
+  const handleWithholdingsGRAChange = (index, value, name) => {
+    formik.setFieldValue(`withholdings_gra[${index}].${name}`, value);
+  };
+
+  const addWithholdingsGRA = () => {
+    formik.setFieldValue("withholdings_gra", [
+      ...formik.values.withholdings,
+      { description: "", amount: "" },
+    ]);
+  };
+
+  const removeWithholdingsGRA = (index) => {
+    const updatedWitholdings = formik.values.extra_expenses.filter(
+      (_, i) => i !== index
+    );
+    formik.setFieldValue("withholdings_gra", updatedWitholdings);
+  };
 
   // Update `projected_price` dynamically in Formik
 
@@ -1187,9 +1214,85 @@ const CreateBill = ({ setOpen, refetch }: any) => {
               htmlFor="withholdings"
               className={`${styles.label} font-bold text-black`}
             >
-              Witholdings (if applicable)
+              GRA Tax Withholding (if applicable)
             </label>
 
+            {values.withholdings_gra?.map((withholding, index) => (
+              <section className="flex gap-3" key={index}>
+                <div className="flex w-11/12 gap-4">
+                  <div className="w-1/2">
+                    <label className={`${styles.label}`}>Description</label>
+                    <Select
+                      id={`description-${index}`}
+                      showSearch
+                      value={withholding.description} // Bind the selected value
+                      onChange={(value) =>
+                        handleWithholdingsGRAChange(index, value, "description")
+                      } // Update the description field
+                      className="w-full"
+                      placeholder="Select Parent Cost Code E.g Steel"
+                      optionFilterProp="children" // Enables filtering based on option text
+                    >
+                      <Option value="" label="choose">
+                        - - - -
+                      </Option>
+                      {accountSubSubItems?.data &&
+                        accountSubSubItems?.data.map((item, i) => (
+                          <Option
+                            key={i}
+                            value={item?.description} // Set the value as item.id
+                            label={`${item.description}`}
+                          >
+                            {item.description}
+                          </Option>
+                        ))}
+                    </Select>
+                  </div>
+
+                  <div className="w-1/2">
+                    <label className={`${styles.label}`}>Amount</label>
+                    <Input
+                      type="number"
+                      name="amount"
+                      value={withholding.amount}
+                      placeholder="Ex: 350.34"
+                      onChange={(e) =>
+                        handleWithholdingsGRAChange(
+                          index,
+                          e.target.value,
+                          "amount"
+                        )
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1 mt-4">
+                  <button
+                    type="button"
+                    className="bg-red-500 text-white py-1 px-2.5 rounded-sm"
+                    onClick={() => removeWithholdingsGRA(index)}
+                  >
+                    -
+                  </button>
+                  <button
+                    type="button"
+                    className="bg-green-500 text-white py-1 px-2.5 rounded-sm"
+                    onClick={addWithholdingsGRA}
+                  >
+                    +
+                  </button>
+                </div>
+              </section>
+            ))}
+
+            <br />
+            <label
+              htmlFor="withholdings"
+              className={`${styles.label} font-bold text-black`}
+            >
+              Internal Withholding (if applicable)
+            </label>
             {values.withholdings?.map((withholding, index) => (
               <section className="flex gap-3" key={index}>
                 <div className="flex w-11/12 gap-4">
@@ -1305,15 +1408,30 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                     </span>
                   </p>
                 ))}
-                `
+               {values?.withholdings_gra?.map((expense, i) => (
+                  <p
+                    className="text-sm text-black font-semibold flex justify-between"
+                    key={i}
+                  >
+                    {expense?.description}:
+                    <span className="font-semibold text-right">
+                      {expense?.amount
+                        ? `(${formatNumber(expense.amount)})`
+                        : "(0)"}
+                    </span>
+                  </p>
+                ))}
                 <hr />
                 <p className="text-sm text-black font-bold flex justify-between ">
                   Net Total($):
                   <span className="font-extrabold text-right">
-                    {calculateFinalAmount(
-                      selectedPO?.total_amount || 0,
-                      values?.extra_expenses || [],
-                      values?.withholdings || []
+                    {formatNumber(
+                      calculateFinalAmount(
+                        selectedPO?.total_amount || 0,
+                        values?.extra_expenses || [],
+                        values?.withholdings || [],
+                        values?.withholdings_gra || []
+                      )
                     )}
                   </span>
                 </p>

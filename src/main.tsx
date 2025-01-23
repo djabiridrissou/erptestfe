@@ -15,3 +15,11 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     </BrowserRouter>
   </DarkModeProvider>
 );
+
+
+
+//  Employer SSF Contributions RATE (13)
+//  Employee SSF Contributions RATE (5.5)
+//
+//  Tier 1 ssf (employer) : 13.5
+//  Tier 2 ssf (employee) : 5

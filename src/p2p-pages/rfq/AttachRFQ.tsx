@@ -160,7 +160,7 @@ const AttachRFQ = ({ order, setOpen, refetch }: any) => {
             <img src="/images/jodi-logo.png" alt="" />
           </div>
           <h1 className="text-center text-xl text-[#000] font-bold my-3 uppercase">
-            Attach RFQs for PR No.{" "}
+            Attach RFQs Responses for PR No.{" "}
             <span className="text-blue-600">{order?.po_req_no}</span>
           </h1>
 

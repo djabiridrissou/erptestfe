@@ -401,7 +401,7 @@ const PaySlipReport = () => {
           </div>
           <div className="flex gap-x-4">
             <button
-              className="hidden items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
+              className="flex items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
               title="Export"
               onClick={() => handleViewAllPaySlips("")}
             >
@@ -579,7 +579,16 @@ const PaySlipReport = () => {
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
-
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} justify-end`}
+                        onClick={() => handleSort("overtime_amount")}
+                      >
+                        <span>Overtime Amount</span>
+                        {sortField === "overtime_amount" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span} justify-end`}
@@ -658,10 +667,10 @@ const PaySlipReport = () => {
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span} justify-end`}
-                        onClick={() => handleSort("found_deductions")}
+                        onClick={() => handleSort("other_deductions")}
                       >
-                        <span>Other Contributions</span>
-                        {sortField === "found_deductions" &&
+                        <span>Other Deductions</span>
+                        {sortField === "other_deductions" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
@@ -768,6 +777,9 @@ const PaySlipReport = () => {
                           {formatNumber(employee?.basic_salary) || "0.00"}
                         </td>
                         <td className="text-right border">
+                          {formatNumber(employee?.overtime_amount) || "0.00"}
+                        </td>
+                        <td className="text-right border">
                           {formatNumber(employee.total_allowances) || "0.00"}
                         </td>
                         <td className="text-right border">
@@ -790,8 +802,7 @@ const PaySlipReport = () => {
                           {formatNumber(employee.welfare) || "0.00"}
                         </td>
                         <td className="text-right border">
-                          {formatNumber(employee?.other_contributions) ||
-                            "0.00"}
+                          {formatNumber(employee?.welfare) || "0.00"}
                         </td>
                         <td className="text-right border">
                           {formatNumber(employee.total_reliefs) || "0.00"}

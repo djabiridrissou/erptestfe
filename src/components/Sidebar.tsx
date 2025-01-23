@@ -485,6 +485,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                   key: "banks",
                   label: <Link to="/finance/bank-accounts">Bank Accounts</Link>,
                 },
+                {
+                  key: "rates",
+                  label: <Link to="/finance/exchange-rates">Rate Card</Link>,
+                },
                 // {
                 //   key: "accounts-receivable",
                 //   label: (
