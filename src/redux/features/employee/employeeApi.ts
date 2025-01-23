@@ -257,6 +257,8 @@ export const employeeApi = apiSlice.injectEndpoints({
         personnal_pme_ids,
         status,
         wage_type,
+        basic_salary,
+        hourly_rate,
         is_head,
         subcontractor,
         consultant,
@@ -332,6 +334,8 @@ export const employeeApi = apiSlice.injectEndpoints({
         formData.append("personnal_pme_ids", JSON.stringify(personnal_pme_ids));
         formData.append("status", status);
         formData.append("wage_type", wage_type);
+        formData.append("hourly_rate", hourly_rate);
+        formData.append("basic_salary", basic_salary);
         formData.append("is_head", is_head);
         formData.append("subcontractor", subcontractor);
         formData.append("consultant", consultant);
