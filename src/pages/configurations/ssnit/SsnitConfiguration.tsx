@@ -15,6 +15,7 @@ import {
 } from "../../../redux/features/configurations/ssnitApi";
 import { styles } from "../../../styles";
 import { PageTitle } from "../../../utils/PageTitle";
+import ContributionCeiling from "./ContributionCeiling";
 
 interface TableData {
   contribution_name: string;
@@ -226,13 +227,14 @@ const SsnitConfiguration: React.FC = () => {
   }
 
   return (
-    <>
-      <div className="pt-4 px-2">
-        <h1 className="text-[18px] mb-3 font-bold">
-          SSNIT / Other Contributions
-        </h1>
-        <div>
-          <div className="max-h-[30vh] p-3 overflow-y-auto bg-white rounded-sm shadow-sm mt-6">
+    <div className="text-black">
+      <h1 className="text-[18px] mb-3 font-bold p-2">
+        SSNIT / Other Contributions
+      </h1>
+
+      <div className="flex gap-4 items-center">
+        <div className="w-1/2">
+          <div className="max-h-[30vh] p-3 overflow-y-auto bg-white rounded-sm shadow-sm">
             <h1 className="text-[18px] font-bold">
               Employer SSF Contributions
             </h1>
@@ -242,8 +244,8 @@ const SsnitConfiguration: React.FC = () => {
                   <th className={`${styles.th}`}>No</th>
                   <th className={`${styles.th}`}>Contribution Type</th>
                   <th className={`${styles.th}`}>Contribution Rate</th>
-                  <th className={`${styles.th}`}>Effective Date</th>
-                  <th className={`${styles.th} text-center`}>Action</th>
+                  <th className={`${styles.th} hidden`}>Effective Date</th>
+                  <th className={`${styles.th} text-center hidden`}>Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -278,7 +280,7 @@ const SsnitConfiguration: React.FC = () => {
                           className="border w-[70%] border-gray-300 rounded-md shadow-md placeholder-[#8391a2] focus:ring-[0.3px] p-1 pl-2 focus:ring-gray-300 focus:border-gray-500"
                         />
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td className={`${styles.td} hidden`}>
                         <input
                           type="date"
                           value={row.effective_date}
@@ -292,7 +294,7 @@ const SsnitConfiguration: React.FC = () => {
                           className="border w-[70%] border-gray-300 rounded-md shadow-md placeholder-[#8391a2] focus:ring-[0.3px] p-1 focus:ring-gray-300 focus:border-gray-500"
                         />
                       </td>
-                      <td className=" p-3 flex gap-x-2 justify-center mt-1">
+                      <td className=" p-3 flex gap-x-2 justify-center mt-1 hidden">
                         {index === tableDataEmployer.length - 1 ? (
                           <>
                             {index !== 0 && (
@@ -323,19 +325,19 @@ const SsnitConfiguration: React.FC = () => {
                   ))}
               </tbody>
             </table>
-          </div>
-          <div className="w-full flex justify-center mt-4">
-            <button
-              className="bg-[#39afd1] text-white px-3 py-2 rounded-sm shadow-md"
-              onClick={handleSubmitEmployer}
-            >
-              Save
-            </button>
+            <div className="w-full flex justify-center mt-4">
+              <button
+                className="bg-[#39afd1] text-white px-3 py-2 rounded-sm shadow-md"
+                onClick={handleSubmitEmployer}
+              >
+                Save
+              </button>
+            </div>
           </div>
         </div>
 
-        <div>
-          <div className="max-h-[30vh] p-3 overflow-y-auto bg-white rounded-sm shadow-sm mt-[70px]">
+        <div className="w-1/2">
+          <div className="max-h-[30vh] p-3 overflow-y-auto bg-white rounded-sm shadow-sm">
             <h1 className="text-[18px] font-bold">
               Employee SSF Contributions
             </h1>
@@ -345,8 +347,8 @@ const SsnitConfiguration: React.FC = () => {
                   <th className={`${styles.th}`}>No</th>
                   <th className={`${styles.th}`}>Contribution Type</th>
                   <th className={`${styles.th}`}>Contribution Rate</th>
-                  <th className={`${styles.th}`}>Effective Date</th>
-                  <th className={`${styles.th} text-center`}>Action</th>
+                  <th className={`${styles.th} hidden`}>Effective Date</th>
+                  <th className={`${styles.th} text-center hidden`}>Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -381,7 +383,7 @@ const SsnitConfiguration: React.FC = () => {
                           className="border w-[70%] border-gray-300 rounded-md shadow-md placeholder-[#8391a2] focus:ring-[0.3px] p-1 pl-2 focus:ring-gray-300 focus:border-gray-500"
                         />
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td className={`${styles.td} hidden`}>
                         <input
                           type="date"
                           value={row.effective_date}
@@ -395,7 +397,7 @@ const SsnitConfiguration: React.FC = () => {
                           className="border w-[70%] border-gray-300 rounded-md shadow-md placeholder-[#8391a2] focus:ring-[0.3px] p-1 focus:ring-gray-300 focus:border-gray-500"
                         />
                       </td>
-                      <td className=" p-3 flex gap-x-2 justify-center mt-1">
+                      <td className=" p-3 flex gap-x-2 justify-center mt-1 hidden">
                         {index === tableDataEmployee.length - 1 ? (
                           <>
                             {index !== 0 && (
@@ -426,21 +428,23 @@ const SsnitConfiguration: React.FC = () => {
                   ))}
               </tbody>
             </table>
-          </div>
-          <div className="w-full flex justify-center mt-4">
-            <button
-              className="bg-[#39afd1] text-white px-3 py-2 rounded-sm shadow-md"
-              onClick={handleSubmitEmployee}
-            >
-              Save
-            </button>
+            <div className="w-full flex justify-center mt-4">
+              <button
+                className="bg-[#39afd1] text-white px-3 py-2 rounded-sm shadow-md"
+                onClick={handleSubmitEmployee}
+              >
+                Save
+              </button>
+            </div>
           </div>
         </div>
       </div>
       {/* ======================================================== */}
-      <div className="pt-4 px-2">
-        <div>
-          <div className="max-h-[30vh] p-3 overflow-y-auto bg-white rounded-sm shadow-sm mt-6">
+      <br />
+      <br />
+      <div className="flex gap-4 items-center">
+        <div className="w-1/2">
+          <div className="max-h-[30vh] p-3 overflow-y-auto bg-white rounded-sm shadow-sm">
             <h1 className="text-[18px] font-bold">Tier 1</h1>
             <table className={`${styles.table}`}>
               <thead className={`${styles.thead}`}>
@@ -448,8 +452,8 @@ const SsnitConfiguration: React.FC = () => {
                   <th className={`${styles.th}`}>No</th>
                   <th className={`${styles.th}`}>Contribution Type</th>
                   <th className={`${styles.th}`}>Contribution Rate</th>
-                  <th className={`${styles.th}`}>Effective Date</th>
-                  <th className={`${styles.th} text-center`}>Action</th>
+                  <th className={`${styles.th} hidden`}>Effective Date</th>
+                  <th className={`${styles.th} text-center hidden`}>Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -484,7 +488,7 @@ const SsnitConfiguration: React.FC = () => {
                           className="border w-[70%] border-gray-300 rounded-md shadow-md placeholder-[#8391a2] focus:ring-[0.3px] p-1 pl-2 focus:ring-gray-300 focus:border-gray-500"
                         />
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td className={`${styles.td} hidden`}>
                         <input
                           type="date"
                           value={row.effective_date}
@@ -498,7 +502,7 @@ const SsnitConfiguration: React.FC = () => {
                           className="border w-[70%] border-gray-300 rounded-md shadow-md placeholder-[#8391a2] focus:ring-[0.3px] p-1 focus:ring-gray-300 focus:border-gray-500"
                         />
                       </td>
-                      <td className=" p-3 flex gap-x-2 justify-center mt-1">
+                      <td className=" p-3 flex gap-x-2 justify-center mt-1 hidden">
                         {index === tableDataTier1.length - 1 ? (
                           <>
                             {index !== 0 && (
@@ -529,19 +533,19 @@ const SsnitConfiguration: React.FC = () => {
                   ))}
               </tbody>
             </table>
-          </div>
-          <div className="w-full flex justify-center mt-4">
-            <button
-              className="bg-[#39afd1] text-white px-3 py-2 rounded-sm shadow-md"
-              onClick={handleSubmitTier1}
-            >
-              Save
-            </button>
+            <div className="w-full flex justify-center mt-4">
+              <button
+                className="bg-[#39afd1] text-white px-3 py-2 rounded-sm shadow-md"
+                onClick={handleSubmitTier1}
+              >
+                Save
+              </button>
+            </div>
           </div>
         </div>
 
-        <div>
-          <div className="max-h-[30vh] p-3 overflow-y-auto bg-white rounded-sm shadow-sm mt-[70px]">
+        <div className="w-1/2">
+          <div className="max-h-[30vh] p-3 overflow-y-auto bg-white rounded-sm shadow-sm">
             <h1 className="text-[18px] font-bold">Tier2</h1>
             <table className={`${styles.table}`}>
               <thead className={`${styles.thead}`}>
@@ -549,8 +553,8 @@ const SsnitConfiguration: React.FC = () => {
                   <th className={`${styles.th}`}>No</th>
                   <th className={`${styles.th}`}>Contribution Type</th>
                   <th className={`${styles.th}`}>Contribution Rate</th>
-                  <th className={`${styles.th}`}>Effective Date</th>
-                  <th className={`${styles.th} text-center`}>Action</th>
+                  <th className={`${styles.th} hidden`}>Effective Date</th>
+                  <th className={`${styles.th} text-center hidden`}>Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -585,7 +589,7 @@ const SsnitConfiguration: React.FC = () => {
                           className="border w-[70%] border-gray-300 rounded-md shadow-md placeholder-[#8391a2] focus:ring-[0.3px] p-1 pl-2 focus:ring-gray-300 focus:border-gray-500"
                         />
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td className={`${styles.td} hidden`}>
                         <input
                           type="date"
                           value={row.effective_date}
@@ -599,7 +603,7 @@ const SsnitConfiguration: React.FC = () => {
                           className="border w-[70%] border-gray-300 rounded-md shadow-md placeholder-[#8391a2] focus:ring-[0.3px] p-1 focus:ring-gray-300 focus:border-gray-500"
                         />
                       </td>
-                      <td className=" p-3 flex gap-x-2 justify-center mt-1">
+                      <td className=" p-3  gap-x-2 justify-center mt-1 hidden">
                         {index === tableDataTier2.length - 1 ? (
                           <>
                             {index !== 0 && (
@@ -630,18 +634,21 @@ const SsnitConfiguration: React.FC = () => {
                   ))}
               </tbody>
             </table>
-          </div>
-          <div className="w-full flex justify-center mt-4">
-            <button
-              className="bg-[#39afd1] text-white px-3 py-2 rounded-sm shadow-md"
-              onClick={handleSubmitTier2}
-            >
-              Save
-            </button>
+            <div className="w-full flex justify-center mt-4">
+              <button
+                className="bg-[#39afd1] text-white px-3 py-2 rounded-sm shadow-md"
+                onClick={handleSubmitTier2}
+              >
+                Save
+              </button>
+            </div>
           </div>
         </div>
       </div>
-    </>
+      <br />
+      <br />
+      <ContributionCeiling />
+    </div>
   );
 };
 
