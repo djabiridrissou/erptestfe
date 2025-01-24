@@ -294,7 +294,7 @@ const SsnitConfiguration: React.FC = () => {
                           className="border w-[70%] border-gray-300 rounded-md shadow-md placeholder-[#8391a2] focus:ring-[0.3px] p-1 focus:ring-gray-300 focus:border-gray-500"
                         />
                       </td>
-                      <td className=" p-3 flex gap-x-2 justify-center mt-1 hidden">
+                      <td className=" p-3 gap-x-2 justify-center mt-1 hidden">
                         {index === tableDataEmployer.length - 1 ? (
                           <>
                             {index !== 0 && (
@@ -397,7 +397,7 @@ const SsnitConfiguration: React.FC = () => {
                           className="border w-[70%] border-gray-300 rounded-md shadow-md placeholder-[#8391a2] focus:ring-[0.3px] p-1 focus:ring-gray-300 focus:border-gray-500"
                         />
                       </td>
-                      <td className=" p-3 flex gap-x-2 justify-center mt-1 hidden">
+                      <td className=" p-3  gap-x-2 justify-center mt-1 hidden">
                         {index === tableDataEmployee.length - 1 ? (
                           <>
                             {index !== 0 && (
@@ -502,7 +502,7 @@ const SsnitConfiguration: React.FC = () => {
                           className="border w-[70%] border-gray-300 rounded-md shadow-md placeholder-[#8391a2] focus:ring-[0.3px] p-1 focus:ring-gray-300 focus:border-gray-500"
                         />
                       </td>
-                      <td className=" p-3 flex gap-x-2 justify-center mt-1 hidden">
+                      <td className=" p-3 gap-x-2 justify-center mt-1 hidden">
                         {index === tableDataTier1.length - 1 ? (
                           <>
                             {index !== 0 && (
