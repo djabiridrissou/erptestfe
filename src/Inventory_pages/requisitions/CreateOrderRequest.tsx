@@ -25,7 +25,9 @@ const schema = Yup.object().shape({
   projected_price: Yup.string().required("Estimated cost is required."),
   unit_of_measure: Yup.string().required("Unit of measure is required."),
   due_date: Yup.date().required("Expected date is required"),
-  work_front: Yup.string().required("Please select the project associated with this purchase request."),
+  work_front: Yup.string().required(
+    "Please select the project associated with this purchase request."
+  ),
 
   doc: Yup.mixed()
     .optional()
@@ -218,7 +220,7 @@ const CreateOrderRequest = ({ setOpen }: any) => {
             <section className="flex justify-between">
               <div className="w-full">
                 <label htmlFor="type" className={`${styles.label}`}>
-                  Select Expense Type <span className="text-[red]">*</span>
+                  Project/Work Front <span className="text-[red]">*</span>
                 </label>
                 <Select
                   id="work_front"

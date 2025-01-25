@@ -1,21 +1,12 @@
 import { financeSlice } from "../api/financeSlice";
 
-export const suppliersApi = financeSlice.injectEndpoints({
+export const exchangeRatesApi = financeSlice.injectEndpoints({
   endpoints: (builder) => ({
-    createSupplier: builder.mutation({
-      query: (reqBody) => ({
-        url: "/suppliers/create",
-        method: "POST",
-        body: reqBody,
-        credentials: "include",
-      }),
-    }),
-
-    editSupplier: builder.mutation({
-      query: ({ reqBody, id }) => ({
-        url: `/suppliers/update?id=${id}`,
+    editExchageRate: builder.mutation({
+      query: ({ from, to, rate, id }) => ({
+        url: `/rate-card/update?id=${id}`,
         method: "PATCH",
-        body: reqBody,
+        body: { from, to, rate },
         credentials: "include",
       }),
     }),
@@ -39,8 +30,7 @@ export const suppliersApi = financeSlice.injectEndpoints({
 });
 
 export const {
-  useCreateSupplierMutation,
-  useEditSupplierMutation,
+  useEditExchageRateMutation,
   useFetchExchageRatessQuery,
   useDeleteSuppliersMutation,
-} = suppliersApi;
+} = exchangeRatesApi;

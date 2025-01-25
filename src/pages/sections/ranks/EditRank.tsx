@@ -13,7 +13,7 @@ const schema = Yup.object().shape({
   basic_salary: Yup.string().required("Basic salary is required"),
 });
 
-const AddRank = ({ setOpen, itemData, refetch }: any) => {
+const EditRank = ({ setOpen, itemData, refetch }: any) => {
   const [allowances_ids, setAllowances] = useState(
     itemData?.allowances_ids || []
   );
@@ -223,4 +223,4 @@ const AddRank = ({ setOpen, itemData, refetch }: any) => {
   );
 };
 
-export default AddRank;
+export default EditRank;
