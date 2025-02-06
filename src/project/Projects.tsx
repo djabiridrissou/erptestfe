@@ -328,7 +328,7 @@ const Projects = () => {
                   <th className={`${styles.th} border text-center`}>Actions</th>
                 </tr>
               </thead>
-              <tbody >
+              <tbody>
                 {data && data?.data?.length > 0 ? (
                   data?.data?.map((item: IProjectsData, index: any) => (
                     <tr
@@ -336,6 +336,7 @@ const Projects = () => {
                       className={`${
                         index % 2 === 0 ? "bg-white" : "bg-gray-50"
                       } hover:bg-gray-100 cursor-pointer`}
+                      hidden={item.project_code === "JPROJ-001"}
                       // onClick={() => navigate(`/project/details/${item._id}`)}
                     >
                       <td

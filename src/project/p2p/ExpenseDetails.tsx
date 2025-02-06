@@ -272,7 +272,7 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                         Equipments to be Allocated:
                       </span>{" "}
                       <span className="bg-amber-50">
-                        {expense?.fuelDetails?.equipments}
+                        {expense?.fuelDetails?.equipments?.join(",")}
                       </span>
                     </p>
                   </div>

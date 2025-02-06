@@ -63,6 +63,7 @@ const CreateOrderRequest = ({ setOpen }: any) => {
     page: 1,
     limit: -1,
     searchTerm: "",
+    project_id,
   });
 
   const { data: projectsData } = useProjectsListQuery({
@@ -244,9 +245,14 @@ const CreateOrderRequest = ({ setOpen }: any) => {
                       <Option
                         key={i}
                         value={item?._id}
-                        label={`${item.description} - ${item.code} `}
+                        label={`${item.description} - ${item.code}`}
+                        className={`${
+                          item.project_code == "JPROJ-001" && "!hidden"
+                        }`}
                       >
-                        {item.description} - {item.project_code}
+                        {item.project_code == "JPROJ-001"
+                          ? "Global Inventory"
+                          : `${item.description} - ${item.project_code}`}
                       </Option>
                     ))}
                 </Select>

@@ -13,6 +13,7 @@ import { useCreateRequisitionsMutation } from "../../redux/features/finance/requ
 import { useEmployeeFullListQuery } from "../../redux/features/employee/employeeApi";
 import TextArea from "antd/es/input/TextArea";
 import { useFetchSuppliersQuery } from "../../redux/features/finance/suppliers";
+import { useFetchAssetItemsQuery } from "../../redux/features/finance/assets";
 
 const CreateExpenseRequest = ({ setOpen, refetch }: any) => {
   PageTitle("Create Expense Request");
@@ -48,7 +49,7 @@ const CreateExpenseRequest = ({ setOpen, refetch }: any) => {
       className="fixed inset-0 z-[1000] flex items-center h-screen w-full mx-auto justify-center overflow-x-hidden bg-[#00000080] fade-in"
       onClick={handleClose}
     >
-      <div className="fixed top-0 right-0 h-screen max-sm:w-10/12 w-[50%] flex flex-col justify-between bg-white  overflow-y-auto cart-pop-up">
+      <div className="fixed top-0 right-0 h-screen max-sm:w-10/12 w-[70%] flex flex-col justify-between bg-white  overflow-y-auto cart-pop-up">
         <div className="p-4">
           <div className="flex items-center justify-center fade-in">
             <img src="/images/jodi-logo.png" alt="" />
@@ -156,9 +157,10 @@ const CreateExpenseRequest = ({ setOpen, refetch }: any) => {
 
 const fuelSchema = Yup.object().shape({
   cc_id: Yup.string().required("Cost Cod is required."),
-  equipments: Yup.string().required(
-    "Equipment(s) to be Allocated is required."
-  ),
+  equipments: Yup.array()
+    .of(Yup.string().required("Each equipment ID is required."))
+    .min(1, "At least one equipment must be allocated.")
+    .required("Equipment(s) to be Allocated is required."),
   expected_hours: Yup.string().required("Usage duration is required."),
   amount: Yup.string().required("Amount is required."),
   from: Yup.date()
@@ -194,6 +196,12 @@ const fuelSchema = Yup.object().shape({
     ),
 });
 const CreateFuelRequest = ({ type, project_id, setOpen, refetch }: any) => {
+  const { data: assetRegisterData } = useFetchAssetItemsQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    project_id,
+  });
   const { data: costCodes } = useFetchCostCodesQuery({
     page: 1,
     limit: -1,
@@ -209,7 +217,7 @@ const CreateFuelRequest = ({ type, project_id, setOpen, refetch }: any) => {
   const formik = useFormik({
     initialValues: {
       cc_id: "",
-      equipments: "",
+      equipments: [],
       expected_hours: "",
       from: "",
       to: "",
@@ -331,20 +339,50 @@ const CreateFuelRequest = ({ type, project_id, setOpen, refetch }: any) => {
           </div>
 
           <div className="w-1/2">
-            <label htmlFor="equipments" className={`${styles.label}`}>
-              Equipments to be Allocated<span className="text-[red]">*</span>
+            <label className={`${styles.label}`}>
+              Equipments to be Allocated <span className="text-[red]">*</span>
             </label>
-            <Input
-              type="text"
-              id="equipments"
+            <Select
+              id={`equipments`}
+              mode="multiple"
+              showSearch
               value={values.equipments}
-              onChange={handleChange}
-              placeholder="Ex.  Truck A123, Crane B456"
-              min={1}
-            />
+              onChange={(selectedOptions: any) => {
+                if (selectedOptions.includes("")) {
+                  // "Select All" selected, include all employees
+                  formik.setFieldValue(
+                    "equipments",
+                    assetRegisterData?.data
+                      .map((item: any) => item._id)
+                      .concat("")
+                  );
+                } else {
+                  // Regular selection update
+                  formik.setFieldValue("equipments", selectedOptions);
+                }
+              }}
+              className="w-full"
+              placeholder="Select Equipments"
+              optionFilterProp="children"
+              getPopupContainer={(trigger) => trigger.parentElement}
+            >
+              <Option value="" label="Select All">
+                Select All
+              </Option>
+              {assetRegisterData?.data &&
+                assetRegisterData?.data.map((item: any, i: number) => (
+                  <Option
+                    key={i}
+                    value={item?._id}
+                    label={`${item.asset_name}`}
+                  >
+                    {`${item.asset_name} (${item.asset_code ?? ""})`}
+                  </Option>
+                ))}
+            </Select>
             {errors.equipments && touched.equipments && (
               <span className="text-red-500 pt-2 block fade-in">
-                {errors.equipments}
+                {errors.equipments as string}
               </span>
             )}
           </div>
@@ -1161,8 +1199,7 @@ const jobCardSchema = Yup.object().shape({
         amount: Yup.string()
           .required("Amount is required.")
           .matches(/^\d+(\.\d{1,2})?$/, "Amount must be a valid number."),
-        equipment_name: Yup.string().required("Equipment name is required"),
-        equipment_no: Yup.string().required("Equipment no is required"),
+        equipment_id: Yup.string().required("Equipment is required"),
         description: Yup.string().required("Service description is required"),
       })
     )
@@ -1191,6 +1228,13 @@ const jobCardSchema = Yup.object().shape({
     ),
 });
 const CreateJobCardRequest = ({ type, project_id, setOpen, refetch }: any) => {
+  const { data: assetRegisterData } = useFetchAssetItemsQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    project_id,
+  });
+
   const { data: costCodes } = useFetchCostCodesQuery({
     page: 1,
     limit: -1,
@@ -1208,8 +1252,7 @@ const CreateJobCardRequest = ({ type, project_id, setOpen, refetch }: any) => {
       details: [
         {
           cc_id: "",
-          equipment_name: "",
-          equipment_no: "",
+          equipment_id: "",
           part_replaced: "",
           description: "",
           amount: "",
@@ -1315,8 +1358,8 @@ const CreateJobCardRequest = ({ type, project_id, setOpen, refetch }: any) => {
                     }
                     className="w-full"
                     placeholder="Select Parent Cost Code E.g Materials	"
-                    optionFilterProp="children" //
-                    getPopupContainer={(trigger) => trigger.parentElement} // Add this
+                    optionFilterProp="children"
+                    getPopupContainer={(trigger) => trigger.parentElement}
                   >
                     <Option value="" label="choose">
                       - - - -
@@ -1335,47 +1378,38 @@ const CreateJobCardRequest = ({ type, project_id, setOpen, refetch }: any) => {
                 </div>
 
                 <div className="w-1/2">
-                  <label htmlFor="equipment_name" className={`${styles.label}`}>
-                    Equipment Name
-                    <span className="text-[red]">*</span>
+                  <label className={`${styles.label}`}>
+                    Select the Equiptment <span className="text-[red]">*</span>
                   </label>
-                  <Input
-                    type="text"
-                    id="equipment_name"
-                    name="equipment_name"
-                    value={incidental.equipment_name}
-                    onChange={(e) =>
-                      handleIncidentalsChange(
-                        index,
-                        e.target.value,
-                        "equipment_name"
-                      )
+                  <Select
+                    id={`equipment_id-${index}`}
+                    showSearch
+                    value={incidental.equipment_id}
+                    onChange={(value) =>
+                      handleIncidentalsChange(index, value, "equipment_id")
                     }
-                    placeholder="Ex.  Excavator"
-                  />
+                    className="w-full"
+                    placeholder="Select Equipment"
+                    optionFilterProp="children"
+                    getPopupContainer={(trigger) => trigger.parentElement}
+                  >
+                    <Option value="" label="choose">
+                      - - - -
+                    </Option>
+                    {assetRegisterData?.data &&
+                      assetRegisterData?.data.map((item: any, i: number) => (
+                        <Option
+                          key={i}
+                          value={item?._id}
+                          label={`${item.asset_name}`}
+                        >
+                          {`${item.asset_name} (${item.asset_code ?? ""})`}
+                        </Option>
+                      ))}
+                  </Select>
                 </div>
               </section>
               <section className="w-full flex gap-4">
-                <div className="w-1/2">
-                  <label htmlFor="equipment_no" className={`${styles.label}`}>
-                    Equipment No
-                    <span className="text-[red]">*</span>
-                  </label>
-                  <Input
-                    type="text"
-                    id="equipment_no"
-                    name="equipment_no"
-                    value={incidental.equipment_no}
-                    onChange={(e) =>
-                      handleIncidentalsChange(
-                        index,
-                        e.target.value,
-                        "equipment_no"
-                      )
-                    }
-                    placeholder="Ex.  EQ-12345"
-                  />
-                </div>
                 <div className="w-1/2">
                   <label htmlFor="part_replaced" className={`${styles.label}`}>
                     Part(s) to be serviced
@@ -1396,8 +1430,7 @@ const CreateJobCardRequest = ({ type, project_id, setOpen, refetch }: any) => {
                     placeholder="Ex.  Hydraulic Pump, Tire"
                   />
                 </div>
-              </section>
-              <section className="w-full flex gap-4">
+
                 <div className="w-1/2">
                   <label htmlFor="amount" className={`${styles.label}`}>
                     Amount($) <span className="text-[red]">*</span>
@@ -1413,6 +1446,8 @@ const CreateJobCardRequest = ({ type, project_id, setOpen, refetch }: any) => {
                     placeholder="Ex. 400.98"
                   />
                 </div>
+              </section>
+              <section className="w-full flex gap-4">
                 <div className="w-1/2">
                   <label className={`${styles.label}`}>
                     Service Description <span className="text-[red]">*</span>

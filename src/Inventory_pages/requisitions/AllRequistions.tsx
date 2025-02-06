@@ -12,6 +12,7 @@ const AllRequistions = () => {
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [selectedForm, setSelectedForm] = useState("");
+  const [request, setRequest] = useState(false);
 
   const [activeTab, setActiveTab] = useState<string>("orders");
 
@@ -26,7 +27,7 @@ const AllRequistions = () => {
 
   return (
     <>
-      {selectedForm === "Order" && <CreateOrderRequest setOpen={openForm} />}
+      {request && <CreateOrderRequest setOpen={setRequest} />}
 
       {selectedForm === "Expense" && (
         <CreateExpenseRequest setOpen={openForm} />
@@ -58,7 +59,7 @@ const AllRequistions = () => {
           <div className="relative flex items-center gap-2">
             <button
               className={`${styles.primary_button} text-xs flex items-center`}
-              onClick={() => setDropdownOpen(!dropdownOpen)}
+              onClick={() => setRequest(true)}
             >
               <LiaPlusSquareSolid size={15} />
               <span className="max-md:hidden">Request</span>

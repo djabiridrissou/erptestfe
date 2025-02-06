@@ -6,10 +6,11 @@ import Swal from "sweetalert2";
 import { Input } from "antd";
 import { Select } from "antd";
 const { Option } = Select;
-import { useCreateStockItemMutation } from "../../redux/features/inventory/stock";
 import {
-  useFetchCostCodesQuery,
-} from "../../redux/features/accounts/chart_of_accounts";
+  useCreateStockItemMutation,
+  useFetchStockCategoriesQuery,
+} from "../../redux/features/inventory/stock";
+import { useFetchCostCodesQuery } from "../../redux/features/accounts/chart_of_accounts";
 import { units } from "../../utils/generalData";
 import { useFetchSuppliersQuery } from "../../redux/features/finance/suppliers";
 
@@ -33,10 +34,18 @@ const AddStock = ({ setOpen, refetch }: any) => {
     searchTerm: "",
     sortField: "description",
     sortOrder: "asc",
-    coa_id: ""
+    coa_id: "",
   });
 
   const { data: suppliersData } = useFetchSuppliersQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "name",
+    sortOrder: "asc",
+  });
+
+  const { data: categoriesData } = useFetchStockCategoriesQuery({
     page: 1,
     limit: -1,
     searchTerm: "",
@@ -233,21 +242,12 @@ const AddStock = ({ setOpen, refetch }: any) => {
               <Option value="" label="choose">
                 - - - -
               </Option>
-              <Option value="Equipments" label="Equipments">
-                Equipments
-              </Option>
-              <Option value="Tools" label="Tools">
-                Tools
-              </Option>
-              <Option value="Materials" label="Materials">
-                Materials
-              </Option>
-              <Option value="Consumables" label="Consumables">
-                Consumables
-              </Option>
-              <Option value="Expense" label="Expense">
-                Expense
-              </Option>
+              {categoriesData?.data &&
+                categoriesData?.data.map((item: any, i: number) => (
+                  <Option key={i} value={item?._id} label={`${item.name}`}>
+                    {`${item.name}`}
+                  </Option>
+                ))}
             </Select>
             {errors.category && touched.category && (
               <span className="text-red-500 pt-2 block fade-in">
@@ -278,7 +278,7 @@ const AddStock = ({ setOpen, refetch }: any) => {
         <section className="flex justify-between gap-6">
           <div className="w-1/2">
             <label htmlFor="average_price" className={`${styles.label}`}>
-             Unit Price ($) <span className="text-[red]">*</span>
+              Unit Price ($) <span className="text-[red]">*</span>
             </label>
             <Input
               type="number"

@@ -24,7 +24,21 @@ const ProjectDetails = () => {
   PageTitle("Project Details | Project");
 
   const { id } = useParams();
-  const { user } = useSelector((state: RootState) => state.auth) as any;
+
+  const { privileges } = useSelector((state: RootState) => state.auth);
+
+  const hasInputAccess = privileges?.includes("PROJECT_BREAKDOWN_INPUT");
+  const hasBudgetAccess = privileges?.includes("PROJECT_BUDGET");
+  const hasSuplAccess = privileges?.includes("PROJECT_SUPPLEMENTARY_BUDGET");
+  const hasForecstActualAccess = privileges?.includes(
+    "PROJECT_FORECAST_ACTUAL"
+  );
+  const hasForecastTransferAccess = privileges?.includes(
+    "PROJECT_FORECAST_TRANSFERT"
+  );
+  const hasRequistionAccess = privileges?.includes("PROJECT_REQUISITION");
+  const hasDocumentAccess = privileges?.includes("PROJECT_DOCUMENT");
+  const hasLedgerAccess = privileges?.includes("PROJECT_LEDGER");
 
   const { data } = useFetchProjectByIdQuery({ id });
   const tabContainerRef = useRef(null);
@@ -44,7 +58,6 @@ const ProjectDetails = () => {
     "Forecast Transfer",
     "Requisitions",
     "Documents",
-  
     "Project Ledger",
   ];
 
@@ -107,7 +120,14 @@ const ProjectDetails = () => {
                       : "text-gray-400"
                   }`}
                   hidden={
-                    user?.type != "CHIEF EXECUTIVE OFFICER" && tab == "Actions"
+                    (tab == "Breakdown Input" && !hasInputAccess) ||
+                    (tab == "Project Budget" && !hasBudgetAccess) ||
+                    (tab == "Suppl. Budget" && !hasSuplAccess) ||
+                    (tab == "Forecast & Actual" && !hasForecstActualAccess) ||
+                    (tab == "Requisitions" && !hasRequistionAccess) ||
+                    (tab == "Forecast Transfer" && !hasForecastTransferAccess) ||
+                    (tab == "Documents" && !hasDocumentAccess) ||
+                    (tab == "Project Ledger" && !hasLedgerAccess)
                   }
                 >
                   {tab}
@@ -134,11 +154,11 @@ const ProjectDetails = () => {
       {activeTab === "Reports" && <ProjectsReport />}
       {activeTab === "Requisitions" && <Procuments />}
 
-      {activeTab === "Actions" && user?.type === "CHIEF EXECUTIVE OFFICER" ? (
+      {/* {activeTab === "Actions" && user?.type === "CHIEF EXECUTIVE OFFICER" ? (
         <MDApprovals />
       ) : (
         activeTab === "Actions" && <Approval />
-      )}
+      )} */}
     </>
   );
 };

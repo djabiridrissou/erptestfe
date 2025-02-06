@@ -26,8 +26,8 @@ export const userApi = apiSlice.injectEndpoints({
       }),
     }),
     userPrivileges: builder.query({
-      query: () => ({
-        url: `/users/privileges`,
+      query: ({ sortField, sortOrder }) => ({
+        url: `/users/privileges?sortOrder=${sortOrder}&sortField=${sortField}`,
         method: "GET",
         credentials: "include" as const,
       }),
