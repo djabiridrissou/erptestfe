@@ -19,6 +19,14 @@ import {
   useApproveExpenseBillMutation,
   usePayExpenseBillMutation,
 } from "../../redux/features/finance/expense_payable";
+
+// Function to format the assets
+const formatAssets = (assets) => {
+  return assets?.map((asset) => ({
+    code: asset.asset_code,
+    name: asset.asset_name,
+  }));
+};
 const { Option } = Select;
 
 function listEmployees(employees) {
@@ -353,6 +361,9 @@ const ExpenseInvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
     }
   }, [verified, verificationError]);
 
+  const formattedAssets =
+    formatAssets(invoice?.req_id?.fuelDetails?.equipments) || [];
+
   //payments
   const handlePayNow = async (order) => {
     setPay(true);
@@ -422,7 +433,7 @@ const ExpenseInvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                     <span className="font-semibold text-black">Notes:</span>{" "}
                     <span className="">{invoice?.notes || "-"}</span>
                   </p>
-                  <p className="text-sm" title={invoice.notes}>
+                  <p className="text-sm" title={invoice.comments}>
                     <span className="font-semibold text-black">Comment:</span>{" "}
                     <span className="">{invoice?.comments || "-"}</span>
                   </p>
@@ -545,14 +556,22 @@ const ExpenseInvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                             " hrs"}
                         </span>
                       </p>
-                      <p className="text-sm">
+                      <div className="text-sm">
                         <span className="font-semibold text-black bg-amber-50">
                           Equipments to be Allocated:
                         </span>{" "}
                         <span className="bg-amber-50">
-                          {invoice?.req_id?.fuelDetails?.equipments}
+                          <ul>
+                            {invoice?.req_id?.fuelDetails &&
+                              formattedAssets.map((asset, index) => (
+                                <li key={index}>
+                                  <strong>Code:</strong> {asset.code} |{" "}
+                                  <strong>Name:</strong> {asset.name}
+                                </li>
+                              ))}
+                          </ul>
                         </span>
-                      </p>
+                      </div>
                     </div>
 
                     {/* Right Column */}
@@ -730,15 +749,14 @@ const ExpenseInvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                       </p>
                       <p className="text-sm">
                         <span className="font-semibold text-black">
-                          Equipment Name:
+                          Equipment:
                         </span>{" "}
-                        <span className="">{item?.equipment_name}</span>
-                      </p>
-                      <p className="text-sm">
-                        <span className="font-semibold text-black">
-                          Equipment No.:
-                        </span>{" "}
-                        <span className="">{item?.equipment_no}</span>
+                        <div>
+                          <strong>Code:</strong>{" "}
+                          {item?.equipment_id?.asset_code} |{" "}
+                          <strong>Name:</strong>{" "}
+                          {item?.equipment_id?.asset_name}
+                        </div>
                       </p>
                       <p className="text-sm">
                         <span className="font-semibold text-black">

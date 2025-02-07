@@ -10,24 +10,27 @@ import axios from "axios";
 import { FaThumbsDown, FaThumbsUp } from "react-icons/fa";
 import { useValidateExpenseRequestMutation } from "../../redux/features/finance/requisitions";
 
+const formatAssets = (assets) => {
+  return assets?.map((asset) => ({
+    code: asset.asset_code,
+    name: asset.asset_name,
+  }));
+};
+
 function listEmployees(employees) {
-  // Limit for display
   const DISPLAY_LIMIT = 10;
 
-  // Map the names with index
   const namesWithIndex = employees.map(
     (employee, index) =>
       `${employee.firstname} ${employee.lastname} (${employee.staff_id})`
   );
 
-  // Handle cases where the length exceeds the display limit
   if (namesWithIndex.length > DISPLAY_LIMIT) {
     const visibleNames = namesWithIndex.slice(0, DISPLAY_LIMIT).join(", ");
     const remaining = namesWithIndex.length - DISPLAY_LIMIT;
     return `${visibleNames}, and ${remaining} others`;
   }
 
-  // If within the limit, join all names
   return namesWithIndex.join(", ");
 }
 
@@ -228,6 +231,11 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
     }
   }, [decisionMade, decisionError]);
 
+  console.log("expense", expense);
+
+
+  const formattedAssets = formatAssets(expense?.fuelDetails?.equipments) || [];
+
   return (
     <>
       <div
@@ -265,6 +273,10 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                   <p className="text-sm">
                     <span className="font-semibold text-black">Date:</span>{" "}
                     <span className="">{formatDate(expense.createdAt)}</span>
+                  </p>
+                  <p className="text-sm" title={expense.comments}>
+                    <span className="font-semibold text-black">Comment:</span>{" "}
+                    <span className="">{expense?.comments || "-"}</span>
                   </p>
                   <p className="text-sm">
                     <span className="font-semibold text-black bg-amber-50">
@@ -347,7 +359,7 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                       <span className="font-semibold text-black bg-amber-50">
                         Amount($):
                       </span>{" "}
-                      <span className="bg-amber-50 font-extrabold">
+                      <span className="bg-amber">
                         {formatNumber(expense?.fuelDetails?.amount) || "0.00"}
                       </span>
                     </p>
@@ -364,7 +376,15 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                         Equipments to be Allocated:
                       </span>{" "}
                       <span className="bg-amber-50">
-                        {expense?.fuelDetails?.equipments}
+                        <ul>
+                          {expense?.fuelDetails &&
+                            formattedAssets.map((asset, index) => (
+                              <li key={index}>
+                                <strong>Code:</strong> {asset.code} |{" "}
+                                <strong>Name:</strong> {asset.name}
+                              </li>
+                            ))}
+                        </ul>
                       </span>
                     </p>
                   </div>
@@ -404,6 +424,7 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                   </div>
                 </section>
               )}
+
 
               {expense.type === "Travel" && expense?.travelDetails && (
                 <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
@@ -537,17 +558,17 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                           {item?.cc_id?.code + ". " + item?.cc_id?.description}
                         </span>
                       </p>
+
                       <p className="text-sm">
                         <span className="font-semibold text-black">
-                          Equipment Name:
+                          Equipment:
                         </span>{" "}
-                        <span className="">{item?.equipment_name}</span>
-                      </p>
-                      <p className="text-sm">
-                        <span className="font-semibold text-black">
-                          Equipment No.:
-                        </span>{" "}
-                        <span className="">{item?.equipment_no}</span>
+                        <div>
+                          <strong>Code:</strong>{" "}
+                          {item?.equipment_id?.asset_code} |{" "}
+                          <strong>Name:</strong>{" "}
+                          {item?.equipment_id?.asset_name}
+                        </div>
                       </p>
                       <p className="text-sm">
                         <span className="font-semibold text-black">

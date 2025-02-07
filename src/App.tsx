@@ -86,6 +86,7 @@ import {
   ExpensePayablePage,
   BanksAndCashbooks,
   CurrencyRates,
+  Witholdings,
 } from "./routes/finance.routes";
 
 const App = () => {
@@ -552,6 +553,15 @@ const App = () => {
             element={
               <ProtectedRoute hasAccess={hasRateCardAccess}>
                 <CurrencyRates />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="finance/withholdings"
+            element={
+              <ProtectedRoute hasAccess={hasRateCardAccess}>
+                <Witholdings />
               </ProtectedRoute>
             }
           />

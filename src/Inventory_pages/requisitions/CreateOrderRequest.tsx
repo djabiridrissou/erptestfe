@@ -63,7 +63,7 @@ const CreateOrderRequest = ({ setOpen }: any) => {
     page: 1,
     limit: -1,
     searchTerm: "",
-    project_id,
+    project_id: "",
   });
 
   const { data: projectsData } = useProjectsListQuery({
@@ -298,7 +298,7 @@ const CreateOrderRequest = ({ setOpen }: any) => {
                         value={item?._id}
                         label={`${item.description} - ${item.code} `}
                       >
-                        {item.description} - {item.code}
+                        {item.code} - {item.description}
                       </Option>
                     ))}
                 </Select>

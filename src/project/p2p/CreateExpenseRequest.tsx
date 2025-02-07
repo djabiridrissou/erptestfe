@@ -156,7 +156,7 @@ const CreateExpenseRequest = ({ setOpen, refetch }: any) => {
 };
 
 const fuelSchema = Yup.object().shape({
-  cc_id: Yup.string().required("Cost Cod is required."),
+  cc_id: Yup.string().required("Cost Code is required."),
   equipments: Yup.array()
     .of(Yup.string().required("Each equipment ID is required."))
     .min(1, "At least one equipment must be allocated.")
@@ -509,7 +509,7 @@ const CreateFuelRequest = ({ type, project_id, setOpen, refetch }: any) => {
 };
 
 const travelSchema = Yup.object().shape({
-  cc_id: Yup.string().required("Cost Cod is required."),
+  cc_id: Yup.string().required("Cost Code is required."),
   amount: Yup.string().required("Amount is required."),
   justification: Yup.string().required("Reason/Justification is required."),
   // employees: Yup.array()
@@ -1549,7 +1549,7 @@ const compensationSchema = Yup.object().shape({
       ["Established", "Non Established", "Non Established Batch"],
       "Invalid Compensation Type"
     ),
-  cc_id: Yup.string().required("Cost Cod is required."),
+  cc_id: Yup.string().required("Cost Code is required."),
   amount: Yup.string().required("Amount is required."),
   justification: Yup.string().required("Reason/Justification is required."),
   supplier_id: Yup.string().optional(),

@@ -516,6 +516,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                   key: "rates",
                   label: <Link to="/finance/exchange-rates">Rate Card</Link>,
                 },
+                hasRateCardAccess && {
+                  key: "withholding",
+                  label: <Link to="/finance/withholdings">Withholdings</Link>,
+                },
                 // {
                 //   key: "accounts-receivable",
                 //   label: (
