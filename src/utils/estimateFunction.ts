@@ -29,3 +29,12 @@ export function calculateTenderPriceTotal(priceSchedules) {
 
   return tenderPriceTotal;
 }
+
+export const formatPercentage = (percentage) => {
+  const intPart = Math.floor(percentage);
+
+  if (percentage === intPart) {
+    return `${intPart}%`; // Show 5%
+  }
+  return `${parseFloat(percentage).toFixed(2)}%`;
+};

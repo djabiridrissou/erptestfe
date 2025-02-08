@@ -107,7 +107,7 @@ const SummaryPayReport = () => {
             <input
               type="month"
               id="month"
-              className={`${styles.input} text-[#6c757d] border-black border-[1px]`}
+              className={`${styles.period_date_input}`}
               value={selectedMonth}
               onChange={handleDateChange}
             />
@@ -191,7 +191,6 @@ const SummaryPayReport = () => {
                       </span>
                     </th>
 
-                    {/* Repeat the same structure for other headers */}
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span}`}
@@ -199,6 +198,17 @@ const SummaryPayReport = () => {
                       >
                         <span>Rank</span>
                         {sortField === "grade" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
+
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} `}
+                        onClick={() => handleSort("ghana_card_number")}
+                      >
+                        <span>Ghana Card No</span>
+                        {sortField === "ghana_card_number" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
@@ -279,7 +289,16 @@ const SummaryPayReport = () => {
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
-
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} justify-end`}
+                        onClick={() => handleSort("overtime_amount")}
+                      >
+                        <span>Overtime Amount</span>
+                        {sortField === "overtime_amount" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span} justify-end`}
@@ -290,7 +309,16 @@ const SummaryPayReport = () => {
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
-
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} justify-end`}
+                        onClick={() => handleSort("bonus_amount")}
+                      >
+                        <span>Bonus</span>
+                        {sortField === "bonus_amount" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span} justify-end`}
@@ -329,10 +357,32 @@ const SummaryPayReport = () => {
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span} justify-end`}
+                        onClick={() => handleSort("total_exemptions")}
+                      >
+                        <span>Total Exemptions</span>
+                        {sortField === "total_exemptions" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
+
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} justify-end`}
                         onClick={() => handleSort("welfare")}
                       >
                         <span>Welfare</span>
                         {sortField === "welfare" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
+
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} justify-end`}
+                        onClick={() => handleSort("other_deductions")}
+                      >
+                        <span>Other Deductions</span>
+                        {sortField === "other_deductions" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
@@ -409,8 +459,11 @@ const SummaryPayReport = () => {
                         <td className={`${styles.td} border`}>
                           {employee.full_name}
                         </td>
-                        <td className={`${styles.td} border`}>
+                        <td className={`${styles.td} border truncate-25`}>
                           {employee.grade}
+                        </td>
+                        <td className={`${styles.td} border`}>
+                          {employee?.ghana_card_number}
                         </td>
                         <td className="text-center border">
                           {employee.entity}
@@ -434,7 +487,13 @@ const SummaryPayReport = () => {
                           {formatNumber(employee?.basic_salary) || "0.00"}
                         </td>
                         <td className="text-right border">
+                          {formatNumber(employee?.overtime_amount) || "0.00"}
+                        </td>
+                        <td className="text-right border">
                           {formatNumber(employee?.total_allowances) || "0.00"}
+                        </td>
+                        <td className="text-right border">
+                          {formatNumber(employee?.bonus_amount) || "0.00"}
                         </td>
                         <td className="text-right border">
                           {formatNumber(employee?.total_earnings) || "0.00"}
@@ -448,7 +507,13 @@ const SummaryPayReport = () => {
                           {formatNumber(employee?.tier_3) || "0.00"}
                         </td>
                         <td className="text-right border">
+                          {formatNumber(employee?.total_exemptions) || "0.00"}
+                        </td>
+                        <td className="text-right border">
                           {formatNumber(employee?.welfare) || "0.00"}
+                        </td>
+                        <td className="text-right border">
+                          {formatNumber(employee?.other_deductions) || "0.00"}
                         </td>
                         <td className="text-right border">
                           {formatNumber(employee?.total_reliefs) || "0.00"}

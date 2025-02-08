@@ -9,71 +9,6 @@ import { PageTitle } from "../../utils/PageTitle";
 import AddSupplier from "./AddSupplier";
 import { formatDate2 } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
-import EditModal from "../../utils/EditModal";
-import EditStock from "../EditStock";
-
-const suppliers = [
-  {
-    supplierName: "Global Supplies Ltd",
-    address: "KUMASI",
-    contactPerson: "Rajesh Kumar",
-    contactNumber: "+91 9876543210",
-    contactEmail: "rajesh.kumar@globalsupplies.com",
-    itemsSupplied: "IT Equipment, Office Supplies",
-    locationType: "Offshore",
-    leadTime: "5 days",
-    currency: "INR",
-    status: "Active",
-  },
-  {
-    supplierName: "ABC Industries",
-    address: "KUMASI",
-    contactPerson: "John Doe",
-    contactNumber: "+1 234 567 8900",
-    contactEmail: "jdoe@abcindustries.com",
-    itemsSupplied: "Construction Materials",
-    locationType: "Onshore",
-    leadTime: "2 days",
-    currency: "USD",
-    status: "Active",
-  },
-  {
-    supplierName: "Zenith Corp",
-    address: "KUMASI",
-    contactPerson: "Emma Watson",
-    contactNumber: "+44 20 1234 5678",
-    contactEmail: "emma.watson@zenithcorp.com",
-    itemsSupplied: "Electrical Supplies",
-    locationType: "Onshore",
-    leadTime: "7 days",
-    currency: "GBP",
-    status: "Pending Verification",
-  },
-  {
-    supplierName: "Pacific Trade Inc.",
-    address: "KUMASI",
-    contactPerson: "Li Wei",
-    contactNumber: "+86 21 6543 2109",
-    contactEmail: "li.wei@pacifictrade.cn",
-    itemsSupplied: "Heavy Machinery",
-    locationType: "Offshore",
-    leadTime: "10 days",
-    currency: "CNY",
-    status: "Active",
-  },
-  {
-    supplierName: "Delta Co.",
-    address: "KUMASI",
-    contactPerson: "Emily Davis",
-    contactNumber: "+1 567 890 1234",
-    contactEmail: "emily.davis@deltaco.com",
-    itemsSupplied: "Specialty Chemicals",
-    locationType: "Onshore",
-    leadTime: "1 day",
-    currency: "USD",
-    status: "Inactive",
-  },
-];
 
 const AllSuppliers = () => {
   PageTitle("Suppliers | Inventory");
@@ -98,7 +33,6 @@ const AllSuppliers = () => {
     searchTerm,
   });
 
-  console.log("suppliers data", suppliersData);
   const [
     deleteSupplier,
     { data: deletedData, isSuccess: isDeletingSuccess, error: deletionError },
@@ -284,7 +218,7 @@ const AllSuppliers = () => {
                   Items/Service Supplied
                 </th>
                 <th className={`${styles.wide_tb_th} border`}>Location Type</th>
-                <th className={`${styles.wide_tb_th} border`}>Cureency</th>
+                {/* <th className={`${styles.wide_tb_th} border`}>Cureency</th> */}
                 <th className={`${styles.wide_tb_th} border`}>Status</th>
                 <th className={`${styles.wide_tb_th} border`}>Created At</th>
                 <th className={`${styles.wide_tb_th} border`}>Updated At</th>
@@ -373,7 +307,7 @@ const AllSuppliers = () => {
                   <td className={`${styles.td} border truncate-25`}>
                     {item?.location_type}
                   </td>
-                  <td className={`${styles.td} border`}>{item?.currency}</td>
+                  {/* <td className={`${styles.td} border`}>{item?.currency}</td> */}
                   <td className={`${styles.td} border truncate-25`}>
                     {item?.status}
                   </td>
@@ -424,7 +358,6 @@ const AllSuppliers = () => {
 
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { useLoadEmployeeDataMutation } from "../../redux/features/employee/employeeApi";
 import {
   useDeleteSuppliersMutation,
   useFetchSuppliersQuery,

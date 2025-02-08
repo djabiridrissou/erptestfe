@@ -127,6 +127,22 @@ export function formatDate3(dateString: string): string {
   return date.toLocaleDateString("en-US", options);
 }
 
+
+export function formatDate4(dateString: string): string {
+  const date = new Date(dateString);
+  const options: Intl.DateTimeFormatOptions = {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true, // AM/PM time format
+  };
+  return date.toLocaleString("en-US", options);
+}
+
+
 export function formatDateMonthYear(dateString: string): string {
   const date = new Date(dateString);
   const options: Intl.DateTimeFormatOptions = {
@@ -283,3 +299,16 @@ export const exportProjectsData = async (route: string, file_name: string) => {
     toast.error("Error during export");
   }
 };
+
+
+
+export function getSupplierNames(suppliers) {
+  if (!suppliers || !Array.isArray(suppliers)) {
+    return "";
+  }
+
+  return suppliers
+    .map(supplier => supplier.supplier_id?.name) 
+    .filter(name => name) 
+    .join(", ");
+}

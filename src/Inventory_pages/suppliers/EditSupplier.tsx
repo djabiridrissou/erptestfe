@@ -243,7 +243,7 @@ const EditSupplier = ({ setOpen, refetch, itemData }: any) => {
                 )}
               </div>
               <div className="w-1/2">
-                <label htmlFor="currency" className={`${styles.label}`}>
+                {/* <label htmlFor="currency" className={`${styles.label}`}>
                   Currency
                 </label>
                 <Select
@@ -274,7 +274,7 @@ const EditSupplier = ({ setOpen, refetch, itemData }: any) => {
                   <span className="text-red-500 pt-2 block fade-in">
                     {errors.currency}
                   </span>
-                )}
+                )} */}
               </div>
             </section>
             <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">

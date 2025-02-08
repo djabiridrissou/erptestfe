@@ -235,18 +235,24 @@ const EditUser = ({ setOpen, itemData, refetch }: any) => {
 
         <div>
           <label htmlFor="privileges">Privileges</label>
+
           <Select
             mode="multiple"
+            showSearch
             id="privileges"
             style={{ width: "100%" }}
             placeholder="Choose..."
             value={privilege_ids}
             onChange={(selectedOptions) => setPrivilege_ids(selectedOptions)}
+            optionFilterProp="label" // Ensures search filters by label
+            filterOption={(input, option: any) =>
+              option?.label.toLowerCase().includes(input.toLowerCase())
+            }
           >
             {userPrivileges &&
               userPrivileges.data !== null &&
               userPrivileges.data.map((privilege: any, i: number) => (
-                <Option key={i} value={privilege.id}>
+                <Option key={i} value={privilege.id} label={privilege.name}>
                   {privilege.name}
                 </Option>
               ))}

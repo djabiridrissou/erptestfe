@@ -6,7 +6,12 @@ import { Pagination } from "antd";
 import { useBankReportQuery } from "../../redux/features/reports/bankReportApi";
 import Loader from "../../components/Loader";
 import { AiOutlineSearch } from "react-icons/ai";
-import { capitalizeFirstLetter, exportZipData, formatNumber } from "../../utils/helperFunction";
+import {
+  capitalizeFirstLetter,
+  exportData,
+  exportZipData,
+  formatNumber,
+} from "../../utils/helperFunction";
 
 const BankReportOnTestRunPage = () => {
   PageTitle("Bank Report | Payroll");
@@ -62,7 +67,20 @@ const BankReportOnTestRunPage = () => {
           <h1 className="text-[15px] font-medium">
             Bank Report | {pay_month + " " + year1}
           </h1>
-          <div>
+          <div className="flex gap-x-4">
+            <button
+              className="flex items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
+              title="Export"
+              onClick={() =>
+                exportData(
+                  `reports/export-consolidated-net-pay?forecast=${forecast}&year=${year1}&month=${pay_month}`,
+                  `Consolidated_Bank_report_${pay_month}_${year1}`
+                )
+              }
+            >
+              <MdDownload size={18} />
+              <span className="max-md:hidden flex"> Netpay Summary (Excel)</span>
+            </button>
             <button
               className="flex items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
               onClick={() =>
@@ -73,7 +91,7 @@ const BankReportOnTestRunPage = () => {
               }
             >
               <MdDownload size={18} />
-              <span className="max-md:hidden flex">Export</span>
+              <span className="max-md:hidden flex">Bank-wise Netpay (ZIP)</span>
             </button>
             <hr />
           </div>
@@ -195,6 +213,16 @@ const BankReportOnTestRunPage = () => {
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} `}
+                        onClick={() => handleSort("ghana_card_number")}
+                      >
+                        <span>Ghana Card No</span>
+                        {sortField === "ghana_card_number" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="text-sm">
@@ -221,14 +249,18 @@ const BankReportOnTestRunPage = () => {
                         <td className={`${styles.td} border`}>
                           {employee.bank_account_number}
                         </td>
-                        <td className={`${styles.td} border`}>{employee.bank}</td>
+                        <td className={`${styles.td} border`}>
+                          {employee.bank}
+                        </td>
                         <td className={`${styles.td} border`}>
                           {employee.bank_branch}
                         </td>
                         <td className="text-right border">
                           {formatNumber(employee?.net_amount) || "0.00"}
                         </td>
-
+                        <td className={`${styles.td} border`}>
+                          {employee?.ghana_card_number}
+                        </td>
                         {/* <td className="text-center p-[10px]">
                           <span className="flex items-center justify-center gap-4">
                             <span

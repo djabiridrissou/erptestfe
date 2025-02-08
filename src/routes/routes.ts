@@ -39,6 +39,7 @@ import SsnitReport3 from "../pages/reports/SsnitReport3.tsx";
 import BackupAndRestore from "../pages/settings/BackupAndRestore";
 import ChangeLog from "../pages/settings/ChangeLog";
 import TaxConfiguration from "../pages/configurations/tax/TaxConfiguration.tsx";
+import TaxRelief from "../pages/configurations/tax/TaxRelief.tsx";
 import SsnitConfiguration from "../pages/configurations/ssnit/SsnitConfiguration.tsx";
 import OvertimeConfig from "../pages/configurations/overtime/OvertimeConfig.tsx";
 import Pending_leaves from "../pages/leaves/Pending_leaves.tsx";
@@ -55,11 +56,7 @@ import Pending_overtime from "../pages/payroll_processing/overtime/Pending_overt
 import Rejected_overtime from "../pages/payroll_processing/overtime/Rejected_overtime.tsx";
 import Batch_overtime from "../pages/payroll_processing/overtime/Batch_overtime.tsx";
 
-//Finance module
-import SegmentRules from "../finance_pages/chart-of-accounts/SegmentRules.tsx";
-import COASegments from "../finance_pages/chart-of-accounts/COASegments.tsx";
-import GeneralCOA from "../finance_pages/chart-of-accounts/GeneralCOA.tsx";
-import NaturalAccountsCOA from "../finance_pages/chart-of-accounts/NaturalAccountsCOA.tsx";
+
 
 export {
   Activate_account,
@@ -112,13 +109,8 @@ export {
   BackupAndRestore,
   ChangeLog,
   TaxConfiguration,
+  TaxRelief,
   SsnitConfiguration,
   OvertimeConfig,
   AddRankIncrement,
-
-  //Finance Module
-  SegmentRules,
-  COASegments,
-  GeneralCOA,
-  NaturalAccountsCOA,
 };

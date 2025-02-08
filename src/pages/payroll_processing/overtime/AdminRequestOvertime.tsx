@@ -148,6 +148,7 @@ const AdminRequestOvertime = ({ setOpen, refetch }: any) => {
           <label htmlFor="level" className={`${styles.label}`}>
             Select Employees
           </label>
+
           <Select
             mode="multiple"
             showSearch
@@ -165,28 +166,41 @@ const AdminRequestOvertime = ({ setOpen, refetch }: any) => {
             }}
             onChange={(selectedOptions: any) => {
               if (selectedOptions.includes("")) {
-                // If "Select All" is selected, set employees to all options including "Select All"
                 setEmployeesIDS(
-                  employeeList.map((employee: any) => employee.id).concat("")
+                  employeeList
+                    .filter((employee) => employee.wage_type !== "established")
+                    .map((employee: any) => employee.id)
                 );
               } else {
-                // Update the state with the selected options
-                setEmployeesIDS(selectedOptions);
+                setEmployeesIDS(
+                  selectedOptions.filter(
+                    (employeeId) =>
+                      employeeId !== "" &&
+                      employeeList.some(
+                        (employee) =>
+                          employee.id === employeeId &&
+                          employee.wage_type !== "established"
+                      )
+                  )
+                );
               }
             }}
           >
             <Option value="">Select All</Option>
             {employeeList &&
               employeeList.length > 0 &&
-              employeeList.map((employee: any, i: number) => (
-                <Option
-                  key={i}
-                  value={employee.id}
-                  label={`${employee.staff_id} - ${employee.firstname} ${employee.lastname}`} // Set label for search
-                >
-                  {employee.staff_id} - {employee.firstname} {employee.lastname}
-                </Option>
-              ))}
+              employeeList
+                .filter((employee) => employee.wage_type !== "established")
+                .map((employee: any, i: number) => (
+                  <Option
+                    key={i}
+                    value={employee.id}
+                    label={`${employee.staff_id} - ${employee.firstname} ${employee.lastname}`}
+                  >
+                    {employee.staff_id} - {employee.firstname}{" "}
+                    {employee.lastname}
+                  </Option>
+                ))}
           </Select>
         </div>
 

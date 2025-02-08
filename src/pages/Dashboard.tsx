@@ -15,10 +15,7 @@ import DashboardSummarizedReports from "../components/DashboardSummarizedReports
 import ExpiredTrainings from "../components/ExpiredTrainings";
 import { useState } from "react";
 import { styles } from "../styles";
-import {
-  useEmployeeExpiredTrainingsQuery,
-  useEmployeesOnLeaveQuery,
-} from "../redux/features/employee/employeeApi";
+import { useEmployeesOnLeaveQuery } from "../redux/features/employee/employeeApi";
 
 const getCurrentMonth = () => {
   const currentDate = new Date();
@@ -91,7 +88,6 @@ const Dashboard = () => {
     searchTerm: "",
   });
 
-
   const { data, isLoading } = useDashboardDataQuery({});
 
   const { privileges } = useSelector((state: RootState) => state.auth);
@@ -135,10 +131,10 @@ const Dashboard = () => {
   };
 
   const donutOptions = {
-    series: data?.donutDataSet?.series || [1], 
+    series: data?.donutDataSet?.series || [1],
     labels: data?.donutDataSet?.labels?.map((label) => label ?? "Unknown") || [
       "No data",
-    ], 
+    ],
     chart: {
       width: "100%",
       height: 400,
@@ -229,9 +225,15 @@ const Dashboard = () => {
 
   //assign privileges
   const hasHRAccess = privileges?.includes("HR_ACCESS");
+  const hasEntitiesAccess = privileges?.includes("HR_ENTITIES");
+  const hasRankAccess = privileges?.includes("HR_RANK");
+  const hasBankAccess = privileges?.includes("HR_BANK");
+  const hasEmployeeAccess = privileges?.includes("HR_EMPLOYEE");
+  const userAdmin = privileges?.includes("SETUP_USER_MANAGEMENT");
+  const hasLeaveAccess = privileges?.includes("HR_LEAVE");
+
   const hasPayrollAccess = privileges?.includes("PAYROLL_ACCESS");
-  const hasEmployeeAccess = privileges?.includes("EMPLOYEE_ACCESS");
-  const userAdmin = privileges?.includes("USERS_ADMINISTRATION");
+  const hasPayrollConfigAccess = privileges?.includes("PAYROLL_CONFIGURATION");
 
   return (
     <>
@@ -254,13 +256,13 @@ const Dashboard = () => {
       )}
 
       <section className="mt-8 grid grid-cols-2 gap-[20px] md:grid-cols-3 md:gap-[25px] lg:grid-cols-4 lg:gap-[25px] xl:grid-cols-4 xl:gap-[30px]">
-        <div
-          className={`w-[303px] h-[150px] p-[24px] ${!hasHRAccess && "hidden"}`}
+        <Link
+          to={"/entities"}
+          className={`w-[303px] h-[150px] p-[24px] ${
+            !hasEntitiesAccess && "hidden"
+          }`}
         >
-          <Link
-            to={"/entities"}
-            className="flex flex-col justify-center items-center gap-[6px]"
-          >
+          <div className="flex flex-col justify-center items-center gap-[6px]">
             <span className="text-[12px] font-extrabold">
               <FaLandmarkFlag size={24} className="text-[#727cf5]" />
             </span>
@@ -268,8 +270,8 @@ const Dashboard = () => {
               {data ? data?.entities : "0"}
             </span>
             <span className="text-[15px]">Entities</span>
-          </Link>
-        </div>
+          </div>
+        </Link>
 
         {/* hidden (not displayed) */}
         <Link
@@ -309,7 +311,7 @@ const Dashboard = () => {
         <Link
           to={"/banks"}
           className={`w-[303px] h-[150px] p-[24px] ${
-            !(hasHRAccess || hasPayrollAccess) && "hidden"
+            !(hasBankAccess || hasPayrollAccess) && "hidden"
           }`}
         >
           <div className="flex flex-col justify-center items-center gap-[6px]">
@@ -325,7 +327,7 @@ const Dashboard = () => {
         <Link
           to={"/branches"}
           className={`w-[303px] h-[150px] p-[24px] ${
-            !(hasHRAccess || hasPayrollAccess) && "hidden"
+            !(hasBankAccess || hasPayrollAccess) && "hidden"
           }`}
         >
           <div className="flex flex-col justify-center items-center gap-[6px]">
@@ -341,7 +343,7 @@ const Dashboard = () => {
         <Link
           to={"/ranks"}
           className={`w-[303px] h-[150px] p-[24px] ${
-            !(hasHRAccess || hasPayrollAccess) && "hidden"
+            !(hasRankAccess || hasPayrollAccess) && "hidden"
           }`}
         >
           <div className="flex flex-col justify-center items-center gap-[6px]">
@@ -357,7 +359,7 @@ const Dashboard = () => {
         <Link
           to={"/employees"}
           className={`w-[303px] h-[150px] p-[24px] ${
-            !hasHRAccess && "hidden"
+            !hasEmployeeAccess && "hidden"
           } `}
         >
           <div className="flex flex-col justify-center items-center gap-[6px]">
@@ -373,7 +375,7 @@ const Dashboard = () => {
         <Link
           to={"/employees-on-leave"}
           className={`w-[303px] h-[150px] p-[24px] ${
-            !hasHRAccess && "hidden"
+            !hasLeaveAccess && "hidden"
           } `}
         >
           <div className="flex flex-col justify-center items-center gap-[6px]">
@@ -389,7 +391,7 @@ const Dashboard = () => {
         <Link
           to={`/payroll-monetary`}
           className={`w-[303px] h-[150px] p-[24px] ${
-            !hasPayrollAccess && "hidden"
+            !hasPayrollConfigAccess && "hidden"
           } `}
         >
           <div className="flex flex-col justify-center items-center gap-[6px]">

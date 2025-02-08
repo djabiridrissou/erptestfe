@@ -35,6 +35,7 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
     page: 1,
     limit: -1,
     searchTerm: "",
+    accountClass: accountClassId,
   });
 
   const handleChangePage = (page: any) => {
@@ -65,9 +66,24 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
       <div className="bg-white p-4">
         <div className="flex justify-between mb-2">
           <section className="flex gap-5">
-            <div className="flex">
+            <div className="flex gap-1 items-center">
+              <span className="max-md:hidden">Show</span>
+              <select
+                name="limit"
+                id="limit"
+                value={limit}
+                onChange={(e) => setLimit(parseInt(e.target.value))}
+                className={`text-[14px] px-[1rem] py-[0.2rem] border border-gray-400 rounded-[0.25rem] shadow-md placeholder-[#8391a2] focus:ring-[0.3px] focus:ring-gray-300 focus:border-gray-500`}
+              >
+                <option value={25}>25</option>
+                <option value={50}>50</option>
+                <option value={100}>100</option>
+              </select>
+              <span className="max-md:hidden">entries</span>
+            </div>
+            <div className="flex items-center">
               <span className="text-gray-500 font-bold text-[11px] mr-2">
-                Account Class:
+                Class:
               </span>
               <Select
                 id="accountClassId"
@@ -83,7 +99,7 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
                   option?.children?.toLowerCase()?.includes(input.toLowerCase())
                 }
               >
-                <Option value="">All</Option>
+                <Option value="">-----All-----</Option>
                 {accountClassData?.data &&
                   accountClassData?.data.map((item: any, i: number) => (
                     <Option
@@ -96,9 +112,9 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
                   ))}
               </Select>
             </div>
-            <div className="flex gap-">
+            <div className="flex items-center">
               <span className="text-gray-500 font-bold text-[11px] mr-2">
-                Account Sub Item:
+                Sub Item:
               </span>
               <Select
                 id="accountSubItemId"
@@ -114,7 +130,7 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
                   option?.children?.toLowerCase()?.includes(input.toLowerCase())
                 }
               >
-                <Option value="">All</Option>
+                <Option value="">-----All-----</Option>
                 {accountSubItemsData?.data &&
                   accountSubItemsData?.data.map((item: any, i: number) => (
                     <Option
@@ -128,7 +144,7 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
               </Select>
             </div>
           </section>
-          <div className="flex relative w-[25%] max-md:w-[55%]">
+          <div className="flex relative w-[26%] max-md:w-[40%]">
             <input
               type="text"
               name="search"
@@ -158,25 +174,32 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
           <table className={`${styles.table}`}>
             <thead className={`${styles.thead} text-xs`}>
               <tr className="">
-                {/* <th className={`${styles.th}`}>No</th> */}
-                <th className={`${styles.th}`}>Account Class</th>
-                <th className={`${styles.th}`}>Sub Item</th>
-                <th className={`${styles.th}`}>Sub Sub Item</th>
-                <th className={`${styles.th}`}>Code</th>
+                <th className={`${styles.th}`}>No</th>
+                <th className={`${styles.th} border`}>Account Class</th>
+                <th className={`${styles.th} border`}>Sub Item</th>
+                <th className={`${styles.th} border`}>Sub Sub Item</th>
+                <th className={`${styles.th} border`}>Code</th>
               </tr>
             </thead>
             <tbody className={`text-xs`}>
               {data?.data?.map((item, index) => (
-                <tr key={index}>
-                  {/* <td className={`${styles.td}`}>{index1 + 1}</td> */}
-                  <td className={`${styles.td}`}>
+                <tr
+                  key={index}
+                  className={`${
+                    index % 2 === 0 ? "bg-white" : "bg-gray-50"
+                  } hover:bg-gray-100 hover:cursor-pointer `}
+                >
+                  <td className={`${styles.td} border`}>
+                    {(page - 1) * limit + index + 1}
+                  </td>{" "}
+                  <td className={`${styles.td} border`}>
                     {item?.accountClass?.description}
                   </td>
-                  <td className={`${styles.td}`}>
+                  <td className={`${styles.td} border`}>
                     {item?.accountSubItem?.description}
                   </td>
-                  <td className={`${styles.td}`}>{item.description}</td>
-                  <td className={`${styles.td}`}>{item.naturalCode}</td>
+                  <td className={`${styles.td} border`}>{item.description}</td>
+                  <td className={`${styles.td} border`}>{item.naturalCode}</td>
                 </tr>
               ))}
             </tbody>
@@ -198,11 +221,6 @@ const NaturalAccountsCOA = ({ segment, segmentParams }: any) => {
 
 const AddNaturalAccount = ({ setOpen, refetch }: any) => {
   const { data: accountClassData } = useNaturalAccountClassQuery({
-    page: 1,
-    limit: -1,
-    searchTerm: "",
-  });
-  const { data: accountSubItemsData } = useNaturalAccountSubItemsQuery({
     page: 1,
     limit: -1,
     searchTerm: "",
@@ -260,20 +278,27 @@ const AddNaturalAccount = ({ setOpen, refetch }: any) => {
   const { errors, touched, values, setValues, handleChange, handleSubmit } =
     formik;
 
+  const { data: accountSubItemsData } = useNaturalAccountSubItemsQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    accountClass: values.accountClassId,
+  });
+
   return (
     <>
       <div className="fade-in">
         <div className="flex items-center justify-center fade-in">
           <img src="/images/jodi-logo.png" alt="" />
         </div>
-        <h1 className="text-center text-lg text-[#000] font-medium my-3">
+        <h1 className="text-center text-lg text-[#000] font-bild my-3">
           Add a Natural Account Code
         </h1>
 
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div>
             <label htmlFor="accountClassId" className={`${styles.label}`}>
-              Select Account Class
+              Select Account Class <span className="text-[red]">*</span>
             </label>
             <Select
               id="accountClassId"
@@ -307,7 +332,7 @@ const AddNaturalAccount = ({ setOpen, refetch }: any) => {
 
           <div>
             <label htmlFor="accountSubItemId" className={`${styles.label}`}>
-              Select Account Sub Item
+              Select Account Sub Item <span className="text-[red]">*</span>
             </label>
             <Select
               id="accountSubItemId"
@@ -341,7 +366,8 @@ const AddNaturalAccount = ({ setOpen, refetch }: any) => {
 
           <div className="w-full mb-3">
             <label htmlFor="description" className={`${styles.label}`}>
-              Account Sub Sub Item Description
+              Account Sub Sub Item Description{" "}
+              <span className="text-[red]">*</span>
             </label>
             <input
               type="text"

@@ -13,16 +13,32 @@ import { useSelector } from "react-redux";
 import Documents from "./Documents";
 import MDApprovals from "./MDApprovals";
 import ProjectsReport from "./ProjectsReport";
-import Requisitions from "./Requisitions/Requisitions";
-import RFQ from "./RFQ/RFQ";
-import Stores from "./Stores/Stores";
 import BreakdownInput from "./BreakdownInput";
 import ForecastAndActual from "./Forecasts/ForecastAndActual";
 import ForecastAndTransfer from "./Forecasts/ForecastAndTransfer";
+import Procuments from "./p2p/Procuments";
+import { PageTitle } from "../utils/PageTitle";
+import Dashboard from "./Dashboard";
 
 const ProjectDetails = () => {
+  PageTitle("Project Details | Project");
+
   const { id } = useParams();
-  const { user } = useSelector((state: RootState) => state.auth) as any;
+
+  const { privileges } = useSelector((state: RootState) => state.auth);
+
+  const hasInputAccess = privileges?.includes("PROJECT_BREAKDOWN_INPUT");
+  const hasBudgetAccess = privileges?.includes("PROJECT_BUDGET");
+  const hasSuplAccess = privileges?.includes("PROJECT_SUPPLEMENTARY_BUDGET");
+  const hasForecstActualAccess = privileges?.includes(
+    "PROJECT_FORECAST_ACTUAL"
+  );
+  const hasForecastTransferAccess = privileges?.includes(
+    "PROJECT_FORECAST_TRANSFERT"
+  );
+  const hasRequistionAccess = privileges?.includes("PROJECT_REQUISITION");
+  const hasDocumentAccess = privileges?.includes("PROJECT_DOCUMENT");
+  const hasLedgerAccess = privileges?.includes("PROJECT_LEDGER");
 
   const { data } = useFetchProjectByIdQuery({ id });
   const tabContainerRef = useRef(null);
@@ -33,18 +49,15 @@ const ProjectDetails = () => {
 
   const tabs = [
     // "Actions",
+    "Dashboard",
     "Breakdown Input",
     // "Breakdown",
     "Project Budget",
     "Suppl. Budget",
     "Forecast & Actual",
     "Forecast Transfer",
-    "P2P",
-    // "Documents",
-    // "Request for Quotes",
-    // "Purchase Order",
-    // "Requisitions",
-    // "Stores",
+    "Requisitions",
+    "Documents",
     "Project Ledger",
   ];
 
@@ -107,7 +120,14 @@ const ProjectDetails = () => {
                       : "text-gray-400"
                   }`}
                   hidden={
-                    user?.type != "CHIEF EXECUTIVE OFFICER" && tab == "Actions"
+                    (tab == "Breakdown Input" && !hasInputAccess) ||
+                    (tab == "Project Budget" && !hasBudgetAccess) ||
+                    (tab == "Suppl. Budget" && !hasSuplAccess) ||
+                    (tab == "Forecast & Actual" && !hasForecstActualAccess) ||
+                    (tab == "Requisitions" && !hasRequistionAccess) ||
+                    (tab == "Forecast Transfer" && !hasForecastTransferAccess) ||
+                    (tab == "Documents" && !hasDocumentAccess) ||
+                    (tab == "Project Ledger" && !hasLedgerAccess)
                   }
                 >
                   {tab}
@@ -124,6 +144,7 @@ const ProjectDetails = () => {
         </section>
       </div>
 
+      {activeTab === "Dashboard" && <Dashboard />}
       {activeTab === "Breakdown Input" && <BreakdownInput />}
       {activeTab === "Project Budget" && <FinalBudget />}
       {activeTab === "Forecast & Actual" && <ForecastAndActual />}
@@ -131,15 +152,13 @@ const ProjectDetails = () => {
 
       {activeTab === "Documents" && <Documents />}
       {activeTab === "Reports" && <ProjectsReport />}
-      {activeTab === "Requisitions" && <Requisitions />}
-      {activeTab === "Request for Quotes" && <RFQ />}
-      {activeTab === "Stores" && <Stores />}
+      {activeTab === "Requisitions" && <Procuments />}
 
-      {activeTab === "Actions" && user?.type === "CHIEF EXECUTIVE OFFICER" ? (
+      {/* {activeTab === "Actions" && user?.type === "CHIEF EXECUTIVE OFFICER" ? (
         <MDApprovals />
       ) : (
         activeTab === "Actions" && <Approval />
-      )}
+      )} */}
     </>
   );
 };

@@ -241,7 +241,7 @@ const Payroll_run = () => {
                 </span>
               )}
             </div>
-            <div>
+            <div className="hidden">
               <label htmlFor="remaining_days_in_month" className={styles.label}>
                 Prorated Days Adjustment
               </label>

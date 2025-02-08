@@ -15,6 +15,7 @@ import toast from "react-hot-toast";
 import CreateForecast from "./CreateForecast";
 import CustomModal from "../../utils/CustomModal";
 import { FaCheckDouble } from "react-icons/fa";
+import { formatPercentage } from "../../utils/estimateFunction";
 
 function formatDate(dateStr) {
   const options: any = { day: "2-digit", month: "short", year: "2-digit" };
@@ -277,7 +278,7 @@ const ForecastAndTransfer = () => {
                     background: "#fff",
                   }}
                 >
-                  Natural Code
+                  Cost Code
                 </th>
                 <th
                   className={`${styles.wide_tb_th} border text-right`}
@@ -419,7 +420,7 @@ const ForecastAndTransfer = () => {
                         textAlign: "center",
                       }}
                     >
-                      {Math.round(item?.percentage) + "%" || "0.00"}
+                      {formatPercentage(item?.percentage)}
                     </td>
                     <td className={`${styles.td} border text-right hidden`}>
                       {formatNumber(item?.totalBudgetUsed) || "0.00"}
@@ -489,8 +490,10 @@ const ForecastAndTransfer = () => {
                     textAlign: "center",
                   }}
                 >
-                  {Math.round(data?.data?.sections[0]?.subtotalPercentage) +
-                    "%"}
+                  {data?.data?.sections[0]?.subtotalPercentage &&
+                    formatPercentage(
+                      data?.data?.sections[0]?.subtotalPercentage
+                    )}
                 </td>
                 <td
                   className={`${styles.td} text-right border text-bold text-base hidden`}
@@ -621,7 +624,7 @@ const ForecastAndTransfer = () => {
                         textAlign: "center",
                       }}
                     >
-                      {Math.round(item?.percentage) + "%" || "0.00"}
+                      {formatPercentage(item?.percentage)}
                     </td>
                     <td className="p-2 border text-right hidden">
                       {formatNumber(item?.totalBudgetUsed) || "0.00"}
@@ -692,8 +695,10 @@ const ForecastAndTransfer = () => {
                     textAlign: "center",
                   }}
                 >
-                  {Math.round(data?.data?.sections[1]?.subtotalPercentage) +
-                    "%"}
+                  {data?.data?.sections[1]?.subtotalPercentage &&
+                    formatPercentage(
+                      data?.data?.sections[1]?.subtotalPercentage
+                    )}
                 </td>
 
                 <td
@@ -720,9 +725,11 @@ const ForecastAndTransfer = () => {
                 <td
                   className={`${styles.td} text-center border text-bold text-base hidden`}
                 >
-                  {Math.round(
-                    data?.data?.sections[1]?.totals?.budgetBalancePercentage
-                  ) + "%"}
+                  {(data?.data?.sections[1]?.totals?.budgetBalancePercentage &&
+                    Math.round(
+                      data?.data?.sections[1]?.totals?.budgetBalancePercentage
+                    ) + "%") ||
+                    "-"}
                 </td>
                 {combinedHeaders?.map((header, index) => {
                   // Get combined totals for section 1 (or adjust based on the correct section)
@@ -817,7 +824,9 @@ const ForecastAndTransfer = () => {
                     textAlign: "center",
                   }}
                 >
-                  {Math.round(data?.data?.totals?.totalPercentage) + "%"}
+                  {(data?.data?.totals?.totalPercentage &&
+                    Math.round(data?.data?.totals?.totalPercentage) + "%") ||
+                    ""}
                 </td>
 
                 {/* Render Tender Price Grand Totals */}
@@ -928,7 +937,9 @@ const ForecastAndTransfer = () => {
                     textAlign: "center",
                   }}
                 >
-                  {Math.round(data?.data?.totals?.totalPercentage) + "%"}
+                  {(data?.data?.totals?.totalPercentage &&
+                    Math.round(data?.data?.totals?.totalPercentage) + "%") ||
+                    "-"}
                 </td>
 
                 {/* Render Tender Price */}
@@ -1041,7 +1052,9 @@ const ForecastAndTransfer = () => {
                     textAlign: "center",
                   }}
                 >
-                  {Math.round(data?.data?.totals?.totalPercentage) + "%"}
+                  {(data?.data?.totals?.totalPercentage &&
+                    Math.round(data?.data?.totals?.totalPercentage) + "%") ||
+                    "-"}
                 </td>
 
                 {combinedHeaders?.map((header, index) => {
@@ -1152,7 +1165,9 @@ const ForecastAndTransfer = () => {
                     textAlign: "center",
                   }}
                 >
-                  {Math.round(data?.data?.totals?.totalPercentage) + "%"}
+                  {(data?.data?.totals?.totalPercentage &&
+                    Math.round(data?.data?.totals?.totalPercentage) + "%") ||
+                    "-"}
                 </td>
                 {combinedHeaders?.map((header, index) => {
                   // Determine column type (Forecast, Actual, or Balance)
@@ -1339,9 +1354,7 @@ const CombinedRow = ({ combinedHeaders, item, onSave, refetch }) => {
                 handleEditClick(index, enrichedItem?.amountToSpread || "")
               }
               disabled={
-                isActual ||
-                isBalance ||
-                (isForecast && enrichedItem?.has_ended)
+                isActual || isBalance || (isForecast && enrichedItem?.has_ended)
               }
             >
               {isEditing ? (

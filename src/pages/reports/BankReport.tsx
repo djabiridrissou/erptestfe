@@ -9,7 +9,11 @@ import { useReportsDashboardDataQuery } from "../../redux/features/dashboard/das
 import Loader from "../../components/Loader";
 import { AiOutlineSearch } from "react-icons/ai";
 import DashboardSummarizedReports from "../../components/DashboardSummarizedReports";
-import { exportZipData, formatNumber } from "../../utils/helperFunction";
+import {
+  exportData,
+  exportZipData,
+  formatNumber,
+} from "../../utils/helperFunction";
 
 const getCurrentMonth = () => {
   const currentDate = new Date();
@@ -124,12 +128,28 @@ const BankReport = () => {
             <input
               type="month"
               id="month"
-              className={`${styles.input} text-[#6c757d] border-black border-[1px]`}
+              className={`${styles.period_date_input}`}
               value={selectedMonth}
               onChange={handleDateChange}
             />
           </div>
-          <div>
+          <div className="flex gap-x-4">
+            <button
+              className="flex items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
+              title="Export"
+              onClick={() =>
+                exportData(
+                  `reports/export-consolidated-net-pay?forecast=${forecast}&year=${year1}&month=${pay_month}`,
+                  `Consolidated_Bank_report_${pay_month}_${year1}`
+                )
+              }
+            >
+              <MdDownload size={18} />
+              <span className="max-md:hidden flex">
+                {" "}
+                Netpay Summary (Excel)
+              </span>
+            </button>
             <button
               className="flex items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
               onClick={() =>
@@ -262,6 +282,16 @@ const BankReport = () => {
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} `}
+                        onClick={() => handleSort("ghana_card_number")}
+                      >
+                        <span>Ghana Card No</span>
+                        {sortField === "ghana_card_number" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="text-sm">
@@ -295,7 +325,9 @@ const BankReport = () => {
                         <td className="text-right border">
                           {formatNumber(employee?.net_amount) || "0.00"}
                         </td>
-
+                        <td className={`${styles.td} border`}>
+                          {employee?.ghana_card_number}
+                        </td>
                         {/* <td className="text-center p-[10px]">
                           <span className="flex items-center justify-center gap-4">
                             <span

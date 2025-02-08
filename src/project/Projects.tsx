@@ -204,8 +204,8 @@ const Projects = () => {
             <table className={`${styles.table}`}>
               <thead className={`${styles.thead} text-xs`}>
                 <tr className="">
-                  <th className={`${styles.th}`}>No</th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.th} border`}>No</th>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("project_code")}
@@ -215,7 +215,7 @@ const Projects = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("description")}
@@ -226,7 +226,7 @@ const Projects = () => {
                     </span>
                   </th>
 
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("customer_name")}
@@ -237,7 +237,7 @@ const Projects = () => {
                     </span>
                   </th>
 
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("expected_start")}
@@ -248,7 +248,7 @@ const Projects = () => {
                     </span>
                   </th>
 
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("expected_closure")}
@@ -259,7 +259,7 @@ const Projects = () => {
                     </span>
                   </th>
 
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border hidden`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("tender_price_total")}
@@ -270,7 +270,7 @@ const Projects = () => {
                     </span>
                   </th>
 
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border hidden`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("budgetted_amount")}
@@ -281,7 +281,7 @@ const Projects = () => {
                     </span>
                   </th>
 
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border hidden`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("contract_total")}
@@ -292,7 +292,7 @@ const Projects = () => {
                     </span>
                   </th>
 
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("status")}
@@ -303,7 +303,7 @@ const Projects = () => {
                     </span>
                   </th>
 
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("createdAt")}
@@ -314,7 +314,7 @@ const Projects = () => {
                     </span>
                   </th>
 
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("updatedAt")}
@@ -325,10 +325,10 @@ const Projects = () => {
                     </span>
                   </th>
 
-                  <th className={`${styles.th} text-center`}>Actions</th>
+                  <th className={`${styles.th} border text-center`}>Actions</th>
                 </tr>
               </thead>
-              <tbody >
+              <tbody>
                 {data && data?.data?.length > 0 ? (
                   data?.data?.map((item: IProjectsData, index: any) => (
                     <tr
@@ -336,22 +336,23 @@ const Projects = () => {
                       className={`${
                         index % 2 === 0 ? "bg-white" : "bg-gray-50"
                       } hover:bg-gray-100 cursor-pointer`}
+                      hidden={item.project_code === "JPROJ-001"}
                       // onClick={() => navigate(`/project/details/${item._id}`)}
                     >
                       <td
-                        className={`${styles.td}`}
+                        className={`${styles.td} border`}
                         onClick={() => navigate(`/project/details/${item._id}`)}
                       >
                         {(page - 1) * limit + index + 1}
                       </td>
                       <td
-                        className={`${styles.td}`}
+                        className={`${styles.td} border`}
                         onClick={() => navigate(`/project/details/${item._id}`)}
                       >
-                        {capitalizeFirstLetter(item.project_code)}
+                        {item.project_code}
                       </td>
                       <td
-                        className={`${styles.td} `}
+                        className={`${styles.td} border`}
                         onClick={() => navigate(`/project/details/${item._id}`)}
                       >
                         <span className={``} title={item.description}>
@@ -362,55 +363,55 @@ const Projects = () => {
                       </td>
 
                       <td
-                        className={`${styles.td}`}
+                        className={`${styles.td} border`}
                         onClick={() => navigate(`/project/details/${item._id}`)}
                       >
                         {capitalizeFirstLetter(item.customer_name)}
                       </td>
                       <td
-                        className={`${styles.td}`}
+                        className={`${styles.td} border`}
                         onClick={() => navigate(`/project/details/${item._id}`)}
                       >
                         {formatDate2(item.expected_start)}
                       </td>
                       <td
-                        className={`${styles.td}`}
+                        className={`${styles.td} border`}
                         onClick={() => navigate(`/project/details/${item._id}`)}
                       >
                         {formatDate2(item.expected_closure)}
                       </td>
 
                       <td
-                        className={`${styles.td} font-bold`}
+                        className={`${styles.td} border font-bold hidden`}
                         onClick={() => navigate(`/project/details/${item._id}`)}
                       >
                         {formatNumber(item.tender_price) || "0.00"}
                       </td>
                       <td
-                        className={`${styles.td} font-bold`}
+                        className={`${styles.td} border font-bold hidden`}
                         onClick={() => navigate(`/project/details/${item._id}`)}
                       >
                         {formatNumber(item.budgetted_amount) || "0.00"}
                       </td>
                       <td
-                        className={`${styles.td} font-bold`}
+                        className={`${styles.td} border font-bold hidden`}
                         onClick={() => navigate(`/project/details/${item._id}`)}
                       >
                         {formatNumber(item.contract_total) || "0.00"}
                       </td>
                       <td
-                        className={`${styles.td}`}
+                        className={`${styles.td} border`}
                         onClick={() => navigate(`/project/details/${item._id}`)}
                       >
                         {capitalizeFirstLetter(item.status)}
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td className={`${styles.td} border`}>
                         {formatDate2(item.createdAt)}
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td className={`${styles.td} border`}>
                         {formatDate2(item.updatedAt)}
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td className={`${styles.td} border`}>
                         <span className="flex items-center justify-center gap-4">
                           <span
                             className="border border-yellow-500 text-yellow-500 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer"

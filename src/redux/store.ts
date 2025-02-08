@@ -7,6 +7,8 @@ import employeeAuthSlice from "./features/employee-portal-api/authSlice";
 import { accountSlice } from "./features/api/accountSlice";
 import { financeSlice } from "./features/api/financeSlice";
 import { inventorySlice } from "./features/api/inventorySlice";
+import { catalogSlice } from "./features/api/catalogSlice";
+
 
 const store = configureStore({
   reducer: {
@@ -14,6 +16,9 @@ const store = configureStore({
     [accountSlice.reducerPath]: accountSlice.reducer,
     [financeSlice.reducerPath]: financeSlice.reducer,
     [inventorySlice.reducerPath]: inventorySlice.reducer,
+    [catalogSlice.reducerPath]: catalogSlice.reducer,
+
+    
     [employee_portalSlice.reducerPath]: employee_portalSlice.reducer,
     auth: authSlice,
     employee_auth: employeeAuthSlice,
@@ -25,6 +30,7 @@ const store = configureStore({
       .concat(accountSlice.middleware)
       .concat(financeSlice.middleware)
       .concat(inventorySlice.middleware)
+      .concat(catalogSlice.middleware)
       .concat(employee_portalSlice.middleware),
 });
 

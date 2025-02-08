@@ -24,7 +24,10 @@ const schema = Yup.object().shape({
 const AddUser = ({ setOpen, refetch }: any) => {
   const [privilege_ids, setPrivilege_ids] = useState([]);
 
-  const { data: userPrivileges } = useUserPrivilegesQuery({});
+  const { data: userPrivileges } = useUserPrivilegesQuery({
+    sortField: "name",
+    sortOrder: "asc",
+  });
 
   const [userStore, { data, isSuccess, isLoading, error }] =
     useUserStoreMutation();
@@ -240,16 +243,21 @@ const AddUser = ({ setOpen, refetch }: any) => {
           <label htmlFor="privileges">Privileges</label>
           <Select
             mode="multiple"
+            showSearch
             id="privileges"
             style={{ width: "100%" }}
             placeholder="Choose..."
             value={privilege_ids}
             onChange={(selectedOptions) => setPrivilege_ids(selectedOptions)}
+            optionFilterProp="label" // Ensures search filters by label
+            filterOption={(input, option: any) =>
+              option?.label.toLowerCase().includes(input.toLowerCase())
+            }
           >
             {userPrivileges &&
               userPrivileges.data !== null &&
               userPrivileges.data.map((privilege: any, i: number) => (
-                <Option key={i} value={privilege.id}>
+                <Option key={i} value={privilege.id} label={privilege.name}>
                   {privilege.name}
                 </Option>
               ))}

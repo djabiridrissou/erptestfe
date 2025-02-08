@@ -152,8 +152,9 @@ const EditPME = ({ setOpen, itemData, refetch }: any) => {
             id="name"
             value={values.name}
             onChange={handleChange}
-            className={`${styles.input}`}
+            className={`${styles.input} disabled:bg-gray-200`}
             placeholder="Enter Payroll Monetary Element's Name"
+            disabled
           />
           {errors.name && touched.name && (
             <span className="text-red-500 pt-2 block fade-in">
@@ -332,8 +333,9 @@ const EditPME = ({ setOpen, itemData, refetch }: any) => {
                     id="allowance_amount"
                     value={values.allowance_amount}
                     onChange={handleChange}
-                    className={`${styles.input}`}
+                    className={`${styles.input} disabled:bg-gray-200`}
                     placeholder="Enter Allowance Amount"
+                    disabled
                   />
                 </div>
               </>
@@ -353,8 +355,9 @@ const EditPME = ({ setOpen, itemData, refetch }: any) => {
                     value={values.allowance_percentage}
                     max={100}
                     onChange={handleChange}
-                    className={`${styles.input}`}
+                    className={`${styles.input} disabled:bg-gray-200`}
                     placeholder="Enter Allowance Percentage"
+                    disabled
                   />
                 </div>
                 <div>
@@ -395,6 +398,7 @@ const EditPME = ({ setOpen, itemData, refetch }: any) => {
                     onChange={(selectedOptions) =>
                       setAllowance_perc_allowances_ids(selectedOptions)
                     }
+                    disabled
                   >
                     {/* <Option value="">s</Option> */}
                     {allowancesList &&
@@ -426,7 +430,8 @@ const EditPME = ({ setOpen, itemData, refetch }: any) => {
                 id="deduction_uom"
                 value={values.deduction_uom}
                 onChange={handleChange}
-                className={`${styles.input}`}
+                className={`${styles.input} disabled:bg-gray-200`}
+                disabled
               >
                 <option value="">------</option>
                 <option value="amount">Amount</option>
@@ -443,7 +448,8 @@ const EditPME = ({ setOpen, itemData, refetch }: any) => {
                 id="deduction_category"
                 value={values.deduction_category}
                 onChange={handleChange}
-                className={`${styles.input}`}
+                className={`${styles.input} disabled:bg-gray-200`}
+                disabled
               >
                 <option value="">------</option>
                 <option value="other">Other</option>
@@ -466,8 +472,9 @@ const EditPME = ({ setOpen, itemData, refetch }: any) => {
                     id="deduction_amount"
                     value={values.deduction_amount}
                     onChange={handleChange}
-                    className={`${styles.input}`}
+                    className={`${styles.input} disabled:bg-gray-200`}
                     placeholder="Enter Deduction Amount"
+                    disabled
                   />
                 </div>
               </>
@@ -488,8 +495,9 @@ const EditPME = ({ setOpen, itemData, refetch }: any) => {
                     value={values.deduction_percentage}
                     max={100}
                     onChange={handleChange}
-                    className={`${styles.input}`}
+                    className={`${styles.input} disabled:bg-gray-200`}
                     placeholder="Enter Deduction Percentage"
+                    disabled
                   />
                 </div>
                 <div>
@@ -529,6 +537,7 @@ const EditPME = ({ setOpen, itemData, refetch }: any) => {
                         onChange={(selectedOptions) =>
                           setDeduction_perc_allowances_ids(selectedOptions)
                         }
+                        disabled
                       >
                         {/* <Option value="">s</Option> */}
                         {allowancesList &&
@@ -562,8 +571,9 @@ const EditPME = ({ setOpen, itemData, refetch }: any) => {
                 id="bonus_amount"
                 value={values.bonus_amount}
                 onChange={handleChange}
-                className={`${styles.input}`}
+                className={`${styles.input} disabled:bg-gray-200`}
                 placeholder="Enter Bonus Amount"
+                disabled
               />
             </div>
           </>

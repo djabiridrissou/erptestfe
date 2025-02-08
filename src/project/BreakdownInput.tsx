@@ -189,7 +189,7 @@ const ItemTable = ({ refetch }) => {
                   background: "#fff",
                 }}
               >
-                Natural Code
+                Cost Code
               </th>
               <th
                 className={`${styles.wide_tb_th} border`}
@@ -618,8 +618,8 @@ const UploadBudgetBreakdownInput = ({ refetch }) => {
   <br><br>
   <strong>Attention:</strong> Please ensure the following:
   <ul>
-    <li>All natural codes are available in the chart of accounts.</li>
-    <li>Assign natural codes to any budget lines that currently lack them.</li>
+    <li>All cost codes are available in the chart of accounts cost codes.</li>
+    <li>Assign cost codes to any budget lines that currently lack them.</li>
   </ul>
   After making the necessary adjustments, delete the budget entry and try loading it again.
 `;

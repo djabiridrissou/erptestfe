@@ -9,6 +9,7 @@ import {
 import { toast } from "react-hot-toast";
 import { styles } from "../../../styles";
 import Swal from "sweetalert2";
+import { PageTitle } from "../../../utils/PageTitle";
 
 interface OvertimeData {
   name: string;
@@ -19,6 +20,8 @@ interface OvertimeData {
 }
 
 const OvertimeConfig: React.FC = () => {
+  PageTitle("Overtime config | Payroll");
+
   const [tableDataOvertime, setTableDataOvertime] = useState<OvertimeData[]>([
     {
       name: "",

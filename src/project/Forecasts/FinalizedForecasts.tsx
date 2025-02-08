@@ -14,7 +14,7 @@ import { Input } from "antd";
 import toast from "react-hot-toast";
 import CreateForecast from "./CreateForecast";
 import CustomModal from "../../utils/CustomModal";
-import { calculateTotal } from "../../utils/estimateFunction";
+import { calculateTotal, formatPercentage } from "../../utils/estimateFunction";
 
 function formatDate(dateStr) {
   const options: any = { day: "2-digit", month: "short", year: "2-digit" };
@@ -26,7 +26,7 @@ interface Forecast {
   to: string;
   total: number;
   index: number;
-  has_ended: boolean
+  has_ended: boolean;
   _id: string;
 }
 
@@ -55,8 +55,6 @@ const FinalizedForecasts = () => {
     project_id,
   });
 
-  console.log("data===", data?.data?._id);
-
   const [updateBudgetForecast] = useUpdateBudgetForecastMutation();
 
   const [
@@ -74,7 +72,7 @@ const FinalizedForecasts = () => {
           costCode: item.costCode,
           forecastId: f._id,
           itemId: item._id,
-          has_ended: f.has_ended
+          has_ended: f.has_ended,
         }))
       )
     )
@@ -96,7 +94,7 @@ const FinalizedForecasts = () => {
           costCode: item.costCode,
           forecastId: f._id,
           itemId: item._id,
-          has_ended: f.has_ended
+          has_ended: f.has_ended,
         }))
       )
     )
@@ -244,7 +242,7 @@ const FinalizedForecasts = () => {
                     background: "#fff",
                   }}
                 >
-                  Natural Code
+                  Cost Code
                 </th>
                 <th
                   className={`${styles.wide_tb_th} border`}
@@ -287,7 +285,9 @@ const FinalizedForecasts = () => {
                     className={`${styles.wide_tb_th} border text-right bg-amber-200`}
                   >
                     <span className="flex flex-col items-center">
-                      <span className={`${actual.has_ended && "line-through"}`} >Actual ($)</span>
+                      <span className={`${actual.has_ended && "line-through"}`}>
+                        Actual ($)
+                      </span>
                       {`${formatDate(actual.from)} - ${formatDate(actual.to)}`}
                     </span>
                   </th>
@@ -301,7 +301,11 @@ const FinalizedForecasts = () => {
                     onClick={() => handleCloseMilestone(forecast)}
                   >
                     <span className="flex flex-col items-center">
-                      <span className={`${forecast.has_ended && "line-through"}`}>Forecast ($)</span>
+                      <span
+                        className={`${forecast.has_ended && "line-through"}`}
+                      >
+                        Forecast ($)
+                      </span>
                       {`${formatDate(forecast.from)} - ${formatDate(
                         forecast.to
                       )}`}
@@ -310,7 +314,7 @@ const FinalizedForecasts = () => {
                 ))}
 
                 <th
-                  className={`${styles.wide_tb_th} border text-center font-extrabold bg-amber-200`}
+                  className={`${styles.wide_tb_th} border text-center font-extrabold bg-white text-black`}
                 >
                   <span className="flex flex-col items-center">
                     Total
@@ -318,7 +322,7 @@ const FinalizedForecasts = () => {
                   </span>
                 </th>
                 <th
-                  className={`${styles.wide_tb_th} border text-center text-white font-extrabold bg-red-700`}
+                  className={`${styles.wide_tb_th} border text-center font-extrabold bg-white text-black`}
                 >
                   <span className="flex flex-col items-center">
                     Total
@@ -381,13 +385,13 @@ const FinalizedForecasts = () => {
                         textAlign: "center",
                       }}
                     >
-                      {Math.round(item?.percentage) + "%" || "-"}
+                      {formatPercentage(item?.percentage)}
                     </td>
                     <td className="p-2 border text-right hidden">
-                      {formatNumber(item?.totalBudgetUsed) || "-"}
+                      {formatPercentage(item?.totalBudgetUsed)}
                     </td>
                     <td className="p-2 border text-center hidden">
-                      {Math.round(item?.budgetUsedPercentage) + "%" || "-"}
+                      {formatPercentage(item?.budgetUsedPercentage)}
                     </td>
                     <td className="p-2 border text-right hidden">
                       {formatNumber(item?.budgetBalance) || "-"}
@@ -415,10 +419,10 @@ const FinalizedForecasts = () => {
                     <td className="p-2 border text-right">
                       <p className="flex flex-col justify-end">
                         <span>
-                          {formatNumber(item?.totalForecast) || "0.00"}
+                          {formatNumber(item?.totalAmended) || "0.00"}
                         </span>
                         <span className="text-[8px] font-bold text-green-700">
-                          {formatNumber(item?.totalAmended) || "0.00"}
+                          {formatNumber(item?.totalForecast) || "0.00"}
                         </span>
                       </p>
                     </td>
@@ -471,8 +475,9 @@ const FinalizedForecasts = () => {
                     textAlign: "center",
                   }}
                 >
-                  {Math.round(data?.data?.sections[0]?.subtotalPercentage) +
-                    "%"}
+                  {formatPercentage(
+                    data?.data?.sections[0]?.subtotalPercentage
+                  )}
                 </td>
                 <td className={`${styles.td} text-right border hidden`}>
                   {formatNumber(data?.data?.sections[0]?.budgetUsed) || "0.00"}
@@ -507,16 +512,16 @@ const FinalizedForecasts = () => {
                     <p className="flex flex-col justify-end">
                       <span>
                         {formatNumber(
-                          calculateForecastTotals(data?.data?.sections[0])[
-                            index
-                          ]
+                          calculateAmendedForecastTotals(
+                            data?.data?.sections[0]
+                          )[index]
                         ) || "0.00"}
                       </span>
                       <span className="text-[8px] text-green-700">
                         {formatNumber(
-                          calculateAmendedForecastTotals(
-                            data?.data?.sections[0]
-                          )[index]
+                          calculateForecastTotals(data?.data?.sections[0])[
+                            index
+                          ]
                         ) || "0.00"}
                       </span>
                     </p>
@@ -529,13 +534,13 @@ const FinalizedForecasts = () => {
                 <td className={`${styles.td} text-right border`}>
                   <p className="flex flex-col justify-end">
                     <span>
+                      {formatNumber(data?.data?.sections[0]?.subAmendedTotal) ||
+                        "0.00"}
+                    </span>
+                    <span className="text-[8px] text-green-700">
                       {formatNumber(
                         data?.data?.sections[0]?.subForecastTotal
                       ) || "0.00"}
-                    </span>
-                    <span className="text-[8px] text-green-700">
-                      {formatNumber(data?.data?.sections[0]?.subAmendedTotal) ||
-                        "0.00"}
                     </span>
                   </p>
                 </td>
@@ -595,7 +600,7 @@ const FinalizedForecasts = () => {
                         textAlign: "center",
                       }}
                     >
-                      {Math.round(item?.percentage) + "%" || "-"}
+                      {formatPercentage(item?.percentage)}
                     </td>
                     <td className="p-2 border text-right hidden">
                       {formatNumber(item?.totalBudgetUsed) || "-"}
@@ -629,10 +634,10 @@ const FinalizedForecasts = () => {
                     <td className="p-2 border text-right">
                       <p className="flex flex-col justify-end">
                         <span>
-                          {formatNumber(item?.totalForecast) || "0.00"}
+                          {formatNumber(item?.totalAmended) || "0.00"}
                         </span>
                         <span className="text-[8px] font-bold text-green-700">
-                          {formatNumber(item?.totalAmended) || "0.00"}
+                          {formatNumber(item?.totalForecast) || "0.00"}
                         </span>
                       </p>
                     </td>
@@ -685,8 +690,9 @@ const FinalizedForecasts = () => {
                     textAlign: "center",
                   }}
                 >
-                  {Math.round(data?.data?.sections[1]?.subtotalPercentage) +
-                    "%"}
+                  {formatPercentage(
+                    data?.data?.sections[1]?.subtotalPercentage
+                  )}
                 </td>
 
                 <td className={`${styles.td} text-right border hidden`}>
@@ -725,16 +731,16 @@ const FinalizedForecasts = () => {
                     <p className="flex flex-col justify-end">
                       <span>
                         {formatNumber(
-                          calculateForecastTotals(data?.data?.sections[1])[
-                            index
-                          ]
+                          calculateAmendedForecastTotals(
+                            data?.data?.sections[1]
+                          )[index]
                         ) || "0.00"}
                       </span>
                       <span className="text-[8px] text-green-700">
                         {formatNumber(
-                          calculateAmendedForecastTotals(
-                            data?.data?.sections[1]
-                          )[index]
+                          calculateForecastTotals(data?.data?.sections[1])[
+                            index
+                          ]
                         ) || "0.00"}
                       </span>
                     </p>
@@ -747,13 +753,13 @@ const FinalizedForecasts = () => {
                 <td className={`${styles.td} text-right border`}>
                   <p className="flex flex-col justify-end">
                     <span>
+                      {formatNumber(data?.data?.sections[1]?.subAmendedTotal) ||
+                        "0.00"}
+                    </span>
+                    <span className="text-[8px] text-green-700">
                       {formatNumber(
                         data?.data?.sections[1]?.subForecastTotal
                       ) || "0.00"}
-                    </span>
-                    <span className="text-[8px] text-green-700">
-                      {formatNumber(data?.data?.sections[1]?.subAmendedTotal) ||
-                        "0.00"}
                     </span>
                   </p>
                 </td>
@@ -803,7 +809,7 @@ const FinalizedForecasts = () => {
                     textAlign: "center",
                   }}
                 >
-                  {Math.round(data?.data?.totals?.totalPercentage) + "%"}
+                  {formatPercentage(data?.data?.totals?.totalPercentage)}
                 </td>
 
                 {/* Render unique forecast headers */}
@@ -828,22 +834,22 @@ const FinalizedForecasts = () => {
                     <p className="flex flex-col justify-end">
                       <span>
                         {formatNumber(
-                          calculateForecastTotals(data?.data?.sections[0])[
-                            index
-                          ] +
-                            calculateForecastTotals(data?.data?.sections[1])[
-                              index
-                            ]
-                        ) || "0.00"}
-                      </span>
-                      <span className="text-[8px] text-green-700 font-bold">
-                        {formatNumber(
                           calculateAmendedForecastTotals(
                             data?.data?.sections[0]
                           )[index] +
                             calculateAmendedForecastTotals(
                               data?.data?.sections[1]
                             )[index]
+                        ) || "0.00"}
+                      </span>
+                      <span className="text-[8px] text-green-700 font-bold">
+                        {formatNumber(
+                          calculateForecastTotals(data?.data?.sections[0])[
+                            index
+                          ] +
+                            calculateForecastTotals(data?.data?.sections[1])[
+                              index
+                            ]
                         ) || "0.00"}
                       </span>
                     </p>
@@ -860,13 +866,12 @@ const FinalizedForecasts = () => {
                 >
                   <p className="flex flex-col justify-end">
                     <span>
-                      {formatNumber(data?.data?.totals?.totalForecast) ||
+                      {formatNumber(data?.data?.totals?.totalAmendedLine) ||
                         "0.00"}
                     </span>
                     <span className="text-[8px] text-green-700">
-                    {formatNumber(data?.data?.totals?.totalAmendedLine) ||
+                      {formatNumber(data?.data?.totals?.totalForecast) ||
                         "0.00"}
-
                     </span>
                   </p>
                 </td>
@@ -917,7 +922,7 @@ const FinalizedForecasts = () => {
                     textAlign: "center",
                   }}
                 >
-                  {Math.round(data?.data?.totals?.totalPercentage) + "%"}
+                  {formatPercentage(data?.data?.totals?.totalPercentage)}
                 </td>
 
                 {/* Render unique forecast headers */}
@@ -1048,7 +1053,7 @@ const FinalizedForecasts = () => {
                 <td
                   className={`${styles.td} text-center border font-extrabold text-base`}
                 >
-                  {formatNumber(data?.data?.totals?.totalForecast) || "0.00"}
+                  {formatNumber(data?.data?.totals?.totalAmendedLine) || "0.00"}
                 </td>
               </tr>
             </tbody>
@@ -1243,13 +1248,13 @@ const ForecastRow = ({ forecastHeaders, item, onSave, refetch }) => {
             ) : (
               <>
                 <p className="flex flex-col justify-end">
-                  <span>
-                    {formatNumber(enrichedForecast?.total) ||
-                      enrichedForecast?.total}
-                  </span>
-                  <span className="text-[8px] text-green-700 font-bold">
+                  <span className="">
                     {formatNumber(enrichedForecast?.amendedTotal) ||
                       enrichedForecast?.amendedTotal}
+                  </span>
+                  <span className="text-[8px] text-green-700 font-bold">
+                    {formatNumber(enrichedForecast?.total) ||
+                      enrichedForecast?.total}
                   </span>
                 </p>
 

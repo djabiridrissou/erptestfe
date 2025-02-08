@@ -13,11 +13,11 @@ export default defineConfig({
     outDir: "build",
   },
   preview: {
-    port: port,
+    port: 8892,
     strictPort: true,
   },
   server: {
-    port: port,
+    port: 8892,
     strictPort: true,
     host: true,
     // origin: "http://0.0.0.0:9090",

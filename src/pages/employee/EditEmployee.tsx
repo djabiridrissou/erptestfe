@@ -24,6 +24,7 @@ import { Select as AntdSelect } from "antd";
 const { Option } = AntdSelect;
 import countryList from "react-select-country-list";
 import { MdNavigateBefore, MdNavigateNext } from "react-icons/md";
+import { useTaxReliefListQuery } from "../../redux/features/configurations/taxApi";
 
 // const formatDate = (dateString) => {
 //   const [month, day, year] = dateString.split("-");
@@ -46,8 +47,8 @@ const schema = Yup.object().shape({
     "Bank account name must contain only letters"
   ),
   ghana_card_number: Yup.string().matches(
-    /^GHA-\d{9}-\d$/,
-    "Ghana Card Number must be in the format: GHA-716548672-0"
+    /^[A-Z]{3}-\d{9}-\d$/,
+    "Ghana Card Number must be in the format: ABC-123456789-0"
   ),
   // hire_start_date: Yup.date().nullable().typeError("Invalid date format"),
   // hire_end_date: Yup.date()
@@ -91,6 +92,7 @@ const EditEmployee = () => {
   const { data: entityFullList } = useEntityFullListQuery({});
   const { data: rankList } = useRankFullListQuery({});
   const { data: statusList } = useStatusFullListQuery({});
+  const { data: taxReliefData } = useTaxReliefListQuery({});
 
   const { data: employeeInfo, refetch: refetchEmployee } =
     useGetEmployeeByIdQuery({
@@ -165,7 +167,10 @@ const EditEmployee = () => {
         personnal_pme_ids,
         status_id,
         wage_type,
+        basic_salary,
+        hourly_rate,
         is_head,
+        subcontractor,
         consultant,
         is_tax_payer,
         is_ssnit_payer,
@@ -235,7 +240,9 @@ const EditEmployee = () => {
         personnal_pme_ids: personnal_pme_ids || [],
         status: status_id || "",
         wage_type: wage_type || "",
-
+        basic_salary: basic_salary || "0",
+        hourly_rate: hourly_rate || "0",
+        subcontractor: subcontractor ? true : false,
         consultant: consultant ? true : false,
         is_head: is_head ? true : false,
         is_tax_payer: is_tax_payer ? true : false,
@@ -322,7 +329,10 @@ const EditEmployee = () => {
       personnal_pme_ids: [],
       status: "",
       wage_type: "",
+      basic_salary: "0",
+      hourly_rate: "0",
       is_head: false,
+      subcontractor: false,
       consultant: false,
       is_tax_payer: true,
       is_ssnit_payer: true,
@@ -495,8 +505,6 @@ const EditEmployee = () => {
   const { data: branchList } = useBranchListByBankIdQuery({
     id: values.bank_id,
   });
-
-  console.log("remaining", values.remaining_leave_days);
 
   return (
     <>
@@ -1748,7 +1756,7 @@ const EditEmployee = () => {
                   </tr>
                 </tbody>
                 <tbody className="divide-y">
-                  <tr className="flex flex-col md:flex-row ">
+                  <tr className="flex flex-col md:flex-row  items-center">
                     <td className="w-full md:w-1/2 p-2">
                       {/* <div className="flex items-center gap-2 mt-2">
                       <input
@@ -1763,6 +1771,23 @@ const EditEmployee = () => {
                         A Head
                       </label>
                     </div> */}
+
+                      <div className="flex items-center gap-2 mt-2">
+                        <input
+                          type="checkbox"
+                          name="subcontractor"
+                          id="subcontractor"
+                          checked={values.subcontractor}
+                          onChange={handleChange}
+                          className="w-4 h-4 checked:border-transparent rounded focus:outline-none"
+                        />
+                        <label
+                          htmlFor="subcontractor"
+                          className={`${styles.label}`}
+                        >
+                          A Subcontractor
+                        </label>
+                      </div>
 
                       <div className="flex items-center gap-2 mt-2">
                         <input
@@ -1813,6 +1838,104 @@ const EditEmployee = () => {
                         >
                           A SSNIT Payer
                         </label>
+                      </div>
+                    </td>
+                    <td className="w-full md:w-1/2 p-2">
+                      <div
+                        className="mb-3"
+                        hidden={values.wage_type === "established"}
+                      >
+                        <label
+                          htmlFor="hourly_rate"
+                          className={`${styles.label} text-black font-extrabold`}
+                        >
+                          Individual Hourly Override (Overrides Rank Rate)
+                        </label>
+                        <input
+                          type="number"
+                          id="hourly_rate"
+                          value={values.hourly_rate}
+                          onChange={handleChange}
+                          className={`${styles.form_input} border-blue-600 ring-2`}
+                          placeholder="Ex: 200"
+                        />
+                        <p className="text-sm text-gray-500 mt-1">
+                         If a value is entered here,
+                          this rate will be used for payroll calculations
+                          instead of the hourly rate assigned to the employee's
+                          rank. Leave blank to use the rank's default rate. This
+                          applies to hourly/clock-in employees only.
+                        </p>
+                      </div>
+                      <div
+                        className="mb-3"
+                        hidden={values.wage_type === "clock_in"}
+                      >
+                        <label
+                          htmlFor="basic_salary"
+                          className={`${styles.label} text-black font-extrabold`}
+                        >
+                          Individual Monthly Salary Override (Overrides Rank
+                          Salary)
+                        </label>
+                        <input
+                          type="number"
+                          id="basic_salary"
+                          value={values.basic_salary}
+                          onChange={handleChange}
+                          className={`${styles.form_input} border-blue-600 ring-2`}
+                          placeholder="Enter Monthly Basic Salary"
+                        />
+                        <p className="text-sm text-gray-500 mt-1">
+                          If a value is entered here, this monthly salary will
+                          be used for payroll calculations instead of the
+                          monthly salary assigned to the employee's rank. Leave
+                          blank to use the rank's default salary. This applies
+                          to salaried/established employees only.
+                        </p>
+                        {errors.basic_salary && touched.basic_salary && (
+                          <span className="text-red-500 pt-2 block fade-in">
+                            {errors.basic_salary}
+                          </span>
+                        )}
+                      </div>
+                      <div>
+                        <label
+                          className={`${styles.label} font-extrabold text-[#ff5733]`}
+                        >
+                          Select Applicable Tax Reliefs
+                        </label>
+                        <AntdSelect
+                          mode="multiple"
+                          showSearch
+                          autoFocus
+                          id="exemptions"
+                          style={{ width: "100%" }}
+                          placeholder="Choose..."
+                          value={formik.values.exemptions} // Bind to Formik's employees value
+                          optionFilterProp="label"
+                          filterOption={(input, option) =>
+                            (option?.label as string)
+                              .toLowerCase()
+                              .includes(input.toLowerCase())
+                          }
+                          onChange={(selectedOptions: any) => {
+                            formik.setFieldValue("exemptions", selectedOptions);
+                          }}
+                        >
+                          {taxReliefData &&
+                            taxReliefData?.data?.map(
+                              (relief: any, i: number) => (
+                                <Option
+                                  key={i}
+                                  value={relief._id}
+                                  label={`${relief.name}`} // Set label for search
+                                >
+                                  {`${relief.name} (${relief.amount})`}
+                                </Option>
+                              )
+                            )}
+                        </AntdSelect>
                       </div>
                     </td>
                   </tr>
