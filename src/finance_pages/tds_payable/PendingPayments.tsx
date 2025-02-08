@@ -451,28 +451,37 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
           <form className="space-y-4" onSubmit={handleSubmit}>
             <section className="flex justify-between gap-6">
               <div className="w-1/2">
-                <label htmlFor="" className={`${styles.label}`}>
-                  Invoice Number
-                </label>
-                <Input
-                  type="text"
-                  value={invoice.invoice_no}
-                  onChange={handleChange}
-                  placeholder="Ex. IORQ386861"
-                  disabled
-                />
-              </div>
-
-              <div className="w-1/2">
                 <label htmlFor="gross_amount" className={`${styles.label}`}>
                   Payment Amount ($)
                 </label>
                 <Input
                   type="text"
-                  value={invoice.gross_amount}
+                  value={invoice.amount}
                   onChange={handleChange}
                   disabled
                 />
+              </div>
+
+              <div className="w-1/2">
+                <label htmlFor="payment_date" className={styles.label}>
+                  Payment Date <span className="text-[red]">*</span>
+                </label>
+                <input
+                  type="date"
+                  id="payment_date"
+                  className={`${styles.input} !py-[2px] !mt-0 text-[#6c757d] ${
+                    errors.payment_date &&
+                    touched.payment_date &&
+                    "border-red-500"
+                  }`}
+                  value={values.payment_date}
+                  onChange={handleChange}
+                />
+                {errors.payment_date && touched.payment_date && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.payment_date}
+                  </span>
+                )}
               </div>
             </section>
 
@@ -508,9 +517,6 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
                   <Option value="Cash" label="Cash">
                     Cash
                   </Option>
-                  <Option value="Dummy" label="Dummy Cheque">
-                    Dummy Cheque
-                  </Option>
                 </Select>
                 {errors.payment_method && touched.payment_method && (
                   <span className="text-red-500 pt-2 block fade-in">
@@ -518,31 +524,6 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
                   </span>
                 )}
               </div>
-
-              <div className="w-1/2">
-                <label htmlFor="payment_date" className={styles.label}>
-                  Payment Date <span className="text-[red]">*</span>
-                </label>
-                <input
-                  type="date"
-                  id="payment_date"
-                  className={`${styles.input} !py-[2px] !mt-0 text-[#6c757d] ${
-                    errors.payment_date &&
-                    touched.payment_date &&
-                    "border-red-500"
-                  }`}
-                  value={values.payment_date}
-                  onChange={handleChange}
-                />
-                {errors.payment_date && touched.payment_date && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.payment_date}
-                  </span>
-                )}
-              </div>
-            </section>
-
-            <section className="flex justify-between gap-6">
               <div
                 className="w-1/2"
                 hidden={
@@ -556,6 +537,7 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
                 <Select
                   id="parent_cost_item"
                   showSearch
+                  disabled={values?.payment_method == "Cash"}
                   value={values.debit_account}
                   onChange={(value) => {
                     setValues((prev) => ({
@@ -588,6 +570,9 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
                   </span>
                 )}
               </div>
+            </section>
+
+            <section className="flex justify-between gap-6">
               <div className="w-1/2">
                 <label htmlFor="reference_number" className={`${styles.label}`}>
                   Reference Number
@@ -605,9 +590,6 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
                   </span>
                 )}
               </div>
-            </section>
-
-            <section className="flex justify-between gap-6">
               <div className="w-1/2">
                 <label htmlFor="doc" className={`${styles.label}`}>
                   Supporting Document (pdf/image)
@@ -629,6 +611,9 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
                   </span>
                 )}
               </div>
+            </section>
+
+            <section className="flex justify-between gap-6">
               <div className="w-1/2">
                 <label htmlFor="notes" className={`${styles.label}`}>
                   Extra Notes
