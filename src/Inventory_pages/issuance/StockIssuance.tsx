@@ -321,7 +321,6 @@ const StockIssuance = () => {
                 >
                   Description
                 </th>
-                <th className={`${styles.wide_tb_th} border`}>Category</th>
                 <th className={`${styles.wide_tb_th} border`}>
                   Quantity Issued
                 </th>
@@ -412,12 +411,6 @@ const StockIssuance = () => {
                     }}
                   >
                     {item?.product_id?.description}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item?.product_id?.category}
-                  >
-                    {item?.product_id?.category}
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}

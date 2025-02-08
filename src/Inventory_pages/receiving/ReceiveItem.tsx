@@ -258,45 +258,32 @@ const ReceiveItem = ({ setOpen, refetch }: any) => {
                     <span className="">${formatNumber(item?.paid_price)}</span>{" "}
                   </p>
 
-                  <p className="text-sm">
+                  <p className="text-sm flex justify-between">
                     <span className="font-semibold bg-amber-50 text-black">
                       Sub Amount:
                     </span>{" "}
-                    <span className="bg-amber-50">${formatNumber(item?.paid_total)}</span>{" "}
+                    <span className="bg-amber-50">{formatNumber(item?.paid_total)}</span>{" "}
                   </p>
 
                 
-
-                  {/* {selectedPO?.extra_expenses?.map((expense, i) => (
-                    <p className="text-sm bg-amber-50" key={i}>
-                      <span className="font-bold text-black">
-                        {expense?.description}:
-                      </span>{" "}
-                      <span className="">
-                        {expense.type === "Withholdings"
-                          ? `($${formatNumber(expense?.amount)})`
-                          : "$" + formatNumber(expense?.amount)}
-                      </span>{" "}
-                    </p>
-                  ))} */}
                      {selectedPO?.extra_expenses?.map((expense, i) => (
-                      <p className="text-sm bg-amber-50" key={i}>
+                      <p className="text-sm bg-amber-50 flex justify-between" key={i}>
                         <span className="font-bold text-black">
                           {expense?.description}:
                         </span>{" "}
                         <span className="">
                           {expense.type === "Withholdings"
-                            ? `($${formatNumber(expense?.amount)})`
+                            ? `(${formatNumber(expense?.amount)})`
                             : expense.type == "Tax"
-                            ? `($${formatNumber(expense?.amount)}) gra`
-                            : "$" + formatNumber(expense?.amount)}
+                            ? `(${formatNumber(expense?.amount)})`
+                            : "" + formatNumber(expense?.amount)}
                         </span>{" "}
                       </p>
                     ))}
 
                   <hr />
-                  <span className="block text-base">
-                    <span className="font-extrabold">Total Cost: </span>{" "}
+                  <span className="flex text-base justify-between">
+                  <span className="font-extrabold">Total Cost: </span>{" "}
                     <span className="font-bold">
                       ${selectedPO?.gross_amount}
                     </span>

@@ -71,7 +71,7 @@ const ItemTable = () => {
                 Description
               </th>
               <th
-                className={`${styles.th} border`}
+                className={`${styles.wide_tb_th} border`}
                 style={{
                   position: "sticky",
                   left: 120,
@@ -79,10 +79,7 @@ const ItemTable = () => {
                   background: "#fff",
                 }}
               >
-                <span className="flex flex-col items-center">
-                  Cost
-                  <span>Code</span>
-                </span>{" "}
+                Cost Code
               </th>
               <th
                 className={`${styles.wide_tb_th} text-right border`}

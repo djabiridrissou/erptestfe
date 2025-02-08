@@ -213,7 +213,6 @@ const StockReceiving = () => {
                 >
                   Description
                 </th>
-                <th className={`${styles.wide_tb_th} border`}> Category</th>
                 <th className={`${styles.wide_tb_th} border`}>Part No</th>
                 <th className={`${styles.wide_tb_th} border`}>
                   Quantity Received
@@ -300,12 +299,6 @@ const StockReceiving = () => {
                     }}
                   >
                     {item?.items[0]?.code?.description}
-                  </td>
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    title={item?.items[0]?.code?.category}
-                  >
-                    {item?.items[0]?.code?.category}
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}

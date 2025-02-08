@@ -15,6 +15,7 @@ import toast from "react-hot-toast";
 import CreateForecast from "./CreateForecast";
 import CustomModal from "../../utils/CustomModal";
 import { FaCheckDouble } from "react-icons/fa";
+import { formatPercentage } from "../../utils/estimateFunction";
 
 function formatDate(dateStr) {
   const options: any = { day: "2-digit", month: "short", year: "2-digit" };
@@ -419,7 +420,7 @@ const ForecastAndTransfer = () => {
                         textAlign: "center",
                       }}
                     >
-                      {Math.round(item?.percentage) + "%" || "0.00"}
+                      {formatPercentage(item?.percentage)}
                     </td>
                     <td className={`${styles.td} border text-right hidden`}>
                       {formatNumber(item?.totalBudgetUsed) || "0.00"}
@@ -489,10 +490,10 @@ const ForecastAndTransfer = () => {
                     textAlign: "center",
                   }}
                 >
-                  {(data?.data?.sections[0]?.subtotalPercentage &&
-                    Math.round(data?.data?.sections[0]?.subtotalPercentage) +
-                      "%") ||
-                    "-"}
+                  {data?.data?.sections[0]?.subtotalPercentage &&
+                    formatPercentage(
+                      data?.data?.sections[0]?.subtotalPercentage
+                    )}
                 </td>
                 <td
                   className={`${styles.td} text-right border text-bold text-base hidden`}
@@ -623,7 +624,7 @@ const ForecastAndTransfer = () => {
                         textAlign: "center",
                       }}
                     >
-                      {Math.round(item?.percentage) + "%" || "0.00"}
+                      {formatPercentage(item?.percentage)}
                     </td>
                     <td className="p-2 border text-right hidden">
                       {formatNumber(item?.totalBudgetUsed) || "0.00"}
@@ -694,10 +695,10 @@ const ForecastAndTransfer = () => {
                     textAlign: "center",
                   }}
                 >
-                  {(data?.data?.sections[1]?.subtotalPercentage &&
-                    Math.round(data?.data?.sections[1]?.subtotalPercentage) +
-                      "%") ||
-                    "-"}
+                  {data?.data?.sections[1]?.subtotalPercentage &&
+                    formatPercentage(
+                      data?.data?.sections[1]?.subtotalPercentage
+                    )}
                 </td>
 
                 <td

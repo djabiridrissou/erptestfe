@@ -1,4 +1,4 @@
-import { FaEdit } from "react-icons/fa";
+import { FaEdit, FaFile } from "react-icons/fa";
 import { Select } from "antd";
 const { Option } = Select;
 import CustomModal from "../../utils/CustomModal";
@@ -8,7 +8,6 @@ import { useEffect, useState } from "react";
 import { LiaPlusSquareSolid } from "react-icons/lia";
 import { styles } from "../../styles";
 import { PageTitle } from "../../utils/PageTitle";
-import AddStock from "./AddStock";
 import {
   useDeleteStockItemMutation,
   useFetchStockItemsQuery,
@@ -20,14 +19,19 @@ import {
 } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
 import EditModal from "../../utils/EditModal";
-import EditStock from "./EditStock";
 import StockItemDetails from "./StockItemDetails";
 import { useProjectsListQuery } from "../../redux/features/finance/projects";
+import AddStock from "./AddStock";
+import LoadStock from "./LoadStock";
+import EditStock from "./EditStock";
+import ReassignStock from "./ReassignStock";
 
 const Stock = () => {
   PageTitle("Stock | Inventory");
   const [add, setAdd] = useState(false);
   const [edit, setEdit] = useState(false);
+  const [load, setLoad] = useState(false);
+  const [reassign, setReassign] = useState(false);
   const [stock, setStock] = useState(false);
 
   const [view, setView] = useState(false);
@@ -35,6 +39,8 @@ const Stock = () => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
+  const [sortField, setSortField] = useState("code");
+  const [sortOrder, setSortOrder] = useState("asc");
   const [project_id, setProjectId] = useState("");
 
   const { data: projectsData } = useProjectsListQuery({
@@ -59,6 +65,8 @@ const Stock = () => {
     page,
     limit,
     searchTerm,
+    sortField,
+    sortOrder,
     project_id,
   });
   const [
@@ -125,6 +133,15 @@ const Stock = () => {
         />
       )}
 
+      {load && (
+        <CustomModal
+          open={add}
+          setOpen={setLoad}
+          Component={LoadStock}
+          refetch={refetch}
+        />
+      )}
+
       {edit && (
         <EditModal
           open={edit}
@@ -137,6 +154,7 @@ const Stock = () => {
       )}
 
       {view && <StockItemDetails setOpen={setView} stock={stock} />}
+      {reassign && <ReassignStock setOpen={setReassign} refetch={refetch} />}
 
       <div className="bg-white mt-5 p-4">
         <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">
@@ -148,7 +166,7 @@ const Stock = () => {
               value={limit}
               onChange={(e) => setLimit(parseInt(e.target.value))}
               className={`${styles.limit_select}`}
-              >
+            >
               <option value={25}>25</option>
               <option value={50}>50</option>
               <option value={100}>100</option>
@@ -168,7 +186,7 @@ const Stock = () => {
               optionFilterProp="children"
             >
               <Option value="" label="choose">
-                - - - - - - - - - -
+                - - - - - - - - - - - - - - -
               </Option>
               {projectsData?.data &&
                 projectsData?.data.map((item: any, i: number) => (
@@ -177,7 +195,9 @@ const Stock = () => {
                     value={item?._id}
                     label={`${item.description} - ${item.code} `}
                   >
-                    {item.description} - {item.project_code}
+                    {item.project_code == "JPROJ-001"
+                      ? "Global Inventory"
+                      : `${item.description} - ${item.project_code}`}
                   </Option>
                 ))}
             </Select>
@@ -206,6 +226,22 @@ const Stock = () => {
             >
               <LiaPlusSquareSolid size={15} />
               <span className="max-md:hidden">Add</span>
+            </button>
+            <button
+              className={`${styles.primary_button}`}
+              onClick={() => setLoad(true)}
+            >
+              <FaFile size={15} />
+              <span className="ml-2 max-md:hidden font-medium">Load</span>
+            </button>
+            <button
+              className={`${styles.primary_button}`}
+              onClick={() => setReassign(true)}
+            >
+              <FaFile size={15} />
+              <span className="ml-2 max-md:hidden font-medium">
+                Reassign Stock
+              </span>
             </button>
           </div>
         </div>
@@ -274,6 +310,7 @@ const Stock = () => {
                 >
                   Project Stock
                 </th>
+                <th className={`${styles.wide_tb_th} border`}>Quantity</th>
                 <th className={`${styles.wide_tb_th} border`}>Category</th>
                 <th className={`${styles.wide_tb_th} border`}>Specification</th>
                 {/* <th className={`${styles.wide_tb_th} border`}>Unit</th> */}
@@ -281,14 +318,15 @@ const Stock = () => {
                   Unit of Measure
                 </th>
 
-                <th className={`${styles.wide_tb_th} border`}>Quantity</th>
                 <th className={`${styles.wide_tb_th} border`}>Reorder Level</th>
                 <th className={`${styles.wide_tb_th} border`}>
                   Max Stock Level
                 </th>
                 <th className={`${styles.wide_tb_th} border`}>Location</th>
                 <th className={`${styles.wide_tb_th} border`}>Supplier</th>
-                <th className={`${styles.wide_tb_th} border`}>Average Price</th>
+                <th className={`${styles.wide_tb_th} border`}>
+                  Average Price($)
+                </th>
                 <th className={`${styles.wide_tb_th} border`}>Availability</th>
                 <th className={`${styles.wide_tb_th} border`}>Created At</th>
                 <th className={`${styles.wide_tb_th} border`}>Updated At</th>
@@ -374,11 +412,17 @@ const Stock = () => {
                     {item?.project_stock}
                   </td>
                   <td
+                    className={`${styles.td} border truncate-25`}
+                    onClick={() => handleViewDetails(item)}
+                  >
+                    {item?.in_stock}
+                  </td>
+                  <td
                     onClick={() => handleViewDetails(item)}
                     className={`${styles.td} border truncate-25`}
-                    title={item.category}
+                    title={item?.category?.name}
                   >
-                    {item.category}
+                    {item?.category?.name}
                   </td>
                   <td
                     className={`${styles.td} border`}
@@ -393,12 +437,6 @@ const Stock = () => {
                     {item?.unit_of_measure}
                   </td>
 
-                  <td
-                    className={`${styles.td} border truncate-25`}
-                    onClick={() => handleViewDetails(item)}
-                  >
-                    {item?.in_stock}
-                  </td>
                   <td
                     className={`${styles.td} border `}
                     onClick={() => handleViewDetails(item)}

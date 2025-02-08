@@ -19,8 +19,14 @@ import {
   useFetchExpenseBillsQuery,
 } from "../../redux/features/finance/expense_payable";
 import ExpenseInvoiceDetails from "./ExpenseInvoiceDetails";
+import { useFetchWithholdingsQuery } from "../../redux/features/finance/witholdings";
 
-function calculateFinalAmount(totalAmount, extraExpenses, withholdings,withholdingsGRA) {
+function calculateFinalAmount(
+  totalAmount,
+  extraExpenses,
+  withholdings,
+  withholdingsGRA
+) {
   // Calculate total extra expenses
   const extraExpensesSum = extraExpenses.reduce((sum, item) => {
     const amount = parseFloat(item.amount) || 0;
@@ -40,7 +46,8 @@ function calculateFinalAmount(totalAmount, extraExpenses, withholdings,withholdi
   }, 0);
 
   // Calculate the final amount
-  const finalAmount = totalAmount + extraExpensesSum - withholdingsSum - withholdingsGRASum;
+  const finalAmount =
+    totalAmount + extraExpensesSum - withholdingsSum - withholdingsGRASum;
 
   return finalAmount;
 }
@@ -512,6 +519,15 @@ const CreateBill = ({ setOpen, refetch }: any) => {
     sortOrder: "asc",
   });
 
+  const { data: witholdingsData } = useFetchWithholdingsQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "name",
+    sortOrder: "asc",
+    flag: "",
+  });
+
   const { data: expenseData } = useFetchRequisitionsWithoutInvoiceQuery({
     page: 1,
     limit: -1,
@@ -537,8 +553,8 @@ const CreateBill = ({ setOpen, refetch }: any) => {
       amount: "0",
       discount: "0",
       extra_expenses: [{ description: "", amount: "" }],
-      withholdings: [{ description: "", amount: "" }],
-      withholdings_gra: [{ description: "", amount: "" }],
+      withholdings: [{ id: "", description: "", amount: "" }],
+      withholdings_gra: [{ id: "", description: "", amount: "" }],
       req_id: "",
       doc: null,
     },
@@ -628,18 +644,35 @@ const CreateBill = ({ setOpen, refetch }: any) => {
 
   //witholdings
   const handleWithholdingsChange = (index, value, name) => {
-    formik.setFieldValue(`withholdings[${index}].${name}`, value);
+    if (name === "description") {
+      // Find the corresponding item from witholdingsData
+      const selectedItem = witholdingsData?.data.find(
+        (item) => item.name === value
+      );
+
+      formik.setFieldValue(`withholdings[${index}].description`, value);
+      formik.setFieldValue(
+        `withholdings[${index}].id`,
+        selectedItem?._id || ""
+      );
+      formik.setFieldValue(
+        `withholdings[${index}].amount`,
+        (selectedItem?.rate * selectedPO?.total_amount) / 100 || ""
+      );
+    } else {
+      formik.setFieldValue(`withholdings[${index}].${name}`, value);
+    }
   };
 
   const addWithholdings = () => {
     formik.setFieldValue("withholdings", [
       ...formik.values.withholdings,
-      { description: "", amount: "" },
+      { id: "", description: "", amount: "" },
     ]);
   };
 
   const removeWithholdings = (index) => {
-    const updatedWitholdings = formik.values.extra_expenses.filter(
+    const updatedWitholdings = formik.values.withholdings.filter(
       (_, i) => i !== index
     );
     formik.setFieldValue("withholdings", updatedWitholdings);
@@ -649,27 +682,44 @@ const CreateBill = ({ setOpen, refetch }: any) => {
     formik;
 
   //witholdings_gra
+  // const handleWithholdingsGRAChange = (index, value, name) => {
+  //   formik.setFieldValue(`withholdings_gra[${index}].${name}`, value);
+  // };
+
   const handleWithholdingsGRAChange = (index, value, name) => {
-    formik.setFieldValue(`withholdings_gra[${index}].${name}`, value);
+    if (name === "description") {
+      // Find the corresponding item from witholdingsData
+      const selectedItem = witholdingsData?.data.find(
+        (item) => item.name === value
+      );
+
+      formik.setFieldValue(`withholdings_gra[${index}].description`, value);
+      formik.setFieldValue(
+        `withholdings_gra[${index}].id`,
+        selectedItem?._id || ""
+      );
+      formik.setFieldValue(
+        `withholdings_gra[${index}].amount`,
+        (selectedItem?.rate * selectedPO?.total_amount) / 100 || ""
+      );
+    } else {
+      formik.setFieldValue(`withholdings_gra[${index}].${name}`, value);
+    }
   };
 
   const addWithholdingsGRA = () => {
     formik.setFieldValue("withholdings_gra", [
-      ...formik.values.withholdings,
-      { description: "", amount: "" },
+      ...formik.values.withholdings_gra,
+      { id: "", description: "", amount: "" },
     ]);
   };
 
   const removeWithholdingsGRA = (index) => {
-    const updatedWitholdings = formik.values.extra_expenses.filter(
+    const updatedWithholdings = formik.values.withholdings_gra.filter(
       (_, i) => i !== index
     );
-    formik.setFieldValue("withholdings_gra", updatedWitholdings);
+    formik.setFieldValue("withholdings_gra", updatedWithholdings);
   };
-
-  // Update `projected_price` dynamically in Formik
-
-  console.log("selected po", selectedPO);
 
   return (
     <div
@@ -756,14 +806,6 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                     </span>{" "}
                     <span className="">
                       {selectedPO?.fuelDetails?.expected_hours + " hrs"}
-                    </span>
-                  </p>
-                  <p className="text-sm">
-                    <span className="font-semibold text-black bg-amber-50">
-                      Equipments to be Allocated:
-                    </span>{" "}
-                    <span className="bg-amber-50">
-                      {selectedPO?.fuelDetails?.equipments}
                     </span>
                   </p>
                 </div>
@@ -937,18 +979,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                         {item?.cc_id?.code + ". " + item?.cc_id?.description}
                       </span>
                     </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Equipment Name:
-                      </span>{" "}
-                      <span className="">{item?.equipment_name}</span>
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Equipment No.:
-                      </span>{" "}
-                      <span className="">{item?.equipment_no}</span>
-                    </p>
+
                     <p className="text-sm">
                       <span className="font-semibold text-black">
                         Part(s) to be serviced.:
@@ -1225,27 +1256,25 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                     <Select
                       id={`description-${index}`}
                       showSearch
-                      value={withholding.description} // Bind the selected value
+                      value={withholding.description}
                       onChange={(value) =>
                         handleWithholdingsGRAChange(index, value, "description")
-                      } // Update the description field
+                      }
                       className="w-full"
                       placeholder="Select Parent Cost Code E.g Steel"
-                      optionFilterProp="children" // Enables filtering based on option text
+                      optionFilterProp="children"
                     >
                       <Option value="" label="choose">
                         - - - -
                       </Option>
-                      {accountSubSubItems?.data &&
-                        accountSubSubItems?.data.map((item, i) => (
-                          <Option
-                            key={i}
-                            value={item?.description} // Set the value as item.id
-                            label={`${item.description}`}
-                          >
-                            {item.description}
-                          </Option>
-                        ))}
+                      {witholdingsData?.data &&
+                        witholdingsData.data
+                          .filter((item) => item.flag !== "GRA")
+                          .map((item, i) => (
+                            <Option key={i} value={item.name} label={item.name}>
+                              {item.name}
+                            </Option>
+                          ))}
                     </Select>
                   </div>
 
@@ -1270,6 +1299,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                 <div className="flex items-center gap-1 mt-4">
                   <button
                     type="button"
+                    hidden={index == 0}
                     className="bg-red-500 text-white py-1 px-2.5 rounded-sm"
                     onClick={() => removeWithholdingsGRA(index)}
                   >
@@ -1312,16 +1342,14 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                       <Option value="" label="choose">
                         - - - -
                       </Option>
-                      {accountSubSubItems?.data &&
-                        accountSubSubItems?.data.map((item, i) => (
-                          <Option
-                            key={i}
-                            value={item?.description} // Set the value as item.id
-                            label={`${item.description}`}
-                          >
-                            {item.description}
-                          </Option>
-                        ))}
+                      {witholdingsData?.data &&
+                        witholdingsData.data
+                          .filter((item) => item.flag !== "Internal")
+                          .map((item, i) => (
+                            <Option key={i} value={item.name} label={item.name}>
+                              {item.name}
+                            </Option>
+                          ))}
                     </Select>
                   </div>
 
@@ -1346,6 +1374,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                 <div className="flex items-center gap-1 mt-4">
                   <button
                     type="button"
+                    hidden={index == 0}
                     className="bg-red-500 text-white py-1 px-2.5 rounded-sm"
                     onClick={() => removeWithholdings(index)}
                   >
@@ -1395,6 +1424,19 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                     </span>
                   </p>
                 ))}
+                {values?.withholdings_gra?.map((expense, i) => (
+                  <p
+                    className="text-sm text-black font-semibold flex justify-between"
+                    key={i}
+                  >
+                    {expense?.description}:
+                    <span className="font-semibold text-right">
+                      {expense?.amount
+                        ? `(${formatNumber(expense.amount)})`
+                        : "(0)"}
+                    </span>
+                  </p>
+                ))}
                 {values?.withholdings?.map((expense, i) => (
                   <p
                     className="text-sm text-black font-semibold flex justify-between"
@@ -1408,19 +1450,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                     </span>
                   </p>
                 ))}
-               {values?.withholdings_gra?.map((expense, i) => (
-                  <p
-                    className="text-sm text-black font-semibold flex justify-between"
-                    key={i}
-                  >
-                    {expense?.description}:
-                    <span className="font-semibold text-right">
-                      {expense?.amount
-                        ? `(${formatNumber(expense.amount)})`
-                        : "(0)"}
-                    </span>
-                  </p>
-                ))}
+
                 <hr />
                 <p className="text-sm text-black font-bold flex justify-between ">
                   Net Total($):

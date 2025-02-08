@@ -174,6 +174,7 @@ const Users = () => {
           setOpen={setAdd}
           Component={AddUser}
           refetch={refetch}
+          big={true}
         />
       )}
       {edit && (
@@ -183,6 +184,7 @@ const Users = () => {
           Component={EditUser}
           itemData={user}
           refetch={refetch}
+          big={true}
         />
       )}
       <div className="pt-4 px-2">

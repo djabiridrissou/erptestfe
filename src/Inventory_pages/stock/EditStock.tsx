@@ -6,34 +6,14 @@ import Swal from "sweetalert2";
 import { Input } from "antd";
 import { useFetchCostCodesQuery } from "../../redux/features/accounts/chart_of_accounts";
 import { Select } from "antd";
-import { useEditStockItemMutation } from "../../redux/features/inventory/stock";
+import {
+  useEditStockItemMutation,
+  useFetchStockCategoriesQuery,
+} from "../../redux/features/inventory/stock";
 import { useFetchSuppliersQuery } from "../../redux/features/finance/suppliers";
 const { Option } = Select;
+import { units } from "../../utils/generalData";
 
-const units = [
-  { value: "pcs", label: "Pieces (pcs)" },
-  { value: "kg", label: "Kilograms (kg)" },
-  { value: "g", label: "Grams (g)" },
-  // { value: "mt", label: "Metric Tons (MT)" },
-  { value: "ton", label: "Tons" },
-  { value: "l", label: "Liters (L)" },
-  { value: "ml", label: "Milliliters (ml)" },
-  { value: "m2", label: "Square Meters (m²)" },
-  { value: "ft2", label: "Square Feet (ft²)" },
-  { value: "m", label: "Meters (m)" },
-  { value: "cm", label: "Centimeters (cm)" },
-  { value: "mm", label: "Millimeters (mm)" },
-  { value: "rim", label: "Rim" },
-  { value: "bags", label: "Bags" },
-  { value: "roll", label: "Rolls" },
-  { value: "reel", label: "Reels" },
-  { value: "box", label: "Boxes" },
-  { value: "bundle", label: "Bundles" },
-  { value: "set", label: "Sets" },
-  { value: "pair", label: "Pairs" },
-  // { value: "drum", label: "Drums" },
-  { value: "sheet", label: "Sheets" },
-];
 
 const schema = Yup.object().shape({
   parent_cost_item: Yup.string().required("Parent cost code is required."),
@@ -65,6 +45,14 @@ const EditStock = ({ setOpen, refetch, itemData }: any) => {
     sortOrder: "asc",
   });
 
+  const { data: categoriesData } = useFetchStockCategoriesQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "name",
+    sortOrder: "asc",
+  });
+
   const [updateProduct, { data, isSuccess, isLoading, error }] =
     useEditStockItemMutation();
   const formik = useFormik({
@@ -73,7 +61,7 @@ const EditStock = ({ setOpen, refetch, itemData }: any) => {
       code: (itemData?.code as string) || "",
       pat_number: (itemData?.pat_number as string) || "",
       description: (itemData?.description as string) || "",
-      category: (itemData?.category as string) || "",
+      category: (itemData?.category?._id as string) || "",
       specifications: (itemData?.specifications as string) || "",
       unit_of_measure: (itemData?.unit_of_measure as string) || "",
       measure: (itemData?.measure as string) || "",
@@ -253,21 +241,12 @@ const EditStock = ({ setOpen, refetch, itemData }: any) => {
               <Option value="" label="choose">
                 - - - -
               </Option>
-              <Option value="Equipments" label="Equipments">
-                Equipments
-              </Option>
-              <Option value="Tools" label="Tools">
-                Tools
-              </Option>
-              <Option value="Materials" label="Materials">
-                Materials
-              </Option>
-              <Option value="Consumables" label="Consumables">
-                Consumables
-              </Option>
-              <Option value="Expense" label="Expense">
-                Expense
-              </Option>
+              {categoriesData?.data &&
+                categoriesData?.data.map((item: any, i: number) => (
+                  <Option key={i} value={item?._id} label={`${item.name}`}>
+                    {`${item.name}`}
+                  </Option>
+                ))}
             </Select>
             {errors.category && touched.category && (
               <span className="text-red-500 pt-2 block fade-in">

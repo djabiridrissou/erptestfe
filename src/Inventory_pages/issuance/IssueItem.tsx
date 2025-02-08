@@ -48,13 +48,6 @@ const IssueItem = ({ setOpen, refetch }: any) => {
     }
   };
 
-  const { data: stockInventoryData } = useFetchStockItemsQuery({
-    page: 1,
-    limit: -1,
-    searchTerm: "",
-    project_id: ""
-  });
-
   const { data: projectsData } = useProjectsListQuery({
     page: 1,
     limit: -1,
@@ -141,6 +134,13 @@ const IssueItem = ({ setOpen, refetch }: any) => {
     }
   }, [isSuccess, error]);
 
+  const { data: stockInventoryData } = useFetchStockItemsQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    project_id: formik.values.work_front,
+  });
+
   const {
     errors,
     touched,
@@ -178,7 +178,8 @@ const IssueItem = ({ setOpen, refetch }: any) => {
                     Item Parent CC:
                   </span>{" "}
                   <span className="">
-                    {`${selectedProduct?.parent_cost_item?.code}. ${selectedProduct?.parent_cost_item?.description}` || "-"}
+                    {`${selectedProduct?.parent_cost_item?.code}. ${selectedProduct?.parent_cost_item?.description}` ||
+                      "-"}
                   </span>
                 </p>
                 <p className="text-sm">
@@ -195,6 +196,14 @@ const IssueItem = ({ setOpen, refetch }: any) => {
                     {selectedProduct?.description || "-"}
                   </span>
                 </p>
+                <p className="text-sm">
+                  <span className="font-semibold text-black">
+                    Unit of Measure:
+                  </span>{" "}
+                  <span className="">
+                    {selectedProduct?.unit_of_measure || "-"}
+                  </span>
+                </p>
               </div>
 
               {/* Right Column */}
@@ -209,7 +218,9 @@ const IssueItem = ({ setOpen, refetch }: any) => {
                 </p>
                 <p className="text-sm">
                   <span className="font-semibold text-black">Category:</span>{" "}
-                  <span className="">{selectedProduct?.category || "-"}</span>
+                  <span className="">
+                    {selectedProduct?.category?.name || "-"}
+                  </span>
                 </p>
                 <p className="text-sm">
                   <span className="font-semibold text-black">
@@ -225,13 +236,11 @@ const IssueItem = ({ setOpen, refetch }: any) => {
                   </span>{" "}
                   <span className="">{selectedProduct?.in_stock}</span>
                 </p>
-                <p className="text-sm">
+                <p className="text-sm bg-amber-100 font-bold">
                   <span className="font-semibold text-black">
-                    Unit of Measure:
+                    Project Stock:
                   </span>{" "}
-                  <span className="">
-                    {selectedProduct?.unit_of_measure || "-"}
-                  </span>
+                  <span className="">{selectedProduct?.project_stock}</span>
                 </p>
               </div>
             </section>
@@ -242,6 +251,47 @@ const IssueItem = ({ setOpen, refetch }: any) => {
           <form className="space-y-4" onSubmit={handleSubmit}>
             <section className="flex justify-between gap-6">
               <div className="w-1/2">
+                <label htmlFor="work_front" className={`${styles.label}`}>
+                  Project/Work Front <span className="text-[red]">*</span>
+                </label>
+                <Select
+                  id="work_front"
+                  showSearch
+                  value={values.work_front}
+                  onChange={(value) => {
+                    setValues((prev) => ({
+                      ...prev,
+                      work_front: value,
+                    }));
+                  }}
+                  className="w-full"
+                  placeholder="Select the project or work front"
+                  optionFilterProp="children"
+                >
+                  <Option value="" label="choose">
+                    - - - -
+                  </Option>
+                  {projectsData?.data &&
+                    projectsData?.data.map((item: any, i: number) => (
+                      <Option
+                        key={i}
+                        value={item?._id}
+                        label={`${item.description} - ${item.code} `}
+                        className={
+                          item.project_code === "JPROJ-001" && `!hidden`
+                        }
+                      >
+                        {item.description} - {item.project_code}
+                      </Option>
+                    ))}
+                </Select>
+                {errors.work_front && touched.work_front && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.work_front}
+                  </span>
+                )}
+              </div>
+              <div className="w-1/2">
                 <label htmlFor="product_id" className={`${styles.label}`}>
                   Select Item <span className="text-[red]">*</span>
                 </label>
@@ -249,6 +299,7 @@ const IssueItem = ({ setOpen, refetch }: any) => {
                   id="product_id"
                   showSearch
                   value={values.product_id}
+                  disabled={!values?.work_front}
                   onChange={(value) => {
                     const selectedItem = stockInventoryData?.data.find(
                       (item) => item._id === value
@@ -274,7 +325,7 @@ const IssueItem = ({ setOpen, refetch }: any) => {
                         value={item?._id}
                         label={`${item.description} - ${item.code} `}
                       >
-                        {item.description} - {item.code}
+                        {item.code} - {item.description}
                       </Option>
                     ))}
                 </Select>
@@ -284,7 +335,9 @@ const IssueItem = ({ setOpen, refetch }: any) => {
                   </span>
                 )}
               </div>
+            </section>
 
+            <section className="flex justify-between gap-6">
               <div className="w-1/2">
                 <label htmlFor="quantity_issued" className={`${styles.label}`}>
                   Quantity Issued <span className="text-[red]">*</span>
@@ -303,9 +356,6 @@ const IssueItem = ({ setOpen, refetch }: any) => {
                   </span>
                 )}
               </div>
-            </section>
-
-            <section className="flex justify-between gap-6">
               <div className="w-1/2">
                 <label htmlFor="stock_location" className={`${styles.label}`}>
                   Issued To <span className="text-[red]">*</span>
@@ -349,45 +399,6 @@ const IssueItem = ({ setOpen, refetch }: any) => {
                 {errors.issued_to && touched.issued_to && (
                   <span className="text-red-500 pt-2 block fade-in">
                     {errors.issued_to}
-                  </span>
-                )}
-              </div>
-
-              <div className="w-1/2">
-                <label htmlFor="work_front" className={`${styles.label}`}>
-                  Project/Work Front <span className="text-[red]">*</span>
-                </label>
-                <Select
-                  id="work_front"
-                  showSearch
-                  value={values.work_front}
-                  onChange={(value) => {
-                    setValues((prev) => ({
-                      ...prev,
-                      work_front: value,
-                    }));
-                  }}
-                  className="w-full"
-                  placeholder="Select the project or work front"
-                  optionFilterProp="children"
-                >
-                  <Option value="" label="choose">
-                    - - - -
-                  </Option>
-                  {projectsData?.data &&
-                    projectsData?.data.map((item: any, i: number) => (
-                      <Option
-                        key={i}
-                        value={item?._id}
-                        label={`${item.description} - ${item.code} `}
-                      >
-                        {item.description} - {item.project_code}
-                      </Option>
-                    ))}
-                </Select>
-                {errors.work_front && touched.work_front && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.work_front}
                   </span>
                 )}
               </div>
