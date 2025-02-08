@@ -1,8 +1,4 @@
-import {
-  formatDate,
-  formatDate2,
-  formatNumber,
-} from "../../utils/helperFunction";
+import { formatNumber } from "../../utils/helperFunction";
 import { useFetchStockBatchDataQuery } from "../../redux/features/inventory/stock";
 import { useState } from "react";
 import { Pagination } from "antd";
@@ -12,7 +8,7 @@ import { parseDate } from "../../utils/generalData";
 
 const StockItemDetails = ({ stock, setOpen, refetch }: any) => {
   const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(25);
+  const [limit, setLimit] = useState(-1);
   const [searchTerm, setSearchTerm] = useState("");
   const [sortField, setField] = useState("createdAt");
   const [sortOrder, setSorOder] = useState("asc");
@@ -28,6 +24,7 @@ const StockItemDetails = ({ stock, setOpen, refetch }: any) => {
     searchTerm,
     sortField,
     sortOrder,
+    project_id: "",
   });
 
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
@@ -108,6 +105,7 @@ const StockItemDetails = ({ stock, setOpen, refetch }: any) => {
                         U.P. ($)
                       </th>
                       <th className={`${styles.th} border text-right`}>GRN</th>
+                      <th className={`${styles.wide_tb_th} border`}>Project</th>
                     </tr>
                   </thead>
                   <tbody className="text-xs">
@@ -156,7 +154,15 @@ const StockItemDetails = ({ stock, setOpen, refetch }: any) => {
                             className={`${styles.td} border truncate-25`}
                             title={batch?.pr_id?.gr_no}
                           >
-                            {batch?.pr_id?.gr_no}
+                            {batch?.pr_id?.gr_no ?? "-"}
+                          </td>
+                          <td
+                            className={`${styles.td} border truncate-25`}
+                            title={batch?.project_id?.description}
+                          >
+                            {batch?.project_id?.project_code == "JPROJ-001"
+                              ? "Global Inventory"
+                              : batch?.project_id?.description}
                           </td>
                         </tr>
                       ))

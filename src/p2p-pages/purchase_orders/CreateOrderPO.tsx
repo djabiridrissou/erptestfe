@@ -13,6 +13,7 @@ import { formatNumber } from "../../utils/helperFunction";
 import { useNaturalAccountSubSubItemsQuery } from "../../redux/features/accounts/chart_of_accounts";
 import { AiOutlineFilePdf } from "react-icons/ai";
 import axios from "axios";
+import { useFetchWithholdingsQuery } from "../../redux/features/finance/witholdings";
 
 const schema = Yup.object().shape({
   quantity: Yup.number()
@@ -50,6 +51,15 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
     searchTerm: "",
     sortField: "name",
     sortOrder: "asc",
+  });
+
+  const { data: witholdingsData } = useFetchWithholdingsQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "name",
+    sortOrder: "asc",
+    flag: "",
   });
 
   const viewDocument = async (id) => {
@@ -176,7 +186,6 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
     (supplier) => supplier.choosen === true
   );
 
-
   const formik = useFormik({
     initialValues: {
       id: order._id || "",
@@ -189,8 +198,8 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
       due_date: "",
       supplier_id: chosenSupplier?.supplier_id || "",
       extra_expenses: [{ description: "", amount: "" }],
-      withholdings: [{ description: "", amount: "" }],
-      withholdings_gra: [{ description: "", amount: "" }],
+      withholdings: [{ id: "", description: "", amount: "" }],
+      withholdings_gra: [{ id: "", description: "", amount: "" }],
     },
     validationSchema: schema,
     onSubmit: async (values) => {
@@ -288,10 +297,6 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
   }, [calculatedPrice]);
 
   //handle extra expensaes change
-  // const handleExtraExpensesChange = (index, e) => {
-  //   const { name, value } = e.target;
-  //   formik.setFieldValue(`extra_expenses[${index}].${name}`, value);
-  // };
   const handleExtraExpensesChange = (index, value, name) => {
     formik.setFieldValue(`extra_expenses[${index}].${name}`, value);
   };
@@ -312,18 +317,35 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
 
   //witholdings
   const handleWithholdingsChange = (index, value, name) => {
-    formik.setFieldValue(`withholdings[${index}].${name}`, value);
+    if (name === "description") {
+      // Find the corresponding item from witholdingsData
+      const selectedItem = witholdingsData?.data.find(
+        (item) => item.name === value
+      );
+
+      formik.setFieldValue(`withholdings[${index}].description`, value);
+      formik.setFieldValue(
+        `withholdings[${index}].id`,
+        selectedItem?._id || ""
+      );
+      formik.setFieldValue(
+        `withholdings[${index}].amount`,
+        (selectedItem?.rate * parseFloat(values?.paid_total)) / 100 || ""
+      );
+    } else {
+      formik.setFieldValue(`withholdings[${index}].${name}`, value);
+    }
   };
 
   const addWithholdings = () => {
     formik.setFieldValue("withholdings", [
       ...formik.values.withholdings,
-      { description: "", amount: "" },
+      { id: "", description: "", amount: "" },
     ]);
   };
 
   const removeWithholdings = (index) => {
-    const updatedWitholdings = formik.values.extra_expenses.filter(
+    const updatedWitholdings = formik.values.withholdings.filter(
       (_, i) => i !== index
     );
     formik.setFieldValue("withholdings", updatedWitholdings);
@@ -331,22 +353,41 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
 
   //witholdings_gra
   const handleWithholdingsGRAChange = (index, value, name) => {
-    formik.setFieldValue(`withholdings_gra[${index}].${name}`, value);
+    if (name === "description") {
+      // Find the corresponding item from witholdingsData
+      const selectedItem = witholdingsData?.data.find(
+        (item) => item.name === value
+      );
+
+      formik.setFieldValue(`withholdings_gra[${index}].description`, value);
+      formik.setFieldValue(
+        `withholdings_gra[${index}].id`,
+        selectedItem?._id || ""
+      );
+      formik.setFieldValue(
+        `withholdings_gra[${index}].amount`,
+        (selectedItem?.rate * parseFloat(values?.paid_total)) / 100 || ""
+      );
+    } else {
+      formik.setFieldValue(`withholdings_gra[${index}].${name}`, value);
+    }
   };
 
   const addWithholdingsGRA = () => {
     formik.setFieldValue("withholdings_gra", [
-      ...formik.values.withholdings,
-      { description: "", amount: "" },
+      ...formik.values.withholdings_gra,
+      { id: "", description: "", amount: "" },
     ]);
   };
 
   const removeWithholdingsGRA = (index) => {
-    const updatedWitholdings = formik.values.extra_expenses.filter(
+    const updatedWithholdings = formik.values.withholdings_gra.filter(
       (_, i) => i !== index
     );
-    formik.setFieldValue("withholdings_gra", updatedWitholdings);
+    formik.setFieldValue("withholdings_gra", updatedWithholdings);
   };
+
+  console.log("order?.total_amount",parseFloat(values?.paid_total))
 
   return (
     <div
@@ -577,48 +618,6 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
             >
               Extra Cost (if applicable)
             </label>
-            {/* {values.extra_expenses?.map((expense, index) => (
-              <section className="flex gap-3" key={index}>
-                <div className="flex w-11/12 gap-4">
-                  <div className="w-1/2">
-                    <label className={`${styles.label}`}>Description</label>
-                    <Input
-                      type="text"
-                      name="description"
-                      value={expense.description}
-                      placeholder="Ex: Freight Cost"
-                      onChange={(e) => handleExtraExpensesChange(index, e)}
-                    />
-                  </div>
-                  <div className="w-1/2">
-                    <label className={`${styles.label}`}>Amount</label>
-                    <Input
-                      type="number"
-                      name="amount"
-                      value={expense.amount}
-                      placeholder="Ex: 350.34"
-                      onChange={(e) => handleExtraExpensesChange(index, e)}
-                    />
-                  </div>
-                </div>
-                <div className="flex items-center gap-1 mt-4">
-                  <button
-                    type="button"
-                    className="bg-red-500 text-white py-1 px-2.5 rounded-sm"
-                    onClick={() => removeExtraExpenses(index)}
-                  >
-                    -
-                  </button>{" "}
-                  <button
-                    type="button"
-                    className="bg-green-500 text-white py-1 px-2.5 rounded-sm"
-                    onClick={addExtraExpenses}
-                  >
-                    +
-                  </button>
-                </div>
-              </section>
-            ))} */}
 
             {values.extra_expenses?.map((expense, index) => (
               <section className="flex gap-3" key={index}>
@@ -716,16 +715,14 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                       <Option value="" label="choose">
                         - - - -
                       </Option>
-                      {accountSubSubItems?.data &&
-                        accountSubSubItems?.data.map((item, i) => (
-                          <Option
-                            key={i}
-                            value={item?.description} // Set the value as item.id
-                            label={`${item.description}`}
-                          >
-                            {item.description}
-                          </Option>
-                        ))}
+                      {witholdingsData?.data &&
+                        witholdingsData.data
+                          .filter((item) => item.flag !== "GRA")
+                          .map((item, i) => (
+                            <Option key={i} value={item.name} label={item.name}>
+                              {item.name}
+                            </Option>
+                          ))}
                     </Select>
                   </div>
 
@@ -782,27 +779,25 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                     <Select
                       id={`description-${index}`}
                       showSearch
-                      value={withholding.description} // Bind the selected value
+                      value={withholding.description}
                       onChange={(value) =>
                         handleWithholdingsChange(index, value, "description")
-                      } // Update the description field
+                      }
                       className="w-full"
                       placeholder="Select Parent Cost Code E.g Steel"
-                      optionFilterProp="children" // Enables filtering based on option text
+                      optionFilterProp="children"
                     >
                       <Option value="" label="choose">
                         - - - -
                       </Option>
-                      {accountSubSubItems?.data &&
-                        accountSubSubItems?.data.map((item, i) => (
-                          <Option
-                            key={i}
-                            value={item?.description} // Set the value as item.id
-                            label={`${item.description}`}
-                          >
-                            {item.description}
-                          </Option>
-                        ))}
+                      {witholdingsData?.data &&
+                        witholdingsData.data
+                          .filter((item) => item.flag !== "Internal")
+                          .map((item, i) => (
+                            <Option key={i} value={item.name} label={item.name}>
+                              {item.name}
+                            </Option>
+                          ))}
                     </Select>
                   </div>
 

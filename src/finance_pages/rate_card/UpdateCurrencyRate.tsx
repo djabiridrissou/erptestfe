@@ -13,11 +13,9 @@ const schema = Yup.object().shape({
 });
 
 const UpdateCurrencyRate = ({ setOpen, itemData, refetch }: any) => {
-  console.log("itemData", itemData);
   const [rateUpdate, { data, isSuccess, error, isLoading }] =
     useEditExchageRateMutation();
 
-  console.log(itemData);
 
   const formik = useFormik({
     initialValues: {

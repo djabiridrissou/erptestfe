@@ -7,6 +7,8 @@ import AccountPayablePage from "../finance_pages/account_payable/AccountPayableP
 import BanksAndCashbooks from "../finance_pages/Banks/BanksAndCashbooks.tsx";
 import ExpensePayablePage from "../finance_pages/account_payable_expense/ExpensePayablePage.tsx";
 import CurrencyRates from "../finance_pages/rate_card/CurrencyRates.tsx";
+import Witholdings from "../finance_pages/withholdings/Witholdings.tsx";
+import TDS_payable from "../finance_pages/tds_payable/TDS_payable.tsx";
 
 
 export {
@@ -18,5 +20,7 @@ export {
   AccountPayablePage,
   ExpensePayablePage,
   BanksAndCashbooks,
-  CurrencyRates
+  CurrencyRates,
+  Witholdings,
+  TDS_payable
 };

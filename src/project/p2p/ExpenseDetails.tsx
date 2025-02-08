@@ -7,26 +7,28 @@ import {
 import Swal from "sweetalert2";
 import { AiOutlineFilePdf } from "react-icons/ai";
 import axios from "axios";
-import { useAwardPOToSupplierMutation } from "../../redux/features/p2p/rfq";
 
+// Function to format the assets
+const formatAssets = (assets) => {
+  return assets?.map((asset) => ({
+    code: asset.asset_code,
+    name: asset.asset_name,
+  }));
+};
 function listEmployees(employees) {
-  // Limit for display
   const DISPLAY_LIMIT = 10;
 
-  // Map the names with index
   const namesWithIndex = employees.map(
     (employee, index) =>
       `${employee.firstname} ${employee.lastname} (${employee.staff_id})`
   );
 
-  // Handle cases where the length exceeds the display limit
   if (namesWithIndex.length > DISPLAY_LIMIT) {
     const visibleNames = namesWithIndex.slice(0, DISPLAY_LIMIT).join(", ");
     const remaining = namesWithIndex.length - DISPLAY_LIMIT;
     return `${visibleNames}, and ${remaining} others`;
   }
 
-  // If within the limit, join all names
   return namesWithIndex.join(", ");
 }
 
@@ -159,6 +161,8 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
 
   console.log("expense", expense);
 
+  const formattedAssets = formatAssets(expense?.fuelDetails?.equipments) || [];
+
   return (
     <>
       <div
@@ -196,6 +200,10 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                   <p className="text-sm">
                     <span className="font-semibold text-black">Date:</span>{" "}
                     <span className="">{formatDate(expense.createdAt)}</span>
+                  </p>
+                  <p className="text-sm" title={expense.comments}>
+                    <span className="font-semibold text-black">Comment:</span>{" "}
+                    <span className="">{expense?.comments || "-"}</span>
                   </p>
                 </div>
 
@@ -267,14 +275,22 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                         {expense?.fuelDetails?.expected_hours + " hrs"}
                       </span>
                     </p>
-                    <p className="text-sm">
+                    <div className="text-sm">
                       <span className="font-semibold text-black bg-amber-50">
                         Equipments to be Allocated:
                       </span>{" "}
                       <span className="bg-amber-50">
-                        {expense?.fuelDetails?.equipments}
+                        <ul>
+                          {expense?.fuelDetails &&
+                            formattedAssets.map((asset, index) => (
+                              <li key={index}>
+                                <strong>Code:</strong> {asset.code} |{" "}
+                                <strong>Name:</strong> {asset.name}
+                              </li>
+                            ))}
+                        </ul>
                       </span>
-                    </p>
+                    </div>
                   </div>
 
                   {/* Right Column */}
@@ -455,17 +471,17 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                           {item?.cc_id?.code + ". " + item?.cc_id?.description}
                         </span>
                       </p>
+                
                       <p className="text-sm">
                         <span className="font-semibold text-black">
-                          Equipment Name:
+                          Equipment:
                         </span>{" "}
-                        <span className="">{item?.equipment_name}</span>
-                      </p>
-                      <p className="text-sm">
-                        <span className="font-semibold text-black">
-                          Equipment No.:
-                        </span>{" "}
-                        <span className="">{item?.equipment_no}</span>
+                        <div>
+                          <strong>Code:</strong>{" "}
+                          {item?.equipment_id?.asset_code} |{" "}
+                          <strong>Name:</strong>{" "}
+                          {item?.equipment_id?.asset_name}
+                        </div>
                       </p>
                       <p className="text-sm">
                         <span className="font-semibold text-black">

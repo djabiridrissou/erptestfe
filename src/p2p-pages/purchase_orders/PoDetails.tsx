@@ -40,12 +40,18 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
                   <span className="">{formatDate(new Date())}</span>
                 </p>
                 <p className="text-sm">
-                  <span className="font-semibold text-black bg-amber-100">Status:</span>{" "}
+                  <span className="font-semibold text-black bg-amber-100">
+                    Status:
+                  </span>{" "}
                   <span className="bg-amber-100">{order?.status || "-"}</span>
                 </p>
                 <p className="text-sm">
-                  <span className="font-semibold text-black bg-amber-100">Total Cost:</span>{" "}
-                  <span className="bg-amber-100 font-bold">${formatNumber(order?.total_amount)}</span>
+                  <span className="font-semibold text-black bg-amber-100">
+                    Total Cost:
+                  </span>{" "}
+                  <span className="bg-amber-100 font-bold">
+                    ${formatNumber(order?.total_amount)}
+                  </span>
                 </p>
               </div>
 
@@ -142,32 +148,36 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
                       </span>{" "}
                     </p>
 
-                    <p className="text-sm bg-amber-50">
+                    <p
+                      className="text-sm bg-amber-50 flex justify-between"
+                      key={i}
+                    >
                       <span className="font-bold text-black">Sub Total:</span>{" "}
-                      <span className="">
-                        ${formatNumber(item?.paid_total)}
-                      </span>{" "}
+                      <span className="">{formatNumber(item?.paid_total)}</span>{" "}
                     </p>
 
                     {order?.extra_expenses?.map((expense, i) => (
-                      <p className="text-sm bg-amber-50" key={i}>
+                      <p
+                        className="text-sm bg-amber-50 flex justify-between"
+                        key={i}
+                      >
                         <span className="font-bold text-black">
                           {expense?.description}:
                         </span>{" "}
                         <span className="">
                           {expense.type === "Withholdings"
-                            ? `($${formatNumber(expense?.amount)})`
+                            ? `(${formatNumber(expense?.amount)})`
                             : expense.type == "Tax"
-                            ? `($${formatNumber(expense?.amount)}) gra`
-                            : "$" + formatNumber(expense?.amount)}
+                            ? `(${formatNumber(expense?.amount)})`
+                            : "" + formatNumber(expense?.amount)}
                         </span>{" "}
                       </p>
                     ))}
 
                     <hr className="border-1 border-gray-800 my-4" />
 
-                    <span className="block text-base">
-                      <span className="font-extrabold">Net Total: </span>{" "}
+                    <span className="flex text-base justify-between">
+                    <span className="font-extrabold">Net Total: </span>{" "}
                       <span className="font-bold">
                         ${formatNumber(order?.gross_amount)}
                       </span>

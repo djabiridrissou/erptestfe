@@ -8,9 +8,23 @@ import Procuments from "./purchase_orders/Procuments";
 import AllRequistions from "./requisitions/AllRequistions";
 import StockReturns from "./stock_returns/StockReturns";
 import StockDashboard from "./StockDashboard";
+import { useSelector } from "react-redux";
+import { RootState } from "../redux/store";
 
 const InventoryModule = () => {
   const tabContainerRef = useRef(null);
+
+  const { privileges } = useSelector((state: RootState) => state.auth);
+
+  const hasStockAccess = privileges?.includes("INVENTORY_STOCK");
+  const hasReceivingAccess = privileges?.includes(
+    "INVENTORY_RECEIVING_HISTORY"
+  );
+  const hasIssuanceAccess = privileges?.includes("INVENTORY_ISSUANCE_HISTORY");
+  const hasStockReturnAccess = privileges?.includes("INVENTORY_STOCK_RETURN");
+  const hasRequistionAccess = privileges?.includes("INVENTORY_REQUISITION");
+  const hasSupplierAccess = privileges?.includes("INVENTORY_SUPPLIER");
+  const hasReportAccess = privileges?.includes("INVENTORY_REPORT");
 
   const [activeTab, setActiveTab] = useState(
     localStorage.getItem("activeTab") || "Dashboard"
@@ -74,6 +88,15 @@ const InventoryModule = () => {
                       ? "bg-gray-700 text-white"
                       : "text-gray-400"
                   }`}
+                  hidden={
+                    (tab == "Stock" && !hasStockAccess) ||
+                    (tab == "Issuance History" && !hasIssuanceAccess) ||
+                    (tab == "Stock Returns" && !hasStockReturnAccess) ||
+                    (tab == "Receiving History" && !hasReceivingAccess) ||
+                    (tab == "Requisitions" && !hasRequistionAccess) ||
+                    (tab == "Suppliers" && !hasSupplierAccess) ||
+                    (tab == "Reports" && !hasReportAccess)
+                  }
                 >
                   {tab}
                 </button>
@@ -89,7 +112,6 @@ const InventoryModule = () => {
         </section>
       </div>
 
-      
       {activeTab === "Dashboard" && <StockDashboard />}
       {activeTab === "Stock" && <Stock />}
       {activeTab === "Suppliers" && <AllSuppliers />}

@@ -14,7 +14,7 @@ import { Input } from "antd";
 import toast from "react-hot-toast";
 import CreateForecast from "./CreateForecast";
 import CustomModal from "../../utils/CustomModal";
-import { calculateTotal } from "../../utils/estimateFunction";
+import { calculateTotal, formatPercentage } from "../../utils/estimateFunction";
 
 function formatDate(dateStr) {
   const options: any = { day: "2-digit", month: "short", year: "2-digit" };
@@ -385,13 +385,13 @@ const FinalizedForecasts = () => {
                         textAlign: "center",
                       }}
                     >
-                      {Math.round(item?.percentage) + "%" || "-"}
+                      {formatPercentage(item?.percentage)}
                     </td>
                     <td className="p-2 border text-right hidden">
-                      {formatNumber(item?.totalBudgetUsed) || "-"}
+                      {formatPercentage(item?.totalBudgetUsed)}
                     </td>
                     <td className="p-2 border text-center hidden">
-                      {Math.round(item?.budgetUsedPercentage) + "%" || "-"}
+                      {formatPercentage(item?.budgetUsedPercentage)}
                     </td>
                     <td className="p-2 border text-right hidden">
                       {formatNumber(item?.budgetBalance) || "-"}
@@ -475,8 +475,9 @@ const FinalizedForecasts = () => {
                     textAlign: "center",
                   }}
                 >
-                  {Math.round(data?.data?.sections[0]?.subtotalPercentage) +
-                    "%"}
+                  {formatPercentage(
+                    data?.data?.sections[0]?.subtotalPercentage
+                  )}
                 </td>
                 <td className={`${styles.td} text-right border hidden`}>
                   {formatNumber(data?.data?.sections[0]?.budgetUsed) || "0.00"}
@@ -599,7 +600,7 @@ const FinalizedForecasts = () => {
                         textAlign: "center",
                       }}
                     >
-                      {Math.round(item?.percentage) + "%" || "-"}
+                      {formatPercentage(item?.percentage)}
                     </td>
                     <td className="p-2 border text-right hidden">
                       {formatNumber(item?.totalBudgetUsed) || "-"}
@@ -689,8 +690,9 @@ const FinalizedForecasts = () => {
                     textAlign: "center",
                   }}
                 >
-                  {Math.round(data?.data?.sections[1]?.subtotalPercentage) +
-                    "%"}
+                  {formatPercentage(
+                    data?.data?.sections[1]?.subtotalPercentage
+                  )}
                 </td>
 
                 <td className={`${styles.td} text-right border hidden`}>
@@ -807,7 +809,7 @@ const FinalizedForecasts = () => {
                     textAlign: "center",
                   }}
                 >
-                  {Math.round(data?.data?.totals?.totalPercentage) + "%"}
+                  {formatPercentage(data?.data?.totals?.totalPercentage)}
                 </td>
 
                 {/* Render unique forecast headers */}
@@ -920,7 +922,7 @@ const FinalizedForecasts = () => {
                     textAlign: "center",
                   }}
                 >
-                  {Math.round(data?.data?.totals?.totalPercentage) + "%"}
+                  {formatPercentage(data?.data?.totals?.totalPercentage)}
                 </td>
 
                 {/* Render unique forecast headers */}

@@ -68,7 +68,10 @@ import {
 import ProtectedRoute from "./protectedRoutes/ProtectedRoute";
 import { BudgetCycles } from "./routes/budgets.routes";
 import { Projects, ProjectDetails } from "./routes/projects.routes";
-import { InventoryModule } from "./routes/inventory.routes";
+import {
+  InventoryModule,
+  AssetMgtModule,
+} from "./routes/inventory_assets.routes";
 import {
   P2PDashboard,
   Requests,
@@ -83,6 +86,8 @@ import {
   ExpensePayablePage,
   BanksAndCashbooks,
   CurrencyRates,
+  Witholdings,
+  TDS_payable
 } from "./routes/finance.routes";
 
 const App = () => {
@@ -92,19 +97,40 @@ const App = () => {
   const { privileges } = useSelector((state: RootState) => state.auth);
 
   //assign privileges
-  const hasHRAccess = privileges?.includes("HR_ACCESS");
-  const hasPayrollAccess = privileges?.includes("PAYROLL_ACCESS");
-  const hasPayrollProcessingAccess = privileges?.includes(
-    "PAYROLL_PROCESSING_ACCESS"
+  const hasEntitiesAccess = privileges?.includes("HR_ENTITIES");
+  const hasRankAccess = privileges?.includes("HR_RANK");
+  const hasBankAccess = privileges?.includes("HR_BANK");
+  const hasEmployeeAccess = privileges?.includes("HR_EMPLOYEE");
+  const hasLeaveAccess = privileges?.includes("HR_EMPLOYEE");
+  const hasHRCongfigAccess = privileges?.includes("HR_CONFIGURATION");
+
+  const hasPayrollConfigAccess = privileges?.includes("PAYROLL_CONFIGURATION");
+  const hasPayrollTimesheetAccess = privileges?.includes("PAYROLL_TIMESHEET");
+  const hasPayrollLeaveAccess = privileges?.includes(
+    "PAYROLL_LEAVE_ENCASHMENT"
   );
+  const hasPayrollOvertimeAccess = privileges?.includes("PAYROLL_OVERTIME");
+  const hasPayrollRunAccess = privileges?.includes("PAYROLL_RUN");
+  const hasPayrollTestRunAccess = privileges?.includes("PAYROLL_TEST_RUN");
+  const hasPayrollReportAccess = privileges?.includes("PAYROLL_REPORT");
 
-  const hasFinalReportAccess = privileges?.includes("FINAL_REPORTS_ACCESS");
-
-  const hasUserAdminAccess = privileges?.includes("USERS_ADMINISTRATION");
-  const hasBackupAccess = privileges?.includes("BACKUP_ACCESS");
+  const hasUserAdminAccess = privileges?.includes("SETUP_USER_MANAGEMENT");
+  const hasBackupAccess = privileges?.includes("SETUP_BACKUP_RESTORE");
   const hasInventoryAccess = privileges?.includes("INVENTORY_ACCESS");
+  const hasProjectAccess = privileges?.includes("PROJECT_MANAGEMENT");
 
-  const hasFinanceAccess = privileges?.includes("USERS_ADMINISTRATION");
+  const hasP2PAccess = privileges?.includes("P2P_ACCESS");
+  const hasP2P_PurchaseRequestAccess = privileges?.includes(
+    "P2P_PURCHASE_REQUEST"
+  );
+  const hasP2P_RFQAccess = privileges?.includes("P2P_RFQ");
+  const hasP2P_POAccess = privileges?.includes("P2P_PURCHASE_ORDER");
+
+  const hasCOAAccess = privileges?.includes("FINANCE_COA");
+  const hasPurchaseAPAccess = privileges?.includes("FINANCE_PURCHASE_PAYABLE");
+  const hasExpenseAPAccess = privileges?.includes("FINANCE_EXPENSE_PAYABLE");
+  const hasBankCashbookAccess = privileges?.includes("FINANCE_BANK_CASHBOOK");
+  const hasRateCardAccess = privileges?.includes("FINANCE_RATE_CARD");
 
   if (isLoading) {
     return <Loader />;
@@ -164,7 +190,7 @@ const App = () => {
           <Route
             path="entities"
             element={
-              <ProtectedRoute hasAccess={hasHRAccess}>
+              <ProtectedRoute hasAccess={hasEntitiesAccess}>
                 <Entities />
               </ProtectedRoute>
             }
@@ -180,7 +206,7 @@ const App = () => {
           <Route
             path="ranks"
             element={
-              <ProtectedRoute hasAccess={hasHRAccess}>
+              <ProtectedRoute hasAccess={hasRankAccess}>
                 <Ranks />
               </ProtectedRoute>
             }
@@ -188,7 +214,7 @@ const App = () => {
           <Route
             path="banks"
             element={
-              <ProtectedRoute hasAccess={hasHRAccess}>
+              <ProtectedRoute hasAccess={hasBankAccess}>
                 <Banks />
               </ProtectedRoute>
             }
@@ -196,7 +222,7 @@ const App = () => {
           <Route
             path="branches"
             element={
-              <ProtectedRoute hasAccess={hasHRAccess}>
+              <ProtectedRoute hasAccess={hasBankAccess}>
                 <Branches />
               </ProtectedRoute>
             }
@@ -204,7 +230,7 @@ const App = () => {
           <Route
             path="employees"
             element={
-              <ProtectedRoute hasAccess={hasHRAccess}>
+              <ProtectedRoute hasAccess={hasEmployeeAccess}>
                 <ListEmployees />
               </ProtectedRoute>
             }
@@ -213,7 +239,7 @@ const App = () => {
           <Route
             path="employees-on-leave"
             element={
-              <ProtectedRoute hasAccess={hasHRAccess}>
+              <ProtectedRoute hasAccess={hasLeaveAccess}>
                 <EmployeesOnLeave />
               </ProtectedRoute>
             }
@@ -221,7 +247,7 @@ const App = () => {
           <Route
             path="create-employee"
             element={
-              <ProtectedRoute hasAccess={hasHRAccess}>
+              <ProtectedRoute hasAccess={hasEmployeeAccess}>
                 <CreateEmployee />
               </ProtectedRoute>
             }
@@ -229,7 +255,7 @@ const App = () => {
           <Route
             path="edit-employee/:id"
             element={
-              <ProtectedRoute hasAccess={hasHRAccess}>
+              <ProtectedRoute hasAccess={hasEmployeeAccess}>
                 <EditEmployee />
               </ProtectedRoute>
             }
@@ -237,7 +263,7 @@ const App = () => {
           <Route
             path="employee-status"
             element={
-              <ProtectedRoute hasAccess={hasHRAccess}>
+              <ProtectedRoute hasAccess={hasEmployeeAccess}>
                 <Status />
               </ProtectedRoute>
             }
@@ -245,7 +271,7 @@ const App = () => {
           <Route
             path="financial-details"
             element={
-              <ProtectedRoute hasAccess={hasHRAccess}>
+              <ProtectedRoute hasAccess={hasEmployeeAccess}>
                 <FinancialDetails />
               </ProtectedRoute>
             }
@@ -253,7 +279,7 @@ const App = () => {
           <Route
             path="hr-config"
             element={
-              <ProtectedRoute hasAccess={hasHRAccess}>
+              <ProtectedRoute hasAccess={hasHRCongfigAccess}>
                 <LeaveHoursPerDayConfig />
               </ProtectedRoute>
             }
@@ -261,7 +287,7 @@ const App = () => {
           <Route
             path="pending-leaves"
             element={
-              <ProtectedRoute hasAccess={hasHRAccess}>
+              <ProtectedRoute hasAccess={hasLeaveAccess}>
                 <Pending_leaves />
               </ProtectedRoute>
             }
@@ -269,7 +295,7 @@ const App = () => {
           <Route
             path="approved-leaves"
             element={
-              <ProtectedRoute hasAccess={hasHRAccess}>
+              <ProtectedRoute hasAccess={hasLeaveAccess}>
                 <Approved_leaves />
               </ProtectedRoute>
             }
@@ -277,7 +303,7 @@ const App = () => {
           <Route
             path="rejected-leaves"
             element={
-              <ProtectedRoute hasAccess={hasHRAccess}>
+              <ProtectedRoute hasAccess={hasLeaveAccess}>
                 <Rejected_leaves />
               </ProtectedRoute>
             }
@@ -287,7 +313,7 @@ const App = () => {
           <Route
             path="pending-overtime"
             element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
+              <ProtectedRoute hasAccess={hasPayrollOvertimeAccess}>
                 <Pending_overtime />
               </ProtectedRoute>
             }
@@ -295,7 +321,7 @@ const App = () => {
           <Route
             path="approved-overtime"
             element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
+              <ProtectedRoute hasAccess={hasPayrollOvertimeAccess}>
                 <Approved_overtime />
               </ProtectedRoute>
             }
@@ -303,7 +329,7 @@ const App = () => {
           <Route
             path="rejected-overtime"
             element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
+              <ProtectedRoute hasAccess={hasPayrollOvertimeAccess}>
                 <Rejected_overtime />
               </ProtectedRoute>
             }
@@ -311,7 +337,7 @@ const App = () => {
           <Route
             path="batch-overtime"
             element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
+              <ProtectedRoute hasAccess={hasPayrollOvertimeAccess}>
                 <Batch_overtime />
               </ProtectedRoute>
             }
@@ -319,7 +345,7 @@ const App = () => {
           <Route
             path="outstanding-leave-pay"
             element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
+              <ProtectedRoute hasAccess={hasPayrollLeaveAccess}>
                 <OutstandingLeavePay />
               </ProtectedRoute>
             }
@@ -327,7 +353,7 @@ const App = () => {
           <Route
             path="attendants"
             element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
+              <ProtectedRoute hasAccess={hasPayrollTimesheetAccess}>
                 <Attendants />
               </ProtectedRoute>
             }
@@ -335,7 +361,7 @@ const App = () => {
           <Route
             path="payroll-run"
             element={
-              <ProtectedRoute hasAccess={hasPayrollProcessingAccess}>
+              <ProtectedRoute hasAccess={hasPayrollRunAccess}>
                 <Payroll_run />
               </ProtectedRoute>
             }
@@ -343,7 +369,7 @@ const App = () => {
           <Route
             path="payroll-test-run"
             element={
-              <ProtectedRoute hasAccess={hasPayrollProcessingAccess}>
+              <ProtectedRoute hasAccess={hasPayrollTestRunAccess}>
                 <Payroll_test_run />
               </ProtectedRoute>
             }
@@ -351,7 +377,7 @@ const App = () => {
           <Route
             path="payroll-monetary"
             element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
+              <ProtectedRoute hasAccess={hasPayrollConfigAccess}>
                 <PME />
               </ProtectedRoute>
             }
@@ -359,7 +385,7 @@ const App = () => {
           <Route
             path="email-body"
             element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
+              <ProtectedRoute hasAccess={hasPayrollConfigAccess}>
                 <PayslipEmailBody />
               </ProtectedRoute>
             }
@@ -368,7 +394,7 @@ const App = () => {
           <Route
             path="bank-report"
             element={
-              <ProtectedRoute hasAccess={hasFinalReportAccess}>
+              <ProtectedRoute hasAccess={hasPayrollReportAccess}>
                 <BankReport />
               </ProtectedRoute>
             }
@@ -376,7 +402,7 @@ const App = () => {
           <Route
             path="payslip-report"
             element={
-              <ProtectedRoute hasAccess={hasFinalReportAccess}>
+              <ProtectedRoute hasAccess={hasPayrollReportAccess}>
                 <PaySlipReport />
               </ProtectedRoute>
             }
@@ -384,7 +410,7 @@ const App = () => {
           <Route
             path="summary-report"
             element={
-              <ProtectedRoute hasAccess={hasFinalReportAccess}>
+              <ProtectedRoute hasAccess={hasPayrollReportAccess}>
                 <SummaryReport />
               </ProtectedRoute>
             }
@@ -392,7 +418,7 @@ const App = () => {
           <Route
             path="summary-pay-report"
             element={
-              <ProtectedRoute hasAccess={hasFinalReportAccess}>
+              <ProtectedRoute hasAccess={hasPayrollReportAccess}>
                 <SummaryPayReport />
               </ProtectedRoute>
             }
@@ -400,7 +426,7 @@ const App = () => {
           <Route
             path="tax-report"
             element={
-              <ProtectedRoute hasAccess={hasFinalReportAccess}>
+              <ProtectedRoute hasAccess={hasPayrollReportAccess}>
                 <TaxReport />
               </ProtectedRoute>
             }
@@ -408,7 +434,7 @@ const App = () => {
           <Route
             path="ssnit-tier1-report"
             element={
-              <ProtectedRoute hasAccess={hasFinalReportAccess}>
+              <ProtectedRoute hasAccess={hasPayrollReportAccess}>
                 <SsnitReport1 />
               </ProtectedRoute>
             }
@@ -416,7 +442,7 @@ const App = () => {
           <Route
             path="ssnit-tier2-report"
             element={
-              <ProtectedRoute hasAccess={hasFinalReportAccess}>
+              <ProtectedRoute hasAccess={hasPayrollReportAccess}>
                 <SsnitReport2 />
               </ProtectedRoute>
             }
@@ -424,7 +450,7 @@ const App = () => {
           <Route
             path="ssnit-tier3-report"
             element={
-              <ProtectedRoute hasAccess={hasFinalReportAccess}>
+              <ProtectedRoute hasAccess={hasPayrollReportAccess}>
                 <SsnitReport3 />
               </ProtectedRoute>
             }
@@ -440,7 +466,7 @@ const App = () => {
           <Route
             path="tax"
             element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
+              <ProtectedRoute hasAccess={hasPayrollConfigAccess}>
                 <TaxConfiguration />
               </ProtectedRoute>
             }
@@ -448,7 +474,7 @@ const App = () => {
           <Route
             path="tax-relief"
             element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
+              <ProtectedRoute hasAccess={hasPayrollConfigAccess}>
                 <TaxRelief />
               </ProtectedRoute>
             }
@@ -456,7 +482,7 @@ const App = () => {
           <Route
             path="overtime-config"
             element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
+              <ProtectedRoute hasAccess={hasPayrollConfigAccess}>
                 <OvertimeConfig />
               </ProtectedRoute>
             }
@@ -464,7 +490,7 @@ const App = () => {
           <Route
             path="ssnit"
             element={
-              <ProtectedRoute hasAccess={hasPayrollAccess}>
+              <ProtectedRoute hasAccess={hasPayrollConfigAccess}>
                 <SsnitConfiguration />
               </ProtectedRoute>
             }
@@ -480,9 +506,9 @@ const App = () => {
           {/* ===============================finance routes ================================*/}
           {/* Finance routes with access control */}
           <Route
-            path="finance/chart-of-accounts"
+            path="finance/config/chart-of-accounts"
             element={
-              <ProtectedRoute hasAccess={hasFinanceAccess}>
+              <ProtectedRoute hasAccess={hasCOAAccess}>
                 <COASegments />
               </ProtectedRoute>
             }
@@ -490,7 +516,7 @@ const App = () => {
           <Route
             path="finance/chart-of-accounts/:segment"
             element={
-              <ProtectedRoute hasAccess={hasFinanceAccess}>
+              <ProtectedRoute hasAccess={hasCOAAccess}>
                 <GeneralCOA />
               </ProtectedRoute>
             }
@@ -499,7 +525,7 @@ const App = () => {
           <Route
             path="finance/purchase-payable"
             element={
-              <ProtectedRoute hasAccess={hasFinanceAccess}>
+              <ProtectedRoute hasAccess={hasPurchaseAPAccess}>
                 <AccountPayablePage />
               </ProtectedRoute>
             }
@@ -508,61 +534,126 @@ const App = () => {
           <Route
             path="finance/expense-payable"
             element={
-              <ProtectedRoute hasAccess={hasFinanceAccess}>
+              <ProtectedRoute hasAccess={hasExpenseAPAccess}>
                 <ExpensePayablePage />
               </ProtectedRoute>
             }
           />
 
           <Route
-            path="finance/bank-accounts"
+            path="finance/tds-payable"
             element={
-              <ProtectedRoute hasAccess={hasFinanceAccess}>
+              <ProtectedRoute hasAccess={hasExpenseAPAccess}>
+                <TDS_payable />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="finance/config/bank-accounts"
+            element={
+              <ProtectedRoute hasAccess={hasBankCashbookAccess}>
                 <BanksAndCashbooks />
               </ProtectedRoute>
             }
           />
 
           <Route
-            path="finance/exchange-rates"
+            path="finance/config/exchange-rates"
             element={
-              <ProtectedRoute hasAccess={hasFinanceAccess}>
+              <ProtectedRoute hasAccess={hasRateCardAccess}>
                 <CurrencyRates />
               </ProtectedRoute>
             }
           />
 
-          {/* ===============================Budget Modules routes ================================*/}
-          {/* budget routes with access control */}
-          <Route path="budget">
-            <Route path="budget-cycles" element={<BudgetCycles />} />
-          </Route>
+          <Route
+            path="finance/config/withholdings"
+            element={
+              <ProtectedRoute hasAccess={hasRateCardAccess}>
+                <Witholdings />
+              </ProtectedRoute>
+            }
+          />
 
           {/* ===============================Project Modules routes ================================*/}
           {/* project routes with access control */}
           <Route path="project">
-            <Route path="all" element={<Projects />} />
-            <Route path="details/:id" element={<ProjectDetails />} />
+            <Route
+              path="all"
+              element={
+                <ProtectedRoute hasAccess={hasProjectAccess}>
+                  <Projects />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="details/:id"
+              element={
+                <ProtectedRoute hasAccess={hasProjectAccess}>
+                  <ProjectDetails />
+                </ProtectedRoute>
+              }
+            />
           </Route>
 
           {/* ===============================Inventory Modules routes ================================*/}
           {/* project routes with access control */}
           <Route path="inventory">
-            <Route index element={<InventoryModule />} />
+            <Route
+              index
+              element={
+                <ProtectedRoute hasAccess={hasInventoryAccess}>
+                  <InventoryModule />
+                </ProtectedRoute>
+              }
+            />
+          </Route>
+
+          {/* ===============================Asset Modules routes ================================*/}
+          {/* project routes with access control */}
+          <Route path="assets">
+            <Route index element={<AssetMgtModule />} />
           </Route>
 
           {/* ===============================P2P Modules routes ================================*/}
-          {/* project routes with access control */}
+          {/* p2p routes with access control */}
           <Route path="procure-to-pay">
-            <Route index element={<P2PDashboard />} />
-            <Route path="purchase-requests" element={<Requisitions />} />
-            <Route path="request-for-quotations" element={<RFQs />} />
-            <Route path="purchase-orders" element={<PurchaseOrders />} />
+            <Route
+              index
+              element={
+                <ProtectedRoute hasAccess={hasP2PAccess}>
+                  <P2PDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="purchase-requests"
+              element={
+                <ProtectedRoute hasAccess={hasP2P_PurchaseRequestAccess}>
+                  <Requisitions />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="request-for-quotations"
+              element={
+                <ProtectedRoute hasAccess={hasP2P_RFQAccess}>
+                  <RFQs />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="purchase-orders"
+              element={
+                <ProtectedRoute hasAccess={hasP2P_POAccess}>
+                  <PurchaseOrders />
+                </ProtectedRoute>
+              }
+            />
           </Route>
         </Route>
       </Routes>
-
-      {/* {hasInventoryAccess && <Inventory />}  */}
 
       <EmployeePortal />
 
