@@ -27,11 +27,19 @@ export const witholdingApi = financeSlice.injectEndpoints({
         credentials: "include",
       }),
     }),
-
-    deleteSuppliers: builder.mutation({
-      query: ({ id }) => ({
-        url: `/suppliers/delete?id=${id}`,
-        method: "DELETE",
+    fetchTDSBills: builder.query({
+      query: ({
+        page,
+        limit,
+        searchTerm,
+        sortField,
+        sortOrder,
+        project_id,
+        is_paid,
+        tax_id,
+      }) => ({
+        url: `tax-expense/all?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&project_id=${project_id}&is_paid=${is_paid}&tax_id=${tax_id}`,
+        method: "GET",
         credentials: "include",
       }),
     }),
@@ -42,5 +50,5 @@ export const {
   useCreateWithholdingMutation,
   useEditWithholdingMutation,
   useFetchWithholdingsQuery,
-  useDeleteSuppliersMutation,
+  useFetchTDSBillsQuery,
 } = witholdingApi;

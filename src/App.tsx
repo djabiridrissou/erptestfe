@@ -87,6 +87,7 @@ import {
   BanksAndCashbooks,
   CurrencyRates,
   Witholdings,
+  TDS_payable
 } from "./routes/finance.routes";
 
 const App = () => {
@@ -505,7 +506,7 @@ const App = () => {
           {/* ===============================finance routes ================================*/}
           {/* Finance routes with access control */}
           <Route
-            path="finance/chart-of-accounts"
+            path="finance/config/chart-of-accounts"
             element={
               <ProtectedRoute hasAccess={hasCOAAccess}>
                 <COASegments />
@@ -540,7 +541,16 @@ const App = () => {
           />
 
           <Route
-            path="finance/bank-accounts"
+            path="finance/tds-payable"
+            element={
+              <ProtectedRoute hasAccess={hasExpenseAPAccess}>
+                <TDS_payable />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="finance/config/bank-accounts"
             element={
               <ProtectedRoute hasAccess={hasBankCashbookAccess}>
                 <BanksAndCashbooks />
@@ -549,7 +559,7 @@ const App = () => {
           />
 
           <Route
-            path="finance/exchange-rates"
+            path="finance/config/exchange-rates"
             element={
               <ProtectedRoute hasAccess={hasRateCardAccess}>
                 <CurrencyRates />
@@ -558,7 +568,7 @@ const App = () => {
           />
 
           <Route
-            path="finance/withholdings"
+            path="finance/config/withholdings"
             element={
               <ProtectedRoute hasAccess={hasRateCardAccess}>
                 <Witholdings />

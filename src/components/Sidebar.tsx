@@ -481,14 +481,47 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
               icon: <FaFileInvoiceDollar size={17} />,
               label: "FINANCE",
               children: [
-                hasCOAAccess && {
-                  key: "chart-of-accounts",
-                  label: (
-                    <Link to="/finance/chart-of-accounts">
-                      Chart of Accounts
-                    </Link>
-                  ),
+                // Configuration
+                {
+                  key: "finance-configurations",
+                  icon: <TbSettingsBolt size={17} />,
+                  label: "Configs",
+                  children: [
+                    hasCOAAccess && {
+                      key: "chart-of-accounts",
+                      label: (
+                        <Link to="/finance/config/chart-of-accounts">
+                          Chart of Accounts
+                        </Link>
+                      ),
+                    },
+                    hasBankCashbookAccess && {
+                      key: "banks-cashbook",
+                      label: (
+                        <Link to="/finance/config/bank-accounts">
+                          Bank Accounts
+                        </Link>
+                      ),
+                    },
+                    hasRateCardAccess && {
+                      key: "rates",
+                      label: (
+                        <Link to="/finance/config/exchange-rates">
+                          Rate Card
+                        </Link>
+                      ),
+                    },
+                    hasRateCardAccess && {
+                      key: "withholding",
+                      label: (
+                        <Link to="/finance/config/withholdings">
+                          Withholdings /TDS
+                        </Link>
+                      ),
+                    },
+                  ],
                 },
+
                 hasPurchaseAPAccess && {
                   key: "purchase-payable",
                   label: (
@@ -508,24 +541,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                   ),
                   className: "!hidden",
                 },
-                hasBankCashbookAccess && {
-                  key: "banks",
-                  label: <Link to="/finance/bank-accounts">Bank Accounts</Link>,
-                },
                 hasRateCardAccess && {
-                  key: "rates",
-                  label: <Link to="/finance/exchange-rates">Rate Card</Link>,
+                  key: "withholding-expense",
+                  label: <Link to="/finance/tds-payable">TDS Payable</Link>,
                 },
-                hasRateCardAccess && {
-                  key: "withholding",
-                  label: <Link to="/finance/withholdings">Withholdings</Link>,
-                },
-                // {
-                //   key: "accounts-receivable",
-                //   label: (
-                //     <Link to="/accounts-receivable">Accounts Receivable</Link>
-                //   ),
-                // },
                 {
                   key: "financial-reports",
                   label: (
