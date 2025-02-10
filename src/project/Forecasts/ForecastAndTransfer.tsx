@@ -1381,9 +1381,13 @@ const CombinedRow = ({ combinedHeaders, item, onSave, refetch }) => {
                 />
               ) : (
                 <>
-                  {enrichedItem?.has_ended
+                    {enrichedItem?.has_ended && (isBalance || isActual)
                     ? formatNumber(enrichedItem?.total || "0")
                     : formatNumber(enrichedItem?.amountToSpread || "0")}
+                  {/* {enrichedItem?.has_ended
+                    ? formatNumber(enrichedItem?.total || "0")
+                    : formatNumber(enrichedItem?.amountToSpread || "0")} */}
+              
                   {/* Uncomment to enable edit functionality */}
                   {/* <button
                   hidden={index == 0 || isActual || isBalance}

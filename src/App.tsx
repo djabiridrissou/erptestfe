@@ -96,6 +96,19 @@ const App = () => {
 
   const { privileges } = useSelector((state: RootState) => state.auth);
 
+
+   // const eventSource = new EventSource(
+  //   `${import.meta.env.VITE_MAIN_SERVER}/notifications/stream`,
+  //   { withCredentials: true }
+  // );
+
+  // eventSource.onmessage = (event) => {
+  //   const notification = JSON.parse(event.data);
+  //   console.log("New Notification System :", notification);
+  //   toast.success("New Notification System", { duration: 5000 });
+  // };
+
+
   //assign privileges
   const hasEntitiesAccess = privileges?.includes("HR_ENTITIES");
   const hasRankAccess = privileges?.includes("HR_RANK");
@@ -612,7 +625,7 @@ const App = () => {
 
           {/* ===============================Asset Modules routes ================================*/}
           {/* project routes with access control */}
-          <Route path="assets">
+          <Route path="assets-mgt">
             <Route index element={<AssetMgtModule />} />
           </Route>
 

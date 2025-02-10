@@ -34,7 +34,7 @@ const ProjectDetails = () => {
     "PROJECT_FORECAST_ACTUAL"
   );
   const hasForecastTransferAccess = privileges?.includes(
-    "PROJECT_FORECAST_TRANSFERT"
+    "PROJECT_FORECAST_TRANSFER"
   );
   const hasRequistionAccess = privileges?.includes("PROJECT_REQUISITION");
   const hasDocumentAccess = privileges?.includes("PROJECT_DOCUMENT");

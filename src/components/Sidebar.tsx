@@ -430,7 +430,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
             {
               key: "asset",
               icon: <MdOutlineInventory size={17} />,
-              label: <Link to="/assets">ASSET MGT</Link>,
+              label: <Link to="/assets-mgt">ASSET MGT</Link>,
               className: `!text-base !text-white !font-medium`,
             },
 

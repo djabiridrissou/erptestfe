@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { MdOutlineSkipNext, MdOutlineSkipPrevious } from "react-icons/md";
 import PendingPayments from "./PendingPayments";
+import PaidTds from "./PaidTds";
+
 
 const TDS_payable = () => {
   const [activeTab, setActiveTab] = useState(
@@ -19,7 +21,7 @@ const TDS_payable = () => {
     }
   };
 
-  const tabs = ["Dashboard", "Pending Payments", "Paid Invoices"];
+  const tabs = ["Dashboard", "Pending Payments", "Paid TDS"];
 
   useEffect(() => {
     localStorage.setItem("activeTab", activeTab);
@@ -74,6 +76,9 @@ const TDS_payable = () => {
         </section>
       </div>
       {activeTab === "Pending Payments" && <PendingPayments />}
+      {activeTab === "Paid TDS" && <PaidTds />}
+
+
     </div>
   );
 };
