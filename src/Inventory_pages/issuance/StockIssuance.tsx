@@ -26,9 +26,8 @@ const StockIssuance = () => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
-  const [sortField, setSortField] = useState("createdAt")
-  const [sortOrder, setSortOrder] = useState("desc")
-
+  const [sortField, setSortField] = useState("createdAt");
+  const [sortOrder, setSortOrder] = useState("desc");
 
   const handleEditPopUp = (bank: any) => {
     setStock(bank);
@@ -40,7 +39,7 @@ const StockIssuance = () => {
     limit,
     searchTerm,
     sortField,
-    sortOrder
+    sortOrder,
   });
 
   const [
@@ -364,7 +363,7 @@ const StockIssuance = () => {
                     }}
                   >
                     {(page - 1) * limit + index + 1}
-                    </td>
+                  </td>
                   <td
                     className={`${styles.td} border truncate-25`}
                     style={{
@@ -437,12 +436,13 @@ const StockIssuance = () => {
                     {item?.waybill_no}
                   </td> */}
                   <td className={`${styles.td} border`}>
-                    {item?.issued_by?.firstname +
-                      " " +
-                      item?.issued_by?.lastname}
+                    {item?.issued_by &&
+                      item?.issued_by?.firstname +
+                        " " +
+                        item?.issued_by?.lastname}
                   </td>
                   <td className={`${styles.td} border`}>
-                    {item?.issued_to?.firstname +
+                    {item?.issued_to +
                       " " +
                       item?.issued_to?.lastname +
                       " " +

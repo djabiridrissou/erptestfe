@@ -20,6 +20,7 @@ import {
 } from "../../redux/features/finance/expense_payable";
 import ExpenseInvoiceDetails from "./ExpenseInvoiceDetails";
 import { useFetchWithholdingsQuery } from "../../redux/features/finance/witholdings";
+import { FaClipboardList } from "react-icons/fa";
 
 function calculateFinalAmount(
   totalAmount,
@@ -283,7 +284,7 @@ const InvoiceProcessing = () => {
               <tr>
                 <th className={`${styles.th} border`}>#</th>
                 <th className={`${styles.wide_tb_th2} border`}>No</th>
-                <th className={`${styles.wide_tb_th} border`}>Invoice Date</th>
+                <th className={`${styles.wide_tb_th} border`}>Due Date</th>
                 <th className={`${styles.wide_tb_th} border`}>Request No</th>
                 <th className={`${styles.wide_tb_th} border`}>
                   Total Amount ($)
@@ -308,7 +309,18 @@ const InvoiceProcessing = () => {
                       className={`${styles.td} border truncate-25`}
                       title={item.invoice_no}
                     >
-                      {item?.invoice_no}
+                      <span className="flex items-center gap-4">
+                        <span
+                          className={`${
+                            item?.status == "Unpaid"
+                              ? "bg-green-800"
+                              : item?.status == "Discrepant" && "bg-red-600"
+                          } bg-amber-400 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white `}
+                        >
+                          <FaClipboardList className="text-[12px]" />
+                          {item?.invoice_no}
+                        </span>
+                      </span>
                     </td>
                     <td
                       className={`${styles.td} border truncate-25`}
@@ -1204,7 +1216,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                   </div>
 
                   <div className="w-1/2">
-                    <label className={`${styles.label}`}>Amount</label>
+                    <label className={`${styles.label}`}>Amount($)</label>
                     <Input
                       type="number"
                       name="amount"
@@ -1224,6 +1236,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                 <div className="flex items-center gap-1 mt-4">
                   <button
                     type="button"
+                    hidden={index == 0}
                     className="bg-red-500 text-white py-1 px-2.5 rounded-sm"
                     onClick={() => removeExtraExpenses(index)}
                   >
@@ -1269,7 +1282,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                       </Option>
                       {witholdingsData?.data &&
                         witholdingsData.data
-                          .filter((item) => item.flag !== "GRA")
+                          .filter((item) => item.flag === "GRA")
                           .map((item, i) => (
                             <Option key={i} value={item.name} label={item.name}>
                               {item.name}
@@ -1279,7 +1292,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                   </div>
 
                   <div className="w-1/2">
-                    <label className={`${styles.label}`}>Amount</label>
+                    <label className={`${styles.label}`}>Amount($)</label>
                     <Input
                       type="number"
                       name="amount"
@@ -1344,7 +1357,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                       </Option>
                       {witholdingsData?.data &&
                         witholdingsData.data
-                          .filter((item) => item.flag !== "Internal")
+                          .filter((item) => item.flag === "Internal")
                           .map((item, i) => (
                             <Option key={i} value={item.name} label={item.name}>
                               {item.name}
@@ -1354,7 +1367,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                   </div>
 
                   <div className="w-1/2">
-                    <label className={`${styles.label}`}>Amount</label>
+                    <label className={`${styles.label}`}>Amount($)</label>
                     <Input
                       type="number"
                       name="amount"

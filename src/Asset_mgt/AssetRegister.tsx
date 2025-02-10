@@ -35,9 +35,11 @@ const AssetRegister = () => {
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
   const [project_id, setProjectId] = useState("");
+  const [sortField, setField] = useState("asset_name");
+  const [sortOrder, setSorOder] = useState("asc");
 
-  const handleEditPopUp = (bank: any) => {
-    setStock(bank);
+  const handleEditPopUp = (asset: any) => {
+    setStock(asset);
     setEdit(true);
   };
 
@@ -46,6 +48,8 @@ const AssetRegister = () => {
     limit,
     searchTerm,
     project_id,
+    sortField,
+    sortOrder,
   });
   const [
     deleteProduct,
@@ -165,14 +169,7 @@ const AssetRegister = () => {
               className="absolute right-3 top-[50%] transform -translate-y-1/2 text-gray-500"
             />
           </div>
-          <div className="items-center gap-2 hidden">
-            <button
-              className={`${styles.primary_button} text-xs`}
-              onClick={() => setAdd(true)}
-            >
-              <LiaPlusSquareSolid size={15} />
-              <span className="max-md:hidden">Add</span>
-            </button>
+          <div className="items-center gap-2">
             <button
               className={`${styles.primary_button}`}
               onClick={() => setLoad(true)}
@@ -188,7 +185,9 @@ const AssetRegister = () => {
               <tr>
                 <th className={styles.th}>No</th>
                 <th className={`${styles.wide_tb_th} border`}>Asset Code</th>
-                <th className={`${styles.wide_tb_th} border !min-w-[270px]`}>Asset Name</th>
+                <th className={`${styles.wide_tb_th} border !min-w-[270px]`}>
+                  Asset Name
+                </th>
                 <th className={`${styles.wide_tb_th} border`}>Category</th>
                 <th className={`${styles.wide_tb_th} border`}>Sub Category</th>
                 <th className={`${styles.wide_tb_th} border`}>Location</th>
@@ -207,7 +206,7 @@ const AssetRegister = () => {
                 <th className={`${styles.wide_tb_th} border`}>Serial No.</th>
                 <th className={`${styles.wide_tb_th} border`}>Created At</th>
                 <th className={`${styles.wide_tb_th} border`}>Updated At</th>
-                <th className={`${styles.th} text-center`}>Actions</th>
+                <th className={`${styles.th} text-center hidden`}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -225,7 +224,9 @@ const AssetRegister = () => {
                   <td className={`${styles.td} border`}>
                     {`${item?.asset_code || ""}`}
                   </td>
-                  <td className={`${styles.td} border truncate-25`}>{item?.asset_name}</td>
+                  <td className={`${styles.td} border truncate-25`}>
+                    {item?.asset_name}
+                  </td>
                   <td className={`${styles.td} border`}>{item?.category}</td>
                   <td
                     className={`${styles.td} border truncate-25`}
@@ -254,9 +255,7 @@ const AssetRegister = () => {
                   <td className={`${styles.td} border`}>
                     {formatDate2(item?.date_received)}
                   </td>
-                  <td className={`${styles.td} border `}>
-                    {item?.status}
-                  </td>
+                  <td className={`${styles.td} border `}>{item?.status}</td>
                   <td className={`${styles.td} border`}>
                     {item?.maximum_stock_level}
                   </td>

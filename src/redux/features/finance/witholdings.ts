@@ -43,6 +43,15 @@ export const witholdingApi = financeSlice.injectEndpoints({
         credentials: "include",
       }),
     }),
+
+    payTDSBill: builder.mutation({
+      query: (formData) => ({
+        url: "tax-expense/mark-paid",
+        method: "POST",
+        body: formData,
+        credentials: "include",
+      }),
+    }),
   }),
 });
 
@@ -51,4 +60,5 @@ export const {
   useEditWithholdingMutation,
   useFetchWithholdingsQuery,
   useFetchTDSBillsQuery,
+  usePayTDSBillMutation
 } = witholdingApi;

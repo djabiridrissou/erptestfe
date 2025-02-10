@@ -382,12 +382,12 @@ const InvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                         </span>{" "}
                         <span className="">{item?.code?.description}</span>
                       </p>
-                      <p className="text-sm">
+                      {/* <p className="text-sm">
                         <span className="font-semibold text-black">
                           Category:
                         </span>{" "}
                         <span className="">{item?.code?.category}</span>
-                      </p>
+                      </p> */}
                       <p className="text-sm">
                         <span className="font-semibold text-black">
                           Item Code:

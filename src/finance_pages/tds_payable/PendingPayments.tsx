@@ -10,14 +10,15 @@ import { styles } from "../../styles";
 import { PageTitle } from "../../utils/PageTitle";
 import { formatNumber } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
-import { usePayBillMutation } from "../../redux/features/finance/accounts_payable";
-import axios from "axios";
 import TextArea from "antd/es/input/TextArea";
 import { useFetchAllBankAccountsAndAssociatedCashbookQuery } from "../../redux/features/finance/banks";
-import { useFetchTDSBillsQuery } from "../../redux/features/finance/witholdings";
+import {
+  useFetchTDSBillsQuery,
+  usePayTDSBillMutation,
+} from "../../redux/features/finance/witholdings";
 
 const PendingPayments = () => {
-  PageTitle("Pending Payments | AP");
+  PageTitle("Pending TDS Payments | AP");
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
@@ -37,13 +38,13 @@ const PendingPayments = () => {
     setInvoice(order);
   };
 
-  const { data: billData, refetch } = useFetchTDSBillsQuery({
+  const { data: tdsData, refetch } = useFetchTDSBillsQuery({
     page,
     limit,
     searchTerm,
     sortOrder: "desc",
     sortField: "createdAt",
-    is_paid: "",
+    is_paid: false,
     tax_id: "",
     project_id: "",
   });
@@ -52,135 +53,9 @@ const PendingPayments = () => {
     setPage(page);
   };
 
-  const viewDocument = async (id) => {
-    try {
-      const response = await axios.get(
-        `${
-          import.meta.env.VITE_PUBLIC_SERVER_URI_FINANCE
-        }/payment-invoice/documents?id=${id}`,
-        { withCredentials: true }
-      );
-
-      const documents = response?.data?.data;
-
-      if (documents && documents.length > 0) {
-        const popup = window.open(
-          "",
-          "DocumentsPopup",
-          "width=1000,height=800,scrollbars=yes,resizable=yes"
-        );
-
-        if (!popup) {
-          Swal.fire({
-            title: "Popup Blocked",
-            text: "Your browser blocked the document popups. Please allow popups for this site.",
-            icon: "warning",
-            confirmButtonColor: "#727cf5",
-            showConfirmButton: true,
-          });
-          return;
-        }
-
-        popup.document.write(
-          "<html><head><title>Documents</title></head><body>"
-        );
-        popup.document.write("<h1>Available Documents</h1>");
-        popup.document.write(
-          "<div style='display: flex; flex-direction: column;'>"
-        );
-
-        documents.forEach((doc, index) => {
-          const { base64, mimeType, name } = doc;
-
-          if (base64) {
-            try {
-              const base64Data = base64.includes(",")
-                ? base64.split(",")[1]
-                : base64;
-              const sanitizedBase64 = base64Data.replace(
-                /[^A-Za-z0-9+/=]/g,
-                ""
-              );
-              const paddedBase64 = sanitizedBase64.padEnd(
-                Math.ceil(sanitizedBase64.length / 4) * 4,
-                "="
-              );
-
-              const byteCharacters = atob(paddedBase64);
-              const byteNumbers = Array.from(byteCharacters, (char) =>
-                char.charCodeAt(0)
-              );
-              const byteArray = new Uint8Array(byteNumbers);
-
-              const blob = new Blob([byteArray], {
-                type: mimeType || "application/pdf",
-              });
-              const blobUrl = URL.createObjectURL(blob);
-
-              // Create a div element to display each document as an iframe or embed element
-              popup.document.write(`
-                <div style="margin-bottom: 20px;">
-                  <h3>${name || `Document ${index + 1}`}</h3>
-                  <embed src="${blobUrl}" type="${
-                mimeType || "application/pdf"
-              }" width="800" height="600" />
-                </div>
-              `);
-
-              // Revoke Blob URL after a while to release memory
-              setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
-            } catch (error) {
-              console.error(`Error opening document ${doc.id}:`, error);
-              popup.document.write(`
-                <div>
-                  <p>Error opening document ${doc.id}</p>
-                </div>
-              `);
-            }
-          } else {
-            popup.document.write(`
-              <div>
-                <p>Missing content for document ${doc.id || "unknown"}.</p>
-              </div>
-            `);
-          }
-        });
-
-        popup.document.write("</div></body></html>");
-        popup.document.close();
-      } else {
-        Swal.fire({
-          title: "No Documents",
-          text: "No documents are available for this requisition.",
-          icon: "info",
-          confirmButtonColor: "#727cf5",
-          showConfirmButton: true,
-        });
-      }
-    } catch (error) {
-      Swal.fire({
-        title: "Oops...",
-        text: error?.response?.data?.error || "Something went wrong!",
-        icon: "error",
-        confirmButtonColor: "#727cf5",
-        showConfirmButton: true,
-      });
-      console.error("Failed to fetch document content:", error);
-    }
-  };
-
   return (
     <>
       {pay && <PayNow setOpen={setPay} invoice={invoice} refetch={refetch} />}
-
-      {/* {view && (
-        <ExpenseInvoiceDetails
-          setOpen={setView}
-          refetch={refetch}
-          type="Payments"
-          invoice={invoice}
-        />
-      )} */}
 
       <h1 className="text-black font-bold px-4 mt-2 text-base uppercase">
         Pending Payments{" "}
@@ -226,7 +101,7 @@ const PendingPayments = () => {
                 <th className={`${styles.th} border`}>#</th>
                 <th className={`${styles.wide_tb_th2} border`}>Name</th>
                 <th className={`${styles.wide_tb_th} border`}>Reference</th>
-                <th className={`${styles.wide_tb_th} border`}>
+                <th className={`${styles.wide_tb_th} border text-right`}>
                   Total Amount ($)
                 </th>
                 <th className={`${styles.wide_tb_th} border`}>Status</th>
@@ -234,8 +109,8 @@ const PendingPayments = () => {
               </tr>
             </thead>
             <tbody className="text-xs">
-              {billData?.data && billData?.data?.length ? (
-                billData?.data?.map((item, index) => (
+              {tdsData?.data && tdsData?.data?.length ? (
+                tdsData?.data?.map((item, index) => (
                   <tr
                     onClick={() => handleViewDetails(item)}
                     key={index}
@@ -265,10 +140,7 @@ const PendingPayments = () => {
                       {formatNumber(item?.amount)}
                     </td>
 
-                    <td
-                      className={`${styles.td} border truncate-25`}
-                      title={item.is_paid}
-                    >
+                    <td className={`${styles.td} border truncate-25`}>
                       {item?.is_paid ? "Paid" : "Unpaid"}
                     </td>
                     <td className={`${styles.td} border truncate-25`}>
@@ -298,7 +170,7 @@ const PendingPayments = () => {
           <Pagination
             current={page}
             pageSize={limit}
-            total={billData?.pagination?.total || 1}
+            total={tdsData?.pagination?.total || 1}
             onChange={handleChangePage}
             showSizeChanger={false}
           />
@@ -356,14 +228,13 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
     });
 
   const [makePayment, { data, isSuccess, isLoading, error }] =
-    usePayBillMutation();
+    usePayTDSBillMutation();
 
   const formik = useFormik({
     initialValues: {
       payment_method: "",
       payment_date: "",
       debit_account: "",
-      reference_number: "",
       doc: [],
       notes: "",
     },
@@ -375,16 +246,15 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
         formData.append("files", file);
       });
 
+      formData.append("tax_id", invoice._id);
       formData.append("payment_method", values.payment_method);
       formData.append("payment_date", values.payment_date);
       formData.append("debit_account", values.debit_account);
-      formData.append("reference_number", values.reference_number.toString());
       formData.append("notes", values.notes);
-      formData.append("invoice_id", invoice._id);
 
       Swal.fire({
         title: "Confirm Invoice Payment?",
-        text: "You are about to process payment for this invoice. This action cannot be undone.",
+        text: "You are about to process payment for this TDS. This action cannot be undone.",
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#0000ee",
@@ -432,6 +302,8 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
 
   const { errors, touched, values, setValues, handleChange, handleSubmit } =
     formik;
+
+  console.log("invoice", invoice);
 
   return (
     <div
@@ -574,23 +446,6 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
 
             <section className="flex justify-between gap-6">
               <div className="w-1/2">
-                <label htmlFor="reference_number" className={`${styles.label}`}>
-                  Reference Number
-                </label>
-                <Input
-                  type="text"
-                  id="reference_number"
-                  value={values.reference_number}
-                  onChange={handleChange}
-                  placeholder="Ex. IORQ386861"
-                />
-                {errors.reference_number && touched.reference_number && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.reference_number}
-                  </span>
-                )}
-              </div>
-              <div className="w-1/2">
                 <label htmlFor="doc" className={`${styles.label}`}>
                   Supporting Document (pdf/image)
                 </label>
@@ -611,9 +466,6 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
                   </span>
                 )}
               </div>
-            </section>
-
-            <section className="flex justify-between gap-6">
               <div className="w-1/2">
                 <label htmlFor="notes" className={`${styles.label}`}>
                   Extra Notes

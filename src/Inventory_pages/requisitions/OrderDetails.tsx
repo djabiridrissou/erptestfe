@@ -229,12 +229,12 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
                       </span>{" "}
                       <span className="">{item?.product_id?.description}</span>
                     </p>
-                    <p className="text-sm">
+                    {/* <p className="text-sm">
                       <span className="font-semibold text-black">
                         Category:
                       </span>{" "}
                       <span className="">{item?.product_id?.category}</span>
-                    </p>
+                    </p> */}
                     <p className="text-sm">
                       <span className="font-semibold text-black">
                         Item Code:

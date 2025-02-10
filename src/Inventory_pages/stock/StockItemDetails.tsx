@@ -8,7 +8,7 @@ import { parseDate } from "../../utils/generalData";
 
 const StockItemDetails = ({ stock, setOpen, refetch }: any) => {
   const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(-1);
+  const [limit, setLimit] = useState(1000);
   const [searchTerm, setSearchTerm] = useState("");
   const [sortField, setField] = useState("createdAt");
   const [sortOrder, setSorOder] = useState("asc");
