@@ -6,13 +6,10 @@ import { PageTitle } from "../../utils/PageTitle";
 import { formatDate2, formatNumber } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
 import axios from "axios";
-import { FaThumbsDown, FaThumbsUp } from "react-icons/fa";
-import {
-  useApproveBillMutation,
-} from "../../redux/features/finance/accounts_payable";
+import { FaClipboardList, FaThumbsDown, FaThumbsUp } from "react-icons/fa";
+import { useApproveBillMutation } from "../../redux/features/finance/accounts_payable";
 import { useFetchExpenseBillsQuery } from "../../redux/features/finance/expense_payable";
 import ExpenseInvoiceDetails from "./ExpenseInvoiceDetails";
-
 
 const InvoiceVerification = () => {
   PageTitle("Invoice Verification | AP");
@@ -277,7 +274,7 @@ const InvoiceVerification = () => {
               <tr>
                 <th className={`${styles.th} border`}>#</th>
                 <th className={`${styles.wide_tb_th2} border`}>No</th>
-                <th className={`${styles.wide_tb_th} border`}>Invoice Date</th>
+                <th className={`${styles.wide_tb_th} border`}>Due Date</th>
                 <th className={`${styles.wide_tb_th} border`}>Request No</th>
                 <th className={`${styles.wide_tb_th} border`}>
                   Total Amount ($)
@@ -302,7 +299,18 @@ const InvoiceVerification = () => {
                       className={`${styles.td} border truncate-25`}
                       title={item.invoice_no}
                     >
-                      {item?.invoice_no}
+                      <span className="flex items-center gap-4">
+                        <span
+                          className={`${
+                            item?.status == "Unpaid"
+                              ? "bg-green-800"
+                              : item?.status == "Discrepant" && "bg-red-600"
+                          } bg-amber-400 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white `}
+                        >
+                          <FaClipboardList className="text-[12px]" />
+                          {item?.invoice_no}
+                        </span>
+                      </span>{" "}
                     </td>
                     <td
                       className={`${styles.td} border truncate-25`}
