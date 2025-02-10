@@ -625,7 +625,7 @@ const App = () => {
 
           {/* ===============================Asset Modules routes ================================*/}
           {/* project routes with access control */}
-          <Route path="assets">
+          <Route path="assets-mgt">
             <Route index element={<AssetMgtModule />} />
           </Route>
 
