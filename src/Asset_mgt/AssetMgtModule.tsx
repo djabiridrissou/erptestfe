@@ -9,9 +9,7 @@ const AssetMgtModule = () => {
     localStorage.getItem("activeTab") || "Asset Register"
   );
 
-  const tabs = [
-    "Asset Register",  
-  ];
+  const tabs = ["Asset Register"];
 
   const scrollTabs = (direction) => {
     if (tabContainerRef.current) {
@@ -35,7 +33,7 @@ const AssetMgtModule = () => {
     <>
       <div className="w-full bg-gray-800 ">
         <div className="flex gap-10 py-4 px-2 border-b-2 border-gray-600 font-medium text-[#aaa]">
-          <div className="flex text-base gap-2 uppercase">Inventory Module</div>
+          <div className="flex text-base gap-2 uppercase">Asset Mgt Module</div>
         </div>
 
         <section className="pt-3">
@@ -74,12 +72,9 @@ const AssetMgtModule = () => {
         </section>
       </div>
 
-      
       {activeTab === "Asset Register" && <AssetRegister />}
-     
     </>
   );
 };
 
-
-export default AssetMgtModule
+export default AssetMgtModule;
