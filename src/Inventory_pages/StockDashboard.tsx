@@ -152,17 +152,17 @@ const StockDashboard1: React.FC = () => {
           )}
         </div>
       </div>
-
+{/* 
       {currentStockLevels && (
         <CurrentStockLevelsChart currentStockLevels={currentStockLevels} />
-      )}
+      )} */}
 
       <br />
-      <div className="w-2/3">
+      {/* <div className="w-2/3">
         {monthlyStockTrends && (
           <MonthlyStockTrendsChart monthlyStockTrends={monthlyStockTrends} />
         )}
-      </div>
+      </div> */}
     </div>
   );
 };
@@ -186,7 +186,7 @@ const StockLevelChart = ({ currentStockLevels }) => {
 };
 
 const CategoryDistributionChart = ({ categoryDistribution }: any) => {
-  const labels = categoryDistribution?.map((item) => item._id);
+  const labels = categoryDistribution?.map((item) => item.category);
   const series = categoryDistribution?.map((item) => item.total);
 
   const options: any = {

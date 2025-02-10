@@ -387,7 +387,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
     formik.setFieldValue("withholdings_gra", updatedWithholdings);
   };
 
-  console.log("order?.total_amount",parseFloat(values?.paid_total))
+  console.log("order?.total_amount", parseFloat(values?.paid_total));
 
   return (
     <div
@@ -415,10 +415,10 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                     <span className="font-semibold text-black">Item Name:</span>{" "}
                     <span className="">{item?.product_id?.description}</span>
                   </p>
-                  <p className="text-sm">
+                  {/* <p className="text-sm">
                     <span className="font-semibold text-black">Category:</span>{" "}
                     <span className="">{item?.product_id?.category}</span>
-                  </p>
+                  </p> */}
                   <p className="text-sm">
                     <span className="font-semibold text-black">Item Code:</span>{" "}
                     <span className="">{item?.product_id?.code}</span>
@@ -652,7 +652,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                   </div>
 
                   <div className="w-1/2">
-                    <label className={`${styles.label}`}>Amount</label>
+                    <label className={`${styles.label}`}>Amount($)</label>
                     <Input
                       type="number"
                       name="amount"
@@ -672,6 +672,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                 <div className="flex items-center gap-1 mt-4">
                   <button
                     type="button"
+                    hidden={index == 0}
                     className="bg-red-500 text-white py-1 px-2.5 rounded-sm"
                     onClick={() => removeExtraExpenses(index)}
                   >
@@ -717,7 +718,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                       </Option>
                       {witholdingsData?.data &&
                         witholdingsData.data
-                          .filter((item) => item.flag !== "GRA")
+                          .filter((item) => item.flag === "GRA")
                           .map((item, i) => (
                             <Option key={i} value={item.name} label={item.name}>
                               {item.name}
@@ -727,7 +728,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                   </div>
 
                   <div className="w-1/2">
-                    <label className={`${styles.label}`}>Amount</label>
+                    <label className={`${styles.label}`}>Amount($)</label>
                     <Input
                       type="number"
                       name="amount"
@@ -747,6 +748,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                 <div className="flex items-center gap-1 mt-4">
                   <button
                     type="button"
+                    hidden={index == 0}
                     className="bg-red-500 text-white py-1 px-2.5 rounded-sm"
                     onClick={() => removeWithholdingsGRA(index)}
                   >
@@ -792,7 +794,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                       </Option>
                       {witholdingsData?.data &&
                         witholdingsData.data
-                          .filter((item) => item.flag !== "Internal")
+                          .filter((item) => item.flag === "Internal")
                           .map((item, i) => (
                             <Option key={i} value={item.name} label={item.name}>
                               {item.name}
@@ -802,7 +804,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                   </div>
 
                   <div className="w-1/2">
-                    <label className={`${styles.label}`}>Amount</label>
+                    <label className={`${styles.label}`}>Amount($)</label>
                     <Input
                       type="number"
                       name="amount"
@@ -822,6 +824,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                 <div className="flex items-center gap-1 mt-4">
                   <button
                     type="button"
+                    hidden={index == 0}
                     className="bg-red-500 text-white py-1 px-2.5 rounded-sm"
                     onClick={() => removeWithholdings(index)}
                   >

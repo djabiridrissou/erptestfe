@@ -9,6 +9,14 @@ import { PageTitle } from "../../utils/PageTitle";
 import AddSupplier from "./AddSupplier";
 import { formatDate2 } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
+import { useFormik } from "formik";
+import * as Yup from "yup";
+import {
+  useDeleteSuppliersMutation,
+  useFetchSuppliersQuery,
+  useLoadSuppliersMutation,
+} from "../../redux/features/finance/suppliers";
+import EditSupplier from "./EditSupplier";
 
 const AllSuppliers = () => {
   PageTitle("Suppliers | Inventory");
@@ -356,14 +364,7 @@ const AllSuppliers = () => {
   );
 };
 
-import { useFormik } from "formik";
-import * as Yup from "yup";
-import {
-  useDeleteSuppliersMutation,
-  useFetchSuppliersQuery,
-  useLoadSuppliersMutation,
-} from "../../redux/features/finance/suppliers";
-import EditSupplier from "./EditSupplier";
+
 
 const schema = Yup.object().shape({
   doc: Yup.mixed()

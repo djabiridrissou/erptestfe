@@ -620,12 +620,6 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                     </p>
                     <p className="text-sm">
                       <span className="font-semibold text-black">
-                        Category:
-                      </span>{" "}
-                      <span className="">{item?.code?.category}</span>
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
                         Item Code:
                       </span>{" "}
                       <span className="">{item?.code?.code}</span>
@@ -667,6 +661,12 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                       </span>{" "}
                       <span className="">{item?.quantity_received}</span>{" "}
                     </p>
+                    <p className="text-sm text-black">
+                  <span className="font-semibold text-black">
+                    Receiving Status:
+                  </span>{" "}
+                  <span className="font-bold">{selectedPO?.po_id?.status}</span>
+                </p>
                   </div>
                 </section>
               ))}
@@ -900,8 +900,10 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                       {expense?.description}:
                       <span className="font-semibold text-right">
                         {expense.type === "Withholdings"
-                          ? `(${formatNumber(expense?.amount)})` : expense.type === "Tax" ? `(${formatNumber(expense?.amount)})`
-                          : "" + formatNumber(expense?.amount)} 
+                          ? `(${formatNumber(expense?.amount)})`
+                          : expense.type === "Tax"
+                          ? `(${formatNumber(expense?.amount)})`
+                          : "" + formatNumber(expense?.amount)}
                       </span>
                     </p>
                   </>

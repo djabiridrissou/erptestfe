@@ -99,12 +99,7 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
                       </span>{" "}
                       <span className="">{item?.code?.description}</span>
                     </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Category:
-                      </span>{" "}
-                      <span className="">{item?.code?.category}</span>
-                    </p>
+
                     <p className="text-sm">
                       <span className="font-semibold text-black">
                         Item Code:
@@ -177,7 +172,7 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
                     <hr className="border-1 border-gray-800 my-4" />
 
                     <span className="flex text-base justify-between">
-                    <span className="font-extrabold">Net Total: </span>{" "}
+                      <span className="font-extrabold">Net Total: </span>{" "}
                       <span className="font-bold">
                         ${formatNumber(order?.gross_amount)}
                       </span>

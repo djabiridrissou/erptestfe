@@ -29,11 +29,11 @@ const HeaderEP = ({ changPsd, setChangePsd }: any) => {
   const navigate = useNavigate();
   const { employee } = useSelector((state: RootState) => state.employee_auth);
 
-  const { data: inboxData } = useAllTimelineMessagesQuery({
-    category: "inbox",
-    page: 1,
-    limit: 1,
-  });
+  // const { data: inboxData } = useAllTimelineMessagesQuery({
+  //   category: "inbox",
+  //   page: 1,
+  //   limit: 1,
+  // });
 
   const [logout, { data, isSuccess, error }] = useEmployeeLogoutMutation();
 
@@ -92,7 +92,7 @@ const HeaderEP = ({ changPsd, setChangePsd }: any) => {
             </div> */}
 
             <div className="flex items-center gap-4 mr-5">
-              <Link
+              {/* <Link
                 to={"/employee-portal/messages"}
                 className="text-white relative mr-3"
               >
@@ -100,7 +100,7 @@ const HeaderEP = ({ changPsd, setChangePsd }: any) => {
                 <span className="absolute text-[10px] md:text-[12px] bg-red-600 text-white top-0 -right-2 w-4 h-4 md:w-5 md:h-5 rounded-full flex items-center justify-center">
                   {inboxData?.unreadMessagesCount || 0}
                 </span>
-              </Link>
+              </Link> */}
               <Link
                 to={"/employee-portal/notifications"}
                 className="text-white relative"
