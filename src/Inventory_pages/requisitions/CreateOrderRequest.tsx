@@ -247,7 +247,7 @@ const CreateOrderRequest = ({ setOpen }: any) => {
                         value={item?._id}
                         label={`${item.description} - ${item.code}`}
                         className={`${
-                          item.project_code == "JPROJ-001" && "!hidden"
+                          item.project_code == "JPROJ-001" && "!hiddens"
                         }`}
                       >
                         {item.project_code == "JPROJ-001"

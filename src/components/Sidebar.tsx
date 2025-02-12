@@ -515,7 +515,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                       key: "withholding",
                       label: (
                         <Link to="/finance/config/withholdings">
-                          Withholdings /TDS
+                           TDS & Charges
                         </Link>
                       ),
                     },

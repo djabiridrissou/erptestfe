@@ -37,14 +37,6 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
     }
   };
 
-  const { data: accountSubSubItems } = useNaturalAccountSubSubItemsQuery({
-    page: 1,
-    limit: -1,
-    searchTerm: "",
-    sortField: "description",
-    sortOrder: "asc",
-  });
-
   const { data: suppliersData } = useFetchSuppliersQuery({
     page: 1,
     limit: -1,
@@ -297,8 +289,27 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
   }, [calculatedPrice]);
 
   //handle extra expensaes change
+  // const handleExtraExpensesChange = (index, value, name) => {
+  //   formik.setFieldValue(`extra_expenses[${index}].${name}`, value);
+  // };
   const handleExtraExpensesChange = (index, value, name) => {
-    formik.setFieldValue(`extra_expenses[${index}].${name}`, value);
+    if (name === "description") {
+      const selectedItem = witholdingsData?.data.find(
+        (item) => item.name === value
+      );
+
+      formik.setFieldValue(`extra_expenses[${index}].description`, value);
+      formik.setFieldValue(
+        `extra_expenses[${index}].id`,
+        selectedItem?._id || ""
+      );
+      formik.setFieldValue(
+        `extra_expenses[${index}].amount`,
+        (selectedItem?.rate * parseFloat(values.paid_total)) / 100 || ""
+      );
+    } else {
+      formik.setFieldValue(`extra_expenses[${index}].${name}`, value);
+    }
   };
 
   const addExtraExpenses = () => {
@@ -638,16 +649,14 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                       <Option value="" label="choose">
                         - - - -
                       </Option>
-                      {accountSubSubItems?.data &&
-                        accountSubSubItems?.data.map((item, i) => (
-                          <Option
-                            key={i}
-                            value={item?.description} // Set the value as item.id
-                            label={`${item.description}`}
-                          >
-                            {item.description}
-                          </Option>
-                        ))}
+                      {witholdingsData?.data &&
+                        witholdingsData.data
+                          .filter((item) => item.flag === "Extra")
+                          .map((item, i) => (
+                            <Option key={i} value={item.name} label={item.name}>
+                              {item.name}
+                            </Option>
+                          ))}
                     </Select>
                   </div>
 

@@ -146,11 +146,14 @@ const EditWithholding = ({ setOpen, itemData, refetch }: any) => {
             <Option value="" label="choose">
               - - - -
             </Option>
-            <Option value="GRA" label="Compensation">
+            <Option value="GRA" label="GRA">
               Ghana Revenue Authority (GRA)
             </Option>
-            <Option value="Internal" label="Petty Cash & Incidentals">
+            <Option value="Internal" label="Internal">
               Internal
+            </Option>
+            <Option value="Extra" label="Extra">
+              Additional Cost
             </Option>
           </Select>
           {errors.type && touched.type && (
