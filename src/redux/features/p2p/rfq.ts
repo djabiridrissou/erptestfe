@@ -3,10 +3,10 @@ import { inventorySlice } from "../api/inventorySlice";
 export const rfqApi = inventorySlice.injectEndpoints({
   endpoints: (builder) => ({
     attachRFQtoPR: builder.mutation({
-      query: (formData) => ({
+      query: ({ po_req_id, suppliers }) => ({
         url: "rfq/create",
         method: "POST",
-        body: formData,
+        body: { po_req_id, suppliers },
         credentials: "include",
       }),
     }),
@@ -14,7 +14,7 @@ export const rfqApi = inventorySlice.injectEndpoints({
     updateAttachedRFQtoPR: builder.mutation({
       query: (formData) => ({
         url: "rfq/update",
-        method: "PATCH", 
+        method: "PATCH",
         body: formData,
         credentials: "include",
       }),
@@ -29,10 +29,10 @@ export const rfqApi = inventorySlice.injectEndpoints({
     }),
 
     awardPOToSupplier: builder.mutation({
-      query: ({ valid, rfq_id, supplier_index }) => ({
+      query: ({ rfq_id }) => ({
         url: "rfq/approve",
         method: "POST",
-        body: { valid, rfq_id, supplier_index },
+        body: { rfq_id },
         credentials: "include",
       }),
     }),

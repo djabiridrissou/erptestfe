@@ -50,10 +50,10 @@ export const requisitionsApi = inventorySlice.injectEndpoints({
     }),
 
     validatePRs: builder.mutation({
-      query: ({ id, valid, comments }) => ({
+      query: ({ id, valid, approve_line_items, comments }) => ({
         url: "catalog/purchase/validate-request",
         method: "POST",
-        body: { id, valid, comments },
+        body: { id, valid, comments, approve_line_items },
         credentials: "include",
       }),
     }),

@@ -4,7 +4,7 @@ import { AiOutlineSearch } from "react-icons/ai";
 import { FaClipboardList } from "react-icons/fa";
 
 import { styles } from "../../styles";
-import { formatDate2, formatNumber } from "../../utils/helperFunction";
+import { formatDate2, formatDate4, formatNumber } from "../../utils/helperFunction";
 import OrderDetails from "../requisitions/OrderDetails";
 import { useFetchPurchaseRequestsWithoutRFQsQuery } from "../../redux/features/p2p/procurements";
 import AttachRFQ from "./AttachRFQ";
@@ -343,8 +343,8 @@ const RFQEvaluation = () => {
                   Priority Level
                 </th>
                 <th className={`${styles.wide_tb_th2} border`}>Due Date</th>
-                <th className={`${styles.wide_tb_th2} border`}>Awarded To</th>
-                {/* <th className={`${styles.th} text-center border`}>Action</th> */}
+                <th className={`${styles.wide_tb_th2} border`}>Created At</th>
+                <th className={`${styles.wide_tb_th2} border`}>Updated At</th>
               </tr>
             </thead>
             <tbody className="text-xs">
@@ -367,7 +367,7 @@ const RFQEvaluation = () => {
                     >
                       <span className="flex items-center gap-4">
                         <span
-                          className={`$
+                          className={`${order?.is_finalized && "bg-green-700 text-white"}
                             
                           bg--400 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center border`}
                         >
@@ -402,11 +402,16 @@ const RFQEvaluation = () => {
                     <td
                       onClick={() => handleViewDetails(order)}
                       className={`${styles.td} border truncate-25`}
-                      title={JSON.stringify(
-                        getChosenSuppliers(order?.suppliers)
-                      )}
+                      title={order.createdAt}
                     >
-                      {getChosenSuppliers(order?.suppliers)}
+                      {formatDate4(order?.createdAt)}
+                    </td>
+                    <td
+                      onClick={() => handleViewDetails(order)}
+                      className={`${styles.td} border truncate-25`}
+                      title={order.updatedAt}
+                    >
+                      {formatDate4(order?.updatedAt)}
                     </td>
                   </tr>
                 ))

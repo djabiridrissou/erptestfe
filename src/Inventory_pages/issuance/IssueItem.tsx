@@ -276,7 +276,7 @@ const IssueItem = ({ setOpen, refetch }: any) => {
                       <Option
                         key={i}
                         value={item?._id}
-                        label={`${item.description} - ${item.code} `}
+                        label={`${item.description} - ${item.project_code} `}
                         className={
                           item.project_code === "JPROJ-001" && `!hidden`
                         }
@@ -325,7 +325,8 @@ const IssueItem = ({ setOpen, refetch }: any) => {
                         value={item?._id}
                         label={`${item.description} - ${item.code} `}
                       >
-                        {item.code} - {item.description}
+                        {item.pat_number && `${item.pat_number} - `} {item.code}-{" "}
+                        {item.description}
                       </Option>
                     ))}
                 </Select>

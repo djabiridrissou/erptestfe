@@ -7,11 +7,12 @@ const { Option } = Select;
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { PageTitle } from "../../utils/PageTitle";
-import { useCreatePOMutation } from "../../redux/features/p2p/procurements";
+import {
+  useCreatePOMutation,
+  useFetchRFQSuppliersProductsQuery,
+  useFetchRFQSuppliersQuery,
+} from "../../redux/features/p2p/procurements";
 import { useFetchSuppliersQuery } from "../../redux/features/finance/suppliers";
-import { formatNumber } from "../../utils/helperFunction";
-import { useNaturalAccountSubSubItemsQuery } from "../../redux/features/accounts/chart_of_accounts";
-import { AiOutlineFilePdf } from "react-icons/ai";
 import axios from "axios";
 import { useFetchWithholdingsQuery } from "../../redux/features/finance/witholdings";
 
@@ -36,6 +37,10 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
       setOpen(false);
     }
   };
+
+  const { data: rfqSuppliersData } = useFetchRFQSuppliersQuery({
+    po_req_id: order?._id,
+  });
 
   const { data: suppliersData } = useFetchSuppliersQuery({
     page: 1,
@@ -398,7 +403,13 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
     formik.setFieldValue("withholdings_gra", updatedWithholdings);
   };
 
-  console.log("order?.total_amount", parseFloat(values?.paid_total));
+  const { data: suppliersProducts } = useFetchRFQSuppliersProductsQuery({
+    supplier_id: values.supplier_id,
+    po_req_id: order?._id,
+  });
+
+  console.log("order?.total_amount",suppliersProducts);
+  console.log("id", values.supplier_id)
 
   return (
     <div
@@ -414,101 +425,45 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
             Create PO
           </h1>
 
-          {order?.items &&
-            order?.items?.map((item, i) => (
-              <section
-                className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm"
-                key={i}
-              >
-                {/* Left Column */}
-                <div className="space-y-4">
-                  <p className="text-sm">
-                    <span className="font-semibold text-black">Item Name:</span>{" "}
-                    <span className="">{item?.product_id?.description}</span>
-                  </p>
-                  {/* <p className="text-sm">
-                    <span className="font-semibold text-black">Category:</span>{" "}
-                    <span className="">{item?.product_id?.category}</span>
-                  </p> */}
-                  <p className="text-sm">
-                    <span className="font-semibold text-black">Item Code:</span>{" "}
-                    <span className="">{item?.product_id?.code}</span>
-                  </p>
-                  <p className="text-sm">
-                    <span className="font-semibold text-black">
-                      Part Number:
-                    </span>{" "}
-                    <span className="">{item?.product_id?.pat_number}</span>
-                  </p>
-                  <p className="text-sm">
-                    <span className="font-semibold text-black">
-                      Unit of Measure:
-                    </span>{" "}
-                    <span className="">
-                      {item?.product_id?.unit_of_measure}
-                    </span>
-                  </p>
-                </div>
-
-                {/* Right Column */}
-                <div className="space-y-4">
-                  <p className="text-sm">
-                    <span className="font-semibold text-black">
-                      Quantity Requested:
-                    </span>{" "}
-                    <span className="">{item?.quantity}</span>{" "}
-                  </p>
-                  <p className="text-sm">
-                    <span className="font-semibold text-black">
-                      Average Unit Price:
-                    </span>{" "}
-                    <span className="">
-                      ${formatNumber(item?.product_id?.average_price)}
-                    </span>{" "}
-                  </p>
-                  <p className="text-sm">
-                    <span className="font-semibold text-black">
-                      Quantity In Stock:
-                    </span>{" "}
-                    <span className="">{item?.product_id?.in_stock}</span>{" "}
-                  </p>
-                  <p className="text-sm">
-                    <span className="font-semibold text-black">
-                      Reorder Level:
-                    </span>{" "}
-                    <span className="">{item?.product_id?.reorder_level}</span>{" "}
-                  </p>
-                  <p className="text-sm">
-                    <span className="font-semibold text-black">
-                      Maximum Stock Level:
-                    </span>{" "}
-                    <span className="">
-                      {item?.product_id?.maximum_stock_level}
-                    </span>{" "}
-                  </p>
-
-                  <p className="text-sm flex gap-2">
-                    <span className="font-semibold text-black">
-                      Attached RFQ DOC:
-                    </span>{" "}
-                    <span className="flex items-center justify-center gap-4">
-                      <span
-                        className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
-                        title="View Document"
-                        onClick={() => viewDocument(order?.rfq_id?._id)}
-                      >
-                        <AiOutlineFilePdf size={14} /> Docs
-                      </span>
-                    </span>
-                  </p>
-                </div>
-              </section>
-            ))}
-
           <br />
           <form className="space-y-4" onSubmit={handleSubmit}>
+            <div className="">
+              <label htmlFor="supplier_id" className={`${styles.label}`}>
+                Suppliers <span className="text-[red]">*</span>
+              </label>
+              <Select
+                id="supplier_id"
+                showSearch
+                value={values.supplier_id}
+                onChange={(value) => {
+                  setValues((prev) => ({
+                    ...prev,
+                    supplier_id: value,
+                  }));
+                }}
+                className="w-full"
+                placeholder="Select Supplier	"
+                optionFilterProp="children"
+              >
+                {rfqSuppliersData?.data &&
+                  rfqSuppliersData?.data.map((item: any, i: number) => (
+                    <Option
+                      key={i}
+                      value={item?.supplierId}
+                      label={`${item.name}`}
+                    >
+                      {item.name}
+                    </Option>
+                  ))}
+              </Select>
+              {errors.supplier_id && touched.supplier_id && (
+                <span className="text-red-500 pt-2 block fade-in">
+                  {errors.supplier_id as string}
+                </span>
+              )}
+            </div>
             <section className="flex justify-between gap-6">
-              <div className="w-1/2">
+              {/* <div className="w-1/2">
                 <label htmlFor="supplier_id" className={`${styles.label}`}>
                   Supplier/Vendor <span className="text-[red]">*</span>
                 </label>
@@ -539,7 +494,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                     {errors.supplier_id as string}
                   </span>
                 )}
-              </div>
+              </div> */}
               <div className="w-1/2">
                 <label htmlFor="due_date" className={styles.label}>
                   Due Date <span className="text-[red]">*</span>
