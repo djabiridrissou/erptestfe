@@ -351,7 +351,7 @@ const StockReceiving = () => {
                   </td>
 
                   <td className={`${styles.td} border truncate-25`}>
-                    {formatDate4(item?.createdAt)}
+                    {formatDate4(item?.updatedAt)}
                   </td>
 
                   <td

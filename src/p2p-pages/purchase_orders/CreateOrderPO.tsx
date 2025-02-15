@@ -13,17 +13,16 @@ import {
   useFetchRFQSuppliersQuery,
 } from "../../redux/features/p2p/procurements";
 import { useFetchSuppliersQuery } from "../../redux/features/finance/suppliers";
-import axios from "axios";
 import { useFetchWithholdingsQuery } from "../../redux/features/finance/witholdings";
 
 const schema = Yup.object().shape({
-  quantity: Yup.number()
-    .min(1, "Quantity issued must be greater than or equal to 1")
-    .required("Quantity issued is required."),
+  // quantity: Yup.number()
+  //   .min(1, "Quantity issued must be greater than or equal to 1")
+  //   .required("Quantity issued is required."),
 
-  paid_price: Yup.string().required("Unit price is required."),
-  paid_total: Yup.string().required("Total Amount is required is required."),
-  supplier_id: Yup.string().required("Supplier is required."),
+  // paid_price: Yup.string().required("Unit price is required."),
+  // paid_total: Yup.string().required("Total Amount is required is required."),
+  // supplier_id: Yup.string().required("Supplier is required."),
   due_date: Yup.date().required("Expected date is required"),
 });
 
@@ -31,6 +30,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
   PageTitle("Create PO");
 
   const [calculatedPrice, setCalculatedPrice] = useState("");
+  const [suppliersPOProducts, setSuppliersPOProducts] = useState([]);
 
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     if (e.target === e.currentTarget) {
@@ -59,130 +59,12 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
     flag: "",
   });
 
-  const viewDocument = async (id) => {
-    try {
-      const response = await axios.get(
-        `${
-          import.meta.env.VITE_PUBLIC_SERVER_URI_INVENTORY
-        }/rfq/documents?id=${id}`,
-        { withCredentials: true }
-      );
-
-      const documents = response?.data?.data;
-
-      if (documents && documents.length > 0) {
-        const popup = window.open(
-          "",
-          "DocumentsPopup",
-          "width=1000,height=800,scrollbars=yes,resizable=yes"
-        );
-
-        if (!popup) {
-          Swal.fire({
-            title: "Popup Blocked",
-            text: "Your browser blocked the document popups. Please allow popups for this site.",
-            icon: "warning",
-            confirmButtonColor: "#727cf5",
-            showConfirmButton: true,
-          });
-          return;
-        }
-
-        popup.document.write(
-          "<html><head><title>Documents</title></head><body>"
-        );
-        popup.document.write("<h1>Available Documents</h1>");
-        popup.document.write(
-          "<div style='display: flex; flex-direction: column;'>"
-        );
-
-        documents.forEach((doc, index) => {
-          const { base64, mimeType, name } = doc;
-
-          if (base64) {
-            try {
-              const base64Data = base64.includes(",")
-                ? base64.split(",")[1]
-                : base64;
-              const sanitizedBase64 = base64Data.replace(
-                /[^A-Za-z0-9+/=]/g,
-                ""
-              );
-              const paddedBase64 = sanitizedBase64.padEnd(
-                Math.ceil(sanitizedBase64.length / 4) * 4,
-                "="
-              );
-
-              const byteCharacters = atob(paddedBase64);
-              const byteNumbers = Array.from(byteCharacters, (char) =>
-                char.charCodeAt(0)
-              );
-              const byteArray = new Uint8Array(byteNumbers);
-
-              const blob = new Blob([byteArray], {
-                type: mimeType || "application/pdf",
-              });
-              const blobUrl = URL.createObjectURL(blob);
-
-              // Create a div element to display each document as an iframe or embed element
-              popup.document.write(`
-                <div style="margin-bottom: 20px;">
-                  <h3>${name || `Document ${index + 1}`}</h3>
-                  <embed src="${blobUrl}" type="${
-                mimeType || "application/pdf"
-              }" width="800" height="600" />
-                </div>
-              `);
-
-              // Revoke Blob URL after a while to release memory
-              setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
-            } catch (error) {
-              console.error(`Error opening document ${doc.id}:`, error);
-              popup.document.write(`
-                <div>
-                  <p>Error opening document ${doc.id}</p>
-                </div>
-              `);
-            }
-          } else {
-            popup.document.write(`
-              <div>
-                <p>Missing content for document ${doc.id || "unknown"}.</p>
-              </div>
-            `);
-          }
-        });
-
-        popup.document.write("</div></body></html>");
-        popup.document.close();
-      } else {
-        Swal.fire({
-          title: "No Documents",
-          text: "No documents are available for this requisition.",
-          icon: "info",
-          confirmButtonColor: "#727cf5",
-          showConfirmButton: true,
-        });
-      }
-    } catch (error) {
-      Swal.fire({
-        title: "Oops...",
-        text: error?.response?.data?.error || "Something went wrong!",
-        icon: "error",
-        confirmButtonColor: "#727cf5",
-        showConfirmButton: true,
-      });
-      console.error("Failed to fetch document content:", error);
-    }
-  };
-
-  const [createPO, { data, isSuccess, isLoading, error }] =
-    useCreatePOMutation();
-
   const chosenSupplier = order?.rfq_id?.suppliers?.find(
     (supplier) => supplier.choosen === true
   );
 
+  const [createPO, { data, isSuccess, isLoading, error }] =
+    useCreatePOMutation();
   const formik = useFormik({
     initialValues: {
       id: order._id || "",
@@ -197,22 +79,15 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
       extra_expenses: [{ description: "", amount: "" }],
       withholdings: [{ id: "", description: "", amount: "" }],
       withholdings_gra: [{ id: "", description: "", amount: "" }],
+      items: [],
     },
     validationSchema: schema,
     onSubmit: async (values) => {
       const payload = {
-        id: values.id,
+        type: "Inventory",
         supplier_id: values.supplier_id,
-        items: [
-          {
-            paid_price: values.paid_price,
-            paid_total: values.paid_total,
-            projected_price: Number(values.projected_price),
-            projected_total: Number(values.projected_total),
-            product_id: values.product_id,
-            quantity: values.quantity,
-          },
-        ],
+        id: values.id,
+        items: values.items,
         due_date: values.due_date,
         extra_expenses: values.extra_expenses,
         withholdings: values.withholdings,
@@ -247,7 +122,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
       Swal.fire({
         title: message,
         icon: "success",
-        timer: 5000,
+        // timer: 5000,
         confirmButtonColor: "#727cf5",
         showConfirmButton: true,
       }).then((result) => {
@@ -288,15 +163,10 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
     }
   }, [values.quantity, values?.paid_price]);
 
-  // Update `projected_price` dynamically in Formik
   useEffect(() => {
     formik.setFieldValue("paid_total", calculatedPrice);
   }, [calculatedPrice]);
 
-  //handle extra expensaes change
-  // const handleExtraExpensesChange = (index, value, name) => {
-  //   formik.setFieldValue(`extra_expenses[${index}].${name}`, value);
-  // };
   const handleExtraExpensesChange = (index, value, name) => {
     if (name === "description") {
       const selectedItem = witholdingsData?.data.find(
@@ -403,13 +273,45 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
     formik.setFieldValue("withholdings_gra", updatedWithholdings);
   };
 
-  const { data: suppliersProducts } = useFetchRFQSuppliersProductsQuery({
-    supplier_id: values.supplier_id,
-    po_req_id: order?._id,
-  });
+  const { data: suppliersProducts, refetch: refetchProducts } =
+    useFetchRFQSuppliersProductsQuery({
+      supplier_id: values.supplier_id,
+      po_req_id: order?._id,
+    });
 
-  console.log("order?.total_amount",suppliersProducts);
-  console.log("id", values.supplier_id)
+  // Populate suppliersPOProducts when suppliersProducts is fetched
+  useEffect(() => {
+    if (suppliersProducts) {
+      setSuppliersPOProducts(suppliersProducts?.suppliers || []);
+    } else {
+      setSuppliersPOProducts([]);
+    }
+  }, [suppliersProducts]);
+
+  // Update Formik items when suppliersPOProducts is populated
+  useEffect(() => {
+    if (suppliersPOProducts.length > 0) {
+      formik.setFieldValue(
+        "items",
+        suppliersPOProducts.map((item) => ({
+          paid_price: item?.unit_price || "",
+          paid_total: 400,
+          product_id: item?.product_id?._id || "",
+          parent_cost_item_name: item?.product_id?.description || "",
+          projected_price: 400,
+          projected_total: 400,
+        }))
+      );
+    }
+  }, [suppliersPOProducts]);
+
+  const handleSupplirsProductChange = (
+    index: number,
+    value: any,
+    name: string
+  ) => {
+    formik.setFieldValue(`items[${index}].${name}`, value);
+  };
 
   return (
     <div
@@ -462,39 +364,98 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                 </span>
               )}
             </div>
+
+            {values.items?.map((supplier, index) => (
+              <div className="flex flex-col gap-4">
+                <section className="w-full flex gap-4">
+                  <div className="w-1/2">
+                    <label
+                      htmlFor="parent_cost_item_name"
+                      className={`${styles.label}`}
+                    >
+                      Item Name
+                    </label>
+                    <Input
+                      id={`parent_cost_item_name-${index}`}
+                      value={supplier.parent_cost_item_name}
+                      onChange={(e) =>
+                        handleSupplirsProductChange(
+                          index,
+                          e.target.value,
+                          "parent_cost_item_name"
+                        )
+                      }
+                      placeholder="Ex.20.98"
+                      disabled
+                    />
+                  </div>
+
+                  <div className="w-1/2">
+                    <label className="font-medium">
+                      Quotation Unit Price <span className="text-[red]">*</span>
+                    </label>
+                    <Input
+                      id={`paid_price-${index}`}
+                      type="number"
+                      name="paid_price"
+                      value={supplier.paid_price}
+                      placeholder="Ex: 30.34"
+                      onChange={(e) =>
+                        handleSupplirsProductChange(
+                          index,
+                          e.target.value,
+                          "paid_price"
+                        )
+                      }
+                    />
+                  </div>
+                </section>
+                <section className="w-full flex gap-4">
+                  <div className="w-1/2">
+                    <label htmlFor="quantity" className={`${styles.label}`}>
+                      PO Quantity <span className="text-[red]">*</span>
+                    </label>
+                    <Input
+                      type="number"
+                      id={`quantity-${index}`}
+                      value={supplier.quantity}
+                      onChange={(e) =>
+                        handleSupplirsProductChange(
+                          index,
+                          e.target.value,
+                          "quantity"
+                        )
+                      }
+                      placeholder="Ex. 5"
+                      min={1}
+                    />
+                  </div>
+                  <div className="w-1/2">
+                    <label htmlFor="projected_price" className={`${styles.label}`}>
+                      Total Amount($) <span className="text-[red]">*</span>
+                    </label>
+                    <Input
+                      type="number"
+                      id={`projected_price-${index}`}
+                      value={supplier.quantity * supplier.paid_price}
+                      onChange={(e) =>
+                        handleSupplirsProductChange(
+                          index,
+                          e.target.value,
+                          "projected_price"
+                        )
+                      }
+                      disabled
+                      placeholder="Ex. 4000"
+                      min={1}
+                    />
+                  </div>
+                </section>
+              </div>
+            ))}
+
+            <h1>for testing</h1>
             <section className="flex justify-between gap-6">
-              {/* <div className="w-1/2">
-                <label htmlFor="supplier_id" className={`${styles.label}`}>
-                  Supplier/Vendor <span className="text-[red]">*</span>
-                </label>
-                <Select
-                  id="supplier_id"
-                  disabled
-                  showSearch
-                  value={values.supplier_id}
-                  onChange={(value) => {
-                    setValues((prev) => ({
-                      ...prev,
-                      supplier_id: value,
-                    }));
-                  }}
-                  className="w-full"
-                  placeholder="Select Supplier	"
-                  optionFilterProp="children"
-                >
-                  {suppliersData?.data &&
-                    suppliersData?.data.map((item: any, i: number) => (
-                      <Option key={i} value={item?._id} label={`${item.name}`}>
-                        {item.name}
-                      </Option>
-                    ))}
-                </Select>
-                {errors.supplier_id && touched.supplier_id && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.supplier_id as string}
-                  </span>
-                )}
-              </div> */}
               <div className="w-1/2">
                 <label htmlFor="due_date" className={styles.label}>
                   Due Date <span className="text-[red]">*</span>
@@ -515,46 +476,8 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                 )}
               </div>
             </section>
-            <section className="flex justify-between gap-6">
-              <div className="w-1/2">
-                <label htmlFor="quantity" className={`${styles.label}`}>
-                  PO Quantity <span className="text-[red]">*</span>
-                </label>
-                <Input
-                  type="number"
-                  id="quantity"
-                  value={values.quantity}
-                  onChange={handleChange}
-                  placeholder="Ex. 5"
-                  min={1}
-                />
-                {errors.quantity && touched.quantity && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.quantity as string}
-                  </span>
-                )}
-              </div>
-              <div className="w-1/2">
-                <label htmlFor="paid_price" className={`${styles.label}`}>
-                  Unit Price ($) <span className="text-[red]">*</span>
-                </label>
-                <Input
-                  type="number"
-                  id="paid_price"
-                  value={values.paid_price}
-                  onChange={handleChange}
-                  placeholder="Ex.20.98"
-                  disabled
-                />
-                {errors.paid_price && touched.paid_price && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.paid_price as string}
-                  </span>
-                )}
-              </div>
-            </section>
 
-            <section className="flex justify-between gap-6">
+            {/* <section className="flex justify-between gap-6">
               <div className="w-1/2">
                 <label htmlFor="paid_total" className={`${styles.label}`}>
                   Total Amount <span className="text-[red]">*</span>
@@ -568,13 +491,8 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                   placeholder="Ex. 4000"
                   min={1}
                 />
-                {errors.paid_total && touched.paid_total && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.paid_total as string}
-                  </span>
-                )}
               </div>
-            </section>
+            </section> */}
 
             <br />
 

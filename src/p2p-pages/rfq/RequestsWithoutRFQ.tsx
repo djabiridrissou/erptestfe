@@ -2,21 +2,14 @@ import { Pagination } from "antd";
 import { useState } from "react";
 import { AiOutlineSearch } from "react-icons/ai";
 import { FaClipboardList } from "react-icons/fa";
-
 import { styles } from "../../styles";
 import { formatDate2, formatDate4, formatNumber } from "../../utils/helperFunction";
-import OrderDetails from "../requisitions/OrderDetails";
+import OrderDetails from "./OrderDetails";
 import { useFetchPurchaseRequestsWithoutRFQsQuery } from "../../redux/features/p2p/procurements";
 import AttachRFQ from "./AttachRFQ";
 import { useFetchPRWithRFQQuery } from "../../redux/features/p2p/rfq";
 import RFQDeatails from "./RFQDeatails";
 
-function getChosenSuppliers(suppliers): string[] {
-  // Filter suppliers where choosen is true and return their names
-  return suppliers
-    .filter((supplier) => supplier.choosen)
-    .map((supplier) => supplier.supplier_id.name);
-}
 
 const RequestsWithoutRFQ = () => {
   const [activeTab, setActiveTab] = useState<string>("pending");

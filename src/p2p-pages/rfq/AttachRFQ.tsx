@@ -1,4 +1,3 @@
-import { styles } from "../../styles";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useEffect } from "react";
@@ -46,16 +45,28 @@ const AttachRFQ = ({ order, setOpen, refetch }: any) => {
 
   const formik = useFormik({
     initialValues: {
+      // suppliers:
+      //   order?.items?.map((item) => ({
+      //     item: item?.product_id,
+      //     item_id: item._id,
+      //     supplier_id: "",
+      //     unit_price: "",
+      //     lead_time: "",
+      //     comments: "",
+      //     files: null,
+      //   })) || [],
       suppliers:
-        order?.items?.map((item) => ({
-          item: item?.product_id,
-          item_id: item._id,
-          supplier_id: "",
-          unit_price: "",
-          lead_time: "",
-          comments: "",
-          files: null,
-        })) || [],
+        order?.items
+          ?.filter((item) => item.approved !== false) 
+          .map((item) => ({
+            item: item?.product_id,
+            item_id: item._id,
+            supplier_id: "",
+            unit_price: "",
+            lead_time: "",
+            comments: "",
+            files: null,
+          })) || [],
     },
 
     validationSchema: schema,
@@ -67,7 +78,7 @@ const AttachRFQ = ({ order, setOpen, refetch }: any) => {
 
       Swal.fire({
         title: "Attach RFQs for Supplier Comparison",
-        text: "You are about to submit RFQ details for comparison. Ensure all information, including documents and reasoning for supplier selection, is accurate. This action cannot be undone.",
+        text: "You are about to submit RFQ details for evaluation. Ensure all information, including documents and reasoning for supplier selection, is accurate. This action cannot be undone.",
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#28a745",
@@ -89,8 +100,6 @@ const AttachRFQ = ({ order, setOpen, refetch }: any) => {
   const handleSuppliersChange = (index: number, value: any, name: string) => {
     formik.setFieldValue(`suppliers[${index}].${name}`, value);
   };
-
-  console.log("suppliers", formik.values.suppliers);
 
   useEffect(() => {
     if (isSuccess) {
@@ -282,6 +291,12 @@ const AttachRFQ = ({ order, setOpen, refetch }: any) => {
                         Part Number:
                       </span>{" "}
                       <span className="">{supplier?.item?.pat_number}</span>
+                    </p>
+                    <p className="text-sm">
+                      <span className="font-semibold text-black">
+                        Part Number:
+                      </span>{" "}
+                      <span className="">{supplier?.item?.unit_of_measure}</span>
                     </p>
                   </div>
                 </div>
