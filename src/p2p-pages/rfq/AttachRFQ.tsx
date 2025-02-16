@@ -29,7 +29,7 @@ const schema = Yup.object().shape({
     .optional()
     .test(
       "fileFormat",
-      "Unsupported file format. Please select a .pdf, .jpg, or .png file",
+      "Unsupported file format. Please select a .pdf, jpeg, .jpg, or .png file",
       (value: any) => {
         if (!value) return true;
         return (
@@ -89,9 +89,12 @@ const AttachRFQ = ({ order, setOpen, refetch }: any) => {
     onSubmit: async (values) => {
       const formData = new FormData();
 
+      values.doc.forEach((file: File) => {
+        formData.append("files", file);
+      });
+
       formData.append("po_req_id", order._id);
       formData.append("suppliers", JSON.stringify(values.suppliers));
-      formData.append("files", values.doc);
 
       Swal.fire({
         title: "Attach RFQs for Supplier Comparison",
@@ -148,7 +151,7 @@ const AttachRFQ = ({ order, setOpen, refetch }: any) => {
     }
   }, [isSuccess, error]);
 
-  const { errors, touched, values, setFieldValue,handleSubmit } = formik;
+  const { errors, touched, values, setFieldValue, handleSubmit } = formik;
 
   return (
     <div
@@ -325,21 +328,22 @@ const AttachRFQ = ({ order, setOpen, refetch }: any) => {
                 </div>
               </section>
             ))}
-
             <section className="flex justify-between gap-6">
               <div className="w-1/2">
                 <label htmlFor="doc" className={`${styles.label}`}>
-                  Supporting Document (pdf/image)
+                  Supporting Document (pdf/image){" "}
+                  <span className="text-[red]">*</span>
                 </label>
-                <Input
+                <input
                   type="file"
                   id="doc"
-                  // multiple
-                  name={values.doc}
+                  multiple
                   onChange={(event: any) => {
-                    setFieldValue("doc", event.currentTarget.files[0]);
+                    const files = Array.from(event.currentTarget.files);
+                    formik.setFieldValue("doc", files); // Use formik's setFieldValue
                   }}
                   accept=".pdf, .jpg, .jpeg, .png"
+                  className="border hover:border-blue-400 ring-1 transition-all duration-300 w-full rounded-md"
                 />
                 {errors.doc && touched.doc && (
                   <span className="text-red-500 pt-2 block fade-in">
@@ -347,7 +351,6 @@ const AttachRFQ = ({ order, setOpen, refetch }: any) => {
                   </span>
                 )}
               </div>
-              <div className="w-1/2"></div>
             </section>
 
             {Array.isArray(errors.suppliers) && touched.suppliers && (
