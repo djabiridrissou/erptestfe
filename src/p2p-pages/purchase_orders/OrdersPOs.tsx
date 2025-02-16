@@ -12,7 +12,7 @@ import {
 } from "../../redux/features/p2p/procurements";
 import CreateOrderPO from "./CreateOrderPO";
 import PoDetails from "./PoDetails";
-import OrderDetails from "../requisitions/OrderDetails";
+import OrderDetails from "./OrderDetails";
 import { BiSolidPurchaseTag } from "react-icons/bi";
 import GeneratePO from "./GeneratePO";
 import { company } from "../../utils/generalData";
@@ -26,7 +26,7 @@ const OrdersPOs = () => {
 
   const { data: unprocessed } = useFetchPurchaseRequestsWithoutPOsQuery({
     page,
-    limit,
+    limit:1,
     searchTerm,
     sortField,
     sortOrder,
@@ -37,7 +37,7 @@ const OrdersPOs = () => {
 
   const { data: processed } = useFetchPurchaseOrdersQuery({
     page,
-    limit,
+    limit:1,
     searchTerm,
     sortField,
     sortOrder,

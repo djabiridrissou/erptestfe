@@ -8,6 +8,7 @@ import { useFetchSuppliersQuery } from "../../redux/features/finance/suppliers";
 import { Input } from "antd";
 import TextArea from "antd/es/input/TextArea";
 import { useAttachRFQtoPRMutation } from "../../redux/features/p2p/rfq";
+import { styles } from "../../styles";
 
 const schema = Yup.object().shape({
   suppliers: Yup.array()
@@ -23,6 +24,20 @@ const schema = Yup.object().shape({
     )
     .min(1, "At least one supplier must be provided.")
     .required("Suppliers field is required."),
+
+  doc: Yup.mixed()
+    .optional()
+    .test(
+      "fileFormat",
+      "Unsupported file format. Please select a .pdf, .jpg, or .png file",
+      (value: any) => {
+        if (!value) return true;
+        return (
+          value &&
+          ["application/pdf", "image/jpeg", "image/png"].includes(value.type)
+        );
+      }
+    ),
 });
 
 const AttachRFQ = ({ order, setOpen, refetch }: any) => {
@@ -55,9 +70,10 @@ const AttachRFQ = ({ order, setOpen, refetch }: any) => {
       //     comments: "",
       //     files: null,
       //   })) || [],
+      doc: null,
       suppliers:
         order?.items
-          ?.filter((item) => item.approved !== false) 
+          ?.filter((item) => item.approved !== false)
           .map((item) => ({
             item: item?.product_id,
             item_id: item._id,
@@ -75,6 +91,7 @@ const AttachRFQ = ({ order, setOpen, refetch }: any) => {
 
       formData.append("po_req_id", order._id);
       formData.append("suppliers", JSON.stringify(values.suppliers));
+      formData.append("files", values.doc);
 
       Swal.fire({
         title: "Attach RFQs for Supplier Comparison",
@@ -131,7 +148,7 @@ const AttachRFQ = ({ order, setOpen, refetch }: any) => {
     }
   }, [isSuccess, error]);
 
-  const { errors, touched, values, handleSubmit } = formik;
+  const { errors, touched, values, setFieldValue,handleSubmit } = formik;
 
   return (
     <div
@@ -293,15 +310,45 @@ const AttachRFQ = ({ order, setOpen, refetch }: any) => {
                       <span className="">{supplier?.item?.pat_number}</span>
                     </p>
                     <p className="text-sm">
+                      <span className="font-semibold text-black">UOM:</span>{" "}
+                      <span className="">
+                        {supplier?.item?.unit_of_measure}
+                      </span>
+                    </p>
+                    <p className="text-sm">
                       <span className="font-semibold text-black">
-                        Part Number:
+                        Average Unit Price($):
                       </span>{" "}
-                      <span className="">{supplier?.item?.unit_of_measure}</span>
+                      <span className="">{supplier?.item?.average_price}</span>
                     </p>
                   </div>
                 </div>
               </section>
             ))}
+
+            <section className="flex justify-between gap-6">
+              <div className="w-1/2">
+                <label htmlFor="doc" className={`${styles.label}`}>
+                  Supporting Document (pdf/image)
+                </label>
+                <Input
+                  type="file"
+                  id="doc"
+                  // multiple
+                  name={values.doc}
+                  onChange={(event: any) => {
+                    setFieldValue("doc", event.currentTarget.files[0]);
+                  }}
+                  accept=".pdf, .jpg, .jpeg, .png"
+                />
+                {errors.doc && touched.doc && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.doc as string}
+                  </span>
+                )}
+              </div>
+              <div className="w-1/2"></div>
+            </section>
 
             {Array.isArray(errors.suppliers) && touched.suppliers && (
               <div className="text-red-500 pt-2 block fade-in">

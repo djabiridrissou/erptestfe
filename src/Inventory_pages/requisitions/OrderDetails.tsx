@@ -240,7 +240,7 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
 
             <br />
 
-            <h1 className="font-bold">Line item</h1>
+            <h1 className="font-bold">Line item(s)</h1>
             {order?.items &&
               order?.items?.map((item, i) => (
                 <section

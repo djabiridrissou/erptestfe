@@ -281,7 +281,9 @@ const CreateOrderRequest = ({ setOpen }: any) => {
                         )
                       }
                       options={stockInventoryData?.data.map((item) => ({
-                        label: `${item.description} - ${item.code}`,
+                        label: `${item.pat_number && `${item.pat_number} -`} ${
+                          item.description
+                        } - ${item.code}`,
                         value: item._id,
                       }))}
                     />

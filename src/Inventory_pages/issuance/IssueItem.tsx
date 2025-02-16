@@ -21,7 +21,7 @@ const schema = Yup.object().shape({
   work_front: Yup.string().required("Project or work front is required."),
 
   doc: Yup.mixed()
-    .required("Request document is required")
+    .optional()
     .test(
       "fileFormat",
       "Unsupported file format. Please select a .pdf, .jpg, or .png file",
@@ -409,7 +409,6 @@ const IssueItem = ({ setOpen, refetch }: any) => {
               <div className="w-1/2">
                 <label htmlFor="doc" className={`${styles.label}`}>
                   Request Document (pdf/image){" "}
-                  <span className="text-[red]">*</span>
                 </label>
                 <Input
                   type="file"

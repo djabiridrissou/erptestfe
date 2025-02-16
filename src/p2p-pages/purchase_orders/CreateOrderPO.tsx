@@ -294,12 +294,11 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
       formik.setFieldValue(
         "items",
         suppliersPOProducts.map((item) => ({
+          quantity: item?.quantity,
           paid_price: item?.unit_price || "",
-          paid_total: 400,
           product_id: item?.product_id?._id || "",
           parent_cost_item_name: item?.product_id?.description || "",
-          projected_price: 400,
-          projected_total: 400,
+          projected_price: item?.product_id?.average_price,
         }))
       );
     }
@@ -366,7 +365,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
             </div>
 
             {values.items?.map((supplier, index) => (
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-4 border-2 rounded-md p-2">
                 <section className="w-full flex gap-4">
                   <div className="w-1/2">
                     <label
@@ -407,6 +406,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                           "paid_price"
                         )
                       }
+                      disabled
                     />
                   </div>
                 </section>
@@ -431,18 +431,18 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                     />
                   </div>
                   <div className="w-1/2">
-                    <label htmlFor="projected_price" className={`${styles.label}`}>
+                    <label htmlFor="paid_price" className={`${styles.label}`}>
                       Total Amount($) <span className="text-[red]">*</span>
                     </label>
                     <Input
                       type="number"
-                      id={`projected_price-${index}`}
+                      id={`paid_total-${index}`}
                       value={supplier.quantity * supplier.paid_price}
                       onChange={(e) =>
                         handleSupplirsProductChange(
                           index,
                           e.target.value,
-                          "projected_price"
+                          "paid_total"
                         )
                       }
                       disabled

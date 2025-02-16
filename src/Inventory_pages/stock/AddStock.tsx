@@ -112,8 +112,6 @@ const AddStock = ({ setOpen, refetch }: any) => {
   const { errors, touched, values, setValues, handleChange, handleSubmit } =
     formik;
 
-  console.log("supplier", values);
-
   return (
     <div className="fade-in">
       <div className="flex items-center justify-center fade-in">
@@ -309,7 +307,7 @@ const AddStock = ({ setOpen, refetch }: any) => {
               }}
               className="w-full"
               placeholder="Select Unit E.g Pieces"
-              optionFilterProp="children" // Enables filtering based on option text
+              optionFilterProp="children"
             >
               <Option value="" label="choose">
                 - - - -
@@ -330,19 +328,33 @@ const AddStock = ({ setOpen, refetch }: any) => {
 
         <section className="flex justify-between gap-6">
           <div className="w-1/2">
-            <label htmlFor="in_stock" className={`${styles.label}`}>
-              Quantity in Stock
+            <label htmlFor="supplier_id" className={`${styles.label}`}>
+              Supplier/Vendor
             </label>
-            <Input
-              type="number"
-              id="in_stock"
-              value={values.in_stock}
-              onChange={handleChange}
-              placeholder="Ex. 36"
-            />
-            {errors.in_stock && touched.in_stock && (
+            <Select
+              id="supplier_id"
+              showSearch
+              value={values.supplier_id}
+              onChange={(value) => {
+                setValues((prev) => ({
+                  ...prev,
+                  supplier_id: value,
+                }));
+              }}
+              className="w-full"
+              placeholder="Select Supplier	"
+              optionFilterProp="children"
+            >
+              {suppliersData?.data &&
+                suppliersData?.data.map((item: any, i: number) => (
+                  <Option key={i} value={item?._id} label={`${item.name}`}>
+                    {item.name}
+                  </Option>
+                ))}
+            </Select>
+            {errors.supplier_id && touched.supplier_id && (
               <span className="text-red-500 pt-2 block fade-in">
-                {errors.in_stock}
+                {errors.supplier_id}
               </span>
             )}
           </div>
@@ -403,35 +415,22 @@ const AddStock = ({ setOpen, refetch }: any) => {
           </div>
         </section>
 
-        <section className="flex justify-between gap-6">
+        <section className="flex justify-between gap-6 hidd">
           <div className="w-1/2">
-            <label htmlFor="supplier_id" className={`${styles.label}`}>
-              Supplier/Vendor
+            <label htmlFor="in_stock" className={`${styles.label}`}>
+              Quantity in Stock
             </label>
-            <Select
-              id="supplier_id"
-              showSearch
-              value={values.supplier_id}
-              onChange={(value) => {
-                setValues((prev) => ({
-                  ...prev,
-                  supplier_id: value,
-                }));
-              }}
-              className="w-full"
-              placeholder="Select Supplier	"
-              optionFilterProp="children"
-            >
-              {suppliersData?.data &&
-                suppliersData?.data.map((item: any, i: number) => (
-                  <Option key={i} value={item?._id} label={`${item.name}`}>
-                    {item.name}
-                  </Option>
-                ))}
-            </Select>
-            {errors.supplier_id && touched.supplier_id && (
+            <Input
+              type="number"
+              id="in_stock"
+              value={values.in_stock}
+              onChange={handleChange}
+              placeholder="Ex. 36"
+              disabled
+            />
+            {errors.in_stock && touched.in_stock && (
               <span className="text-red-500 pt-2 block fade-in">
-                {errors.supplier_id}
+                {errors.in_stock}
               </span>
             )}
           </div>
