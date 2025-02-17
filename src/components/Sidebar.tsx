@@ -73,8 +73,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
   const hasLeaveAccess = privileges?.includes("HR_EMPLOYEE");
   const hasHRCongfigAccess = privileges?.includes("HR_CONFIGURATION");
 
-  const userAdmin = privileges?.includes("SETUP_USER_MANAGEMENT");
-  const hasBackupAccess = privileges?.includes("SETUP_BACKUP_RESTORE");
+  const hasSettingsAccess = privileges?.includes("SETTINGS_ACCESS");
+  const userAdmin = privileges?.includes("SETTINGS_USER_MANAGEMENT");
+  const hasBackupAccess = privileges?.includes("SETTINGS_BACKUP_RESTORE");
 
   const hasPayrollAccess = privileges?.includes("PAYROLL_ACCESS");
   const hasPayrollConfigAccess = privileges?.includes("PAYROLL_CONFIGURATION");
@@ -571,6 +572,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                   label: <Link to="/backup-restore">Backup & Restore</Link>,
                 },
               ],
+              className: `${!hasSettingsAccess && "hidden"}`,
             },
 
             // Logs
