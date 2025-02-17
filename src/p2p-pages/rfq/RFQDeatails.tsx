@@ -9,16 +9,26 @@ import { styles } from "../../styles";
 import { AiOutlineFilePdf } from "react-icons/ai";
 import axios from "axios";
 import { useAwardPOToSupplierMutation } from "../../redux/features/p2p/rfq";
-import UpdateAttachedRFQ from "./UpdateAttachedRFQ";
+import { FaEdit } from "react-icons/fa";
+import UpdateRfq from "./UpdateRfq";
 
 const RFQDeatails = ({ order, setOpen, refetch }: any) => {
+  console.log("order", order);
+
   const [add, setAdd] = useState(false);
+  const [edit, setEdit] = useState(false);
+  const [rfq, setRfq] = useState([]);
 
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     if (e.target === e.currentTarget) {
       // setOrder()
       setOpen(false);
     }
+  };
+
+  const handleEditPopUp = (user: any) => {
+    setRfq(user);
+    setEdit(true);
   };
 
   const viewDocument = async (id) => {
@@ -143,40 +153,21 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
     { data: decisionData, isSuccess: decisionMade, error: decisionError },
   ] = useAwardPOToSupplierMutation();
 
-  const handleDecisionMaking = async (
-    validate,
-    rfq_id,
-    supplier_index,
-    supplier
-  ) => {
-    console.log(rfq_id, validate, supplier_index);
+  const handleDecisionMaking = async (rfq_id) => {
+    console.log(rfq_id);
     const result = await Swal.fire({
       title: "Award PO",
-      text: validate
-        ? `You are about to award PO to ${supplier}.`
-        : "You are about to deny this request. Please provide a note explaining your decision. This action cannot be undone.",
+      text: `You are about to award PO(s) to the selected supplier(s).`,
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: validate ? "#28a745" : "#d33",
+      confirmButtonColor: "#28a745",
       cancelButtonColor: "#6b6a66",
-      confirmButtonText: validate ? "Yes" : "Yes",
-      cancelButtonText: "Cancel",
-      ...(validate === false && {
-        input: "textarea",
-        inputPlaceholder: "Enter your note here...",
-        inputValidator: (value) => {
-          if (!value) {
-            return "Please provide a note before proceeding.";
-          }
-        },
-      }),
+      confirmButtonText: "Yes",
     });
 
     if (result.isConfirmed) {
       await makeDecision({
-        valid: validate,
         rfq_id,
-        supplier_index,
       });
     }
   };
@@ -214,14 +205,19 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
 
   return (
     <>
-      {add && (
-        <UpdateAttachedRFQ setOpen={setAdd} refetch={refetch} order={order} />
+      {edit && (
+        <UpdateRfq
+          setOpen={setEdit}
+          refetch={refetch}
+          order={order}
+          supplier={rfq}
+        />
       )}
       <div
         className="fixed inset-0 z-[1000] flex items-center h-screen w-full mx-auto justify-center overflow-x-hidden bg-[#00000080] fade-in"
         onClick={handleClose}
       >
-        <div className="fixed top-0 right-0 h-screen max-sm:w-10/12 w-[50%] flex flex-col justify-between bg-white  overflow-y-auto cart-pop-up">
+        <div className="fixed top-0 right-0 h-screen max-sm:w-10/12 w-[80%] flex flex-col justify-between bg-white  overflow-y-auto cart-pop-up">
           <div className="p-4">
             <div className="flex items-center justify-center fade-in">
               <img src="/images/jodi-logo.png" alt="" />
@@ -246,6 +242,20 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
                   <p className="text-sm">
                     <span className="font-semibold text-black">Status:</span>{" "}
                     <span className="">{order?.status || "-"}</span>
+                  </p>
+                  <p className="text-sm flex gap-2">
+                    <span className="font-semibold text-black">
+                      Attached RFQ DOCs:
+                    </span>{" "}
+                    <span className="flex items-center justify-center gap-4">
+                      <span
+                        className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                        title="View Document"
+                        onClick={() => viewDocument(order?._id)}
+                      >
+                        <AiOutlineFilePdf size={14} /> Docs
+                      </span>
+                    </span>
                   </p>
                 </div>
 
@@ -276,11 +286,11 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
 
               <br />
 
-              <h1 className="font-bold">Line item</h1>
+              <h1 className="font-bold">Line Item(s)</h1>
               {order?.po_req_id?.items &&
                 order?.po_req_id?.items?.map((item, i) => (
                   <section
-                    className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm"
+                    className=" gridgrid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm hidden"
                     key={i}
                   >
                     {/* Left Column */}
@@ -293,7 +303,7 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
                           {item?.product_id?.description}
                         </span>
                       </p>
-                     
+
                       <p className="text-sm">
                         <span className="font-semibold text-black">
                           Item Code:
@@ -351,16 +361,6 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
                   </section>
                 ))}
 
-              <span className="flex items-center justify-end my-1 gap-4">
-                <span
-                  className={`${"bg-green-700"} bg-amber-400 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white  cursor-pointer`}
-                  title="View Document"
-                  onClick={() => setAdd(true)}
-                >
-                  Add RFQ
-                </span>
-              </span>
-
               <div className="max-h-[20vh] overflow-y-auto bg-white rounded-sm shadow-sm">
                 <table className={`${styles.table} border-collapse`}>
                   <thead
@@ -369,15 +369,22 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
                     <tr>
                       <th className={styles.th}>No</th>
                       <th className={`${styles.wide_tb_th} border`}>
+                        Item Name
+                      </th>
+                      <th className={`${styles.wide_tb_th} border`}>Part No</th>
+                      <th className={`${styles.wide_tb_th} border`}>
+                        Item Code
+                      </th>
+                      <th className={`${styles.wide_tb_th} border`}>
                         Supplier
                       </th>
-                      <th className={`${styles.th} border text-right`}>
+                      <th className={`${styles.wide_tb_th2} border text-right`}>
                         U.P. ($)
                       </th>
-                      <th className={`${styles.th} border text-right`}>
+                      <th className={`${styles.wide_tb_th2} border text-right`}>
                         Lead Time
                       </th>
-                      <th className={`${styles.th} border text-right`}>
+                      <th className={`${styles.wide_tb_th2} border `}>
                         Comment
                       </th>
                       <th className={`${styles.th} border text-right`}>
@@ -395,7 +402,24 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
                           } hover:bg-gray-100 hover:cursor-pointer `}
                         >
                           <td className={`${styles.td} border`}>{index + 1}</td>
-
+                          <td
+                            className={`${styles.td} border truncate-25`}
+                            title={supplier?.product_id?.description}
+                          >
+                            {supplier?.product_id?.description}
+                          </td>
+                          <td
+                            className={`${styles.td} border truncate-25`}
+                            title={supplier?.product_id?.pat_number}
+                          >
+                            {supplier?.product_id?.pat_number}
+                          </td>
+                          <td
+                            className={`${styles.td} border truncate-25`}
+                            title={supplier?.supplier_id?.name}
+                          >
+                            {supplier?.supplier_id?.name}
+                          </td>
                           <td
                             className={`${styles.td} border truncate-25`}
                             title={supplier?.supplier_id?.name}
@@ -423,6 +447,14 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
                           <td className={`${styles.td} border truncate-25`}>
                             <span className="flex items-center gap-4">
                               <button
+                                className="border border-blue-500 text-blue-500 disabled:text-blue-300 disabled:pointer-events-none hover:text-white flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-blue-500 transition-all duration-300 cursor-pointer"
+                                title="Edit"
+                                onClick={() => handleEditPopUp(supplier)}
+                                disabled={order?.is_finalized}
+                              >
+                                <FaEdit size={14} className="" />
+                              </button>
+                              {/* <button
                                 className={`${"bg-blue-700"} bg-amber-400 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white disabled:bg-blue-200`}
                                 title="Award PO"
                                 disabled={supplier.choosen}
@@ -436,8 +468,8 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
                                 }
                               >
                                 [Award PO]
-                              </button>
-                            </span>{" "}
+                              </button> */}
+                            </span>
                           </td>
                         </tr>
                       ))
@@ -453,6 +485,18 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
                     )}
                   </tbody>
                 </table>
+              </div>
+              <div className="flex justify-center mt-5">
+                <button
+                  className={`${"bg-blue-700"} bg-amber-400 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white disabled:bg-blue-200`}
+                  title="Award POs"
+                  onClick={() => handleDecisionMaking(order._id)}
+                  disabled={order?.is_finalized}
+                >
+                  {order?.is_finalized
+                    ? "Action already taken"
+                    : "Award PO(s) to the selected supplier(s)"}
+                </button>
               </div>
             </div>
           </div>

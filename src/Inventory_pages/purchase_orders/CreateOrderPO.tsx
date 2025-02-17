@@ -271,6 +271,7 @@ const CreateOrderPO = ({ setOpen }: any) => {
                           value={item?._id}
                           label={`${item.description} - ${item.code} `}
                         >
+                          {item.pat_number && `${item.pat_number} - `}{" "}
                           {item.description} - {item.code}
                         </Option>
                       ))}
@@ -363,6 +364,4 @@ const CreateOrderPO = ({ setOpen }: any) => {
   );
 };
 
-
-
-export default CreateOrderPO
+export default CreateOrderPO;

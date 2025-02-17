@@ -17,7 +17,7 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
       className="fixed inset-0 z-[1000] flex items-center h-screen w-full mx-auto justify-center overflow-x-hidden bg-[#00000080] fade-in"
       onClick={handleClose}
     >
-      <div className="fixed top-0 right-0 h-screen max-sm:w-10/12 w-[50%] flex flex-col justify-between bg-white  overflow-y-auto cart-pop-up">
+      <div className="fixed top-0 right-0 h-screen max-sm:w-10/12 w-[80%] flex flex-col justify-between bg-white  overflow-y-auto cart-pop-up">
         <div className="p-4">
           <div className="flex items-center justify-center fade-in">
             <img src="/images/jodi-logo.png" alt="" />
@@ -84,103 +84,95 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
 
             <br />
 
-            <h1 className="font-bold">Line item</h1>
-            {order?.items &&
-              order?.items?.map((item, i) => (
-                <section
-                  className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm"
-                  key={i}
-                >
-                  {/* Left Column */}
-                  <div className="space-y-4">
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Item Name:
-                      </span>{" "}
-                      <span className="">{item?.code?.description}</span>
-                    </p>
+            {/* Items Table */}
+            <h1 className="font-bold">Line item(s)</h1>
+            <div className="overflow-x-auto">
+              <table className="table-auto w-full border-collapse border border-gray-300">
+                <thead className="bg-gray-200 text-black text-xs">
+                  <tr>
+                    <th className="border border-gray-300 px-4 py-2 text-left">
+                      Code
+                    </th>
+                    <th className="border border-gray-300 px-4 py-2 text-left">
+                      Part No
+                    </th>
+                    <th className="border border-gray-300 px-4 py-2 text-left">
+                      Description
+                    </th>
+                    <th className="border border-gray-300 px-4 py-2 text-left">
+                      Unit
+                    </th>
+                    <th className="border border-gray-300 px-4 py-2 text-right">
+                      Qty
+                    </th>
+                    <th className="border border-gray-300 px-4 py-2 text-right">
+                      Unit Price
+                    </th>
+                    <th className="border border-gray-300 px-4 py-2 text-right">
+                      Total Price
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="text-xs">
+                  {order?.items?.map((item, index) => (
+                    <tr key={index}>
+                      <td className="border border-gray-300 px-4 py-2">
+                        {item?.code?.code}
+                      </td>
+                      <td className="border border-gray-300 px-4 py-2">
+                        {item?.code?.pat_number}
+                      </td>
+                      <td className="border border-gray-300 px-4 py-2">
+                        {item?.code?.description}
+                      </td>
+                      <td className="border border-gray-300 px-4 py-2">
+                        {item?.code?.unit_of_measure}
+                      </td>
+                      <td className="border border-gray-300 px-4 py-2 text-right">
+                        {item?.quantity}
+                      </td>
+                      <td className="border border-gray-300 px-4 py-2 text-right">
+                        {item?.paid_price?.toFixed(2)}
+                      </td>
+                      <td className="border border-gray-300 px-4 py-2 text-right">
+                        {item?.paid_total?.toFixed(2)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Item Code:
-                      </span>{" "}
-                      <span className="">{item?.code?.code}</span>
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Part Number:
-                      </span>{" "}
-                      <span className="">{item?.code?.pat_number}</span>
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Unit of Measure:
-                      </span>{" "}
-                      <span className="">{item?.code?.unit_of_measure}</span>
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Specifications:
-                      </span>{" "}
-                      <span className="">{item?.code?.specifications}</span>
-                    </p>
-                  </div>
+            <br />
+            <p className="text-sm bg-amber-50 flex justify-between mb-2">
+              <span className="font-bold text-black">Sub Total:</span>{" "}
+              <span className="">{formatNumber(order?.total_amount)}</span>{" "}
+            </p>
 
-                  {/* Right Column */}
-                  <div className="space-y-4">
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Quantity Purchased:
-                      </span>{" "}
-                      <span className="">{item?.quantity}</span>{" "}
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Unit Price:
-                      </span>{" "}
-                      <span className="">
-                        ${formatNumber(item?.paid_price)}
-                      </span>{" "}
-                    </p>
+            {order?.extra_expenses?.map((expense, i) => (
+              <p className="text-sm bg-amber-50 flex justify-between mb-2" key={i}>
+                <span className="font-bold text-black">
+                  {expense?.description}:
+                </span>{" "}
+                <span className="">
+                  {expense.type === "Withholdings"
+                    ? `(${formatNumber(expense?.amount)})`
+                    : expense.type == "Tax"
+                    ? `(${formatNumber(expense?.amount)})`
+                    : "" + formatNumber(expense?.amount)}
+                </span>{" "}
+              </p>
+            ))}
 
-                    <p
-                      className="text-sm bg-amber-50 flex justify-between"
-                      key={i}
-                    >
-                      <span className="font-bold text-black">Sub Total:</span>{" "}
-                      <span className="">{formatNumber(item?.paid_total)}</span>{" "}
-                    </p>
+            <hr className="border-1 border-gray-800 my-4" />
 
-                    {order?.extra_expenses?.map((expense, i) => (
-                      <p
-                        className="text-sm bg-amber-50 flex justify-between"
-                        key={i}
-                      >
-                        <span className="font-bold text-black">
-                          {expense?.description}:
-                        </span>{" "}
-                        <span className="">
-                          {expense.type === "Withholdings"
-                            ? `(${formatNumber(expense?.amount)})`
-                            : expense.type == "Tax"
-                            ? `(${formatNumber(expense?.amount)})`
-                            : "" + formatNumber(expense?.amount)}
-                        </span>{" "}
-                      </p>
-                    ))}
-
-                    <hr className="border-1 border-gray-800 my-4" />
-
-                    <span className="flex text-base justify-between">
-                      <span className="font-extrabold">Net Total: </span>{" "}
-                      <span className="font-bold">
-                        ${formatNumber(order?.gross_amount)}
-                      </span>
-                    </span>
-                    <hr className="border-1 border-gray-800 my-4" />
-                  </div>
-                </section>
-              ))}
+            <span className="flex text-base justify-between">
+              <span className="font-extrabold">Net Total: </span>{" "}
+              <span className="font-bold">
+                ${formatNumber(order?.gross_amount)}
+              </span>
+            </span>
+            <hr className="border-1 border-gray-800 my-4" />
           </div>
         </div>
       </div>

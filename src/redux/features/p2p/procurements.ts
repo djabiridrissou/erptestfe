@@ -28,6 +28,22 @@ export const procumentApi = inventorySlice.injectEndpoints({
       }),
     }),
 
+    fetchRFQSuppliers: builder.query({
+      query: ({ po_req_id }) => ({
+        url: `rfq/suppliers?po_req_id=${po_req_id}`,
+        method: "GET",
+        credentials: "include",
+      }),
+    }),
+
+    fetchRFQSuppliersProducts: builder.query({
+      query: ({ supplier_id,po_req_id }) => ({
+        url: `rfq/product?po_req_id=${po_req_id}&supplier_id=${supplier_id}`,
+        method: "GET",
+        credentials: "include",
+      }),
+    }),
+
     fetchPurchaseRequestsWithoutPOs: builder.query({
       query: ({
         page,
@@ -73,11 +89,12 @@ export const procumentApi = inventorySlice.injectEndpoints({
         type,
         status,
       }) => ({
-        url: `catalog//purchase/order/without-gr?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&scope=${scope}&type=${type}&status=${status}`,
+        url: `catalog/purchase/order/without-gr?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&scope=${scope}&type=${type}&status=${status}`,
         method: "GET",
         credentials: "include",
       }),
     }),
+
     fetchPRDashboardData: builder.query({
       query: () => ({
         url: `catalog/purchase/request/dashboard`,
@@ -104,4 +121,6 @@ export const {
   useFetchPOsWithoutGRQuery,
   useFetchPRDashboardDataQuery,
   useFetchPODashboardDataQuery,
+  useFetchRFQSuppliersQuery,
+  useFetchRFQSuppliersProductsQuery
 } = procumentApi;
