@@ -478,9 +478,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
 
             //finance and accounting module
             {
-              key: "finance",
+              key: "accounts",
               icon: <FaFileInvoiceDollar size={17} />,
-              label: "Accounts",
+              label: "ACCOUNTS",
               children: [
                 // Configuration
                 {
