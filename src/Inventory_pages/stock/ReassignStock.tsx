@@ -274,7 +274,7 @@ const ReassignStock = ({ setOpen, refetch }: any) => {
                   </Option>
                   {projectsData?.data &&
                     projectsData.data
-                      .filter((item: any) => values.to_project !== item._id) 
+                      .filter((item: any) => values.to_project !== item._id)
                       .map((item: any, i: number) => (
                         <Option
                           key={i}
@@ -316,7 +316,7 @@ const ReassignStock = ({ setOpen, refetch }: any) => {
                   </Option>
                   {projectsData?.data &&
                     projectsData.data
-                      .filter((item: any) => values.from_project !== item._id) 
+                      .filter((item: any) => values.from_project !== item._id)
                       .map((item: any, i: number) => (
                         <Option
                           key={i}
@@ -370,7 +370,8 @@ const ReassignStock = ({ setOpen, refetch }: any) => {
                         value={item?._id}
                         label={`${item.description} - ${item.code} `}
                       >
-                        {item.code} - {item.description}
+                        {item.pat_number && `${item.pat_number} - `} {item.code}{" "}
+                        - {item.description}
                       </Option>
                     ))}
                 </Select>

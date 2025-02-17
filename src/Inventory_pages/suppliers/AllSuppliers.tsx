@@ -93,15 +93,12 @@ const AllSuppliers = () => {
     setPage(page);
   };
 
-
-
-  
-
   return (
     <>
-      {add && <AddSupplier setOpen={setAdd} refetch={refetch}/>}
-      {edit && <EditSupplier setOpen={setEdit} refetch={refetch} itemData={supplier}/>}
-
+      {add && <AddSupplier setOpen={setAdd} refetch={refetch} />}
+      {edit && (
+        <EditSupplier setOpen={setEdit} refetch={refetch} itemData={supplier} />
+      )}
 
       {upload && (
         <CustomModal
@@ -225,12 +222,17 @@ const AllSuppliers = () => {
                 <th className={`${styles.wide_tb_th} border`}>
                   Items/Service Supplied
                 </th>
-                <th className={`${styles.wide_tb_th} border`}>Location Type</th>
-                {/* <th className={`${styles.wide_tb_th} border`}>Cureency</th> */}
-                <th className={`${styles.wide_tb_th} border`}>Status</th>
-                <th className={`${styles.wide_tb_th} border`}>Created At</th>
-                <th className={`${styles.wide_tb_th} border`}>Updated At</th>
-                <th className={`${styles.th} text-center`}>Actions</th>
+                <th className={`${styles.wide_tb_th} border`}>VAT</th>
+                <th className={`${styles.wide_tb_th} border`}>TIN</th>
+                <th className={`${styles.wide_tb_th} border`}>BANKING NAME</th>
+                <th className={`${styles.wide_tb_th} border`}>ACCOUNT NO</th>
+                <th className={`${styles.wide_tb_th} border`}>BRANCH</th>
+                <th className={`${styles.wide_tb_th} border`}>PAYMENT TERMS</th>
+                <th className={`${styles.wide_tb_th} border`}>LOCATION TYPE</th>
+                <th className={`${styles.wide_tb_th} border`}>STATUS</th>
+                <th className={`${styles.wide_tb_th} border`}>CREATED AT</th>
+                <th className={`${styles.wide_tb_th} border`}>UPDATED AT</th>
+                <th className={`${styles.th} text-center`}>ACTIONS</th>
               </tr>
             </thead>
             <tbody className="text-xs">
@@ -312,10 +314,45 @@ const AllSuppliers = () => {
                   >
                     {item?.services}
                   </td>
+                  <td
+                    className={`${styles.td} border truncate-25`}
+                    title={item.vat}
+                  >
+                    {item?.vat}
+                  </td>
+                  <td
+                    className={`${styles.td} border truncate-25`}
+                    title={item.tin}
+                  >
+                    {item?.tin}
+                  </td>
+                  <td
+                    className={`${styles.td} border truncate-25`}
+                    title={item.banking_name}
+                  >
+                    {item?.banking_name}
+                  </td>{" "}
+                  <td
+                    className={`${styles.td} border truncate-25`}
+                    title={item.account_number}
+                  >
+                    {item?.account_number}
+                  </td>
+                  <td
+                    className={`${styles.td} border truncate-25`}
+                    title={item.branch}
+                  >
+                    {item?.branch}
+                  </td>
+                  <td
+                    className={`${styles.td} border truncate-25`}
+                    title={item.payment_terms}
+                  >
+                    {item?.payment_terms}
+                  </td>
                   <td className={`${styles.td} border truncate-25`}>
                     {item?.location_type}
                   </td>
-                  {/* <td className={`${styles.td} border`}>{item?.currency}</td> */}
                   <td className={`${styles.td} border truncate-25`}>
                     {item?.status}
                   </td>
@@ -334,13 +371,14 @@ const AllSuppliers = () => {
                       >
                         <FaEdit size={14} className="" />
                       </span>
-                      <span
-                        className="border border-[#f43f5e] text-[#f43f5e] hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#f43f5e] transition-all duration-300 cursor-pointer"
+                      <button
+                        className="border border-[#f43f5e] text-[#f43f5e] disabled:bg-red-100 disabled:border-none disabled:pointer-events-auto disabled:text-red-200 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#f43f5e] transition-all duration-300 cursor-pointer"
                         title="Delete"
                         onClick={() => handleDeleteButtonClick(item)}
+                        disabled
                       >
                         <AiFillDelete size={14} />
-                      </span>
+                      </button>
                     </span>
                   </td>
                 </tr>
@@ -363,8 +401,6 @@ const AllSuppliers = () => {
     </>
   );
 };
-
-
 
 const schema = Yup.object().shape({
   doc: Yup.mixed()

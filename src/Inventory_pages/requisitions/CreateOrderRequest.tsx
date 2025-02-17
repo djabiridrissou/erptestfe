@@ -16,14 +16,14 @@ import { useCreatePurchaseRequestMutation } from "../../redux/features/catalog/r
 
 const schema = Yup.object().shape({
   type: Yup.string().required("PO type is required."),
-  parent_cost_item: Yup.string().required("An item is required."),
-  quantity: Yup.number()
-    .min(1, "Quantity issued must be greater than or equal to 1")
-    .required("Quantity issued is required."),
+  // parent_cost_item: Yup.string().required("An item is required."),
+  // quantity: Yup.number()
+  //   .min(1, "Quantity issued must be greater than or equal to 1")
+  //   .required("Quantity issued is required."),
 
-  average_price: Yup.string().required("Unit price is required."),
-  projected_price: Yup.string().required("Estimated cost is required."),
-  unit_of_measure: Yup.string().required("Unit of measure is required."),
+  // average_price: Yup.string().required("Unit price is required."),
+  // projected_price: Yup.string().required("Estimated cost is required."),
+  // unit_of_measure: Yup.string().required("Unit of measure is required."),
   due_date: Yup.date().required("Expected date is required"),
   work_front: Yup.string().required(
     "Please select the project associated with this purchase request."
@@ -80,6 +80,7 @@ const CreateOrderRequest = ({ setOpen }: any) => {
   const formik = useFormik({
     initialValues: {
       type: "Inventory",
+      items: [{ quantity: "", parent_cost_item: "", projected_price: "" }],
       reason: "",
       parent_cost_item: "",
       average_price: calculatedUnitPrice || "",
@@ -94,15 +95,15 @@ const CreateOrderRequest = ({ setOpen }: any) => {
     },
     validationSchema: schema,
     onSubmit: async (values) => {
-      console.log("docs", values.doc);
       const payload = {
-        items: [
-          {
-            quantity: values.quantity,
-            parent_cost_item: values.parent_cost_item,
-            projected_price: Number(values.average_price),
-          },
-        ],
+        // items: [
+        //   {
+        //     quantity: values.quantity,
+        //     parent_cost_item: values.parent_cost_item,
+        //     projected_price: Number(values.average_price),
+        //   },
+        // ],
+        items: values.items,
         type: values.type,
         due_date: values.due_date,
         description: values.reason,
@@ -208,7 +209,7 @@ const CreateOrderRequest = ({ setOpen }: any) => {
       className="fixed inset-0 z-[1000] flex items-center h-screen w-full mx-auto justify-center overflow-x-hidden bg-[#00000080] fade-in"
       onClick={handleClose}
     >
-      <div className="fixed top-0 right-0 h-screen 800px:w-[25%] flex flex-col justify-between bg-white  overflow-y-auto cart-pop-up">
+      <div className="fixed top-0 right-0 h-screen max-sm:w-10/12 w-[70%] flex flex-col justify-between bg-white  overflow-y-auto cart-pop-up">
         <div className="p-4">
           <div className="flex items-center justify-center fade-in">
             <img src="/images/jodi-logo.png" alt="" />
@@ -247,7 +248,7 @@ const CreateOrderRequest = ({ setOpen }: any) => {
                         value={item?._id}
                         label={`${item.description} - ${item.code}`}
                         className={`${
-                          item.project_code == "JPROJ-001" && "!hidden"
+                          item.project_code == "JPROJ-001" && "!hiddens"
                         }`}
                       >
                         {item.project_code == "JPROJ-001"
@@ -263,151 +264,76 @@ const CreateOrderRequest = ({ setOpen }: any) => {
                 )}
               </div>
             </section>
+            <section className="">
+              {formik.values.items.map((item, index) => (
+                <div key={index} className="flex gap-4 mb-2 w-full">
+                  <div className="flex flex-col w-full">
+                    <label>
+                      Select Order Item <span className="text-[red]">*</span>
+                    </label>
+                    <Select
+                      id={`items[${index}].parent_cost_item`}
+                      value={item.parent_cost_item}
+                      onChange={(value) =>
+                        formik.setFieldValue(
+                          `items[${index}].parent_cost_item`,
+                          value
+                        )
+                      }
+                      options={stockInventoryData?.data.map((item) => ({
+                        label: `${item.pat_number && `${item.pat_number} -`} ${
+                          item.description
+                        } - ${item.code}`,
+                        value: item._id,
+                      }))}
+                    />
+                  </div>
+                  <div className="flex flex-col w-full">
+                    <label>Quantity</label>
+                    <Input
+                      type="number"
+                      name={`items[${index}].quantity`}
+                      value={item.quantity}
+                      onChange={formik.handleChange}
+                      placeholder="Quantity"
+                    />
+                  </div>
 
-            <section className="flex justify-between gap-6">
-              <div className="w-1/2">
-                <label htmlFor="product_id" className={`${styles.label}`}>
-                  Select Order Item <span className="text-[red]">*</span>
-                </label>
-                <Select
-                  id="parent_cost_item"
-                  showSearch
-                  value={values.parent_cost_item}
-                  onChange={(value) => {
-                    const selectedItem = stockInventoryData?.data.find(
-                      (item) => item._id === value
-                    );
-
-                    setValues((prev) => ({
-                      ...prev,
-                      parent_cost_item: value,
-                    }));
-                    setSelectedProduct(selectedItem || null);
-                  }}
-                  className="w-full"
-                  placeholder="Select the Item"
-                  optionFilterProp="children"
-                >
-                  <Option value="" label="choose">
-                    - - - -
-                  </Option>
-                  {stockInventoryData?.data &&
-                    stockInventoryData?.data.map((item: any, i: number) => (
-                      <Option
-                        key={i}
-                        value={item?._id}
-                        label={`${item.description} - ${item.code} `}
-                      >
-                        {item.code} - {item.description}
-                      </Option>
-                    ))}
-                </Select>
-                {errors.parent_cost_item && touched.parent_cost_item && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.parent_cost_item}
-                  </span>
-                )}
-              </div>
-              <div className="w-1/2">
-                <label htmlFor="quantity" className={`${styles.label}`}>
-                  Quantity Required<span className="text-[red]">*</span>
-                </label>
-                <Input
-                  type="number"
-                  id="quantity"
-                  value={values.quantity}
-                  onChange={handleChange}
-                  placeholder="Ex. 5"
-                  min={1}
-                />
-                {errors.quantity && touched.quantity && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.quantity}
-                  </span>
-                )}
-              </div>
-            </section>
-
-            <section className="flex justify-between gap-6">
-              <div className="w-1/2">
-                <label htmlFor="average_price" className={`${styles.label}`}>
-                  Average Unit Price ($) <span className="text-[red]">*</span>
-                </label>
-                <Input
-                  type="number"
-                  id="average_price"
-                  value={values.average_price}
-                  onChange={handleChange}
-                  disabled
-                  placeholder="Ex.20.98"
-                />
-                {errors.average_price && touched.average_price && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.average_price}
-                  </span>
-                )}
-              </div>
-              <div className="w-1/2">
-                <label htmlFor="projected_price" className={`${styles.label}`}>
-                  Estimated Cost <span className="text-[red]">*</span>
-                </label>
-                <Input
-                  type="number"
-                  id="projected_price"
-                  value={values.projected_price}
-                  onChange={handleChange}
-                  disabled
-                  placeholder="Ex. 4000"
-                  min={1}
-                />
-                {errors.projected_price && touched.projected_price && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.projected_price}
-                  </span>
-                )}
-              </div>
-            </section>
-
-            <section className="flex justify-between gap-6">
-              <div className="w-1/2">
-                <label htmlFor="unit" className={`${styles.label}`}>
-                  Unit of Measure <span className="text-[red]">*</span>
-                </label>
-                <Select
-                  id="unit_of_measure"
-                  showSearch
-                  disabled
-                  value={values.unit_of_measure}
-                  onChange={(value) => {
-                    setValues((prev) => ({
-                      ...prev,
-                      unit_of_measure: value,
-                    }));
-                  }}
-                  className="w-full"
-                  placeholder="Select Unit E.g Pieces"
-                  optionFilterProp="children" // Enables filtering based on option text
-                >
-                  <Option value="" label="choose">
-                    - - - -
-                  </Option>
-                  {units.map((unit) => (
-                    <Option
-                      key={unit.value}
-                      value={unit.label}
-                      label={unit.label}
+                  <div className="flex items-center gap-1 mt-4">
+                    <button
+                      type="button"
+                      className="bg-red-500 text-white py-1 px-2.5 rounded-sm"
+                      onClick={() =>
+                        formik.setFieldValue(
+                          "items",
+                          formik.values.items.filter((_, i) => i !== index)
+                        )
+                      }
                     >
-                      {unit.label}
-                    </Option>
-                  ))}
-                </Select>
-                {errors.unit_of_measure && touched.unit_of_measure && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.unit_of_measure}
-                  </span>
-                )}
-              </div>
+                      -
+                    </button>
+                    <button
+                      type="button"
+                      className="bg-green-500 text-white py-1 px-2.5 rounded-sm"
+                      onClick={() =>
+                        formik.setFieldValue("items", [
+                          ...formik.values.items,
+                          {
+                            quantity: "",
+                            parent_cost_item: "",
+                            projected_price: "",
+                          },
+                        ])
+                      }
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </section>
 
+            <section className="flex justify-between gap-6">
               <div className="w-1/2">
                 <label htmlFor="due_date" className={styles.label}>
                   Due / Expected Date <span className="text-[red]">*</span>
@@ -427,8 +353,6 @@ const CreateOrderRequest = ({ setOpen }: any) => {
                   </span>
                 )}
               </div>
-            </section>
-            <section className="flex justify-between gap-6">
               <div className="w-1/2">
                 <label htmlFor="Priority Level" className={`${styles.label}`}>
                   Priority Level
@@ -466,7 +390,8 @@ const CreateOrderRequest = ({ setOpen }: any) => {
                   </span>
                 )}
               </div>
-
+            </section>
+            <section className="flex justify-between gap-6">
               <div className="w-1/2">
                 <label htmlFor="doc" className={`${styles.label}`}>
                   Supporting Document (pdf/image)
@@ -487,9 +412,6 @@ const CreateOrderRequest = ({ setOpen }: any) => {
                   </span>
                 )}
               </div>
-            </section>
-
-            <section className="flex justify-between gap-6">
               <div className="w-1/2">
                 <label htmlFor="reason" className={`${styles.label}`}>
                   Reason/Justification
@@ -503,45 +425,6 @@ const CreateOrderRequest = ({ setOpen }: any) => {
                 {errors.reason && touched.reason && (
                   <span className="text-red-500 pt-2 block fade-in">
                     {errors.reason}
-                  </span>
-                )}
-              </div>
-
-              <div className="w-1/2 hidden">
-                <label htmlFor="work_front" className={`${styles.label}`}>
-                  Project/Work Front <span className="text-[red]">*</span>
-                </label>
-                <Select
-                  id="work_front"
-                  showSearch
-                  value={values.work_front}
-                  onChange={(value) => {
-                    setValues((prev) => ({
-                      ...prev,
-                      work_front: value,
-                    }));
-                  }}
-                  className="w-full"
-                  placeholder="Select the project or work front"
-                  optionFilterProp="children"
-                >
-                  <Option value="" label="choose">
-                    - - - -
-                  </Option>
-                  {projectsData?.data &&
-                    projectsData?.data.map((item: any, i: number) => (
-                      <Option
-                        key={i}
-                        value={item?._id}
-                        label={`${item.description} - ${item.code} `}
-                      >
-                        {item.description} - {item.project_code}
-                      </Option>
-                    ))}
-                </Select>
-                {errors.work_front && touched.work_front && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.work_front}
                   </span>
                 )}
               </div>

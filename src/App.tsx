@@ -87,7 +87,7 @@ import {
   BanksAndCashbooks,
   CurrencyRates,
   Witholdings,
-  TDS_payable
+  TDS_payable,
 } from "./routes/finance.routes";
 
 const App = () => {
@@ -96,8 +96,7 @@ const App = () => {
 
   const { privileges } = useSelector((state: RootState) => state.auth);
 
-
-   // const eventSource = new EventSource(
+  // const eventSource = new EventSource(
   //   `${import.meta.env.VITE_MAIN_SERVER}/notifications/stream`,
   //   { withCredentials: true }
   // );
@@ -107,7 +106,6 @@ const App = () => {
   //   console.log("New Notification System :", notification);
   //   toast.success("New Notification System", { duration: 5000 });
   // };
-
 
   //assign privileges
   const hasEntitiesAccess = privileges?.includes("HR_ENTITIES");
@@ -588,6 +586,7 @@ const App = () => {
               </ProtectedRoute>
             }
           />
+
 
           {/* ===============================Project Modules routes ================================*/}
           {/* project routes with access control */}

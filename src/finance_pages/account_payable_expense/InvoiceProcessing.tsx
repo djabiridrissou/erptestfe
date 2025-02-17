@@ -523,14 +523,6 @@ const CreateBill = ({ setOpen, refetch }: any) => {
 
   console.log("selected po", selectedPO);
 
-  const { data: accountSubSubItems } = useNaturalAccountSubSubItemsQuery({
-    page: 1,
-    limit: -1,
-    searchTerm: "",
-    sortField: "description",
-    sortOrder: "asc",
-  });
-
   const { data: witholdingsData } = useFetchWithholdingsQuery({
     page: 1,
     limit: -1,
@@ -564,7 +556,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
       due_date: "",
       amount: "0",
       discount: "0",
-      extra_expenses: [{ description: "", amount: "" }],
+      extra_expenses: [{ id: "", description: "", amount: "" }],
       withholdings: [{ id: "", description: "", amount: "" }],
       withholdings_gra: [{ id: "", description: "", amount: "" }],
       req_id: "",
@@ -636,22 +628,42 @@ const CreateBill = ({ setOpen, refetch }: any) => {
     }
   }, [isSuccess, error]);
 
+  // const handleExtraExpensesChange = (index, value, name) => {
+  //   formik.setFieldValue(`extra_expenses[${index}].${name}`, value);
+  // };
   const handleExtraExpensesChange = (index, value, name) => {
-    formik.setFieldValue(`extra_expenses[${index}].${name}`, value);
+    if (name === "description") {
+      const selectedItem = witholdingsData?.data.find(
+        (item) => item.name === value
+      );
+
+      formik.setFieldValue(`extra_expenses[${index}].description`, value);
+      formik.setFieldValue(
+        `extra_expenses[${index}].id`,
+        selectedItem?._id || ""
+      );
+      formik.setFieldValue(
+        `extra_expenses[${index}].amount`,
+        (selectedItem?.rate * selectedPO?.total_amount) / 100 || ""
+      );
+    } else {
+      formik.setFieldValue(`extra_expenses[${index}].${name}`, value);
+    }
   };
+
 
   const addExtraExpenses = () => {
     formik.setFieldValue("extra_expenses", [
       ...formik.values.extra_expenses,
-      { description: "", amount: "" },
+      { id: "",description: "", amount: "" },
     ]);
   };
 
   const removeExtraExpenses = (index) => {
-    const updatedQualifications = formik.values.extra_expenses.filter(
+    const updatedCharges = formik.values.extra_expenses.filter(
       (_, i) => i !== index
     );
-    formik.setFieldValue("extra_expenses", updatedQualifications);
+    formik.setFieldValue("extra_expenses", updatedCharges);
   };
 
   //witholdings
@@ -1202,16 +1214,14 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                       <Option value="" label="choose">
                         - - - -
                       </Option>
-                      {accountSubSubItems?.data &&
-                        accountSubSubItems?.data.map((item, i) => (
-                          <Option
-                            key={i}
-                            value={item?.description}
-                            label={`${item.description}`}
-                          >
-                            {item.description}
-                          </Option>
-                        ))}
+                      {witholdingsData?.data &&
+                        witholdingsData.data
+                          .filter((item) => item.flag === "Extra")
+                          .map((item, i) => (
+                            <Option key={i} value={item.name} label={item.name}>
+                              {item.name}
+                            </Option>
+                          ))}
                     </Select>
                   </div>
 

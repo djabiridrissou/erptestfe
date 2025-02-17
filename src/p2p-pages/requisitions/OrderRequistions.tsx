@@ -11,18 +11,12 @@ import OrderDetails from "./OrderDetails";
 import { CiViewList } from "react-icons/ci";
 
 const OrderRequistions = () => {
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(1);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [sortField, setSortField] = useState("createdAt");
-  const [sortOrder, setSortOrder] = useState("desc");
-
   const { data } = useFetchPurchaseRequestsQuery({
-    page,
-    limit,
-    searchTerm,
-    sortField,
-    sortOrder,
+    page: 1,
+    limit: 1,
+    searchTerm: "",
+    sortField: "createdAt",
+    sortOrder: "desc",
     type: "Inventory",
     scope: "",
     status: "",
@@ -39,7 +33,7 @@ const OrderRequistions = () => {
       <nav className=" shadow-sm font-bold">
         <div className="flex gap-4">
           <button
-            className={`w-[80px] border-b-2 ${
+            className={`w-[150px] border-b-2 ${
               activeTab === "all" ? "border-gray-700" : ""
             } hover:bg-gray-200 hover:font-medium transition-all duration-300`}
             onClick={() => handleTabClick("all")}
@@ -50,7 +44,7 @@ const OrderRequistions = () => {
               data?.totals?.denied}
           </button>
           <button
-            className={`w-[80px] border-b-2 ${
+            className={`w-[150px] border-b-2 ${
               activeTab === "pending" ? "border-b-amber-700" : ""
             } hover:bg-gray-200 hover:font-medium transition-all duration-300`}
             onClick={() => handleTabClick("pending")}
@@ -58,7 +52,7 @@ const OrderRequistions = () => {
             Pending {data?.totals?.pending}
           </button>
           <button
-            className={`w-[80px] border-b-2 ${
+            className={`w-[150px] border-b-2 ${
               activeTab === "approved" ? "border-b-green-700" : ""
             } hover:bg-gray-200 hover:font-medium transition-all duration-300`}
             onClick={() => handleTabClick("approved")}
@@ -66,7 +60,7 @@ const OrderRequistions = () => {
             Approved {data?.totals?.approved}
           </button>
           <button
-            className={`w-[80px] border-b-2 ${
+            className={`w-[150px] border-b-2 ${
               activeTab === "denied" ? "border-b-red-700" : ""
             } hover:bg-gray-200 hover:font-medium transition-all duration-300`}
             onClick={() => handleTabClick("denied")}

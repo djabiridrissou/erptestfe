@@ -1,4 +1,5 @@
-import { Pagination } from "antd";
+import { Pagination, Select } from "antd";
+const { Option } = Select;
 import { AiOutlineSearch } from "react-icons/ai";
 import { FaEdit } from "react-icons/fa";
 import { styles } from "../../styles";
@@ -20,6 +21,9 @@ const Witholdings = () => {
   const [sortField, setField] = useState("createdAt");
   const [sortOrder, setSorOder] = useState("desc");
   const [rate, setRate] = useState("");
+  const [flag, setFlag] = useState("");
+
+  console.log("flag",flag)
 
   const handleEditPopUp = (rate: any) => {
     console.log("rate", rate);
@@ -33,7 +37,7 @@ const Witholdings = () => {
     searchTerm,
     sortField,
     sortOrder,
-    flag: "",
+    flag,
   });
 
   const handleChangePage = (page: any) => {
@@ -80,6 +84,31 @@ const Witholdings = () => {
               <option value={100}>100</option>
             </select>
             <span className="max-md:hidden">entries</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <label className="">Project</label>
+            <Select
+              id="flag"
+              showSearch
+              value={flag}
+              onChange={(value) => setFlag(value)}
+              className="w-full"
+              placeholder="Select the project or work front"
+              optionFilterProp="children"
+            >
+              <Option value="" label="choose">
+                - - - - - - - - - - - - - - -
+              </Option>
+              <Option value="GRA" label="GRA">
+                Ghana Revenue Authority (GRA)
+              </Option>
+              <Option value="Internal" label="Internal">
+                Internal
+              </Option>
+              <Option value="Extra" label="Charges">
+               Charges/Additional Cost
+              </Option>
+            </Select>
           </div>
           <div className="flex relative w-[25%] max-md:w-[55%]">
             <input
@@ -180,7 +209,9 @@ const Witholdings = () => {
           <Pagination
             current={page}
             pageSize={limit}
-            total={WitholdingsData?.pagination && WitholdingsData?.pagination?.total}
+            total={
+              WitholdingsData?.pagination && WitholdingsData?.pagination?.total
+            }
             onChange={handleChangePage}
             showSizeChanger={false}
           />

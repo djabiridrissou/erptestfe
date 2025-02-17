@@ -6,8 +6,21 @@ import {
 } from "../../utils/helperFunction";
 import { AiOutlineFilePdf } from "react-icons/ai";
 import axios from "axios";
+import { useEffect, useState } from "react";
 
 const OrderDetails = ({ order, setOpen, refetch }: any) => {
+  console.log("order items", order);
+
+  const [approve_line_items, setApproveLineItems] = useState([]);
+
+  // Initialize state with item IDs
+  useEffect(() => {
+    const initialApprovedItems = order?.items
+      .filter((item) => item.approved)
+      .map((item) => item._id);
+    console.log("initialApprovedItems", initialApprovedItems);
+    setApproveLineItems(initialApprovedItems);
+  }, [order]);
 
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     if (e.target === e.currentTarget) {
@@ -142,7 +155,9 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
               {/* Left Column */}
               <div className="space-y-4">
                 <p className="text-sm">
-                  <span className="font-semibold text-black bg-amber-100">PR NO:</span>{" "}
+                  <span className="font-semibold text-black bg-amber-100">
+                    PR NO:
+                  </span>{" "}
                   <span className="bg-amber-100">{order?.po_req_no}</span>
                 </p>
                 <p className="text-sm">
@@ -157,15 +172,26 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
                   <span className="font-semibold text-black">
                     Estimated Amount:
                   </span>{" "}
-                  <span className="bg-amber-100">${formatNumber(order?.total_amount)}</span>
+                  <span className="bg-amber-100">
+                    ${formatNumber(order?.total_amount)}
+                  </span>
                 </p>
                 <p className="text-sm">
-                  <span className="font-semibold text-black bg-amber-100">Project:</span>{" "}
-                  <span className="bg-amber-100">{order?.project_id?.description}</span>
+                  <span className="font-semibold text-black bg-amber-100">
+                    Project:
+                  </span>{" "}
+                  <span className="bg-amber-100">
+                    {order?.project_id?.description}
+                  </span>
                 </p>
                 <p className="text-sm" title={order.description}>
                   <span className="font-semibold text-black">Reason:</span>{" "}
                   <span className="">{order?.description || "-"}</span>
+                </p>
+
+                <p className="text-sm" title={order.description}>
+                  <span className="font-semibold text-black">Comment:</span>{" "}
+                  <span className="">{order?.comments || "-"}</span>
                 </p>
               </div>
 
@@ -214,13 +240,28 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
 
             <br />
 
-            <h1 className="font-bold">Line item</h1>
+            <h1 className="font-bold">Line item(s)</h1>
             {order?.items &&
               order?.items?.map((item, i) => (
                 <section
-                  className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm"
+                  className={`grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm relative ${
+                    item.approved
+                      ? "border-r-8 !border-r-green-500 mb-2"
+                      : item.approved == null
+                      ? ""
+                      : "border-r-8 !border-r-red-500 mb-2"
+                  }`}
                   key={i}
                 >
+                  <div className="absolute top-4 right-4 flex items-center space-x-2">
+                    <h1
+                      className="text-red-500 text-xs font-bold"
+                      hidden={order.status !== "Denied"}
+                    >
+                      Denied
+                    </h1>
+                  </div>
+
                   {/* Left Column */}
                   <div className="space-y-4">
                     <p className="text-sm">
@@ -247,26 +288,34 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
                       </span>{" "}
                       <span className="">{item?.product_id?.pat_number}</span>
                     </p>
-                    <p className="text-sm">
+                    {/* <p className="text-sm">
                       <span className="font-semibold text-black">
                         Unit of Measure:
                       </span>{" "}
                       <span className="">
                         {item?.product_id?.unit_of_measure}
                       </span>
-                    </p>
-                    <p className="text-sm">
+                    </p> */}
+                    {/* <p className="text-sm">
                       <span className="font-semibold text-black">
                         Specifications:
                       </span>{" "}
                       <span className="">
                         {item?.product_id?.specifications}
                       </span>
-                    </p>
+                    </p> */}
                   </div>
 
                   {/* Right Column */}
                   <div className="space-y-4">
+                    <p className="text-sm">
+                      <span className="font-semibold text-black">
+                        Maximum Stock Level:
+                      </span>{" "}
+                      <span className="">
+                        {item?.product_id?.maximum_stock_level}
+                      </span>{" "}
+                    </p>
                     <p className="text-sm">
                       <span className="font-semibold text-black">
                         Quantity Ordered:
@@ -281,36 +330,29 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
                         ${formatNumber(item?.product_id?.average_price)}
                       </span>{" "}
                     </p>
-                    <p className="text-sm">
+                    {/* <p className="text-sm">
                       <span className="font-semibold text-black">
                         Quantity In Stock:
                       </span>{" "}
                       <span className="">{item?.product_id?.in_stock}</span>{" "}
-                    </p>
-                    <p className="text-sm">
+                    </p> */}
+                    {/* <p className="text-sm">
                       <span className="font-semibold text-black">
                         Reorder Level:
                       </span>{" "}
                       <span className="">
                         {item?.product_id?.reorder_level}
                       </span>{" "}
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Maximum Stock Level:
-                      </span>{" "}
-                      <span className="">
-                        {item?.product_id?.maximum_stock_level}
-                      </span>{" "}
-                    </p>
-                    <p className="text-sm">
+                    </p> */}
+
+                    {/* <p className="text-sm">
                       <span className="font-semibold text-black">
                         Stock Location:
                       </span>{" "}
                       <span className="">
                         {item?.product_id?.stock_location}
                       </span>{" "}
-                    </p>
+                    </p> */}
                     <hr />
                     <span className="block">
                       <span className="font-extrabold">Estimated Cost: </span>{" "}
