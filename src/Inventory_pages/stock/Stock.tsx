@@ -327,7 +327,7 @@ const Stock = () => {
                 <th className={`${styles.wide_tb_th} border`}>
                   Average Price($)
                 </th>
-                <th className={`${styles.wide_tb_th} border`}>Availability</th>
+                {/* <th className={`${styles.wide_tb_th} border`}>Availability</th> */}
                 <th className={`${styles.wide_tb_th} border`}>Created At</th>
                 <th className={`${styles.wide_tb_th} border`}>Updated At</th>
                 <th className={`${styles.th} text-center`}>Actions</th>
@@ -357,7 +357,8 @@ const Stock = () => {
                   </td>
                   <td
                     onClick={() => handleViewDetails(item)}
-                    className={`${styles.td} border`}
+                    className={`${styles.td} border truncate-25`}
+                    title={item?.parent_cost_item?.description}
                     style={{
                       position: "sticky",
                       left: 50,
@@ -365,7 +366,7 @@ const Stock = () => {
                       background: index % 2 === 0 ? "#fff" : "#f7fafc",
                     }}
                   >
-                    {`${item?.parent_cost_item?.description} - ${item?.parent_cost_item?.code}`}
+                    {`${item?.parent_cost_item?.code} - ${item?.parent_cost_item?.description}`}
                   </td>
                   <td
                     onClick={() => handleViewDetails(item)}
@@ -471,13 +472,13 @@ const Stock = () => {
                   >
                     {formatNumber(item?.average_price)}
                   </td>
-                  <td
+                  {/* <td
                     onClick={() => handleViewDetails(item)}
                     className={`${styles.td} border truncate-25`}
                     title={item?.availabiliy}
                   >
                     {item?.availability || "In Stock"}
-                  </td>
+                  </td> */}
                   <td
                     className={`${styles.td} border truncate-25`}
                     onClick={() => handleViewDetails(item)}
@@ -493,14 +494,14 @@ const Stock = () => {
                   <td className={`${styles.td} border`}>
                     <span className="flex items-center justify-center gap-4">
                       <span
-                        className="border border-yellow-500 text-yellow-500 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer"
+                        className="border border-yellow-500 text-yellow-500 hover:text-[#6c757d] flex justify-center items-center py-[3px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer"
                         title="Edit"
                         onClick={() => handleEditPopUp(item)}
                       >
                         <FaEdit size={14} className="" />
                       </span>
                       <span
-                        className="border border-[#f43f5e] text-[#f43f5e] hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#f43f5e] transition-all duration-300 cursor-pointer"
+                        className="border border-[#f43f5e] text-[#f43f5e] hover:text-[#6c757d] flex justify-center items-center py-[3px] px-3 rounded-full hover:bg-[#f43f5e] transition-all duration-300 cursor-pointer"
                         title="Delete"
                         onClick={() => handleDeleteButtonClick(item)}
                       >

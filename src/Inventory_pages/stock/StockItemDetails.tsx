@@ -39,7 +39,7 @@ const StockItemDetails = ({ stock, setOpen, refetch }: any) => {
       className="fixed inset-0 z-[1000] flex items-center h-screen w-full mx-auto justify-center overflow-x-hidden bg-[#00000080] fade-in"
       onClick={handleClose}
     >
-      <div className="fixed top-0 right-0 h-screen max-sm:w-10/12 w-[50%] flex flex-col justify-between bg-white  overflow-y-auto cart-pop-up">
+      <div className="fixed top-0 right-0 h-screen max-sm:w-10/12 w-[70%] flex flex-col justify-between bg-white  overflow-y-auto cart-pop-up">
         <div className="p-4">
           <div className="flex items-center justify-center fade-in">
             <img src="/images/jodi-logo.png" alt="" />

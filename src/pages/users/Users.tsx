@@ -236,7 +236,7 @@ const Users = () => {
               <thead className={`${styles.thead}`}>
                 <tr className="">
                   <th className={`${styles.th}`}>No</th>
-                  <th className={`${styles.th}`}>
+                  <th className={`${styles.wide_tb_th2}`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("firstname")}
@@ -246,7 +246,7 @@ const Users = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.th}`}>
+                  <th className={`${styles.wide_tb_th2}`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("lastname")}
@@ -256,7 +256,7 @@ const Users = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.th}`}>
+                  <th className={`${styles.wide_tb_th2}`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("other_names")}
@@ -266,7 +266,7 @@ const Users = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.th}`}>
+                  <th className={`${styles.wide_tb_th2}`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("email")}
@@ -276,7 +276,7 @@ const Users = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.th}`}>
+                  <th className={`${styles.wide_tb_th2}`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("phone")}
@@ -286,7 +286,7 @@ const Users = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.th}`}>
+                  <th className={`${styles.wide_tb_th2}`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("type")}
@@ -296,7 +296,7 @@ const Users = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.th}`}>
+                  <th className={`${styles.wide_tb_th2}`}>
                     <span className={`${styles.sort_span}`}>Status</span>
                   </th>
                   <th className="text-center p-[15px]">Action</th>

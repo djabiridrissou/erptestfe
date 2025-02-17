@@ -18,7 +18,7 @@ const schema = Yup.object().shape({
   from: Yup.string().when("designation", (designation: any, schema) => {
     if (designation == "department") {
       return schema.required(
-        "COA Code Start Value is required for departments"
+        "Cost Cendter Code Start Value is required for departments"
       );
     }
     return schema.notRequired();
@@ -27,10 +27,10 @@ const schema = Yup.object().shape({
   to: Yup.string().when("designation", (designation: any, schema) => {
     if (designation == "department") {
       return schema
-        .required("COA Code End Value is required for departments")
+        .required("Cost Center Code End Value is required for departments")
         .test(
           "is-greater-than-from",
-          "COA Code End Value must be greater than Start Value",
+          "Cost Cendter Code End Value must be greater than Start Value",
           function (value) {
             const { from } = this.parent;
             return value && from ? value >= from : true;
@@ -192,7 +192,7 @@ const AddEntity = ({ setOpen, refetch }: any) => {
           <>
             <div>
               <label htmlFor="min" className={`${styles.label}`}>
-                COA Code From
+              Cost Cendter Code From
               </label>
               <input
                 type="number"
@@ -200,7 +200,7 @@ const AddEntity = ({ setOpen, refetch }: any) => {
                 value={values.from}
                 onChange={handleChange}
                 className={`${styles.input}`}
-                placeholder="Enter COA code Start Value"
+                placeholder="Enter Cost Cendter code Start Value"
               />
               {errors.from && touched.from && (
                 <span className="text-red-500 pt-2 block fade-in">
@@ -210,7 +210,7 @@ const AddEntity = ({ setOpen, refetch }: any) => {
             </div>
             <div>
               <label htmlFor="max" className={`${styles.label}`}>
-                COA Code To
+              Cost Cendter Code To
               </label>
               <input
                 type="number"
@@ -218,7 +218,7 @@ const AddEntity = ({ setOpen, refetch }: any) => {
                 value={values.to}
                 onChange={handleChange}
                 className={`${styles.input}`}
-                placeholder="Enter COA code End Value"
+                placeholder="Enter Cost Cendter code End Value"
               />
               {errors.to && touched.to && (
                 <span className="text-red-500 pt-2 block fade-in">
