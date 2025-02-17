@@ -479,7 +479,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
             {
               key: "finance",
               icon: <FaFileInvoiceDollar size={17} />,
-              label: "FINANCE",
+              label: "Accounts",
               children: [
                 // Configuration
                 {
