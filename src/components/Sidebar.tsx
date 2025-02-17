@@ -89,7 +89,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
   const hasPayrollReportAccess = privileges?.includes("PAYROLL_REPORT");
 
   const hasInventoryAccess = privileges?.includes("INVENTORY_ACCESS");
-  const hasProjectAccess = privileges?.includes("PROJECT_MANAGEMENT");
+  const hasProjectAccess = privileges?.includes("PROJECT_ACCESS");
 
   const hasFinanceAccess = privileges?.includes("FINANCE_ACCESS");
   const hasCOAAccess = privileges?.includes("FINANCE_COA");
