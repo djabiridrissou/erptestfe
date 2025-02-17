@@ -272,7 +272,7 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
 
               <br />
 
-              <h1 className="font-bold">Line item</h1>
+              <h1 className="font-bold">Line Item(s)</h1>
               {order?.po_req_id?.items &&
                 order?.po_req_id?.items?.map((item, i) => (
                   <section

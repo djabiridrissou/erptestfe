@@ -26,16 +26,23 @@ const schema = Yup.object().shape({
     .required("Suppliers field is required."),
 
   doc: Yup.mixed()
-    .optional()
+    .required("Supporting Document(s) required")
     .test(
       "fileFormat",
-      "Unsupported file format. Please select a .pdf, jpeg, .jpg, or .png file",
-      (value: any) => {
-        if (!value) return true;
-        return (
-          value &&
-          ["application/pdf", "image/jpeg", "image/png"].includes(value.type)
-        );
+      "Unsupported file format. Please select a .pdf, .jpg, or .png file",
+      (values: any) => {
+        if (!values || values.length === 0) return true;
+
+        for (const value of values) {
+          if (!value || !value.type) return false;
+
+          if (
+            !["application/pdf", "image/jpeg", "image/png"].includes(value.type)
+          ) {
+            return false;
+          }
+        }
+        return true;
       }
     ),
 });
@@ -60,16 +67,6 @@ const AttachRFQ = ({ order, setOpen, refetch }: any) => {
 
   const formik = useFormik({
     initialValues: {
-      // suppliers:
-      //   order?.items?.map((item) => ({
-      //     item: item?.product_id,
-      //     item_id: item._id,
-      //     supplier_id: "",
-      //     unit_price: "",
-      //     lead_time: "",
-      //     comments: "",
-      //     files: null,
-      //   })) || [],
       doc: null,
       suppliers:
         order?.items
@@ -94,6 +91,7 @@ const AttachRFQ = ({ order, setOpen, refetch }: any) => {
       });
 
       formData.append("po_req_id", order._id);
+
       formData.append("suppliers", JSON.stringify(values.suppliers));
 
       Swal.fire({
@@ -107,14 +105,57 @@ const AttachRFQ = ({ order, setOpen, refetch }: any) => {
         cancelButtonText: "Cancel",
       }).then(async (result) => {
         if (result.isConfirmed) {
-          console.log("formData", formData);
-          await attachRFQ({
-            po_req_id: order?._id,
-            suppliers: values.suppliers,
-          });
+          try {
+            await attachRFQ(formData);
+            Swal.fire(
+              "Submitted!",
+              "Your RFQs have been successfully submitted.",
+              "success"
+            );
+          } catch (error) {
+            console.error("Error submitting RFQs:", error);
+            Swal.fire(
+              "Error!",
+              "There was an issue submitting your RFQs. Please try again.",
+              "error"
+            );
+          }
         }
       });
     },
+
+    // onSubmit: async (values) => {
+    //   const formData = new FormData();
+
+    //   values.doc.forEach((file: File) => {
+    //     formData.append("files", file);
+    //   });
+
+    //   formData.append("po_req_id", order._id);
+    //   formData.append("suppliers", JSON.stringify(values.suppliers));
+
+    //   Swal.fire({
+    //     title: "Attach RFQs for Supplier Comparison",
+    //     text: "You are about to submit RFQ details for evaluation. Ensure all information, including documents and reasoning for supplier selection, is accurate. This action cannot be undone.",
+    //     icon: "warning",
+    //     showCancelButton: true,
+    //     confirmButtonColor: "#28a745",
+    //     cancelButtonColor: "#d33",
+    //     confirmButtonText: "Yes, Submit RFQs",
+    //     cancelButtonText: "Cancel",
+    //   }).then(async (result) => {
+    //     if (result.isConfirmed) {
+    //       console.log("formData", {
+    //         po_req_id: order?._id,
+    //         suppliers: values.suppliers,
+    //       });
+    //       await attachRFQ({
+    //         po_req_id: order?._id,
+    //         suppliers: values.suppliers,
+    //       });
+    //     }
+    //   });
+    // },
   });
 
   const handleSuppliersChange = (index: number, value: any, name: string) => {
