@@ -128,7 +128,7 @@ const App = () => {
   const hasUserAdminAccess = privileges?.includes("SETUP_USER_MANAGEMENT");
   const hasBackupAccess = privileges?.includes("SETUP_BACKUP_RESTORE");
   const hasInventoryAccess = privileges?.includes("INVENTORY_ACCESS");
-  const hasProjectAccess = privileges?.includes("PROJECT_MANAGEMENT");
+  const hasProjectAccess = privileges?.includes("PROJECT_ACCESS");
 
   const hasP2PAccess = privileges?.includes("P2P_ACCESS");
   const hasP2P_PurchaseRequestAccess = privileges?.includes(
