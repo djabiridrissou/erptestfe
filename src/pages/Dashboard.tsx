@@ -229,7 +229,7 @@ const Dashboard = () => {
   const hasRankAccess = privileges?.includes("HR_RANK");
   const hasBankAccess = privileges?.includes("HR_BANK");
   const hasEmployeeAccess = privileges?.includes("HR_EMPLOYEE");
-  const userAdmin = privileges?.includes("SETUP_USER_MANAGEMENT");
+  const userAdmin = privileges?.includes("SETTINGS_USER_MANAGEMENT");
   const hasLeaveAccess = privileges?.includes("HR_LEAVE");
 
   const hasPayrollAccess = privileges?.includes("PAYROLL_ACCESS");
