@@ -243,6 +243,20 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
                     <span className="font-semibold text-black">Status:</span>{" "}
                     <span className="">{order?.status || "-"}</span>
                   </p>
+                  <p className="text-sm flex gap-2">
+                    <span className="font-semibold text-black">
+                      Attached RFQ DOCs:
+                    </span>{" "}
+                    <span className="flex items-center justify-center gap-4">
+                      <span
+                        className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                        title="View Document"
+                        onClick={() => viewDocument(order?._id)}
+                      >
+                        <AiOutlineFilePdf size={14} /> Docs
+                      </span>
+                    </span>
+                  </p>
                 </div>
 
                 {/* Right Column */}
