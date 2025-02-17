@@ -85,9 +85,9 @@ const CreateExpenseRequest = ({ setOpen, refetch }: any) => {
                   <Option value="Compensation" label="Compensation">
                     Compensation
                   </Option>
-                  <Option value="Petty Cash" label="Petty Cash & Incidentals">
+                  {/* <Option value="Petty Cash" label="Petty Cash & Incidentals">
                     Petty Cash & Incidentals
-                  </Option>
+                  </Option> */}
                   <Option value="Travel" label="Travel">
                     Travels
                   </Option>
@@ -122,14 +122,14 @@ const CreateExpenseRequest = ({ setOpen, refetch }: any) => {
                 refetch={refetch}
               />
             )}
-            {values.type === "Petty Cash" && (
+            {/* {values.type === "Petty Cash" && (
               <CreatePettyCashRequest
                 type={values.type}
                 project_id={project_id}
                 setOpen={setOpen}
                 refetch={refetch}
               />
-            )}
+            )} */}
             {values.type === "Travel" && (
               <CreateTravelRequest
                 type={values.type}
