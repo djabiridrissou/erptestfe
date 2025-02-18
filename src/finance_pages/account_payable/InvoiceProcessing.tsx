@@ -547,7 +547,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
       className="fixed inset-0 z-[1000] flex items-center h-screen w-full mx-auto justify-center overflow-x-hidden bg-[#00000080] fade-in"
       onClick={handleClose}
     >
-      <div className="fixed top-0 right-0 h-screen max-sm:w-10/12 w-[50%] flex flex-col justify-between bg-white  overflow-y-auto cart-pop-up">
+      <div className="fixed top-0 right-0 h-screen max-sm:w-10/12 w-[70%] flex flex-col justify-between bg-white  overflow-y-auto cart-pop-up">
         <div className="p-4">
           <div className="flex items-center justify-center fade-in">
             <img src="/images/jodi-logo.png" alt="" />
@@ -597,80 +597,140 @@ const CreateBill = ({ setOpen, refetch }: any) => {
 
           <br />
 
-          <main className="flex">
-            {selectedPO?.items &&
-              selectedPO?.items?.map((item, i) => (
-                <section
-                  className="w-full grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm"
-                  key={i}
-                >
-                  {/* Left Column */}
-                  <div className="space-y-4">
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Supplier/Vendor:
-                      </span>{" "}
-                      <span className="">{selectedPO?.supplier_id?.name}</span>
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Item Name:
-                      </span>{" "}
-                      <span className="">{item?.code?.description}</span>
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Item Code:
-                      </span>{" "}
-                      <span className="">{item?.code?.code}</span>
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Part Number:
-                      </span>{" "}
-                      <span className="">{item?.code?.pat_number}</span>
-                    </p>
-                  </div>
-                  {/* Right Column */}
-                  <div className="space-y-4">
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Unit of Measure:
-                      </span>{" "}
-                      <span className="">{item?.code?.unit_of_measure}</span>
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Unit Price:
-                      </span>{" "}
-                      <span className="">
-                        ${formatNumber(selectedPO?.po_id?.items[0]?.paid_price)}
-                      </span>{" "}
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Quantity Purchased:
-                      </span>{" "}
-                      <span className="">
-                        {selectedPO?.po_id?.items[0]?.quantity}
-                      </span>
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Quantity Received:
-                      </span>{" "}
-                      <span className="">{item?.quantity_received}</span>{" "}
-                    </p>
-                    <p className="text-sm text-black">
-                  <span className="font-semibold text-black">
-                    Receiving Status:
-                  </span>{" "}
-                  <span className="font-bold">{selectedPO?.po_id?.status}</span>
-                </p>
-                  </div>
-                </section>
-              ))}
+          <main className="">
+            {/* Items Table */}
+            <h1 className="font-bold">Line item(s)</h1>
+            <div className="overflow-x-auto">
+              <table className="table-auto w-full border-collapse border border-gray-300">
+                <thead className="bg-gray-200 text-black text-xs">
+                  <tr>
+                    <th className="border border-gray-300 px-4 py-2 text-left">
+                      Code
+                    </th>
+                    <th className="border border-gray-300 px-4 py-2 text-left">
+                      Part No
+                    </th>
+                    <th className="border border-gray-300 px-4 py-2 text-left">
+                      Description
+                    </th>
+                    <th className="border border-gray-300 px-4 py-2 text-left">
+                      UOM
+                    </th>
+                    {/* <th className="border border-gray-300 px-4 py-2">
+                      Unit Price
+                    </th> */}
+                    <th className="border border-gray-300 px-4 py-2">
+                      Qty Received
+                    </th>{" "}
+                    <th className="border border-gray-300 px-4 py-2">
+                      Qty Rem.
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="text-xs">
+                  {selectedPO?.items?.map((item, index) => (
+                    <tr key={index}>
+                      <td className="border border-gray-300 px-4 py-2">
+                        {item?.code?.code}
+                      </td>
+                      <td className="border border-gray-300 px-4 py-2">
+                        {item?.code?.pat_number}
+                      </td>
+                      <td
+                        className="border border-gray-300 px-4 py-2 truncate-25"
+                        title={item?.code?.description}
+                      >
+                        {item?.code?.description}
+                      </td>
+                      <td className="border border-gray-300 px-4 py-2">
+                        {item?.code?.unit_of_measure}
+                      </td>
+                      {/* <td className="border border-gray-300 px-4 py-2">
+                        {item?.code?.unit_of_measure}
+                      </td> */}
+                      <td className="border border-gray-300 px-4 py-2 text-center">
+                        {item?.quantity_received}
+                      </td>
+                      <td className="border border-gray-300 px-4 py-2 text-center">
+                        {item?.remaining_quantity }
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </main>
+
+          {selectedPO?.items &&
+            selectedPO?.items?.map((item, i) => (
+              <section
+                className="w-full gridgrid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm hidden"
+                key={i}
+              >
+                {/* Left Column */}
+                <div className="space-y-4">
+                  <p className="text-sm">
+                    <span className="font-semibold text-black">
+                      Supplier/Vendor:
+                    </span>{" "}
+                    <span className="">{selectedPO?.supplier_id?.name}</span>
+                  </p>
+                  <p className="text-sm">
+                    <span className="font-semibold text-black">Item Name:</span>{" "}
+                    <span className="">{item?.code?.description}</span>
+                  </p>
+                  <p className="text-sm">
+                    <span className="font-semibold text-black">Item Code:</span>{" "}
+                    <span className="">{item?.code?.code}</span>
+                  </p>
+                  <p className="text-sm">
+                    <span className="font-semibold text-black">
+                      Part Number:
+                    </span>{" "}
+                    <span className="">{item?.code?.pat_number}</span>
+                  </p>
+                </div>
+                {/* Right Column */}
+                <div className="space-y-4">
+                  <p className="text-sm">
+                    <span className="font-semibold text-black">
+                      Unit of Measure:
+                    </span>{" "}
+                    <span className="">{item?.code?.unit_of_measure}</span>
+                  </p>
+                  <p className="text-sm">
+                    <span className="font-semibold text-black">
+                      Unit Price:
+                    </span>{" "}
+                    <span className="">
+                      ${formatNumber(selectedPO?.po_id?.items[0]?.paid_price)}
+                    </span>{" "}
+                  </p>
+                  <p className="text-sm">
+                    <span className="font-semibold text-black">
+                      Quantity Purchased:
+                    </span>{" "}
+                    <span className="">
+                      {selectedPO?.po_id?.items[0]?.quantity}
+                    </span>
+                  </p>
+                  <p className="text-sm">
+                    <span className="font-semibold text-black">
+                      Quantity Received:
+                    </span>{" "}
+                    <span className="">{item?.quantity_received}</span>{" "}
+                  </p>
+                  <p className="text-sm text-black">
+                    <span className="font-semibold text-black">
+                      Receiving Status:
+                    </span>{" "}
+                    <span className="font-bold">
+                      {selectedPO?.po_id?.status}
+                    </span>
+                  </p>
+                </div>
+              </section>
+            ))}
 
           <br />
           <form className="space-y-4" onSubmit={handleSubmit}>
