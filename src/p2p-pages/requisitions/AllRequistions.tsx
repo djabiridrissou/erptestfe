@@ -55,7 +55,7 @@ const AllRequistions = () => {
           </div>
         </nav>
 
-        <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">
+        <div className="justify-between mb-2 max-sm:flex-wrap gap-2 hidden">
           <div className="relative flex items-center gap-2">
             <button
               className={`${styles.primary_button} text-xs flex items-center`}

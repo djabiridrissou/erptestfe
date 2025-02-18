@@ -35,7 +35,7 @@ const Attendants = () => {
   const { privileges } = useSelector((state: RootState) => state.auth);
 
   const hasAttendanceUploadAccess = privileges?.includes(
-    "ATTENDANCE_UPLOAD_ACCESS"
+    "PAYROLL_TIMESHEET"
   );
 
   let monthYear = selectedMonth.split("-");
