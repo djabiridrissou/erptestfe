@@ -272,18 +272,24 @@ const CreateOrderRequest = ({ setOpen }: any) => {
                       Select Order Item <span className="text-[red]">*</span>
                     </label>
                     <Select
+                      showSearch
+                      filterOption={(input, option: any) =>
+                        option.label.toLowerCase().includes(input.toLowerCase())
+                      }
+                      optionFilterProp="label"
                       id={`items[${index}].parent_cost_item`}
                       value={item.parent_cost_item}
-                      onChange={(value) =>
+                      onChange={(value) => {
+                        console.log("Selected Value:", value);
                         formik.setFieldValue(
                           `items[${index}].parent_cost_item`,
                           value
-                        )
-                      }
+                        );
+                      }}
                       options={stockInventoryData?.data.map((item) => ({
-                        label: `${item.pat_number && `${item.pat_number} -`} ${
-                          item.description
-                        } - ${item.code}`,
+                        label: `${
+                          item.pat_number ? `${item.pat_number} - ` : ""
+                        }${item.description} - ${item.code}`,
                         value: item._id,
                       }))}
                     />
