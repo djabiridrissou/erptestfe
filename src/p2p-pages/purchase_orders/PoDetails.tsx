@@ -122,7 +122,10 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
                       <td className="border border-gray-300 px-4 py-2">
                         {item?.code?.pat_number}
                       </td>
-                      <td className="border border-gray-300 px-4 py-2">
+                      <td
+                        className="border border-gray-300 px-4 py-2 truncate-25"
+                        title={item?.code?.description}
+                      >
                         {item?.code?.description}
                       </td>
                       <td className="border border-gray-300 px-4 py-2">
@@ -150,7 +153,10 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
             </p>
 
             {order?.extra_expenses?.map((expense, i) => (
-              <p className="text-sm bg-amber-50 flex justify-between mb-2" key={i}>
+              <p
+                className="text-sm bg-amber-50 flex justify-between mb-2"
+                key={i}
+              >
                 <span className="font-bold text-black">
                   {expense?.description}:
                 </span>{" "}
