@@ -416,9 +416,9 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
                           </td>
                           <td
                             className={`${styles.td} border truncate-25`}
-                            title={supplier?.supplier_id?.name}
+                            title={supplier?.product_id?.product_code}
                           >
-                            {supplier?.supplier_id?.name}
+                            {supplier?.product_id?.product_code}
                           </td>
                           <td
                             className={`${styles.td} border truncate-25`}
