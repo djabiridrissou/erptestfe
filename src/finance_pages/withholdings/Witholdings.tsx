@@ -86,7 +86,7 @@ const Witholdings = () => {
             <span className="max-md:hidden">entries</span>
           </div>
           <div className="flex items-center gap-2">
-            <label className="">Project</label>
+            <label className="">Status</label>
             <Select
               id="flag"
               showSearch
