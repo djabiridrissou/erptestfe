@@ -12,19 +12,27 @@ import {
   useFetchRFQSuppliersProductsQuery,
   useFetchRFQSuppliersQuery,
 } from "../../redux/features/p2p/procurements";
-import { useFetchSuppliersQuery } from "../../redux/features/finance/suppliers";
 import { useFetchWithholdingsQuery } from "../../redux/features/finance/witholdings";
 
 const schema = Yup.object().shape({
-  // quantity: Yup.number()
-  //   .min(1, "Quantity issued must be greater than or equal to 1")
-  //   .required("Quantity issued is required."),
-
-  // paid_price: Yup.string().required("Unit price is required."),
-  // paid_total: Yup.string().required("Total Amount is required is required."),
-  // supplier_id: Yup.string().required("Supplier is required."),
   due_date: Yup.date().required("Expected date is required"),
+  items: Yup.array()
+    .of(
+      Yup.object().shape({
+        quantity: Yup.number()
+          .required("Quantity is required")
+          .min(1, "Quantity must be at least 1")
+          .typeError("Quantity must be a number"),
+      })
+    )
+    .min(1, "At least one item is required"),
 });
+
+const calculateTotalAmount = (items) => {
+  return items.reduce((total, item) => {
+    return total + item.quantity * item.paid_price;
+  }, 0);
+};
 
 const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
   PageTitle("Create PO");
@@ -40,14 +48,6 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
 
   const { data: rfqSuppliersData } = useFetchRFQSuppliersQuery({
     po_req_id: order?._id,
-  });
-
-  const { data: suppliersData } = useFetchSuppliersQuery({
-    page: 1,
-    limit: -1,
-    searchTerm: "",
-    sortField: "name",
-    sortOrder: "asc",
   });
 
   const { data: witholdingsData } = useFetchWithholdingsQuery({
@@ -68,18 +68,12 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
   const formik = useFormik({
     initialValues: {
       id: order._id || "",
-      quantity: order?.items[0]?.quantity || "",
-      paid_price: chosenSupplier?.unit_price || "",
-      paid_total: calculatedPrice || "",
-      projected_price: order?.items[0]?.projected_price || "",
-      projected_total: order?.items[0]?.projected_total || "",
-      product_id: order.items[0]?.product_id?._id || "",
       due_date: "",
       supplier_id: chosenSupplier?.supplier_id || "",
       extra_expenses: [{ description: "", amount: "" }],
       withholdings: [{ id: "", description: "", amount: "" }],
       withholdings_gra: [{ id: "", description: "", amount: "" }],
-      items: [],
+      items: [] as any,
     },
     validationSchema: schema,
     onSubmit: async (values) => {
@@ -152,20 +146,9 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
     formik;
 
   useEffect(() => {
-    const { quantity, paid_price } = formik.values;
-
-    // Calculate the projected price based on the type and quantity
-    if (paid_price && quantity) {
-      const newPrice = parseFloat(paid_price) * quantity;
-      setCalculatedPrice(newPrice.toFixed(2));
-    } else {
-      setCalculatedPrice("");
-    }
-  }, [values.quantity, values?.paid_price]);
-
-  useEffect(() => {
-    formik.setFieldValue("paid_total", calculatedPrice);
-  }, [calculatedPrice]);
+    const totalAmount = calculateTotalAmount(values.items);
+    setCalculatedPrice(totalAmount);
+  }, [values.items]);
 
   const handleExtraExpensesChange = (index, value, name) => {
     if (name === "description") {
@@ -180,7 +163,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
       );
       formik.setFieldValue(
         `extra_expenses[${index}].amount`,
-        (selectedItem?.rate * parseFloat(values.paid_total)) / 100 || ""
+        (selectedItem?.rate * parseFloat(calculatedPrice)) / 100 || ""
       );
     } else {
       formik.setFieldValue(`extra_expenses[${index}].${name}`, value);
@@ -216,7 +199,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
       );
       formik.setFieldValue(
         `withholdings[${index}].amount`,
-        (selectedItem?.rate * parseFloat(values?.paid_total)) / 100 || ""
+        (selectedItem?.rate * parseFloat(calculatedPrice)) / 100 || ""
       );
     } else {
       formik.setFieldValue(`withholdings[${index}].${name}`, value);
@@ -252,7 +235,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
       );
       formik.setFieldValue(
         `withholdings_gra[${index}].amount`,
-        (selectedItem?.rate * parseFloat(values?.paid_total)) / 100 || ""
+        (selectedItem?.rate * parseFloat(calculatedPrice)) / 100 || ""
       );
     } else {
       formik.setFieldValue(`withholdings_gra[${index}].${name}`, value);
@@ -429,6 +412,12 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                       placeholder="Ex. 5"
                       min={1}
                     />
+                    {errors.items?.[index]?.quantity &&
+                      touched.items?.[index]?.quantity && (
+                        <span className="text-red-500 pt-2 block fade-in">
+                          {errors.items[index].quantity}
+                        </span>
+                      )}
                   </div>
                   <div className="w-1/2">
                     <label htmlFor="paid_price" className={`${styles.label}`}>
