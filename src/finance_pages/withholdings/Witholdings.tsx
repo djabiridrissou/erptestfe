@@ -23,7 +23,7 @@ const Witholdings = () => {
   const [rate, setRate] = useState("");
   const [flag, setFlag] = useState("");
 
-  console.log("flag",flag)
+  console.log("flag", flag);
 
   const handleEditPopUp = (rate: any) => {
     console.log("rate", rate);
@@ -65,7 +65,7 @@ const Witholdings = () => {
       )}
 
       <h1 className="text-xl font-semibold px-4 py-2 text-black">
-        Withholdings (GRA and Internal) Configuration
+        TDS/Additional Charges Configuration
       </h1>
 
       <div className="bg-white mt-5 p-4">
@@ -86,7 +86,7 @@ const Witholdings = () => {
             <span className="max-md:hidden">entries</span>
           </div>
           <div className="flex items-center gap-2">
-            <label className="">Project</label>
+            <label className="">Status</label>
             <Select
               id="flag"
               showSearch
@@ -106,7 +106,7 @@ const Witholdings = () => {
                 Internal
               </Option>
               <Option value="Extra" label="Charges">
-               Charges/Additional Cost
+                Charges/Additional Cost
               </Option>
             </Select>
           </div>
