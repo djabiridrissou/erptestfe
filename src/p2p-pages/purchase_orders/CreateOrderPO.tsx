@@ -443,7 +443,6 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
               </div>
             ))}
 
-            <h1>for testing</h1>
             <section className="flex justify-between gap-6">
               <div className="w-1/2">
                 <label htmlFor="due_date" className={styles.label}>
