@@ -126,7 +126,7 @@ const App = () => {
   const hasPayrollReportAccess = privileges?.includes("PAYROLL_REPORT");
 
   const hasUserAdminAccess = privileges?.includes("SETTINGS_USER_MANAGEMENT");
-  const hasBackupAccess = privileges?.includes("SETTTINGS_BACKUP_RESTORE");
+  const hasBackupAccess = privileges?.includes("SETTINGS_BACKUP_RESTORE");
   const hasInventoryAccess = privileges?.includes("INVENTORY_ACCESS");
   const hasProjectAccess = privileges?.includes("PROJECT_ACCESS");
 
