@@ -88,7 +88,7 @@ const EditWithholding = ({ setOpen, itemData, refetch }: any) => {
         <img src="/images/jodi-logo.png" alt="" />
       </div>
       <h1 className="text-center text-xl text-[#000] font-extrabold my-3">
-        Update Witholding
+        Update Witholding/Charge
       </h1>
       <form className="space-y-4" onSubmit={handleSubmit}>
         <div className="">

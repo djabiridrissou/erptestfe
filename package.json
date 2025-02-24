@@ -57,6 +57,7 @@
     "react-sweetalert2": "^0.6.0",
     "react-to-print": "^3.0.4",
     "react-toastify": "^10.0.5",
+    "react-tooltip": "^5.28.0",
     "recharts": "^2.15.0",
     "sweetalert2": "^11.12.4",
     "use-debounce": "^10.0.3",

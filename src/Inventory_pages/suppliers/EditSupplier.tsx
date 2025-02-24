@@ -4,9 +4,10 @@ import * as Yup from "yup";
 import { Input } from "antd";
 import { Select } from "antd";
 import { useEffect } from "react";
-import {  useEditSupplierMutation } from "../../redux/features/finance/suppliers";
+import { useEditSupplierMutation } from "../../redux/features/finance/suppliers";
 import Swal from "sweetalert2";
 const { Option } = Select;
+import { useFetchExchageRatessQuery,useFetchCurrenciesQuery } from "../../redux/features/finance/exchange_rate";
 
 const schema = Yup.object().shape({
   name: Yup.string().required("Supplier name is required."),
@@ -26,23 +27,31 @@ const EditSupplier = ({ setOpen, refetch, itemData }: any) => {
     }
   };
 
+  const { data: ratesData } = useFetchCurrenciesQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "",
+    sortOrder: "",
+  });
+
   const [updateSupplier, { data, isSuccess, isLoading, error }] =
-  useEditSupplierMutation();
+    useEditSupplierMutation();
 
   const formik = useFormik({
     initialValues: {
       name: (itemData?.name as string) || "",
-      address:(itemData?.name as string) || "",
-      contact_person:(itemData?.contact_person as string) || "",
-      contact_number:(itemData?.contact_number as string) || "",
-      contact_email: (itemData?.contact_email as string) ||"",
-      services: (itemData?.services as string) ||"",
-      location_type:(itemData?.location_type as string) || "ON-SHORE",
+      address: (itemData?.name as string) || "",
+      contact_person: (itemData?.contact_person as string) || "",
+      contact_number: (itemData?.contact_number as string) || "",
+      contact_email: (itemData?.contact_email as string) || "",
+      services: (itemData?.services as string) || "",
+      location_type: (itemData?.location_type as string) || "ON-SHORE",
       currency: (itemData?.currency as string) || "GHS",
     },
     validationSchema: schema,
     onSubmit: async () => {
-      await updateSupplier({reqBody: values, id:itemData?._id});
+      await updateSupplier({ reqBody: values, id: itemData?._id });
     },
   });
 
@@ -243,7 +252,7 @@ const EditSupplier = ({ setOpen, refetch, itemData }: any) => {
                 )}
               </div>
               <div className="w-1/2">
-                {/* <label htmlFor="currency" className={`${styles.label}`}>
+                <label htmlFor="currency" className={`${styles.label}`}>
                   Currency
                 </label>
                 <Select
@@ -263,18 +272,18 @@ const EditSupplier = ({ setOpen, refetch, itemData }: any) => {
                   <Option value="" label="choose">
                     - - - -
                   </Option>
-                  <Option value="GHS" label="choose">
-                    GHS
-                  </Option>
-                  <Option value="USD" label="choose">
-                    USD
-                  </Option>
+                  {ratesData?.data &&
+                    ratesData?.data.map((item: any, i: number) => (
+                      <Option key={i} value={item} label={`${item} `}>
+                        {item}
+                      </Option>
+                    ))}
                 </Select>
                 {errors.currency && touched.currency && (
                   <span className="text-red-500 pt-2 block fade-in">
                     {errors.currency}
                   </span>
-                )} */}
+                )}
               </div>
             </section>
             <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">

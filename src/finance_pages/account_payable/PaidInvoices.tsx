@@ -3,7 +3,7 @@ import { Modal, Pagination } from "antd";
 import { useState } from "react";
 import { styles } from "../../styles";
 import { PageTitle } from "../../utils/PageTitle";
-import { formatDate2, formatNumber } from "../../utils/helperFunction";
+import { formatDate2, formatDate4, formatNumber } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
 import { useFetchBillsQuery } from "../../redux/features/finance/accounts_payable";
 import axios from "axios";
@@ -228,6 +228,7 @@ const PaidInvoices = () => {
                 <th className={`${styles.wide_tb_th} border`}>Invoice No</th>
                 <th className={`${styles.wide_tb_th} border`}>Payment Date</th>
                 <th className={`${styles.wide_tb_th} border`}>Paid Amount</th>
+                <th className={`${styles.th} border font-extrabold`}>CY</th>
                 <th className={`${styles.wide_tb_th} border`}>
                   Payment Method
                 </th>
@@ -271,10 +272,15 @@ const PaidInvoices = () => {
                       className={`${styles.td} border truncate-25`}
                       title={item.payment_date}
                     >
-                      {formatDate2(item?.payment_date)}
+                      {formatDate4(item?.payment_date)}
                     </td>
                     <td className={`${styles.td} border truncate-25`}>
                       {formatNumber(item?.gross_amount)}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25 bg-red-500 font-extrabold text-white`}
+                    >
+                      {item?.po_id?.currency}
                     </td>
                     <td
                       className={`${styles.td} border truncate-25`}

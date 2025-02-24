@@ -75,7 +75,7 @@ const CreateExpensePO = ({ setOpen, refetch, order }: any) => {
         ],
         due_date: values.due_date,
         extra_expenses: values.extra_expenses,
-        currency: "USD",
+        currency: "GHS",
       };
 
       const result = await Swal.fire({

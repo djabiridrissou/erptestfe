@@ -66,7 +66,7 @@ const CreateExpensePO = ({ setOpen, refetch }: any) => {
         type: values.type,
         // description: values.description,
         due_date: values.due_date,
-        currency: "USD",
+        currency: "GHS",
       };
       try {
         console.log("Sending Data:", payload);

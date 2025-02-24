@@ -18,19 +18,19 @@ export const exchangeRatesApi = financeSlice.injectEndpoints({
         credentials: "include",
       }),
     }),
-
-    deleteSuppliers: builder.mutation({
-      query: ({ id }) => ({
-        url: `/suppliers/delete?id=${id}`,
-        method: "DELETE",
+    fetchCurrencies: builder.query({
+      query: () => ({
+        url: `/rate-card/currencies`,
+        method: "GET",
         credentials: "include",
       }),
-    }),
+    })
+  
   }),
 });
 
 export const {
   useEditExchageRateMutation,
   useFetchExchageRatessQuery,
-  useDeleteSuppliersMutation,
+  useFetchCurrenciesQuery
 } = exchangeRatesApi;

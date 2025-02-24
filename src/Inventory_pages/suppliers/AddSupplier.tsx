@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import { useCreateSupplierMutation } from "../../redux/features/finance/suppliers";
 import Swal from "sweetalert2";
 const { Option } = Select;
+import { useFetchExchageRatessQuery,useFetchCurrenciesQuery } from "../../redux/features/finance/exchange_rate";
 
 const schema = Yup.object().shape({
   name: Yup.string().required("Supplier name is required."),
@@ -25,6 +26,14 @@ const AddSupplier = ({ setOpen, refetch }: any) => {
       setOpen(false);
     }
   };
+
+  const { data: ratesData } = useFetchCurrenciesQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "",
+    sortOrder: "",
+  });
 
   const [createSupplier, { data, isSuccess, isLoading, error }] =
     useCreateSupplierMutation();
@@ -243,7 +252,7 @@ const AddSupplier = ({ setOpen, refetch }: any) => {
                 )}
               </div>
               <div className="w-1/2">
-                {/* <label htmlFor="currency" className={`${styles.label}`}>
+                <label htmlFor="currency" className={`${styles.label}`}>
                   Currency
                 </label>
                 <Select
@@ -257,24 +266,24 @@ const AddSupplier = ({ setOpen, refetch }: any) => {
                     }));
                   }}
                   className="w-full"
-                  placeholder="Select Unit E.g Pieces"
-                  optionFilterProp="children" // Enables filtering based on option text
+                  placeholder="Select Unit E.g GHS"
+                  optionFilterProp="children" 
                 >
                   <Option value="" label="choose">
                     - - - -
                   </Option>
-                  <Option value="GHS" label="choose">
-                    GHS
-                  </Option>
-                  <Option value="USD" label="choose">
-                    USD
-                  </Option>
+                  {ratesData?.data &&
+                    ratesData?.data.map((item: any, i: number) => (
+                      <Option key={i} value={item} label={`${item} `}>
+                        {item}
+                      </Option>
+                    ))}
                 </Select>
                 {errors.currency && touched.currency && (
                   <span className="text-red-500 pt-2 block fade-in">
                     {errors.currency}
                   </span>
-                )} */}
+                )}
               </div>
             </section>
             <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">

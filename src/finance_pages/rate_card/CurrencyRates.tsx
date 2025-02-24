@@ -48,11 +48,11 @@ const CurrencyRates = () => {
       )}
 
       <h1 className="text-xl font-semibold px-4 py-2 text-black">
-        Bank Accounts
+        Exchange Rate Configuration
       </h1>
 
       <div className="bg-white mt-5 p-4">
-        <div className="hidden justify-between mb-2 max-sm:flex-wrap gap-2">
+        <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">
           <div className="flex gap-1 items-center">
             <span className="max-md:hidden">Show</span>
             <select

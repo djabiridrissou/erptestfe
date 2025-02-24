@@ -26,7 +26,7 @@ const OrdersPOs = () => {
 
   const { data: unprocessed } = useFetchPurchaseRequestsWithoutPOsQuery({
     page,
-    limit:1,
+    limit: 1,
     searchTerm,
     sortField,
     sortOrder,
@@ -37,7 +37,7 @@ const OrdersPOs = () => {
 
   const { data: processed } = useFetchPurchaseOrdersQuery({
     page,
-    limit:1,
+    limit: 1,
     searchTerm,
     sortField,
     sortOrder,
@@ -171,95 +171,119 @@ const UnprocessedOrderRequest = () => {
           </div>
         </div>
         <hr />
-        <div className="max-h-[60vh] overflow-y-auto bg-white rounded-sm shadow-sm">
-          {data?.data?.map((order) => (
-            <div
-              key={order._id}
-              className="px-4 py-2 border shadow-sm flex justify-between items-center"
-            >
-              {/* Left Section */}
-              <div className="flex gap-10">
-                <div>
-                  <span
-                    className={`bg-amber-400 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white `}
+
+        <div className="table-wrapper max-h-[60vh] overflow-y-auto bg-white rounded-sm shadow-sm">
+          <table className={`${styles.table} border-collapse`}>
+            <thead className={`${styles.thead} text-xs`}>
+              <tr>
+                <th className={`${styles.th} border`}>#</th>
+                <th className={`${styles.wide_tb_th2} border`}>Request No.</th>
+                <th className={`${styles.wide_tb_th2} border`}>
+                  Priority Level
+                </th>
+                <th className={`${styles.wide_tb_th2} border`}>
+                  Submitted Date
+                </th>{" "}
+                <th className={`${styles.wide_tb_th2} border`}>Due Date</th>
+                <th className={`${styles.wide_tb_th2} border`}>Requested By</th>
+                <th className={`${styles.wide_tb_th2} border`}>Approved By</th>
+                <th className={`${styles.th} text-center border`}>Action</th>
+              </tr>
+            </thead>
+            <tbody className="text-xs">
+              {data?.data && data?.data?.length ? (
+                data?.data?.map((order, index) => (
+                  <tr
+                    title="Click to view details"
+                    key={index}
+                    className={`${
+                      index % 2 === 0 ? "bg-white" : "bg-gray-50"
+                    } hover:bg-gray-100 hover:cursor-pointer `}
                   >
-                    <FaClipboardList className="text-[12px]" />
-                    {order?.po_req_no}
-                  </span>
-                  <p className="text-xs text-gray-600">
-                    <span className="font-medium">Priority Level:</span>{" "}
-                    {order.priority}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-gray-500">
-                    Due Date: {formatDate2(order?.due_date)}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    Submitted: {formatDate2(order.createdAt)}
-                  </p>
-                </div>
-              </div>
-
-              {/* Center Section */}
-              <div className="text-xs w-[40%]">
-                <p className="truncate-60" title={order.description}>
-                  <span className="font-medium">
-                    Reason: {order?.description}
-                  </span>
-                </p>
-                <p>
-                  <span className="text-black font-medium">
-                    Estimate Total: ${formatNumber(order?.total_amount)}
-                  </span>{" "}
-                  {order.department}
-                </p>
-              </div>
-
-              {/* Right Section */}
-              <div className="flex items-center gap-2">
-                <div className="flex flex-col gap-0.5">
-                  <div className="flex items-center gap-1">
-                    <FaUserCircle size={20} className="text-gray-700" />
-                    <div className="flex flex-col">
-                      <p className="text-xs text-gray-600">
-                        <span className="font-bold">Requested By:</span>{" "}
-                        {order?.created_by?.firstname +
-                          " " +
-                          order?.created_by?.lastname}{" "}
-                      </p>
-                      <p className="text-xs text-gray-600">
-                        <span className="font-bold">Action By:</span>{" "}
-                        {order?.validated_by &&
-                          order?.validated_by?.firstname +
-                            " " +
-                            order?.validated_by?.lastname}{" "}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="">
-                  <span className="flex items-center justify-center gap-4">
-                    <span
-                      className="border border-[#4caf50] text-[#4caf50] text-xs py-1 hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
-                      title="View Document"
+                    <td className={`${styles.td} border`}>
+                      {(page - 1) * limit + index + 1}
+                    </td>
+                    <td
                       onClick={() => handleViewDetails(order)}
+                      className={`${styles.td} border truncate-25`}
+                      title={order.po_req_no}
                     >
-                      <CiViewList size={14} /> Details
-                    </span>
-                    <span
-                      className="border border-blue-400 text-blue-700 text-xs py-1 hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-blue-300 transition-all duration-300 cursor-pointer"
-                      title="View Document"
-                      onClick={() => handleCreatePO(order)}
+                      <span className="flex items-center gap-4">
+                        <span
+                          className={`$
+                          bg-400 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center border`}
+                        >
+                          <FaClipboardList className="text-[12px]" />
+                          {order?.po_req_no}
+                        </span>
+                      </span>
+                    </td>
+
+                    <td
+                      onClick={() => handleViewDetails(order)}
+                      className={`${styles.td} border truncate-25`}
+                      title={order.priority}
                     >
-                      <BiSolidPurchaseTag size={14} /> Create PO
-                    </span>
-                  </span>
-                </div>
-              </div>
-            </div>
-          ))}
+                      {order?.priority}
+                    </td>
+                    <td
+                      onClick={() => handleViewDetails(order)}
+                      className={`${styles.td} border truncate-25`}
+                      title={order.createdAt}
+                    >
+                      {formatDate2(order?.createdAt)}
+                    </td>
+                    <td
+                      onClick={() => handleViewDetails(order)}
+                      className={`${styles.td} border truncate-25`}
+                      title={order.due_date}
+                    >
+                      {formatDate2(order?.due_date)}
+                    </td>
+
+                    <td
+                      onClick={() => handleViewDetails(order)}
+                      className={`${styles.td} border truncate-25`}
+                    >
+                      {order?.created_by?.firstname +
+                        " " +
+                        order?.created_by?.lastname}{" "}
+                    </td>
+
+                    <td
+                      onClick={() => handleViewDetails(order)}
+                      className={`${styles.td} border truncate-25`}
+                    >
+                      {order?.validated_by &&
+                        order?.validated_by?.firstname +
+                          " " +
+                          order?.validated_by?.lastname}{" "}
+                    </td>
+                    <td className={`${styles.td} border truncate-25`}>
+                      <span className="flex items-center gap-4">
+                        <span
+                          className={`${"bg-blue-700"} bg-amber-400 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white cursor-pointer`}
+                          title="Create Purchase Order"
+                          onClick={() => handleCreatePO(order)}
+                        >
+                          [Create PO]
+                        </span>
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td
+                    className="text-center py-4 text-red-500 font-bold"
+                    colSpan={9}
+                  >
+                    No data
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </div>
         <div className="flex mt-4 justify-end">
           <Pagination
@@ -372,78 +396,103 @@ const CreatedOrderPOs = () => {
           </div>
         </div>
         <hr />
-        <div className="max-h-[60vh] overflow-y-auto bg-white rounded-sm shadow-sm">
-          {data?.data?.map((order) => (
-            <div
-              onClick={() => handleViewDetails(order)}
-              key={order._id}
-              title="Click to see details"
-              className="px-4 py-2 border shadow-sm flex justify-between items-center cursor-pointer"
-            >
-              {/* Left Section */}
-              <div className="flex gap-10">
-                <div>
-                  <span className="bg-green-700 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white ">
-                    <FaClipboardList className="text-[12px]" />
-                    {order?.po_no}
-                  </span>
-                </div>
-                <div>
-                  <p className="text-xs text-gray-500">
-                    Due Date: {formatDate2(order?.due_date)}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    Submitted: {formatDate2(order.createdAt)}
-                  </p>
-                </div>
-              </div>
 
-              {/* Center Section */}
-              <div className="text-xs w-[40%]">
-                <p>
-                  <span className="font-medium">Supplier:</span>{" "}
-                  {order?.supplier_id?.name}
-                </p>
-                <p className="text-black font-bold">
-                  <span className="font-medium">Total Cost:</span> ${" "}
-                  {formatNumber(order.total_amount)}
-                </p>
-              </div>
+        <div className="table-wrapper max-h-[60vh] overflow-y-auto bg-white rounded-sm shadow-sm">
+          <table className={`${styles.table} border-collapse`}>
+            <thead className={`${styles.thead} text-xs`}>
+              <tr>
+                <th className={`${styles.th} border`}>#</th>
+                <th className={`${styles.wide_tb_th2} border`}>PO NO.</th>
+                <th className={`${styles.wide_tb_th2} border`}>Purchased By</th>
+                <th className={`${styles.wide_tb_th2} border`}>Supplier</th>
+                <th className={`${styles.wide_tb_th2} border`}>PO Date</th>
+                <th className={`${styles.wide_tb_th2} border`}>Due Date</th>
+                <th className={`${styles.th} text-center border`}>Action</th>
+              </tr>
+            </thead>
+            <tbody className="text-xs">
+              {data?.data && data?.data?.length ? (
+                data?.data?.map((order, index) => (
+                  <tr
+                    title="Click to view details"
+                    key={index}
+                    className={`${
+                      index % 2 === 0 ? "bg-white" : "bg-gray-50"
+                    } hover:bg-gray-100 hover:cursor-pointer `}
+                  >
+                    <td className={`${styles.td} border`}>
+                      {(page - 1) * limit + index + 1}
+                    </td>
+                    <td
+                      onClick={() => handleViewDetails(order)}
+                      className={`${styles.td} border truncate-25`}
+                      title={order.po_no}
+                    >
+                      <span className="flex items-center gap-4">
+                        <span className="bg-green-700 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white ">
+                          <FaClipboardList className="text-[12px]" />
+                          {order?.po_no}
+                        </span>
+                      </span>
+                    </td>
 
-              {/* Right Section */}
-              <div className="flex items-center gap-2">
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-xs"> Purchased By</span>
-                  <div className="flex items-center gap-1">
-                    <FaUserCircle size={20} className="text-gray-700" />
-                    <p className="text-xs bg-gray-100 px-2 py-1 rounded">
+                    <td
+                      onClick={() => handleViewDetails(order)}
+                      className={`${styles.td} border truncate-25`}
+                      title={order?.created_by?.lastname}
+                    >
                       {order.created_by?.firstname +
                         " " +
                         order.created_by.lastname}
-                    </p>
-                  </div>
-                </div>
-                <div className="">
-                  <span className="flex items-center justify-center gap-4">
-                    <span
-                      className="border border-[#4caf50] text-[#4caf50] text-xs py-1 hover:text-[white] hidden justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
-                      title="View Document"
+                    </td>
+                    <td
                       onClick={() => handleViewDetails(order)}
+                      className={`${styles.td} border truncate-25`}
+                      title={order?.supplier_id?.name}
                     >
-                      <CiViewList size={14} /> Details
-                    </span>
-                    <span
-                      className="border border-blue-500 text-blue-600 text-xs py-1 hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-blue-500 transition-all duration-300 cursor-pointer"
-                      title="View Document"
-                      onClick={() => handleDownloadPO(order)}
+                      {order?.supplier_id?.name}
+                    </td>
+                    <td
+                      onClick={() => handleViewDetails(order)}
+                      className={`${styles.td} border truncate-25`}
+                      title={order.createdAt}
                     >
-                      <FaFileDownload size={14} />
-                    </span>
-                  </span>
-                </div>
-              </div>
-            </div>
-          ))}
+                      {formatDate2(order?.createdAt)}
+                    </td>
+                    <td
+                      onClick={() => handleViewDetails(order)}
+                      className={`${styles.td} border truncate-25`}
+                      title={order.due_date}
+                    >
+                      {formatDate2(order?.due_date)}
+                    </td>
+
+                    <td className={`${styles.td} border truncate-25`}>
+                      <span className="flex items-center justify-center gap-4">
+                        <span
+                          className={`bg-blue-700 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white cursor-pointer`}
+                          title="P0"
+                          onClick={() => handleDownloadPO(order)}
+                        >
+                          <FaFileDownload size={14} />
+                          PO
+                        </span>
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td
+                    className="text-center py-4 text-red-500 font-bold"
+                    colSpan={9}
+                  >
+                    No data
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </div>
         <div className="flex  mt-4 justify-end">
           <Pagination

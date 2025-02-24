@@ -87,7 +87,7 @@ const AddWithholding = ({ setOpen, refetch }: any) => {
         <img src="/images/jodi-logo.png" alt="" />
       </div>
       <h1 className="text-center text-xl text-[#000] font-extrabold my-3">
-        Add Witholding
+        Add Witholding/Charge
       </h1>
       <form className="space-y-4" onSubmit={handleSubmit}>
         <div className="">

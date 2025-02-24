@@ -327,6 +327,10 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                           expense?.validated_by?.lastname}{" "}
                     </span>
                   </p>
+                  <p className="text-sm font-bold bg-amber-100">
+                    <span className="font-semibold text-black">Currency:</span>{" "}
+                    <span className="">{expense?.currency || "-"}</span>
+                  </p>
                 </div>
               </section>
 
@@ -336,7 +340,7 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                 Line item(s){" "}
                 {expense?.total_amount && (
                   <div className="flex gap-3">
-                    Overall Total($): {formatNumber(expense?.total_amount)}
+                    Overall Total: {formatNumber(expense?.total_amount)}
                   </div>
                 )}
               </h1>
@@ -357,7 +361,7 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                     </p>
                     <p className="text-sm">
                       <span className="font-semibold text-black bg-amber-50">
-                        Amount($):
+                        Amount:
                       </span>{" "}
                       <span className="bg-amber">
                         {formatNumber(expense?.fuelDetails?.amount) || "0.00"}
@@ -442,7 +446,7 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                     </p>
                     <p className="text-sm">
                       <span className="font-semibold text-black bg-amber-50">
-                        Amount($):
+                        Amount:
                       </span>{" "}
                       <span className="bg-amber-50 font-extrabold">
                         {formatNumber(expense?.travelDetails?.amount) || "0.00"}
@@ -513,7 +517,7 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
 
                       <p className="text-sm">
                         <span className="font-semibold text-black bg-amber-50">
-                          Amount($):
+                          Amount:
                         </span>{" "}
                         <span className="bg-amber-50 font-extrabold">
                           {formatNumber(item?.amount)}
@@ -589,7 +593,7 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
 
                       <p className="text-sm">
                         <span className="font-semibold text-black bg-amber-50">
-                          Amount($):
+                          Amount:
                         </span>{" "}
                         <span className="bg-amber-50">
                           {formatNumber(item?.amount)}
@@ -638,7 +642,7 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                       </p>
                       <p className="text-sm">
                         <span className="font-semibold text-black bg-amber-50">
-                          Amount($):
+                          Amount:
                         </span>{" "}
                         <span className="bg-amber-50 font-extrabold">
                           {formatNumber(expense?.compensationDetails?.amount) ||
