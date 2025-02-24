@@ -286,9 +286,10 @@ const InvoiceProcessing = () => {
                 <th className={`${styles.wide_tb_th2} border`}>No</th>
                 <th className={`${styles.wide_tb_th} border`}>Due Date</th>
                 <th className={`${styles.wide_tb_th} border`}>Request No</th>
-                <th className={`${styles.wide_tb_th} border`}>
-                  Total Amount ($)
+                <th className={`${styles.wide_tb_th} border text-right`}>
+                  Total Amount
                 </th>
+                <th className={`${styles.th} border font-extrabold`}>CY</th>
                 <th className={`${styles.wide_tb_th} border`}>Status</th>
               </tr>
             </thead>
@@ -312,7 +313,7 @@ const InvoiceProcessing = () => {
                       <span className="flex items-center gap-4">
                         <span
                           className={`${
-                            item?.status == "Unpaid"
+                            item?.status == "Paid"
                               ? "bg-green-800"
                               : item?.status == "Discrepant" && "bg-red-600"
                           } bg-amber-400 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white `}
@@ -339,7 +340,9 @@ const InvoiceProcessing = () => {
                     >
                       {formatNumber(item?.gross_amount)}
                     </td>
-
+                    <td className={`${styles.td} border truncate-25 bg-red-500 font-extrabold text-white`}>
+                      {item?.currency}
+                    </td>
                     <td
                       className={`${styles.td} border truncate-25`}
                       title={item.status}
@@ -546,6 +549,8 @@ const CreateBill = ({ setOpen, refetch }: any) => {
     }
   };
 
+  const exCurrency = selectedPO?.currency || ""; 
+
   const [createBill, { data, isSuccess, isLoading, error }] =
     useCreateExpenseBillMutation();
 
@@ -651,11 +656,10 @@ const CreateBill = ({ setOpen, refetch }: any) => {
     }
   };
 
-
   const addExtraExpenses = () => {
     formik.setFieldValue("extra_expenses", [
       ...formik.values.extra_expenses,
-      { id: "",description: "", amount: "" },
+      { id: "", description: "", amount: "" },
     ]);
   };
 
@@ -801,6 +805,11 @@ const CreateBill = ({ setOpen, refetch }: any) => {
 
           <br />
 
+          <p className="font-bold text-red-600" hidden={!exCurrency}>
+            Currency for the selected PO is {exCurrency}
+          </p>
+          <br />
+
           <main className="">
             {selectedPO?.type === "Fuel" && selectedPO?.fuelDetails && (
               <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
@@ -818,7 +827,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                   </p>
                   <p className="text-sm">
                     <span className="font-semibold text-black bg-amber-50">
-                      Amount($):
+                      Amount:
                     </span>{" "}
                     <span className="bg-amber-50 font-extrabold">
                       {formatNumber(selectedPO?.fuelDetails?.amount) || "0.00"}
@@ -886,7 +895,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                   </p>
                   <p className="text-sm">
                     <span className="font-semibold text-black bg-amber-50">
-                      Amount($):
+                      Amount:
                     </span>{" "}
                     <span className="bg-amber-50 font-extrabold">
                       {formatNumber(selectedPO?.travelDetails?.amount) ||
@@ -958,7 +967,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
 
                     <p className="text-sm">
                       <span className="font-semibold text-black bg-amber-50">
-                        Amount($):
+                        Amount:
                       </span>{" "}
                       <span className="bg-amber-50">
                         {formatNumber(item?.amount)}
@@ -1023,7 +1032,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
 
                     <p className="text-sm">
                       <span className="font-semibold text-black bg-amber-50">
-                        Amount($):
+                        Amount:
                       </span>{" "}
                       <span className="bg-amber-50 font-extrabold">
                         {formatNumber(item?.amount)}
@@ -1072,7 +1081,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                     </p>
                     <p className="text-sm">
                       <span className="font-semibold text-black bg-amber-50">
-                        Amount($):
+                        Amount:
                       </span>{" "}
                       <span className="bg-amber-50 font-extrabold">
                         {formatNumber(
@@ -1226,7 +1235,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                   </div>
 
                   <div className="w-1/2">
-                    <label className={`${styles.label}`}>Amount($)</label>
+                    <label className={`${styles.label}`}>Amount</label>
                     <Input
                       type="number"
                       name="amount"
@@ -1302,7 +1311,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                   </div>
 
                   <div className="w-1/2">
-                    <label className={`${styles.label}`}>Amount($)</label>
+                    <label className={`${styles.label}`}>Amount</label>
                     <Input
                       type="number"
                       name="amount"
@@ -1377,7 +1386,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                   </div>
 
                   <div className="w-1/2">
-                    <label className={`${styles.label}`}>Amount($)</label>
+                    <label className={`${styles.label}`}>Amount</label>
                     <Input
                       type="number"
                       name="amount"
@@ -1476,7 +1485,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
 
                 <hr />
                 <p className="text-sm text-black font-bold flex justify-between ">
-                  Net Total($):
+                  Net Total({exCurrency}):
                   <span className="font-extrabold text-right">
                     {formatNumber(
                       calculateFinalAmount(

@@ -182,10 +182,11 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
                     Project:
                   </span>{" "}
                   <span className="bg-amber-100">
-                    {order?.project_id?.description}
+                    {order?.project_id?.project_code == "JPROJ-001"
+                      ? "Global Inventory"
+                      : `${order?.project_id?.description} - ${order?.project_id?.project_code}`}
                   </span>
                 </p>
-
                 <p className="text-sm" title={order.description}>
                   <span className="font-semibold text-black">Reason:</span>{" "}
                   <span className="">{order?.description || "-"}</span>

@@ -28,6 +28,7 @@ const schema = Yup.object().shape({
 });
 
 const EditStock = ({ setOpen, refetch, itemData }: any) => {
+  console.log("item", itemData)
   const { data: costCodes } = useFetchCostCodesQuery({
     page: 1,
     limit: -1,
@@ -70,7 +71,7 @@ const EditStock = ({ setOpen, refetch, itemData }: any) => {
       in_stock: (itemData?.in_stock as string) || 0,
       stock_location: (itemData?.stock_location as string) || "",
       average_price: (itemData?.average_price as string) || "",
-      supplier_id: (itemData?.suppliers[0]?.supplier_id._id as string) || "",
+      supplier_id: (itemData?.suppliers[0]?.supplier_id?._id as string) || "",
     },
     validationSchema: schema,
     onSubmit: async () => {

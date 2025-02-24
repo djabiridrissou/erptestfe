@@ -7,6 +7,7 @@ import {
 import Swal from "sweetalert2";
 import { AiOutlineFilePdf } from "react-icons/ai";
 import axios from "axios";
+import { Tooltip } from "react-tooltip";
 
 const OrderDetails = ({ order, setOpen, refetch }: any) => {
   const [approve_line_items, setApproveLineItems] = useState([]);
@@ -170,29 +171,26 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
                   <span className="font-semibold text-black">Status:</span>{" "}
                   <span className="">{order?.status || "-"}</span>
                 </p>
-                <p className="text-sm">
-                  <span className="font-semibold text-black">
-                    Estimated Amount:
-                  </span>{" "}
-                  <span className="">${formatNumber(order?.total_amount)}</span>
-                </p>
 
                 <p className="text-sm">
                   <span className="font-semibold text-black bg-amber-100">
                     Project:
                   </span>{" "}
                   <span className="bg-amber-100">
-                    {order?.project_id?.description}
+                    {order?.project_id?.project_code == "JPROJ-001"
+                      ? "Global Inventory"
+                      : `${order?.project_id?.description} - ${order?.project_id?.project_code}`}
                   </span>
                 </p>
-
-                <p className="text-sm" title={order.description}>
+                <p
+                  className="text-sm"
+                  title={order.description}
+                  data-tooltip-id="set-description-tooltip"
+                  data-tooltip-content={order?.description}
+                >
                   <span className="font-semibold text-black">Reason:</span>{" "}
                   <span className="">{order?.description || "-"}</span>
-                </p>
-                <p className="text-sm" title={order.description}>
-                  <span className="font-semibold text-black">Comment:</span>{" "}
-                  <span className="">{order?.comments || "-"}</span>
+                  <Tooltip id="set-description-tooltip" />
                 </p>
               </div>
 
@@ -209,9 +207,14 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
                   </span>
                 </p>
                 <p className="text-sm">
-                  <span className="font-semibold text-black">Currency:</span>{" "}
-                  <span className="">{order?.currency || "-"}</span>
+                  <span className="font-semibold text-black">Action By:</span>{" "}
+                  <span className="">
+                    {order?.validated_by?.firstname +
+                      " " +
+                      order?.validated_by?.lastname || "-"}
+                  </span>
                 </p>
+
                 <p className="text-sm">
                   <span className="font-semibold text-black">
                     Priority Level:
@@ -241,95 +244,57 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
 
             <br />
 
-            <h1 className="font-bold">Line item</h1>
-            {order?.items &&
-              order?.items?.map((item, i) => (
-                <section
-                  hidden={!item.approved}
-                  className={`grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm relative ${
-                    item.approved
-                      ? "border-r-8 !border-r-green-500 mb-2"
-                      : item.approved == null
-                      ? ""
-                      : "border-r-8 !border-r-red-500 mb-2"
-                  }`}
-                  key={i}
-                >
-                  {/* Checkbox for approval */}
-                  <div className="absolute top-4 right-4 flex items-center space-x-2">
-                    <input
-                      hidden={order.status === "Denied"}
-                      type="checkbox"
-                      className="w-5 h-5 accent-green-500 cursor-pointer"
-                      checked={approve_line_items.includes(item._id)}
-                      onChange={() => handleCheckboxChange(item._id)}
-                    />
-                    <h1
-                      className="text-red-500 text-xs font-bold"
-                      hidden={order.status !== "Denied"}
-                    >
-                      Denied
-                    </h1>
-                  </div>
-
-                  {/* Left Column */}
-                  <div className="space-y-4">
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Item Name:
-                      </span>{" "}
-                      <span className="">{item?.product_id?.description}</span>
-                    </p>
-
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Item Code:
-                      </span>{" "}
-                      <span className="">{item?.product_id?.code}</span>
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Part Number:
-                      </span>{" "}
-                      <span className="">{item?.product_id?.pat_number}</span>
-                    </p>
-                  </div>
-
-                  {/* Right Column */}
-                  <div className="space-y-4">
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Maximum Stock Level:
-                      </span>{" "}
-                      <span className="">
-                        {item?.product_id?.maximum_stock_level}
-                      </span>{" "}
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Quantity Ordered:
-                      </span>{" "}
-                      <span className="">{item?.quantity}</span>{" "}
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Average Unit Price:
-                      </span>{" "}
-                      <span className="">
-                        ${formatNumber(item?.product_id?.average_price)}
-                      </span>{" "}
-                    </p>
-
-                    <hr />
-                    <span className="block">
-                      <span className="font-extrabold">Estimated Cost: </span>{" "}
-                      <span className="">
-                        ${formatNumber(item?.projected_total)}
-                      </span>
-                    </span>
-                  </div>
-                </section>
-              ))}
+            {/* Items Table */}
+            <h1 className="font-bold">Line item(s)</h1>
+            <div className="overflow-x-auto">
+              <table className="table-auto w-full border-collapse border border-gray-300">
+                <thead className="bg-gray-200 text-black text-xs">
+                  <tr>
+                    <th className="border border-gray-300 px-4 py-2 text-left">
+                      Code
+                    </th>
+                    <th className="border border-gray-300 px-4 py-2 text-left">
+                      Part No
+                    </th>
+                    <th className="border border-gray-300 px-4 py-2 text-left">
+                      Description
+                    </th>
+                    <th className="border border-gray-300 px-4 py-2 text-left">
+                      Unit
+                    </th>
+                    <th className="border border-gray-300 px-4 py-2 text-right">
+                      Qty Ordered
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="text-xs">
+                  {order?.items?.map((item, index) => (
+                    <tr key={index}>
+                      <td className="border border-gray-300 px-4 py-2">
+                        {item?.product_id?.code}
+                      </td>
+                      <td className="border border-gray-300 px-4 py-2">
+                        {item?.product_id?.pat_number}
+                      </td>
+                      <td
+                        className="border border-gray-300 px-4 py-2 truncate-25"
+                        data-tooltip-id="set-description-tooltip"
+                        data-tooltip-content={item?.product_id?.description}
+                      >
+                        {item?.product_id?.description}
+                        <Tooltip id="set-description-tooltip" />
+                      </td>
+                      <td className="border border-gray-300 px-4 py-2">
+                        {item?.product_id?.unit_of_measure}
+                      </td>
+                      <td className="border border-gray-300 px-4 py-2 text-right">
+                        {item?.quantity}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>

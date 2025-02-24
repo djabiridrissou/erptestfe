@@ -102,8 +102,9 @@ const PendingPayments = () => {
                 <th className={`${styles.wide_tb_th2} border`}>Name</th>
                 <th className={`${styles.wide_tb_th} border`}>Reference</th>
                 <th className={`${styles.wide_tb_th} border text-right`}>
-                  Total Amount ($)
+                  Total Amount
                 </th>
+                <th className={`${styles.th} border font-extrabold`}>CY</th>
                 <th className={`${styles.wide_tb_th} border`}>Status</th>
                 <th className={`${styles.th} text-center border`}>Action</th>
               </tr>
@@ -139,7 +140,11 @@ const PendingPayments = () => {
                     >
                       {formatNumber(item?.amount)}
                     </td>
-
+                    <td
+                      className={`${styles.td} border truncate-25 bg-red-500 font-extrabold text-white`}
+                    >
+                      {item?.currency || "-"}
+                    </td>
                     <td className={`${styles.td} border truncate-25`}>
                       {item?.is_paid ? "Paid" : "Unpaid"}
                     </td>
@@ -217,6 +222,8 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
       setOpen(false);
     }
   };
+
+  const ivCurrency = invoice?.currency || "";
 
   const { data: bankAccountsData } =
     useFetchAllBankAccountsAndAssociatedCashbookQuery({
@@ -324,11 +331,14 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
             <section className="flex justify-between gap-6">
               <div className="w-1/2">
                 <label htmlFor="gross_amount" className={`${styles.label}`}>
-                  Payment Amount ($)
+                  Payment Amount
+                  <span className="font-extrabold text-red-700">
+                    ({ivCurrency})
+                  </span>
                 </label>
                 <Input
                   type="text"
-                  value={invoice.amount}
+                  value={formatNumber(invoice.amount)}
                   onChange={handleChange}
                   disabled
                 />
@@ -432,7 +442,10 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
                         value={item?._id}
                         label={`${item?.account_name}`}
                       >
-                        {item?.account_name}
+                        {item?.account_name} -{" "}
+                        <span className="text-black font-bold">
+                          ({item.currency})
+                        </span>{" "}
                       </Option>
                     ))}
                 </Select>

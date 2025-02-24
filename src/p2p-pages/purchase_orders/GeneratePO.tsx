@@ -1,14 +1,16 @@
-import React from "react";
+import React, { useState } from "react";
 import html2pdf from "html2pdf.js";
 import { formatDate2, formatNumber } from "../../utils/helperFunction";
 
 const GeneratePO = ({ data, company }) => {
+  const [extraNote, setExtraNote] = useState(""); 
+
   // Function to generate and download PDF
   const handleDownloadPDF = () => {
     const node = document.getElementById("purchase-order");
     const options = {
       margin: 10,
-      filename: `purchase-order-${data?.po_no}.pdf`,
+      filename: `purchase-order-${data?.po_no}_${data?.supplier_id?.name}.pdf`,
       image: { type: "jpeg", quality: 0.98 },
       html2canvas: { scale: 2 },
       jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
@@ -16,6 +18,47 @@ const GeneratePO = ({ data, company }) => {
 
     html2pdf().set(options).from(node).save();
   };
+
+  // Function to handle sending email
+  const handleSendEmail = async () => {
+    if (!data?.supplier_id?.contact_email) {
+      alert("Supplier email not found.");
+      return;
+    }
+
+    // Generate the PDF
+    const node = document.getElementById("purchase-order");
+    const options = {
+      margin: 10,
+      image: { type: "jpeg", quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+    };
+
+    const pdfBlob = await html2pdf().set(options).from(node).outputPdf("blob");
+
+    // Create a mailto link with the PDF as an attachment
+    const subject = `Purchase Order - ${data?.po_no}`;
+    const body = `Dear ${data?.supplier_id?.name},\n\nPlease find the attached Purchase Order.\n\nExtra Note: ${extraNote}\n\nBest regards,\n${company?.name}`;
+
+    const mailtoLink = `mailto:${
+      data.supplier_id.contact_email
+    }?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    // Create a temporary link to attach the PDF
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(pdfBlob);
+    link.download = `purchase-order-${data?.po_no}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    // Open the email client
+    window.location.href = mailtoLink;
+  };
+
+  // Get the supplier's currency
+  const supplierCurrency = data?.currency || ""; 
 
   return (
     <div className="bg-white min-h-[70vh] flex flex-col items-center p-6">
@@ -41,6 +84,7 @@ const GeneratePO = ({ data, company }) => {
             <p>PO No: {data?.po_no}</p>
             <p>Date: {formatDate2(data?.createdAt)}</p>
             <p>Due Date: {formatDate2(data?.due_date)}</p>
+            <p className="font-extrabold">Currency: {supplierCurrency}</p>
           </div>
         </div>
 
@@ -50,6 +94,12 @@ const GeneratePO = ({ data, company }) => {
           <p>{data?.supplier_id?.name}</p>
           <p>{data?.supplier_id?.address}</p>
           <p>{data?.supplier_id?.contact_number}</p>
+          <p>{data?.supplier_id?.contact_email}</p>
+          <p>
+            {data?.supplier_id?.payment_terms &&
+              `${data?.supplier_id?.payment_terms} Pymt Terms`}
+          </p>
+          <p className="font-extrabold">Currency: {supplierCurrency}</p>
         </div>
 
         {/* Items Table */}
@@ -73,10 +123,10 @@ const GeneratePO = ({ data, company }) => {
                   Qty
                 </th>
                 <th className="border border-gray-300 px-4 py-2 text-right">
-                  Unit Price
+                  Unit Price ({supplierCurrency})
                 </th>
                 <th className="border border-gray-300 px-4 py-2 text-right">
-                  Total Price
+                  Total Price ({supplierCurrency})
                 </th>
               </tr>
             </thead>
@@ -114,7 +164,7 @@ const GeneratePO = ({ data, company }) => {
         <div className="flex justify-end">
           <div className="mt-6 space-y-3 w-[25%]">
             <p className="text-sm text-black font-semibold flex justify-between">
-              Sub Total:
+              Sub Total ({supplierCurrency}):
               <span className="font-semibold text-right">
                 {formatNumber(data?.total_amount) || "0.00"}
               </span>
@@ -131,15 +181,14 @@ const GeneratePO = ({ data, company }) => {
                     : expense.type == "Tax"
                     ? `(${formatNumber(expense?.amount)})`
                     : "" + formatNumber(expense?.amount)}
-                </span>{" "}
+                </span>
               </p>
             ))}
-
             <hr className="border-1 border-gray-800 my-4" />
             <p className="text-sm text-black font-semibold flex justify-between">
-              Net Total:
-              <span className="font-semibold text-right">
-                $ {formatNumber(data?.gross_amount) || "0.00"}
+              Net Total ({supplierCurrency}):
+              <span className="font-extrabold text-right">
+                {formatNumber(data?.gross_amount) || "0.00"}
               </span>
             </p>
           </div>
@@ -154,14 +203,35 @@ const GeneratePO = ({ data, company }) => {
       </div>
 
       {/* Buttons */}
-      <div className="mt-4">
+      <div className="mt-4 space-x-4">
         <button
           onClick={handleDownloadPDF}
           className="px-4 py-2 bg-blue-600 text-white rounded shadow hover:bg-blue-700"
         >
           Download as PDF
         </button>
+        {data?.supplier_id?.contact_email && (
+          <button
+            onClick={handleSendEmail}
+            className="px-4 py-2 bg-green-600 text-white rounded shadow hover:bg-green-700"
+          >
+            Email PO to Supplier
+          </button>
+        )}
       </div>
+
+      {/* Extra Note Input */}
+      {data?.supplier_id?.contact_email && (
+        <div className="mt-4 w-full max-w-5xl">
+          <textarea
+            value={extraNote}
+            onChange={(e) => setExtraNote(e.target.value)}
+            placeholder="Add an extra note for the supplier..."
+            className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            rows={3}
+          />
+        </div>
+      )}
     </div>
   );
 };

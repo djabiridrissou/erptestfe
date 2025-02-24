@@ -18,6 +18,9 @@ const PaymentVoucher = ({ data, company }) => {
     html2pdf().set(options).from(node).save();
   };
 
+  // Get the supplier's currency
+  const supplierCurrency = data?.currency || "";
+
   return (
     <div className="bg-white min-h-[70vh] flex flex-col items-center p-6">
       {/* Content Wrapper */}
@@ -43,16 +46,23 @@ const PaymentVoucher = ({ data, company }) => {
             <p>Payment Date: {formatDate2(data?.payment_date)}</p>
             <p>Payment Method: {data?.payment_method}</p>
             <p>Reference No: {data?.reference_number}</p>
-            <p className="font-bold">Amount Paid: $ {data?.gross_amount}</p>
+            <p className="font-extrabold">Currency: {supplierCurrency}</p>
+            <p className="font-bold">Amount Paid: {data?.gross_amount}</p>
           </div>
         </div>
 
         {/* Supplier Details */}
         <div className="mb-6 text-sm">
-          <h3 className="text-base font-bold text-black">Supplier</h3>
+          <h3 className="text-base font-semibold text-black">Supplier</h3>
           <p>{data?.supplier_id?.name}</p>
           <p>{data?.supplier_id?.address}</p>
           <p>{data?.supplier_id?.contact_number}</p>
+          <p>{data?.supplier_id?.contact_email}</p>
+          <p>
+            {data?.supplier_id?.payment_terms &&
+              `${data?.supplier_id?.payment_terms} Pymt Terms`}
+          </p>
+          <p className="font-extrabold">Currency: {supplierCurrency}</p>
         </div>
 
         {/* Items Table */}
@@ -130,17 +140,17 @@ const PaymentVoucher = ({ data, company }) => {
                 {expense?.description}:
                 <span className="font-semibold text-right">
                   {expense.type === "Withholdings"
-                    ? `($${formatNumber(expense?.amount)})`
-                    : "$" + formatNumber(expense?.amount)}
+                    ? `(${formatNumber(expense?.amount)})`
+                    : +formatNumber(expense?.amount)}
                 </span>
               </p>
             ))}
 
-<hr className="border-1 border-gray-800 my-4" />
-<p className="text-sm text-black font-bold flex justify-between">
-              Net Total:
+            <hr className="border-1 border-gray-800 my-4" />
+            <p className="text-sm text-black font-bold flex justify-between">
+              Net Total ({supplierCurrency}):
               <span className="font-bold text-right">
-                $ {formatNumber(data?.gross_amount) || "0.00"}
+                {formatNumber(data?.gross_amount) || "0.00"}
               </span>
             </p>
           </div>

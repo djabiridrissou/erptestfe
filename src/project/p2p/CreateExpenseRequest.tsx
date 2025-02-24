@@ -14,10 +14,19 @@ import { useEmployeeFullListQuery } from "../../redux/features/employee/employee
 import TextArea from "antd/es/input/TextArea";
 import { useFetchSuppliersQuery } from "../../redux/features/finance/suppliers";
 import { useFetchAssetItemsQuery } from "../../redux/features/finance/assets";
+import { useFetchExchageRatessQuery } from "../../redux/features/finance/exchange_rate";
 
 const CreateExpenseRequest = ({ setOpen, refetch }: any) => {
   PageTitle("Create Expense Request");
   const { id: project_id } = useParams();
+
+  const { data: ratesData } = useFetchExchageRatessQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "",
+    sortOrder: "",
+  });
 
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     if (e.target === e.currentTarget) {
@@ -112,6 +121,7 @@ const CreateExpenseRequest = ({ setOpen, refetch }: any) => {
                 project_id={project_id}
                 setOpen={setOpen}
                 refetch={refetch}
+                ratesData={ratesData}
               />
             )}
             {values.type === "Job Card" && (
@@ -120,6 +130,7 @@ const CreateExpenseRequest = ({ setOpen, refetch }: any) => {
                 project_id={project_id}
                 setOpen={setOpen}
                 refetch={refetch}
+                ratesData={ratesData}
               />
             )}
             {/* {values.type === "Petty Cash" && (
@@ -136,6 +147,7 @@ const CreateExpenseRequest = ({ setOpen, refetch }: any) => {
                 project_id={project_id}
                 setOpen={setOpen}
                 refetch={refetch}
+                ratesData={ratesData}
               />
             )}
             {values.type === "Fuel" && (
@@ -144,6 +156,7 @@ const CreateExpenseRequest = ({ setOpen, refetch }: any) => {
                 project_id={project_id}
                 setOpen={setOpen}
                 refetch={refetch}
+                ratesData={ratesData}
               />
             )}
 
@@ -156,6 +169,7 @@ const CreateExpenseRequest = ({ setOpen, refetch }: any) => {
 };
 
 const fuelSchema = Yup.object().shape({
+  currency: Yup.string().required("Currency is required."),
   cc_id: Yup.string().required("Cost Code is required."),
   equipments: Yup.array()
     .of(Yup.string().required("Each equipment ID is required."))
@@ -195,7 +209,13 @@ const fuelSchema = Yup.object().shape({
       }
     ),
 });
-const CreateFuelRequest = ({ type, project_id, setOpen, refetch }: any) => {
+const CreateFuelRequest = ({
+  type,
+  project_id,
+  setOpen,
+  refetch,
+  ratesData,
+}: any) => {
   const { data: assetRegisterData } = useFetchAssetItemsQuery({
     page: 1,
     limit: -1,
@@ -216,6 +236,7 @@ const CreateFuelRequest = ({ type, project_id, setOpen, refetch }: any) => {
 
   const formik = useFormik({
     initialValues: {
+      currency: "GHS",
       cc_id: "",
       equipments: [],
       expected_hours: "",
@@ -243,6 +264,7 @@ const CreateFuelRequest = ({ type, project_id, setOpen, refetch }: any) => {
       formData.append("project_id", project_id);
       formData.append("type", type);
       formData.append("details", JSON.stringify(details) || "");
+      formData.append("currency", values.currency);
 
       Swal.fire({
         title: "Submit Expense Request?",
@@ -410,7 +432,7 @@ const CreateFuelRequest = ({ type, project_id, setOpen, refetch }: any) => {
 
           <div className="w-1/2">
             <label htmlFor="amount" className={`${styles.label}`}>
-              Amount($) <span className="text-[red]">*</span>
+              Amount <span className="text-[red]">*</span>
             </label>
             <Input
               type="number"
@@ -492,6 +514,40 @@ const CreateFuelRequest = ({ type, project_id, setOpen, refetch }: any) => {
               </span>
             )}
           </div>
+          <div className="w-1/2">
+            <label htmlFor="currency" className={`${styles.label}`}>
+              Currency
+            </label>
+            <Select
+              id="currency"
+              showSearch
+              value={values.currency}
+              onChange={(value) => {
+                setValues((prev) => ({
+                  ...prev,
+                  currency: value,
+                }));
+              }}
+              className="w-full"
+              placeholder="Select Unit E.g GHS"
+              optionFilterProp="children"
+            >
+              <Option value="" label="choose">
+                - - - -
+              </Option>
+              {ratesData?.data &&
+                ratesData?.data.map((item: any, i: number) => (
+                  <Option key={i} value={item?.to} label={`${item.to} `}>
+                    {item.to}
+                  </Option>
+                ))}
+            </Select>
+            {errors.currency && touched.currency && (
+              <span className="text-red-500 pt-2 block fade-in">
+                {errors.currency}
+              </span>
+            )}
+          </div>{" "}
         </section>
 
         <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
@@ -509,6 +565,7 @@ const CreateFuelRequest = ({ type, project_id, setOpen, refetch }: any) => {
 };
 
 const travelSchema = Yup.object().shape({
+  currency: Yup.string().required("Currency is required."),
   cc_id: Yup.string().required("Cost Code is required."),
   amount: Yup.string().required("Amount is required."),
   justification: Yup.string().required("Reason/Justification is required."),
@@ -537,7 +594,13 @@ const travelSchema = Yup.object().shape({
     ),
 });
 
-const CreateTravelRequest = ({ type, project_id, setOpen, refetch }: any) => {
+const CreateTravelRequest = ({
+  type,
+  project_id,
+  setOpen,
+  refetch,
+  ratesData,
+}: any) => {
   const { data: costCodes } = useFetchCostCodesQuery({
     page: 1,
     limit: -1,
@@ -566,6 +629,7 @@ const CreateTravelRequest = ({ type, project_id, setOpen, refetch }: any) => {
       amount: "",
       employees: [],
       doc: null,
+      currency: "GHS",
     },
     validationSchema: travelSchema,
     onSubmit: async (values) => {
@@ -616,6 +680,7 @@ const CreateTravelRequest = ({ type, project_id, setOpen, refetch }: any) => {
       formData.append("type", type);
       formData.append("amount", values.amount.toString());
       formData.append("details", JSON.stringify(details));
+      formData.append("currency", values.currency);
 
       Swal.fire({
         title: "Submit Expense Request?",
@@ -848,7 +913,7 @@ const CreateTravelRequest = ({ type, project_id, setOpen, refetch }: any) => {
         <section className="flex justify-between gap-6">
           <div className="w-1/2">
             <label htmlFor="amount" className={`${styles.label}`}>
-              Amount($) <span className="text-[red]">*</span>
+              Amount <span className="text-[red]">*</span>
             </label>
             <Input
               type="number"
@@ -863,6 +928,40 @@ const CreateTravelRequest = ({ type, project_id, setOpen, refetch }: any) => {
               </span>
             )}
           </div>
+          <div className="w-1/2">
+            <label htmlFor="currency" className={`${styles.label}`}>
+              Currency
+            </label>
+            <Select
+              id="currency"
+              showSearch
+              value={values.currency}
+              onChange={(value) => {
+                setValues((prev) => ({
+                  ...prev,
+                  currency: value,
+                }));
+              }}
+              className="w-full"
+              placeholder="Select Unit E.g GHS"
+              optionFilterProp="children"
+            >
+              <Option value="" label="choose">
+                - - - -
+              </Option>
+              {ratesData?.data &&
+                ratesData?.data.map((item: any, i: number) => (
+                  <Option key={i} value={item?.to} label={`${item.to} `}>
+                    {item.to}
+                  </Option>
+                ))}
+            </Select>
+            {errors.currency && touched.currency && (
+              <span className="text-red-500 pt-2 block fade-in">
+                {errors.currency}
+              </span>
+            )}
+          </div>{" "}
         </section>
 
         <section className="flex justify-between gap-6">
@@ -1082,7 +1181,7 @@ const CreatePettyCashRequest = ({
 
                 <div className="w-1/2">
                   <label htmlFor="amount" className={`${styles.label}`}>
-                    Amount($) <span className="text-[red]">*</span>
+                    Amount <span className="text-[red]">*</span>
                   </label>
                   <Input
                     type="number"
@@ -1192,6 +1291,7 @@ const CreatePettyCashRequest = ({
 };
 
 const jobCardSchema = Yup.object().shape({
+  currency: Yup.string().required("Currency is required."),
   details: Yup.array()
     .of(
       Yup.object().shape({
@@ -1227,7 +1327,13 @@ const jobCardSchema = Yup.object().shape({
       }
     ),
 });
-const CreateJobCardRequest = ({ type, project_id, setOpen, refetch }: any) => {
+const CreateJobCardRequest = ({
+  type,
+  project_id,
+  setOpen,
+  refetch,
+  ratesData,
+}: any) => {
   const { data: assetRegisterData } = useFetchAssetItemsQuery({
     page: 1,
     limit: -1,
@@ -1249,6 +1355,7 @@ const CreateJobCardRequest = ({ type, project_id, setOpen, refetch }: any) => {
 
   const formik = useFormik({
     initialValues: {
+      currency: "GHS",
       details: [
         {
           cc_id: "",
@@ -1270,6 +1377,7 @@ const CreateJobCardRequest = ({ type, project_id, setOpen, refetch }: any) => {
       }
       formData.append("project_id", project_id);
       formData.append("type", type);
+      formData.append("currency", values.currency);
       formData.append("details", JSON.stringify(values.details) || "");
 
       Swal.fire({
@@ -1336,7 +1444,7 @@ const CreateJobCardRequest = ({ type, project_id, setOpen, refetch }: any) => {
     }
   }, [isSuccess, error]);
 
-  const { errors, touched, values, handleSubmit } = formik;
+  const { errors, touched, values, setValues, handleSubmit } = formik;
 
   return (
     <div>
@@ -1379,7 +1487,7 @@ const CreateJobCardRequest = ({ type, project_id, setOpen, refetch }: any) => {
 
                 <div className="w-1/2">
                   <label className={`${styles.label}`}>
-                    Select the Equiptment <span className="text-[red]">*</span>
+                    Select the Equipment <span className="text-[red]">*</span>
                   </label>
                   <Select
                     id={`equipment_id-${index}`}
@@ -1433,7 +1541,7 @@ const CreateJobCardRequest = ({ type, project_id, setOpen, refetch }: any) => {
 
                 <div className="w-1/2">
                   <label htmlFor="amount" className={`${styles.label}`}>
-                    Amount($) <span className="text-[red]">*</span>
+                    Amount <span className="text-[red]">*</span>
                   </label>
                   <Input
                     type="number"
@@ -1525,7 +1633,40 @@ const CreateJobCardRequest = ({ type, project_id, setOpen, refetch }: any) => {
               </span>
             )}
           </div>
-          <div className="w-1/2"></div>
+          <div className="w-1/2">
+            <label htmlFor="currency" className={`${styles.label}`}>
+              Currency
+            </label>
+            <Select
+              id="currency"
+              showSearch
+              value={values.currency}
+              onChange={(value) => {
+                setValues((prev) => ({
+                  ...prev,
+                  currency: value,
+                }));
+              }}
+              className="w-full"
+              placeholder="Select Unit E.g GHS"
+              optionFilterProp="children"
+            >
+              <Option value="" label="choose">
+                - - - -
+              </Option>
+              {ratesData?.data &&
+                ratesData?.data.map((item: any, i: number) => (
+                  <Option key={i} value={item?.to} label={`${item.to} `}>
+                    {item.to}
+                  </Option>
+                ))}
+            </Select>
+            {errors.currency && touched.currency && (
+              <span className="text-red-500 pt-2 block fade-in">
+                {errors.currency}
+              </span>
+            )}
+          </div>{" "}
         </section>
 
         <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
@@ -1543,6 +1684,7 @@ const CreateJobCardRequest = ({ type, project_id, setOpen, refetch }: any) => {
 };
 
 const compensationSchema = Yup.object().shape({
+  currency: Yup.string().required("Currency is required."),
   type: Yup.string()
     .required("Compensation type is required.")
     .oneOf(
@@ -1580,6 +1722,7 @@ const CreateCompensationRequest = ({
   project_id,
   setOpen,
   refetch,
+  ratesData,
 }: any) => {
   const { data: costCodes } = useFetchCostCodesQuery({
     page: 1,
@@ -1609,6 +1752,7 @@ const CreateCompensationRequest = ({
       amount: "",
       employees: [],
       doc: null,
+      currency: "GHS",
     },
     validationSchema: compensationSchema,
     onSubmit: async (values) => {
@@ -1662,6 +1806,7 @@ const CreateCompensationRequest = ({
       formData.append("type", type);
       formData.append("amount", values.amount.toString());
       formData.append("details", JSON.stringify(details));
+      formData.append("currency", values.currency);
 
       Swal.fire({
         title: "Submit Expense Request?",
@@ -1809,7 +1954,7 @@ const CreateCompensationRequest = ({
         <section className="flex justify-between gap-6">
           <div className="w-1/2">
             <label htmlFor="amount" className={`${styles.label}`}>
-              Amount($) <span className="text-[red]">*</span>
+              Amount <span className="text-[red]">*</span>
             </label>
             <Input
               type="number"
@@ -1906,7 +2051,40 @@ const CreateCompensationRequest = ({
               </span>
             )}
           </div>
-          <div className="w-1/2"></div>
+          <div className="w-1/2">
+            <label htmlFor="currency" className={`${styles.label}`}>
+              Currency
+            </label>
+            <Select
+              id="currency"
+              showSearch
+              value={values.currency}
+              onChange={(value) => {
+                setValues((prev) => ({
+                  ...prev,
+                  currency: value,
+                }));
+              }}
+              className="w-full"
+              placeholder="Select Unit E.g GHS"
+              optionFilterProp="children"
+            >
+              <Option value="" label="choose">
+                - - - -
+              </Option>
+              {ratesData?.data &&
+                ratesData?.data.map((item: any, i: number) => (
+                  <Option key={i} value={item?.to} label={`${item.to} `}>
+                    {item.to}
+                  </Option>
+                ))}
+            </Select>
+            {errors.currency && touched.currency && (
+              <span className="text-red-500 pt-2 block fade-in">
+                {errors.currency}
+              </span>
+            )}
+          </div>{" "}
         </section>
 
         <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">

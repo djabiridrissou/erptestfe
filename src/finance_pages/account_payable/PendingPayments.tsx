@@ -232,8 +232,9 @@ const PendingPayments = () => {
                 {/* <th className={`${styles.wide_tb_th} border`}>PO No</th> */}
                 <th className={`${styles.wide_tb_th} border`}>GR No</th>
                 <th className={`${styles.wide_tb_th} border`}>
-                  Total Invoice Amount ($)
+                  Total Inv. Amount
                 </th>
+                <th className={`${styles.th} border font-extrabold`}>CY</th>
                 {/* <th className={`${styles.wide_tb_th} border`}>Due Date</th> */}
                 {/* <th className={`${styles.wide_tb_th} border`}>Supplier</th> */}
                 {/* <th className={`${styles.wide_tb_th} border`}>Attached Doc</th> */}
@@ -287,6 +288,11 @@ const PendingPayments = () => {
                     </td>
                     <td className={`${styles.td} border truncate-25`}>
                       {formatNumber(item?.gross_amount)}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25 bg-red-500 font-extrabold text-white`}
+                    >
+                      {item?.po_id?.currency}
                     </td>
                     {/* <td
                     className={`${styles.td} border truncate-25`}
@@ -479,7 +485,6 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
 
   const { errors, touched, values, setValues, handleChange, handleSubmit } =
     formik;
-
 
   return (
     <div

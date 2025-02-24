@@ -281,8 +281,9 @@ const InvoiceVerification = () => {
                 {/* <th className={`${styles.wide_tb_th} border`}>PO No</th> */}
                 <th className={`${styles.wide_tb_th} border`}>GR No</th>
                 <th className={`${styles.wide_tb_th} border`}>
-                  Total Invoice Amount ($)
+                  Total Inv. Amount
                 </th>
+                <th className={`${styles.th} border font-extrabold`}>CY</th>
                 {/* <th className={`${styles.wide_tb_th} border`}>Attached Doc</th> */}
                 <th className={`${styles.wide_tb_th} border`}>Status</th>
                 {/* <th className={`${styles.wide_tb_th} border`}>Created At</th>
@@ -336,6 +337,11 @@ const InvoiceVerification = () => {
                     </td>
                     <td className={`${styles.td} border truncate-25`}>
                       {formatNumber(item?.gross_amount)}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25 bg-red-500 font-extrabold text-white`}
+                    >
+                      {item?.po_id?.currency}
                     </td>
                     {/* <td className={`${styles.td} border truncate-25`}>
                     <span className="flex items-center gap-4">

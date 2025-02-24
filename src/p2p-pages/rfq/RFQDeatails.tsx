@@ -11,6 +11,7 @@ import axios from "axios";
 import { useAwardPOToSupplierMutation } from "../../redux/features/p2p/rfq";
 import { FaEdit } from "react-icons/fa";
 import UpdateRfq from "./UpdateRfq";
+import { Tooltip } from "react-tooltip";
 
 const RFQDeatails = ({ order, setOpen, refetch }: any) => {
   console.log("order", order);
@@ -243,30 +244,10 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
                     <span className="font-semibold text-black">Status:</span>{" "}
                     <span className="">{order?.status || "-"}</span>
                   </p>
-                  <p className="text-sm flex gap-2">
-                    <span className="font-semibold text-black">
-                      Attached RFQ DOCs:
-                    </span>{" "}
-                    <span className="flex items-center justify-center gap-4">
-                      <span
-                        className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
-                        title="View Document"
-                        onClick={() => viewDocument(order?._id)}
-                      >
-                        <AiOutlineFilePdf size={14} /> Docs
-                      </span>
-                    </span>
-                  </p>
                 </div>
 
                 {/* Right Column */}
                 <div className="space-y-4">
-                  <p className="text-sm">
-                    <span className="font-semibold text-black">Currency:</span>{" "}
-                    <span className="">
-                      {order?.po_req_id?.currency || "-"}
-                    </span>
-                  </p>
                   <p className="text-sm">
                     <span className="font-semibold text-black">
                       Priority Level:
@@ -279,6 +260,20 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
                     <span className="font-semibold text-black">Due Date:</span>{" "}
                     <span className="">
                       {formatDate2(order?.po_req_id?.due_date)}
+                    </span>
+                  </p>
+                  <p className="text-sm flex gap-2">
+                    <span className="font-semibold text-black">
+                      Attached RFQ DOCs:
+                    </span>{" "}
+                    <span className="flex items-center justify-center gap-4">
+                      <span
+                        className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                        title="View Document"
+                        onClick={() => viewDocument(order?._id)}
+                      >
+                        <AiOutlineFilePdf size={14} /> Docs
+                      </span>
                     </span>
                   </p>
                 </div>
@@ -361,34 +356,39 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
                   </section>
                 ))}
 
-              <div className="max-h-[20vh] overflow-y-auto bg-white rounded-sm shadow-sm">
+              <div className="max-h-[50vh] overflow-y-auto bg-white rounded-sm shadow-sm">
                 <table className={`${styles.table} border-collapse`}>
                   <thead
                     className={`${styles.thead} text-xs bg-gray-900 text-white`}
                   >
                     <tr>
+                      <th className={`${styles.th} border text-right`}>
+                        Action
+                      </th>
                       <th className={styles.th}>No</th>
                       <th className={`${styles.wide_tb_th} border`}>
                         Item Name
                       </th>
-                      <th className={`${styles.wide_tb_th} border`}>Part No</th>
-                      <th className={`${styles.wide_tb_th} border`}>
+                      <th className={`${styles.wide_tb_th2} border`}>
+                        Part No
+                      </th>
+                      <th className={`${styles.wide_tb_th2} border`}>
                         Item Code
                       </th>
                       <th className={`${styles.wide_tb_th} border`}>
                         Supplier
                       </th>
                       <th className={`${styles.wide_tb_th2} border text-right`}>
-                        U.P. ($)
+                        U.P.
                       </th>
-                      <th className={`${styles.wide_tb_th2} border text-right`}>
+                      <th className={`${styles.wide_tb_th2} border`}>
+                        CY
+                      </th>
+                      <th className={`${styles.wide_tb_th2} border text-center`}>
                         Lead Time
                       </th>
                       <th className={`${styles.wide_tb_th2} border `}>
                         Comment
-                      </th>
-                      <th className={`${styles.th} border text-right`}>
-                        Action
                       </th>
                     </tr>
                   </thead>
@@ -401,49 +401,6 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
                             index % 2 === 0 ? "bg-white" : "bg-gray-50"
                           } hover:bg-gray-100 hover:cursor-pointer `}
                         >
-                          <td className={`${styles.td} border`}>{index + 1}</td>
-                          <td
-                            className={`${styles.td} border truncate-25`}
-                            title={supplier?.product_id?.description}
-                          >
-                            {supplier?.product_id?.description}
-                          </td>
-                          <td
-                            className={`${styles.td} border truncate-25`}
-                            title={supplier?.product_id?.pat_number}
-                          >
-                            {supplier?.product_id?.pat_number}
-                          </td>
-                          <td
-                            className={`${styles.td} border truncate-25`}
-                            title={supplier?.product_id?.product_code}
-                          >
-                            {supplier?.product_id?.product_code}
-                          </td>
-                          <td
-                            className={`${styles.td} border truncate-25`}
-                            title={supplier?.supplier_id?.name}
-                          >
-                            {supplier?.supplier_id?.name}
-                          </td>
-                          <td
-                            className={`${styles.td} border truncate-25 text-right`}
-                            title={supplier.unit_price}
-                          >
-                            {formatNumber(supplier?.unit_price)}
-                          </td>
-                          <td
-                            className={`${styles.td} border truncate-25 text-right`}
-                            title={supplier.lead_time}
-                          >
-                            {supplier?.lead_time + " d"}
-                          </td>
-                          <td
-                            className={`${styles.td} border truncate-25`}
-                            title={supplier.comments}
-                          >
-                            {supplier?.comments}
-                          </td>
                           <td className={`${styles.td} border truncate-25`}>
                             <span className="flex items-center gap-4">
                               <button
@@ -470,6 +427,70 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
                                 [Award PO]
                               </button> */}
                             </span>
+                          </td>
+                          <td className={`${styles.td} border`}>{index + 1}</td>
+                          <td
+                            className={`${styles.td} border truncate-25`}
+                            data-tooltip-id="set-description-tooltip"
+                            data-tooltip-content={
+                              supplier?.product_id?.description
+                            }
+                          >
+                            {supplier?.product_id?.description}
+                            <Tooltip id="set-description-tooltip" />
+                          </td>
+                          <td
+                            className={`${styles.td} border truncate-25`}
+                            data-tooltip-id="set-pat_number-tooltip"
+                            data-tooltip-content={
+                              supplier?.product_id?.pat_number
+                            }
+                          >
+                            {supplier?.product_id?.pat_number}
+                            <Tooltip id="set-pat_number-tooltip" />
+                          </td>
+                          <td
+                            className={`${styles.td} border truncate-25`}
+                            data-tooltip-id="set-code-tooltip"
+                            data-tooltip-content={supplier?.product_id?.code}
+                          >
+                            {supplier?.product_id?.code}
+                            <Tooltip id="set-code-tooltip" />
+                          </td>
+                          <td
+                            className={`${styles.td} border truncate-25`}
+                            data-tooltip-id="set-name-tooltip"
+                            data-tooltip-content={supplier?.supplier_id?.name}
+                          >
+                            {supplier?.supplier_id?.name}
+                            <Tooltip id="set-name-tooltip" />
+                          </td>
+                          <td
+                            className={`${styles.td} border truncate-25 text-right`}
+                            title={supplier.unit_price}
+                          >
+                            {formatNumber(supplier?.unit_price)}
+                          </td>
+                          <td
+                            className={`${styles.td} border truncate-25`}
+                            title={supplier?.supplier_id?.currency}
+                          >
+                            {supplier?.supplier_id?.currency}
+                          </td>
+                          <td
+                            className={`${styles.td} border truncate-25 text-center`}
+                            title={supplier.lead_time}
+                          >
+                            {supplier?.lead_time + " d"}
+                          </td>
+                          <td
+                            className={`${styles.td} border truncate-25`}
+                            title={supplier.comments}
+                            data-tooltip-id="set-comments-tooltip"
+                            data-tooltip-content={supplier?.comments}
+                          >
+                            {supplier?.comments}
+                            <Tooltip id="set-comments-tooltip" />
                           </td>
                         </tr>
                       ))

@@ -18,26 +18,26 @@ const schema = Yup.object().shape({
   lead_time: Yup.string().required("Lead time is required."),
   comments: Yup.string().required("Comments are required."),
 
-//   doc: Yup.mixed()
-//     .required("Document is required")
-//     .test(
-//       "fileFormat",
-//       "Unsupported file format. Please select a .pdf, .jpg, or .png file",
-//       (values: any) => {
-//         if (!values || values.length === 0) return true;
+  //   doc: Yup.mixed()
+  //     .required("Document is required")
+  //     .test(
+  //       "fileFormat",
+  //       "Unsupported file format. Please select a .pdf, .jpg, or .png file",
+  //       (values: any) => {
+  //         if (!values || values.length === 0) return true;
 
-//         for (const value of values) {
-//           if (!value || !value.type) return false;
+  //         for (const value of values) {
+  //           if (!value || !value.type) return false;
 
-//           if (
-//             !["application/pdf", "image/jpeg", "image/png"].includes(value.type)
-//           ) {
-//             return false;
-//           }
-//         }
-//         return true;
-//       }
-//     ),
+  //           if (
+  //             !["application/pdf", "image/jpeg", "image/png"].includes(value.type)
+  //           ) {
+  //             return false;
+  //           }
+  //         }
+  //         return true;
+  //       }
+  //     ),
 });
 
 const UpdateRfq = ({ order, setOpen, refetch, supplier }) => {
@@ -82,12 +82,11 @@ const UpdateRfq = ({ order, setOpen, refetch, supplier }) => {
         },
       ];
 
-    //   values.doc.forEach((file) => {
-    //     formData.append("files", file);
-    //   });
-        formData.append("rfq_id", order?._id);
+      //   values.doc.forEach((file) => {
+      //     formData.append("files", file);
+      //   });
+      formData.append("rfq_id", order?._id);
       formData.append("suppliers", JSON.stringify(suppliers));
-
 
       Swal.fire({
         title: "Attach RFQ for Supplier Comparison",
@@ -156,6 +155,13 @@ const UpdateRfq = ({ order, setOpen, refetch, supplier }) => {
             <span className="text-blue-600">{order?.po_req_no}</span>
           </h1>
 
+          <p className="text-red-600 font-bold mb-2">
+            Important Notice: The currency associated with the selected supplier
+            will be used for the creation of the Purchase Order (PO). Please
+            ensure that the unit price provided aligns with the supplier's
+            designated currency. Any discrepancies may impact the accuracy of
+            the PO and subsequent transactions.
+          </p>
           <form className="space-y-4" onSubmit={handleSubmit}>
             <div>
               <label className={`${styles.label}`}>Supplier</label>
@@ -175,7 +181,10 @@ const UpdateRfq = ({ order, setOpen, refetch, supplier }) => {
                 {suppliersData?.data &&
                   suppliersData?.data.map((item, i) => (
                     <Option key={i} value={item?._id} label={`${item.name}`}>
-                      {item.name}
+                      {item.name} -{" "}
+                      <span className="text-black font-bold">
+                        ({item.currency})
+                      </span>
                     </Option>
                   ))}
               </Select>

@@ -108,8 +108,7 @@ const CreateOrderRequest = ({ setOpen }: any) => {
         project_id: values.work_front,
         priority: values.priority_level,
         doc: values.doc,
-
-        // currency: "USD",
+        currency: "GHS",
       };
       Swal.fire({
         title: "Submit Purchase Request?",

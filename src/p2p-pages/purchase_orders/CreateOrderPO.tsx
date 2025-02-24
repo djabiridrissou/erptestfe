@@ -37,6 +37,8 @@ const calculateTotalAmount = (items) => {
 const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
   PageTitle("Create PO");
 
+  console.log(order);
+
   const [calculatedPrice, setCalculatedPrice] = useState("");
   const [suppliersPOProducts, setSuppliersPOProducts] = useState([]);
 
@@ -86,7 +88,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
         extra_expenses: values.extra_expenses,
         withholdings: values.withholdings,
         taxes: values.withholdings_gra,
-        currency: "USD",
+        currency: "GHS",
       };
 
       const result = await Swal.fire({
@@ -336,7 +338,10 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                       value={item?.supplierId}
                       label={`${item.name}`}
                     >
-                      {item.name}
+                      {item.name} -{" "}
+                      <span className="text-red-700 font-bold">
+                        ({item.currency})
+                      </span>
                     </Option>
                   ))}
               </Select>
@@ -421,7 +426,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                   </div>
                   <div className="w-1/2">
                     <label htmlFor="paid_price" className={`${styles.label}`}>
-                      Total Amount($) <span className="text-[red]">*</span>
+                      Total Amount <span className="text-[red]">*</span>
                     </label>
                     <Input
                       type="number"
@@ -443,7 +448,6 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
               </div>
             ))}
 
-            <h1>for testing</h1>
             <section className="flex justify-between gap-6">
               <div className="w-1/2">
                 <label htmlFor="due_date" className={styles.label}>
@@ -523,7 +527,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                   </div>
 
                   <div className="w-1/2">
-                    <label className={`${styles.label}`}>Amount($)</label>
+                    <label className={`${styles.label}`}>Amount</label>
                     <Input
                       type="number"
                       name="amount"
@@ -599,7 +603,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                   </div>
 
                   <div className="w-1/2">
-                    <label className={`${styles.label}`}>Amount($)</label>
+                    <label className={`${styles.label}`}>Amount</label>
                     <Input
                       type="number"
                       name="amount"
@@ -675,7 +679,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                   </div>
 
                   <div className="w-1/2">
-                    <label className={`${styles.label}`}>Amount($)</label>
+                    <label className={`${styles.label}`}>Amount</label>
                     <Input
                       type="number"
                       name="amount"

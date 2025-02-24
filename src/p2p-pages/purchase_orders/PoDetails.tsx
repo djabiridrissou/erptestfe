@@ -46,12 +46,8 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
                   <span className="bg-amber-100">{order?.status || "-"}</span>
                 </p>
                 <p className="text-sm">
-                  <span className="font-semibold text-black bg-amber-100">
-                    Total Cost:
-                  </span>{" "}
-                  <span className="bg-amber-100 font-bold">
-                    ${formatNumber(order?.total_amount)}
-                  </span>
+                  <span className="font-semibold text-black">Supplier:</span>{" "}
+                  <span className="">{order?.supplier_id?.name || "-"}</span>
                 </p>
               </div>
 
@@ -67,17 +63,13 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
                       order?.created_by?.lastname || "-"}
                   </span>
                 </p>
-                <p className="text-sm">
+                <p className="text-sm text-red-600 font-extrabold">
                   <span className="font-semibold text-black">Currency:</span>{" "}
-                  <span className="">{order?.currency || "-"}</span>
+                  <span className="">{order?.currency}</span>
                 </p>
                 <p className="text-sm">
                   <span className="font-semibold text-black">Due Date:</span>{" "}
                   <span className="">{formatDate2(order?.due_date)}</span>
-                </p>
-                <p className="text-sm">
-                  <span className="font-semibold text-black">Supplier:</span>{" "}
-                  <span className="">{order?.supplier_id?.name || "-"}</span>
                 </p>
               </div>
             </section>
@@ -106,10 +98,10 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
                       Qty
                     </th>
                     <th className="border border-gray-300 px-4 py-2 text-right">
-                      Unit Price
+                      Unit Price ({order?.currency})
                     </th>
                     <th className="border border-gray-300 px-4 py-2 text-right">
-                      Total Price
+                      Total Price ({order?.currency})
                     </th>
                   </tr>
                 </thead>
@@ -173,9 +165,9 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
             <hr className="border-1 border-gray-800 my-4" />
 
             <span className="flex text-base justify-between">
-              <span className="font-extrabold">Net Total: </span>{" "}
+              <span className="font-extrabold">Net Total({order?.currency}): </span>{" "}
               <span className="font-bold">
-                ${formatNumber(order?.gross_amount)}
+                {formatNumber(order?.gross_amount)}
               </span>
             </span>
             <hr className="border-1 border-gray-800 my-4" />
