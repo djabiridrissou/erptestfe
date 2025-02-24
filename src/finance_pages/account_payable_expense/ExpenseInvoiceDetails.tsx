@@ -974,8 +974,7 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
     }
   };
 
-  const exCurrency = invoice?.currency || ""; 
-
+  const exCurrency = invoice?.currency || "";
 
   const { data: bankAccountsData } =
     useFetchAllBankAccountsAndAssociatedCashbookQuery({

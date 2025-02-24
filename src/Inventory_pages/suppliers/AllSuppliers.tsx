@@ -304,7 +304,7 @@ const AllSuppliers = () => {
                         className="border border-[#f43f5e] text-[#f43f5e] disabled:bg-red-100 disabled:border-none disabled:pointer-events-auto disabled:text-red-200 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#f43f5e] transition-all duration-300 cursor-pointer"
                         title="Delete"
                         onClick={() => handleDeleteButtonClick(item)}
-                        // disabled
+                        disabled
                       >
                         <AiFillDelete size={14} />
                       </button>

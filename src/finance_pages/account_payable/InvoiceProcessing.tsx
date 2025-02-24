@@ -293,9 +293,6 @@ const InvoiceProcessing = () => {
                     <td className={`${styles.td} border truncate-25`}>
                       {formatNumber(item?.gross_amount)}
                     </td>
-                    <td className={`${styles.td} border truncate-25`}>
-                      {formatNumber(item?.gross_amount)}
-                    </td>
                     <td className={`${styles.td} border truncate-25 bg-red-500 font-extrabold text-white`}>
                       {item?.po_id?.currency}
                     </td>

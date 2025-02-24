@@ -8,7 +8,7 @@ import Swal from "sweetalert2";
 import { useNaturalAccountSubSubItemsQuery } from "../../redux/features/accounts/chart_of_accounts";
 import { useCreateBankAccoutMutation } from "../../redux/features/finance/banks";
 const { Option } = Select;
-import { useFetchExchageRatessQuery } from "../../redux/features/finance/exchange_rate";
+import { useFetchExchageRatessQuery,useFetchCurrenciesQuery } from "../../redux/features/finance/exchange_rate";
 
 const schema = Yup.object().shape({
   account_name: Yup.string().required("Account name is required."),
@@ -24,7 +24,7 @@ const CreateAccount = ({ setOpen, refetch }: any) => {
     }
   };
 
-  const { data: ratesData } = useFetchExchageRatessQuery({
+  const { data: ratesData } = useFetchCurrenciesQuery({
     page: 1,
     limit: -1,
     searchTerm: "",
@@ -204,8 +204,8 @@ const CreateAccount = ({ setOpen, refetch }: any) => {
                   </Option>
                   {ratesData?.data &&
                     ratesData?.data.map((item: any, i: number) => (
-                      <Option key={i} value={item?.to} label={`${item.to} `}>
-                        {item.to}
+                      <Option key={i} value={item} label={`${item} `}>
+                        {item}
                       </Option>
                     ))}
                 </Select>

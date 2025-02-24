@@ -511,6 +511,7 @@ const schema = Yup.object().shape({
     ),
 });
 
+
 const PayNow = ({ invoice, setOpen, refetch }) => {
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     if (e.target === e.currentTarget) {
@@ -518,19 +519,28 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
     }
   };
 
-  const ivCurrency = invoice?.po_id?.currency || ""; 
+  const ivCurrency = invoice?.po_id?.currency || "";
 
-  const { data: bankAccountsData } =
-    useFetchAllBankAccountsAndAssociatedCashbookQuery({
-      page: 1,
-      limit: -1,
-      searchTerm: "",
-      sortField: "createdAt",
-      sortOrder: "desc",
-    });
+  const { data: bankAccountsData } = useFetchAllBankAccountsAndAssociatedCashbookQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "createdAt",
+    sortOrder: "desc",
+  });
 
-  const [makePayment, { data, isSuccess, isLoading, error }] =
-    usePayBillMutation();
+  const [makePayment, { data, isSuccess, isLoading, error }] = usePayBillMutation();
+
+  const validateCurrencyMatch = (ivCurrency: string, debitAccountId: string, bankAccountsData: any) => {
+    const selectedBankAccount = bankAccountsData?.data?.find(
+      (account: any) => account._id === debitAccountId
+    );
+
+    if (selectedBankAccount && selectedBankAccount.currency !== ivCurrency) {
+      return `The invoice currency (${ivCurrency}) does not match the selected bank account's currency (${selectedBankAccount.currency}). The bank account's cashbook will be credited with the equivalent amount in ${selectedBankAccount.currency}.`;
+    }
+    return null;
+  };
 
   const formik = useFormik({
     initialValues: {
@@ -543,36 +553,51 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
     },
     validationSchema: schema,
     onSubmit: async (values) => {
-      const formData = new FormData();
+      const currencyWarning = validateCurrencyMatch(
+        ivCurrency,
+        values.debit_account,
+        bankAccountsData
+      );
 
-      values.doc.forEach((file: File) => {
-        formData.append("files", file);
-      });
+      if (currencyWarning) {
+        Swal.fire({
+          title: "Currency Mismatch",
+          text: currencyWarning,
+          icon: "warning",
+          confirmButtonColor: "#0000ee",
+          showCancelButton: true,
+          confirmButtonText: "Proceed Anyway",
+          cancelButtonText: "Cancel",
+        }).then(async (result) => {
+          if (result.isConfirmed) {
+            const formData = new FormData();
+            values.doc.forEach((file: File) => {
+              formData.append("files", file);
+            });
+            formData.append("payment_method", values.payment_method);
+            formData.append("payment_date", values.payment_date);
+            formData.append("debit_account", values.debit_account);
+            formData.append("reference_number", values.reference_number.toString());
+            formData.append("notes", values.notes);
+            formData.append("invoice_id", invoice._id);
 
-      formData.append("payment_method", values.payment_method);
-      formData.append("payment_date", values.payment_date);
-      formData.append("debit_account", values.debit_account);
-      formData.append("reference_number", values.reference_number.toString());
-      formData.append("notes", values.notes);
-      formData.append("invoice_id", invoice._id);
+            await makePayment(formData);
+          }
+        });
+      } else {
+        const formData = new FormData();
+        values.doc.forEach((file: File) => {
+          formData.append("files", file);
+        });
+        formData.append("payment_method", values.payment_method);
+        formData.append("payment_date", values.payment_date);
+        formData.append("debit_account", values.debit_account);
+        formData.append("reference_number", values.reference_number.toString());
+        formData.append("notes", values.notes);
+        formData.append("invoice_id", invoice._id);
 
-      Swal.fire({
-        title: "Confirm Invoice Payment?",
-        text: "You are about to process payment for this invoice. This action cannot be undone.",
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonColor: "#0000ee",
-        cancelButtonColor: "#d33",
-        confirmButtonText: "Yes, proceed with payment",
-        cancelButtonText: "Cancel",
-        customClass: {
-          popup: "swal-custom-popup",
-        },
-      }).then(async (result) => {
-        if (result.isConfirmed) {
-          await makePayment(formData);
-        }
-      });
+        await makePayment(formData);
+      }
     },
   });
 
@@ -600,7 +625,6 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
           title: "Oops...",
           text: errorData?.data?.error || "Something went wrong!",
           icon: "error",
-          // timer: 5000,
           confirmButtonColor: "#727cf5",
           showConfirmButton: true,
         });
@@ -608,15 +632,23 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
     }
   }, [isSuccess, error]);
 
-  const { errors, touched, values, setValues, handleChange, handleSubmit } =
-    formik;
+  const { errors, touched, values, setValues, handleChange, handleSubmit } = formik;
+
+  const selectedBankAccount = bankAccountsData?.data?.find(
+    (account: any) => account._id === values.debit_account
+  );
+
+  const currencyMismatchWarning =
+    selectedBankAccount && selectedBankAccount.currency !== ivCurrency
+      ? `The invoice currency (${ivCurrency}) does not match the selected bank account's currency (${selectedBankAccount.currency}). The bank account's cashbook will be credited with the equivalent amount in ${selectedBankAccount.currency}.`
+      : null;
 
   return (
     <div
       className="fixed inset-0 z-[1001] flex items-center h-screen w-full mx-auto justify-center overflow-x-hidden bg-[#00000080] fade-in"
       onClick={handleClose}
     >
-      <div className="fixed top-0 z-[10001] right-0 h-screen max-sm:w-10/12 w-[50%] flex flex-col justify-between bg-white  overflow-y-auto cart-pop-up">
+      <div className="fixed top-0 z-[10001] right-0 h-screen max-sm:w-10/12 w-[50%] flex flex-col justify-between bg-white overflow-y-auto cart-pop-up">
         <div className="p-4">
           <div className="flex items-center justify-center fade-in">
             <img src="/images/jodi-logo.png" alt="" />
@@ -675,7 +707,7 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
                   className="w-full"
                   placeholder="Select Priority Level"
                   optionFilterProp="children"
-                  getPopupContainer={(trigger) => trigger.parentElement} // Add this
+                  getPopupContainer={(trigger) => trigger.parentElement}
                 >
                   <Option value="" label="choose">
                     - - - -
@@ -686,9 +718,6 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
                   <Option value="Check" label="choose">
                     Cheque
                   </Option>
-                  {/* <Option value="Cash" label="choose">
-                    Cash
-                  </Option> */}
                 </Select>
                 {errors.payment_method && touched.payment_method && (
                   <span className="text-red-500 pt-2 block fade-in">
@@ -736,9 +765,9 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
                     }));
                   }}
                   className="w-full"
-                  placeholder="Select Debit Account E.g Access Bank	"
+                  placeholder="Select Debit Account E.g Access Bank"
                   optionFilterProp="children"
-                  getPopupContainer={(trigger) => trigger.parentElement} // Add this
+                  getPopupContainer={(trigger) => trigger.parentElement}
                 >
                   <Option value="" label="choose">
                     - - - -
@@ -760,6 +789,11 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
                 {errors.debit_account && touched.debit_account && (
                   <span className="text-red-500 pt-2 block fade-in">
                     {errors.debit_account}
+                  </span>
+                )}
+                {currencyMismatchWarning && (
+                  <span className="text-yellow-600 pt-2 block fade-in">
+                    {currencyMismatchWarning}
                   </span>
                 )}
               </div>
@@ -825,7 +859,7 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
             <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
               <button
                 type="submit"
-                className={`${styles.small_btn} `}
+                className={`${styles.small_btn}`}
                 disabled={isLoading}
               >
                 {isLoading ? "Please wait" : "Pay"}
@@ -837,5 +871,332 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
     </div>
   );
 };
+
+// const PayNow = ({ invoice, setOpen, refetch }) => {
+//   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
+//     if (e.target === e.currentTarget) {
+//       setOpen(false);
+//     }
+//   };
+
+//   const ivCurrency = invoice?.po_id?.currency || ""; 
+
+//   const { data: bankAccountsData } =
+//     useFetchAllBankAccountsAndAssociatedCashbookQuery({
+//       page: 1,
+//       limit: -1,
+//       searchTerm: "",
+//       sortField: "createdAt",
+//       sortOrder: "desc",
+//     });
+
+//   const [makePayment, { data, isSuccess, isLoading, error }] =
+//     usePayBillMutation();
+
+//   const formik = useFormik({
+//     initialValues: {
+//       payment_method: "",
+//       payment_date: "",
+//       debit_account: "",
+//       reference_number: "",
+//       doc: [],
+//       notes: "",
+//     },
+//     validationSchema: schema,
+//     onSubmit: async (values) => {
+//       const formData = new FormData();
+
+//       values.doc.forEach((file: File) => {
+//         formData.append("files", file);
+//       });
+
+//       formData.append("payment_method", values.payment_method);
+//       formData.append("payment_date", values.payment_date);
+//       formData.append("debit_account", values.debit_account);
+//       formData.append("reference_number", values.reference_number.toString());
+//       formData.append("notes", values.notes);
+//       formData.append("invoice_id", invoice._id);
+
+//       Swal.fire({
+//         title: "Confirm Invoice Payment?",
+//         text: "You are about to process payment for this invoice. This action cannot be undone.",
+//         icon: "warning",
+//         showCancelButton: true,
+//         confirmButtonColor: "#0000ee",
+//         cancelButtonColor: "#d33",
+//         confirmButtonText: "Yes, proceed with payment",
+//         cancelButtonText: "Cancel",
+//         customClass: {
+//           popup: "swal-custom-popup",
+//         },
+//       }).then(async (result) => {
+//         if (result.isConfirmed) {
+//           await makePayment(formData);
+//         }
+//       });
+//     },
+//   });
+
+//   useEffect(() => {
+//     if (isSuccess) {
+//       const message = `${data?.message}` || "Completed";
+//       Swal.fire({
+//         title: message,
+//         icon: "success",
+//         timer: 5000,
+//         confirmButtonColor: "#727cf5",
+//         showConfirmButton: true,
+//       }).then((result) => {
+//         if (result.isConfirmed || result.isDismissed) {
+//           setOpen(false);
+//           refetch();
+//           window.location.reload();
+//         }
+//       });
+//     }
+//     if (error) {
+//       if ("data" in error) {
+//         const errorData = error as any;
+//         Swal.fire({
+//           title: "Oops...",
+//           text: errorData?.data?.error || "Something went wrong!",
+//           icon: "error",
+//           // timer: 5000,
+//           confirmButtonColor: "#727cf5",
+//           showConfirmButton: true,
+//         });
+//       }
+//     }
+//   }, [isSuccess, error]);
+
+//   const { errors, touched, values, setValues, handleChange, handleSubmit } =
+//     formik;
+
+//   return (
+//     <div
+//       className="fixed inset-0 z-[1001] flex items-center h-screen w-full mx-auto justify-center overflow-x-hidden bg-[#00000080] fade-in"
+//       onClick={handleClose}
+//     >
+//       <div className="fixed top-0 z-[10001] right-0 h-screen max-sm:w-10/12 w-[50%] flex flex-col justify-between bg-white  overflow-y-auto cart-pop-up">
+//         <div className="p-4">
+//           <div className="flex items-center justify-center fade-in">
+//             <img src="/images/jodi-logo.png" alt="" />
+//           </div>
+
+//           <h1 className="text-center text-xl text-[#000] font-extrabold my-3">
+//             PAYMENT FORM
+//           </h1>
+
+//           <form className="space-y-4" onSubmit={handleSubmit}>
+//             <section className="flex justify-between gap-6">
+//               <div className="w-1/2">
+//                 <label htmlFor="" className={`${styles.label}`}>
+//                   Invoice Number
+//                 </label>
+//                 <Input
+//                   type="text"
+//                   value={invoice.supplier_invoice_no}
+//                   onChange={handleChange}
+//                   placeholder="Ex. IORQ386861"
+//                   disabled
+//                 />
+//               </div>
+
+//               <div className="w-1/2">
+//                 <label htmlFor="gross_amount" className={`${styles.label}`}>
+//                   Payment Amount{" "}
+//                   <span className="font-extrabold text-red-700">
+//                     ({ivCurrency})
+//                   </span>
+//                 </label>
+//                 <Input
+//                   type="text"
+//                   value={formatNumber(invoice.gross_amount)}
+//                   onChange={handleChange}
+//                   disabled
+//                 />
+//               </div>
+//             </section>
+
+//             <section className="flex justify-between gap-6">
+//               <div className="w-1/2">
+//                 <label htmlFor="Priority Level" className={`${styles.label}`}>
+//                   Payment Method <span className="text-[red]">*</span>
+//                 </label>
+//                 <Select
+//                   id="payment_method"
+//                   showSearch
+//                   value={values.payment_method}
+//                   onChange={(value) => {
+//                     setValues((prev) => ({
+//                       ...prev,
+//                       payment_method: value,
+//                     }));
+//                   }}
+//                   className="w-full"
+//                   placeholder="Select Priority Level"
+//                   optionFilterProp="children"
+//                   getPopupContainer={(trigger) => trigger.parentElement} // Add this
+//                 >
+//                   <Option value="" label="choose">
+//                     - - - -
+//                   </Option>
+//                   <Option value="Bank Transfer" label="choose">
+//                     Bank Transfer
+//                   </Option>
+//                   <Option value="Check" label="choose">
+//                     Cheque
+//                   </Option>
+//                   {/* <Option value="Cash" label="choose">
+//                     Cash
+//                   </Option> */}
+//                 </Select>
+//                 {errors.payment_method && touched.payment_method && (
+//                   <span className="text-red-500 pt-2 block fade-in">
+//                     {errors.payment_method}
+//                   </span>
+//                 )}
+//               </div>
+
+//               <div className="w-1/2">
+//                 <label htmlFor="payment_date" className={styles.label}>
+//                   Payment Date <span className="text-[red]">*</span>
+//                 </label>
+//                 <input
+//                   type="date"
+//                   id="payment_date"
+//                   className={`${styles.input} !py-[2px] !mt-0 text-[#6c757d] ${
+//                     errors.payment_date &&
+//                     touched.payment_date &&
+//                     "border-red-500"
+//                   }`}
+//                   value={values.payment_date}
+//                   onChange={handleChange}
+//                 />
+//                 {errors.payment_date && touched.payment_date && (
+//                   <span className="text-red-500 pt-2 block fade-in">
+//                     {errors.payment_date}
+//                   </span>
+//                 )}
+//               </div>
+//             </section>
+
+//             <section className="flex justify-between gap-6">
+//               <div className="w-1/2">
+//                 <label htmlFor="type" className={`${styles.label}`}>
+//                   Debit Account <span className="text-[red]">*</span>
+//                 </label>
+//                 <Select
+//                   id="parent_cost_item"
+//                   showSearch
+//                   value={values.debit_account}
+//                   onChange={(value) => {
+//                     setValues((prev) => ({
+//                       ...prev,
+//                       debit_account: value,
+//                     }));
+//                   }}
+//                   className="w-full"
+//                   placeholder="Select Debit Account E.g Access Bank	"
+//                   optionFilterProp="children"
+//                   getPopupContainer={(trigger) => trigger.parentElement} // Add this
+//                 >
+//                   <Option value="" label="choose">
+//                     - - - -
+//                   </Option>
+//                   {bankAccountsData?.data &&
+//                     bankAccountsData?.data.map((item: any, i: number) => (
+//                       <Option
+//                         key={i}
+//                         value={item?._id}
+//                         label={`${item?.account_name}`}
+//                       >
+//                         {item?.account_name} -{" "}
+//                         <span className="text-black font-bold">
+//                           ({item.currency})
+//                         </span>
+//                       </Option>
+//                     ))}
+//                 </Select>
+//                 {errors.debit_account && touched.debit_account && (
+//                   <span className="text-red-500 pt-2 block fade-in">
+//                     {errors.debit_account}
+//                   </span>
+//                 )}
+//               </div>
+//               <div className="w-1/2">
+//                 <label htmlFor="reference_number" className={`${styles.label}`}>
+//                   Reference Number
+//                 </label>
+//                 <Input
+//                   type="text"
+//                   id="reference_number"
+//                   value={values.reference_number}
+//                   onChange={handleChange}
+//                   placeholder="Ex. IORQ386861"
+//                 />
+//                 {errors.reference_number && touched.reference_number && (
+//                   <span className="text-red-500 pt-2 block fade-in">
+//                     {errors.reference_number}
+//                   </span>
+//                 )}
+//               </div>
+//             </section>
+
+//             <section className="flex justify-between gap-6">
+//               <div className="w-1/2">
+//                 <label htmlFor="doc" className={`${styles.label}`}>
+//                   Supporting Document (pdf/image)
+//                 </label>
+//                 <input
+//                   type="file"
+//                   id="doc"
+//                   multiple
+//                   onChange={(event: any) => {
+//                     const files = Array.from(event.currentTarget.files);
+//                     formik.setFieldValue("doc", files);
+//                   }}
+//                   accept=".pdf, .jpg, .jpeg, .png"
+//                   className="border hover:border-blue-400 ring-1 transition-all duration-300 w-full rounded-md"
+//                 />
+//                 {errors.doc && touched.doc && (
+//                   <span className="text-red-500 pt-2 block fade-in">
+//                     {errors.doc as string}
+//                   </span>
+//                 )}
+//               </div>
+//               <div className="w-1/2">
+//                 <label htmlFor="notes" className={`${styles.label}`}>
+//                   Extra Notes
+//                 </label>
+//                 <TextArea
+//                   id="notes"
+//                   value={values.notes}
+//                   onChange={handleChange}
+//                   placeholder="Extra notes"
+//                 />
+//                 {errors.notes && touched.notes && (
+//                   <span className="text-red-500 pt-2 block fade-in">
+//                     {errors.notes}
+//                   </span>
+//                 )}
+//               </div>
+//             </section>
+
+//             <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
+//               <button
+//                 type="submit"
+//                 className={`${styles.small_btn} `}
+//                 disabled={isLoading}
+//               >
+//                 {isLoading ? "Please wait" : "Pay"}
+//               </button>
+//             </div>
+//           </form>
+//         </div>
+//       </div>
+//     </div>
+//   );
+// };
 
 export default InvoiceDetails;

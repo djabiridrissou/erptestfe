@@ -223,6 +223,8 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
     }
   };
 
+  const ivCurrency = invoice?.currency || "";
+
   const { data: bankAccountsData } =
     useFetchAllBankAccountsAndAssociatedCashbookQuery({
       page: 1,
@@ -329,11 +331,14 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
             <section className="flex justify-between gap-6">
               <div className="w-1/2">
                 <label htmlFor="gross_amount" className={`${styles.label}`}>
-                  Payment Amount ($)
+                  Payment Amount
+                  <span className="font-extrabold text-red-700">
+                    ({ivCurrency})
+                  </span>
                 </label>
                 <Input
                   type="text"
-                  value={invoice.amount}
+                  value={formatNumber(invoice.amount)}
                   onChange={handleChange}
                   disabled
                 />
@@ -437,7 +442,10 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
                         value={item?._id}
                         label={`${item?.account_name}`}
                       >
-                        {item?.account_name}
+                        {item?.account_name} -{" "}
+                        <span className="text-black font-bold">
+                          ({item.currency})
+                        </span>{" "}
                       </Option>
                     ))}
                 </Select>

@@ -194,13 +194,15 @@ const PaidTds = () => {
                 <th className={`${styles.wide_tb_th2} border`}>Name</th>
                 <th className={`${styles.wide_tb_th} border`}>Reference</th>
                 <th className={`${styles.wide_tb_th} border text-right`}>
-                  Total Amount ($)
+                  Total Amount
                 </th>
+                <th className={`${styles.th} border font-extrabold`}>CY</th>
                 <th className={`${styles.wide_tb_th} border`}>Status</th>
                 <th className={`${styles.wide_tb_th} border`}>Payment Date</th>
-                <th className={`${styles.wide_tb_th} border`}>Payment Method</th>
+                <th className={`${styles.wide_tb_th} border`}>
+                  Payment Method
+                </th>
                 <th className={`${styles.wide_tb_th} border`}>Notes</th>
-                <th className={`${styles.th} text-center border`}>Action</th>
               </tr>
             </thead>
             <tbody className="text-xs">
@@ -233,7 +235,11 @@ const PaidTds = () => {
                     >
                       {formatNumber(item?.amount)}
                     </td>
-
+                    <td
+                      className={`${styles.td} border truncate-25 bg-red-500 font-extrabold text-white`}
+                    >
+                      {item?.currency}
+                    </td>
                     <td className={`${styles.td} border truncate-25`}>
                       {item?.is_paid ? "Paid" : "Unpaid"}
                     </td>
@@ -254,14 +260,6 @@ const PaidTds = () => {
                       title={item.notes}
                     >
                       {item?.notes}
-                    </td>
-                    <td className={`${styles.td} border truncate-25`}>
-                      <button
-                        // onClick={() => handlePayNow(item)}
-                        className={`bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-2 rounded focus:outline-none focus:shadow-outline transition duration-300 ease-in-out `}
-                      >
-                        Pay Now
-                      </button>
                     </td>
                   </tr>
                 ))
