@@ -209,6 +209,14 @@ const AttachRFQ = ({ order, setOpen, refetch }: any) => {
             <span className="text-blue-600">{order?.po_req_no}</span>
           </h1>
 
+          <p className="text-red-600 font-bold mb-2">
+            Important Notice: The currency associated with the selected supplier will be
+            used for the creation of the Purchase Order (PO). Please ensure that
+            the unit price provided aligns with the supplier's designated
+            currency. Any discrepancies may impact the accuracy of the PO and
+            subsequent transactions.
+          </p>
+
           <form className="space-y-4" onSubmit={handleSubmit}>
             {values.suppliers.map((supplier, index) => (
               <section
@@ -243,7 +251,10 @@ const AttachRFQ = ({ order, setOpen, refetch }: any) => {
                                 value={item?._id}
                                 label={`${item.name}`}
                               >
-                                {item.name}
+                                {item.name} -{" "}
+                                <span className="text-black font-bold">
+                                  ({item.currency})
+                                </span>
                               </Option>
                             ))}
                         </Select>
@@ -359,7 +370,7 @@ const AttachRFQ = ({ order, setOpen, refetch }: any) => {
                         {supplier?.item?.unit_of_measure}
                       </span>
                     </p>
-                    <p className="text-sm">
+                    <p className="text-sm hidden">
                       <span className="font-semibold text-black">
                         Average Unit Price($):
                       </span>{" "}

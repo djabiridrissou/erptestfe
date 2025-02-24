@@ -228,6 +228,7 @@ const PaidInvoices = () => {
                 <th className={`${styles.wide_tb_th} border`}>Invoice No</th>
                 <th className={`${styles.wide_tb_th} border`}>Payment Date</th>
                 <th className={`${styles.wide_tb_th} border`}>Paid Amount</th>
+                <th className={`${styles.th} border font-extrabold`}>CY</th>
                 <th className={`${styles.wide_tb_th} border`}>
                   Payment Method
                 </th>
@@ -275,6 +276,11 @@ const PaidInvoices = () => {
                     </td>
                     <td className={`${styles.td} border truncate-25`}>
                       {formatNumber(item?.gross_amount)}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25 bg-red-500 font-extrabold text-white`}
+                    >
+                      {item?.po_id?.currency}
                     </td>
                     <td
                       className={`${styles.td} border truncate-25`}

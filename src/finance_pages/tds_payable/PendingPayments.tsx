@@ -102,8 +102,9 @@ const PendingPayments = () => {
                 <th className={`${styles.wide_tb_th2} border`}>Name</th>
                 <th className={`${styles.wide_tb_th} border`}>Reference</th>
                 <th className={`${styles.wide_tb_th} border text-right`}>
-                  Total Amount ($)
+                  Total Amount
                 </th>
+                <th className={`${styles.th} border font-extrabold`}>CY</th>
                 <th className={`${styles.wide_tb_th} border`}>Status</th>
                 <th className={`${styles.th} text-center border`}>Action</th>
               </tr>
@@ -139,7 +140,11 @@ const PendingPayments = () => {
                     >
                       {formatNumber(item?.amount)}
                     </td>
-
+                    <td
+                      className={`${styles.td} border truncate-25 bg-red-500 font-extrabold text-white`}
+                    >
+                      {item?.currency || "-"}
+                    </td>
                     <td className={`${styles.td} border truncate-25`}>
                       {item?.is_paid ? "Paid" : "Unpaid"}
                     </td>

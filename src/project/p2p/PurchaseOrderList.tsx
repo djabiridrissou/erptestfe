@@ -156,8 +156,10 @@ const PurchaseOrderList = () => {
                 <th className={`${styles.wide_tb_th2} border`}>Request No.</th>
                 <th className={`${styles.wide_tb_th2} border`}>Type</th>
                 <th className={`${styles.wide_tb_th2} border text-right`}>
-                  Total Amount ($)
+                  Total Amount
                 </th>
+                <th className={`${styles.th} border font-extrabold`}>CY</th>
+
                 <th className={`${styles.wide_tb_th} border`}>Created By</th>
                 <th className={`${styles.wide_tb_th2} border`}>Created At</th>
                 <th className={`${styles.th} text-center border hidden`}>
@@ -210,6 +212,11 @@ const PurchaseOrderList = () => {
                       onClick={() => handleViewDetails(item)}
                     >
                       {formatNumber(item?.total_amount)}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25 bg-red-500 font-extrabold text-white`}
+                    >
+                      {item?.currency}
                     </td>
                     <td
                       className={`${styles.td} border`}

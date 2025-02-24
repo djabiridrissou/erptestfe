@@ -587,7 +587,6 @@ const App = () => {
             }
           />
 
-
           {/* ===============================Project Modules routes ================================*/}
           {/* project routes with access control */}
           <Route path="project">

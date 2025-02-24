@@ -15,12 +15,15 @@ import * as Yup from "yup";
 import { Input } from "antd";
 import { Select } from "antd";
 import { useFetchAllBankAccountsAndAssociatedCashbookQuery } from "../../redux/features/finance/banks";
+import { Tooltip } from "react-tooltip";
 const { Option } = Select;
 
 const InvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
   console.log("invoice", invoice);
   const [pay, setPay] = useState(false);
   const [inv, setInv] = useState([]);
+
+  const ivCurrency = invoice?.po_id?.currency || ""; // Default to USD if not specified
 
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     if (e.target === e.currentTarget) {
@@ -330,7 +333,10 @@ const InvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                         invoice?.updated_by?.lastname || "-"}
                     </span>
                   </p>
-
+                  <p className="text-sm text-red-600 font-extrabold">
+                    <span className="font-semibold text-black">Currency:</span>{" "}
+                    <span className="">{ivCurrency}</span>
+                  </p>
                   <p className="text-sm flex bg-amber-50 justify-between">
                     <span className="font-bold text-black">Sub Total:</span>{" "}
                     <span className="font-extrabold">
@@ -348,7 +354,9 @@ const InvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                       </span>{" "}
                       <span className="font-extrabold">
                         {expense.type === "Withholdings"
-                          ? `(${formatNumber(expense?.amount)})` : expense.type === "Tax" ? `(${formatNumber(expense?.amount)})`
+                          ? `(${formatNumber(expense?.amount)})`
+                          : expense.type === "Tax"
+                          ? `(${formatNumber(expense?.amount)})`
                           : "" + formatNumber(expense?.amount)}{" "}
                       </span>{" "}
                     </p>
@@ -356,9 +364,11 @@ const InvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
 
                   <hr className="border-1 border-gray-800 my-4" />
                   <span className="flex text-base justify-between">
-                    <span className="font-extrabold">Net Total: </span>{" "}
+                    <span className="font-extrabold">
+                      Net Total ({ivCurrency}):{" "}
+                    </span>{" "}
                     <span className="font-bold">
-                      ${formatNumber(invoice?.gross_amount)}
+                      {formatNumber(invoice?.gross_amount)}
                     </span>
                   </span>
                   <hr className="border-1 border-gray-800 my-4" />
@@ -367,52 +377,63 @@ const InvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
 
               <br />
 
-              <h1 className="font-bold">Line item</h1>
-              {invoice?.pr_id?.items &&
-                invoice?.pr_id?.items?.map((item, i) => (
-                  <section
-                    className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm"
-                    key={i}
-                  >
-                    {/* Left Column */}
-                    <div className="space-y-4">
-                      <p className="text-sm">
-                        <span className="font-semibold text-black">
-                          Item Name:
-                        </span>{" "}
-                        <span className="">{item?.code?.description}</span>
-                      </p>
-                      {/* <p className="text-sm">
-                        <span className="font-semibold text-black">
-                          Category:
-                        </span>{" "}
-                        <span className="">{item?.code?.category}</span>
-                      </p> */}
-                      <p className="text-sm">
-                        <span className="font-semibold text-black">
-                          Item Code:
-                        </span>{" "}
-                        <span className="">{item?.code?.code}</span>
-                      </p>
-                    </div>
+              <h1 className="font-bold">Line item(s)</h1>
 
-                    {/* Right Column */}
-                    <div className="space-y-4">
-                      <p className="text-sm">
-                        <span className="font-semibold text-black">
-                          Part Number:
-                        </span>{" "}
-                        <span className="">{item?.code?.pat_number}</span>
-                      </p>
-                      <p className="text-sm">
-                        <span className="font-semibold text-black">
-                          Unit of Measure:
-                        </span>{" "}
-                        <span className="">{item?.code?.unit_of_measure}</span>
-                      </p>
-                    </div>
-                  </section>
-                ))}
+              <div className="overflow-x-auto">
+                <table className="table-auto w-full border-collapse border border-gray-300">
+                  <thead className="bg-gray-200 text-black text-xs">
+                    <tr>
+                      <th className="border border-gray-300 px-4 py-2 text-left">
+                        Code
+                      </th>
+                      <th className="border border-gray-300 px-4 py-2 text-left">
+                        Part No
+                      </th>
+                      <th className="border border-gray-300 px-4 py-2 text-left">
+                        Description
+                      </th>
+                      <th className="border border-gray-300 px-4 py-2 text-left">
+                        Unit
+                      </th>
+                      <th className="border border-gray-300 px-4 py-2">
+                        Qty Received
+                      </th>{" "}
+                      <th className="border border-gray-300 px-4 py-2">
+                        Qty Rem.
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="text-xs">
+                    {invoice?.pr_id?.items?.map((item, index) => (
+                      <tr key={index}>
+                        <td className="border border-gray-300 px-4 py-2">
+                          {item?.code?.code}
+                        </td>
+                        <td className="border border-gray-300 px-4 py-2">
+                          {item?.code?.pat_number}
+                        </td>
+                        <td
+                          className="border border-gray-300 px-4 py-2 truncate-25"
+                          data-tooltip-id="set-description-tooltip"
+                          data-tooltip-content={item?.code?.description}
+                        >
+                          {item?.code?.description}
+                          <Tooltip id="set-description-tooltip" />
+                        </td>
+                        <td className="border border-gray-300 px-4 py-2">
+                          {item?.code?.unit_of_measure}
+                        </td>
+                        <td className="border border-gray-300 px-4 py-2 text-center">
+                          {item?.quantity_received}
+                        </td>
+                        <td className="border border-gray-300 px-4 py-2 text-center">
+                          {item?.remaining_quantity}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
 
               {type == "Verification" && (
                 <div className="flex justify-center mt-10">
@@ -496,6 +517,8 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
       setOpen(false);
     }
   };
+
+  const ivCurrency = invoice?.po_id?.currency || ""; 
 
   const { data: bankAccountsData } =
     useFetchAllBankAccountsAndAssociatedCashbookQuery({
@@ -620,11 +643,14 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
 
               <div className="w-1/2">
                 <label htmlFor="gross_amount" className={`${styles.label}`}>
-                  Payment Amount ($)
+                  Payment Amount{" "}
+                  <span className="font-extrabold text-red-700">
+                    ({ivCurrency})
+                  </span>
                 </label>
                 <Input
                   type="text"
-                  value={invoice.gross_amount}
+                  value={formatNumber(invoice.gross_amount)}
                   onChange={handleChange}
                   disabled
                 />
@@ -724,7 +750,10 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
                         value={item?._id}
                         label={`${item?.account_name}`}
                       >
-                        {item?.account_name}
+                        {item?.account_name} -{" "}
+                        <span className="text-black font-bold">
+                          ({item.currency})
+                        </span>
                       </Option>
                     ))}
                 </Select>

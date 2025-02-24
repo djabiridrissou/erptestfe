@@ -61,6 +61,8 @@ const ExpenseInvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
     }
   };
 
+  const exCurrency = invoice?.currency || ""; // Default to USD if not specified
+
   const viewDocument = async (id) => {
     try {
       const response = await axios.get(
@@ -484,6 +486,11 @@ const ExpenseInvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                     </span>
                   </p>
 
+                  <p className="text-sm text-red-600 font-extrabold">
+                    <span className="font-semibold text-black">Currency:</span>{" "}
+                    <span className="">{exCurrency}</span>
+                  </p>
+
                   <p className="text-sm flex bg-amber-50 justify-between">
                     <span className="font-bold text-black">Sub Total:</span>{" "}
                     <span className="font-extrabold">
@@ -511,9 +518,11 @@ const ExpenseInvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
 
                   <hr className="border-1 border-gray-800 my-4" />
                   <span className="flex text-base justify-between">
-                    <span className="font-extrabold">Net Total: </span>{" "}
+                    <span className="font-extrabold">
+                      Net Total({exCurrency}):{" "}
+                    </span>{" "}
                     <span className="font-bold">
-                      ${formatNumber(invoice?.gross_amount)}
+                      {formatNumber(invoice?.gross_amount)}
                     </span>
                   </span>
                   <hr className="border-1 border-gray-800 my-4" />
@@ -540,7 +549,7 @@ const ExpenseInvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                       </p>
                       <p className="text-sm">
                         <span className="font-semibold text-black bg-amber-50">
-                          Amount($):
+                          Amount:
                         </span>{" "}
                         <span className="bg-amber-50 font-extrabold">
                           {formatNumber(invoice?.req_id?.fuelDetails?.amount) ||
@@ -627,7 +636,7 @@ const ExpenseInvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                       </p>
                       <p className="text-sm">
                         <span className="font-semibold text-black bg-amber-50">
-                          Amount($):
+                          Amount:
                         </span>{" "}
                         <span className="bg-amber-50 font-extrabold">
                           {formatNumber(
@@ -702,7 +711,7 @@ const ExpenseInvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
 
                       <p className="text-sm">
                         <span className="font-semibold text-black bg-amber-50">
-                          Amount($):
+                          Amount:
                         </span>{" "}
                         <span className="bg-amber-50 font-extrabold">
                           {formatNumber(item?.amount)}
@@ -777,7 +786,7 @@ const ExpenseInvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
 
                       <p className="text-sm">
                         <span className="font-semibold text-black bg-amber-50">
-                          Amount($):
+                          Amount:
                         </span>{" "}
                         <span className="bg-amber-50">
                           {formatNumber(item?.amount)}
@@ -827,7 +836,7 @@ const ExpenseInvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                       </p>
                       <p className="text-sm">
                         <span className="font-semibold text-black bg-amber-50">
-                          Amount($):
+                          Amount:
                         </span>{" "}
                         <span className="bg-amber-50 font-extrabold">
                           {formatNumber(
@@ -964,6 +973,9 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
       setOpen(false);
     }
   };
+
+  const exCurrency = invoice?.currency || ""; 
+
 
   const { data: bankAccountsData } =
     useFetchAllBankAccountsAndAssociatedCashbookQuery({
@@ -1102,7 +1114,7 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
             <section className="flex justify-between gap-6">
               <div className="w-1/2">
                 <label htmlFor="" className={`${styles.label}`}>
-                  Invoice Number
+                  Expense No.
                 </label>
                 <Input
                   type="text"
@@ -1115,11 +1127,14 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
 
               <div className="w-1/2">
                 <label htmlFor="gross_amount" className={`${styles.label}`}>
-                  Payment Amount ($)
+                  Payment Amount
+                  <span className="font-extrabold text-red-700">
+                    ({exCurrency})
+                  </span>
                 </label>
                 <Input
                   type="text"
-                  value={invoice.gross_amount}
+                  value={formatNumber(invoice.gross_amount)}
                   onChange={handleChange}
                   disabled
                 />
@@ -1228,7 +1243,10 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
                         value={item?._id}
                         label={`${item?.account_name}`}
                       >
-                        {item?.account_name}
+                        {item?.account_name} -{" "}
+                        <span className="text-black font-bold">
+                          ({item.currency})
+                        </span>{" "}
                       </Option>
                     ))}
                 </Select>

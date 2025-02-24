@@ -235,7 +235,10 @@ const InvoiceProcessing = () => {
                 {/* <th className={`${styles.wide_tb_th} border`}>PO No</th> */}
                 <th className={`${styles.wide_tb_th} border`}>GR No</th>
                 <th className={`${styles.wide_tb_th} border`}>
-                  Total Invoice Amount ($)
+                  Total Inv. Amount
+                </th>
+                <th className={`${styles.th} border font-extrabold`}>
+                  CY
                 </th>
                 {/* <th className={`${styles.wide_tb_th} border`}>Attached Doc</th> */}
                 <th className={`${styles.wide_tb_th} border`}>Status</th>
@@ -289,6 +292,12 @@ const InvoiceProcessing = () => {
                     </td>
                     <td className={`${styles.td} border truncate-25`}>
                       {formatNumber(item?.gross_amount)}
+                    </td>
+                    <td className={`${styles.td} border truncate-25`}>
+                      {formatNumber(item?.gross_amount)}
+                    </td>
+                    <td className={`${styles.td} border truncate-25 bg-red-500 font-extrabold text-white`}>
+                      {item?.po_id?.currency}
                     </td>
                     {/* <td className={`${styles.td} border truncate-25`}>
                     <span className="flex items-center gap-4">
@@ -420,6 +429,10 @@ const CreateBill = ({ setOpen, refetch }: any) => {
       setOpen(false);
     }
   };
+
+
+  const poCurrency = selectedPO?.po_id?.currency || ""; // Default to USD if not specified
+
 
   const [createBill, { data, isSuccess, isLoading, error }] =
     useCreateBillMutation();
@@ -594,6 +607,10 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                 ))}
             </Select>
           </div>
+
+          <br />
+
+          <p className="font-bold text-red-600" hidden={!poCurrency}>Currency for the selected PO is {poCurrency}</p>
 
           <br />
 
@@ -971,9 +988,9 @@ const CreateBill = ({ setOpen, refetch }: any) => {
 
                 <hr />
                 <p className="text-sm text-black font-semibold flex justify-between ">
-                  Net Total:
+                  Net Total ({poCurrency}):
                   <span className="font-extrabold text-right">
-                    ${formatNumber(selectedPO?.po_id?.gross_amount) || "0.00"}
+                    {formatNumber(selectedPO?.po_id?.gross_amount) || "0.00"}
                   </span>
                 </p>
               </div>

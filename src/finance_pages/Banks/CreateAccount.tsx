@@ -8,11 +8,13 @@ import Swal from "sweetalert2";
 import { useNaturalAccountSubSubItemsQuery } from "../../redux/features/accounts/chart_of_accounts";
 import { useCreateBankAccoutMutation } from "../../redux/features/finance/banks";
 const { Option } = Select;
+import { useFetchExchageRatessQuery } from "../../redux/features/finance/exchange_rate";
 
 const schema = Yup.object().shape({
   account_name: Yup.string().required("Account name is required."),
   account_number: Yup.string().required("Accoount number is required."),
   coa_id: Yup.string().required("GL code of the bank a/c is required."),
+  currency: Yup.string().required("Currency is required."),
 });
 
 const CreateAccount = ({ setOpen, refetch }: any) => {
@@ -21,6 +23,14 @@ const CreateAccount = ({ setOpen, refetch }: any) => {
       setOpen(false);
     }
   };
+
+  const { data: ratesData } = useFetchExchageRatessQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "",
+    sortOrder: "",
+  });
 
   const { data: accountSubSubItems } = useNaturalAccountSubSubItemsQuery({
     page: 1,
@@ -38,6 +48,7 @@ const CreateAccount = ({ setOpen, refetch }: any) => {
       account_name: "",
       account_number: "",
       coa_id: "",
+      currency: "GHS",
     },
     validationSchema: schema,
     onSubmit: async () => {
@@ -170,7 +181,40 @@ const CreateAccount = ({ setOpen, refetch }: any) => {
                   </span>
                 )}
               </div>
-              <div className="w-1/2"></div>
+              <div className="w-1/2">
+                <label htmlFor="currency" className={`${styles.label}`}>
+                  Currency
+                </label>
+                <Select
+                  id="currency"
+                  showSearch
+                  value={values.currency}
+                  onChange={(value) => {
+                    setValues((prev) => ({
+                      ...prev,
+                      currency: value,
+                    }));
+                  }}
+                  className="w-full"
+                  placeholder="Select Unit E.g GHS"
+                  optionFilterProp="children"
+                >
+                  <Option value="" label="choose">
+                    - - - -
+                  </Option>
+                  {ratesData?.data &&
+                    ratesData?.data.map((item: any, i: number) => (
+                      <Option key={i} value={item?.to} label={`${item.to} `}>
+                        {item.to}
+                      </Option>
+                    ))}
+                </Select>
+                {errors.currency && touched.currency && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.currency}
+                  </span>
+                )}
+              </div>{" "}
             </section>
             <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
               <button

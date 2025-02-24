@@ -92,7 +92,7 @@ const CreateExpenseRequest = ({ setOpen, refetch }: any) => {
         priority: values.priority_level,
         doc: values.doc,
 
-        // currency: "USD",
+        currency: "GHS",
       };
       Swal.fire({
         title: "Submit Purchase Request?",

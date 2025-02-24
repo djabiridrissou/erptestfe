@@ -39,6 +39,9 @@ const PaymentVoucher = ({ data, company }) => {
     html2pdf().set(options).from(node).save();
   };
 
+  // Get the supplier's currency
+  const exCurrency = data?.currency || "";
+
   return (
     <div className="bg-white min-h-[70vh] flex flex-col items-center p-6">
       {/* Content Wrapper */}
@@ -64,13 +67,16 @@ const PaymentVoucher = ({ data, company }) => {
             <p>Payment Date: {formatDate2(data?.payment_date)}</p>
             <p>Payment Method: {data?.payment_method}</p>
             <p>Reference No: {data?.reference_number}</p>
-            <p className="font-bold">Amount Paid: $ {data?.gross_amount}</p>
+            <p className="font-extrabold">Currency: {exCurrency}</p>
+            <p className="font-bold">Amount Paid: {data?.gross_amount}</p>
           </div>
         </div>
 
         {/* Line item Details */}
         <div className="mb-6 text-sm">
-          <h3 className="text-base font-bold text-black">Line item(s) {data?.req_id?.type && `(${data?.req_id?.type})`}</h3>
+          <h3 className="text-base font-bold text-black">
+            Line item(s) {data?.req_id?.type && `(${data?.req_id?.type})`}
+          </h3>
         </div>
 
         {data?.req_id?.type === "Fuel" && data?.req_id?.fuelDetails && (
@@ -89,7 +95,7 @@ const PaymentVoucher = ({ data, company }) => {
               </p>
               <p className="text-sm">
                 <span className="font-semibold text-black bg-amber-50">
-                  Amount($):
+                  Amount:
                 </span>{" "}
                 <span className="bg-amber-50 font-extrabold">
                   {formatNumber(data?.req_id?.fuelDetails?.amount) || "0.00"}
@@ -151,7 +157,7 @@ const PaymentVoucher = ({ data, company }) => {
               </p>
               <p className="text-sm">
                 <span className="font-semibold text-black bg-amber-50">
-                  Amount($):
+                  Amount:
                 </span>{" "}
                 <span className="bg-amber-50 font-extrabold">
                   {formatNumber(data?.req_id?.travelDetails?.amount) || "0.00"}
@@ -208,7 +214,7 @@ const PaymentVoucher = ({ data, company }) => {
 
                 <p className="text-sm">
                   <span className="font-semibold text-black bg-amber-50">
-                    Amount($):
+                    Amount:
                   </span>{" "}
                   <span className="bg-amber-50 font-extrabold">
                     {formatNumber(item?.amount)}
@@ -269,7 +275,7 @@ const PaymentVoucher = ({ data, company }) => {
 
                 <p className="text-sm">
                   <span className="font-semibold text-black bg-amber-50">
-                    Amount($):
+                    Amount:
                   </span>{" "}
                   <span className="bg-amber-50">
                     {formatNumber(item?.amount)}
@@ -304,7 +310,7 @@ const PaymentVoucher = ({ data, company }) => {
                 </p>
                 <p className="text-sm">
                   <span className="font-semibold text-black bg-amber-50">
-                    Amount($):
+                    Amount:
                   </span>{" "}
                   <span className="bg-amber-50 font-extrabold">
                     {formatNumber(data?.req_id?.compensationDetails?.amount) ||
@@ -362,9 +368,9 @@ const PaymentVoucher = ({ data, company }) => {
 
             <hr className="border-1 border-gray-800 my-4" />
             <p className="text-sm text-black font-bold flex justify-between">
-              Net Total:
+              Net Total ({exCurrency}):
               <span className="font-bold text-right">
-                $ {formatNumber(data?.gross_amount) || "0.00"}
+                {formatNumber(data?.gross_amount) || "0.00"}
               </span>
             </p>
           </div>

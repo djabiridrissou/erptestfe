@@ -163,59 +163,14 @@ const AllSuppliers = () => {
           <table className={`${styles.table} border-collapse`}>
             <thead className={`${styles.thead} text-xs`}>
               <tr>
-                <th
-                  className={styles.th}
-                  style={{
-                    position: "sticky",
-                    left: 0,
-                    zIndex: 10,
-                    background: "#f4f4f5",
-                  }}
-                >
-                  No
-                </th>
-                <th
-                  className={`${styles.wide_tb_th} border`}
-                  style={{
-                    position: "sticky",
-                    left: 50,
-                    zIndex: 10,
-                    background: "#f4f4f5",
-                  }}
-                >
-                  Supplier Name
-                </th>
-                <th
-                  className={`${styles.wide_tb_th} border`}
-                  style={{
-                    position: "sticky",
-                    left: 170,
-                    zIndex: 10,
-                    background: "#f4f4f5",
-                  }}
-                >
-                  Address
-                </th>
-                <th
-                  className={`${styles.wide_tb_th} border`}
-                  style={{
-                    position: "sticky",
-                    left: 290,
-                    zIndex: 10,
-                    background: "#f4f4f5",
-                  }}
-                >
+                <th className={styles.th}>No</th>
+                <th className={`${styles.th} border`}>Currency</th>
+                <th className={`${styles.wide_tb_th} border`}>Supplier Name</th>
+                <th className={`${styles.wide_tb_th} border`}>Address</th>
+                <th className={`${styles.wide_tb_th} border`}>
                   Contact Person
                 </th>
-                <th
-                  className={`${styles.wide_tb_th} border`}
-                  style={{
-                    position: "sticky",
-                    left: 410,
-                    zIndex: 10,
-                    background: "#f4f4f5",
-                  }}
-                >
+                <th className={`${styles.wide_tb_th} border`}>
                   Contact Number
                 </th>
                 <th className={`${styles.wide_tb_th} border`}>Contact Email</th>
@@ -243,62 +198,36 @@ const AllSuppliers = () => {
                     index % 2 === 0 ? "bg-white" : "bg-gray-50"
                   } hover:bg-gray-100 hover:cursor-pointer `}
                 >
-                  <td
-                    className={`${styles.td} border`}
-                    style={{
-                      position: "sticky",
-                      left: 0,
-                      zIndex: 12,
-                      background: index % 2 === 0 ? "#fff" : "#f7fafc",
-                    }}
-                  >
+                  <td className={`${styles.td} border`}>
                     {(page - 1) * limit + index + 1}
+                  </td>
+                  <td
+                    className={`${styles.td} border truncate-25 bg-red-600 font-bold text-white`}
+                    title={item.currency}
+                  >
+                    {item?.currency}
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}
                     title={item.name}
-                    style={{
-                      position: "sticky",
-                      left: 50,
-                      zIndex: 10,
-                      background: index % 2 === 0 ? "#fff" : "#f7fafc",
-                    }}
                   >
                     {item?.name}
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}
                     title={item.address}
-                    style={{
-                      position: "sticky",
-                      left: 170,
-                      zIndex: 10,
-                      background: index % 2 === 0 ? "#fff" : "#f7fafc",
-                    }}
                   >
                     {item?.address}
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}
                     title={item.contact_person}
-                    style={{
-                      position: "sticky",
-                      left: 290,
-                      zIndex: 10,
-                      background: index % 2 === 0 ? "#fff" : "#f7fafc",
-                    }}
                   >
                     {item?.contact_person}
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}
                     title={item.contact_number}
-                    style={{
-                      position: "sticky",
-                      left: 410,
-                      zIndex: 10,
-                      background: index % 2 === 0 ? "#fff" : "#f7fafc",
-                    }}
                   >
                     {item?.contact_number}
                   </td>
@@ -375,7 +304,7 @@ const AllSuppliers = () => {
                         className="border border-[#f43f5e] text-[#f43f5e] disabled:bg-red-100 disabled:border-none disabled:pointer-events-auto disabled:text-red-200 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#f43f5e] transition-all duration-300 cursor-pointer"
                         title="Delete"
                         onClick={() => handleDeleteButtonClick(item)}
-                        disabled
+                        // disabled
                       >
                         <AiFillDelete size={14} />
                       </button>
