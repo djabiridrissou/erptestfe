@@ -310,7 +310,6 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
   const { errors, touched, values, setValues, handleChange, handleSubmit } =
     formik;
 
-  console.log("invoice", invoice);
 
   return (
     <div
