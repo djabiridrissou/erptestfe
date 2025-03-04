@@ -13,6 +13,8 @@ export const units = [
   { value: "roll", label: "Rolls" },
   { value: "kg", label: "Kilograms (kg)" },
   { value: "g", label: "Grams (g)" },
+  { value: "tin", label: "Tin" },
+  { value: "sachet", label: "Sachet" },
   // { value: "mt", label: "Metric Tons (MT)" },
   { value: "ton", label: "Tons" },
   { value: "l", label: "Liters (L)" },
@@ -25,12 +27,11 @@ export const units = [
 ];
 
 export const company = {
-  name: "Jodi Contruction",
-  address: "C16/G/147 Community 16 Lashibi,  Tema Ghana.",
+  name: "Jodi Drilling Services",
+  address: "City Galleria Mall, 4th Fl-T15,Spintex Rd Accra, Gl-152-5922,",
   phone: "+233 303 400 369",
   email: " info@jodiconstruction.com",
 };
-
 
 export const parseDate = (isoDate: string): string => {
   const date = new Date(isoDate);
@@ -55,5 +56,3 @@ export const parseDate = (isoDate: string): string => {
 
   return `${day}-${month}-${year}`;
 };
-
-
