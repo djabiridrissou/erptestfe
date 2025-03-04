@@ -37,8 +37,6 @@ const calculateTotalAmount = (items) => {
 const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
   PageTitle("Create PO");
 
-  console.log(order);
-
   const [calculatedPrice, setCalculatedPrice] = useState("");
   const [suppliersPOProducts, setSuppliersPOProducts] = useState([]);
 
@@ -88,7 +86,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
         extra_expenses: values.extra_expenses,
         withholdings: values.withholdings,
         taxes: values.withholdings_gra,
-        currency: "GHS",
+        // currency: "GHS",
       };
 
       const result = await Swal.fire({
@@ -489,232 +487,250 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
 
             <br />
 
-            <label
-              htmlFor="extra_expenses"
-              className={`${styles.label} font-bold text-black`}
-            >
-              Extra Cost (if applicable)
-            </label>
+            <div className="hidden">
+              <label
+                htmlFor="extra_expenses"
+                className={`${styles.label} font-bold text-black`}
+              >
+                Extra Cost (if applicable)
+              </label>
 
-            {values.extra_expenses?.map((expense, index) => (
-              <section className="flex gap-3" key={index}>
-                <div className="flex w-11/12 gap-4">
-                  <div className="w-1/2">
-                    <label className={`${styles.label}`}>Description</label>
-                    <Select
-                      id={`description-${index}`}
-                      showSearch
-                      value={expense.description} // Bind the selected value
-                      onChange={(value) =>
-                        handleExtraExpensesChange(index, value, "description")
-                      } // Update the description field
-                      className="w-full"
-                      placeholder="Select Parent Cost Code"
-                      optionFilterProp="children" // Enables filtering based on option text
+              {values.extra_expenses?.map((expense, index) => (
+                <section className="flex gap-3" key={index}>
+                  <div className="flex w-11/12 gap-4">
+                    <div className="w-1/2">
+                      <label className={`${styles.label}`}>Description</label>
+                      <Select
+                        id={`description-${index}`}
+                        showSearch
+                        value={expense.description} // Bind the selected value
+                        onChange={(value) =>
+                          handleExtraExpensesChange(index, value, "description")
+                        } // Update the description field
+                        className="w-full"
+                        placeholder="Select Parent Cost Code"
+                        optionFilterProp="children" // Enables filtering based on option text
+                      >
+                        <Option value="" label="choose">
+                          - - - -
+                        </Option>
+                        {witholdingsData?.data &&
+                          witholdingsData.data
+                            .filter((item) => item.flag === "Extra")
+                            .map((item, i) => (
+                              <Option
+                                key={i}
+                                value={item.name}
+                                label={item.name}
+                              >
+                                {item.name}
+                              </Option>
+                            ))}
+                      </Select>
+                    </div>
+
+                    <div className="w-1/2">
+                      <label className={`${styles.label}`}>Amount</label>
+                      <Input
+                        type="number"
+                        name="amount"
+                        value={expense.amount}
+                        placeholder="Ex: 350.34"
+                        onChange={(e) =>
+                          handleExtraExpensesChange(
+                            index,
+                            e.target.value,
+                            "amount"
+                          )
+                        }
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1 mt-4">
+                    <button
+                      type="button"
+                      hidden={index == 0}
+                      className="bg-red-500 text-white py-1 px-2.5 rounded-sm"
+                      onClick={() => removeExtraExpenses(index)}
                     >
-                      <Option value="" label="choose">
-                        - - - -
-                      </Option>
-                      {witholdingsData?.data &&
-                        witholdingsData.data
-                          .filter((item) => item.flag === "Extra")
-                          .map((item, i) => (
-                            <Option key={i} value={item.name} label={item.name}>
-                              {item.name}
-                            </Option>
-                          ))}
-                    </Select>
-                  </div>
-
-                  <div className="w-1/2">
-                    <label className={`${styles.label}`}>Amount</label>
-                    <Input
-                      type="number"
-                      name="amount"
-                      value={expense.amount}
-                      placeholder="Ex: 350.34"
-                      onChange={(e) =>
-                        handleExtraExpensesChange(
-                          index,
-                          e.target.value,
-                          "amount"
-                        )
-                      }
-                    />
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1 mt-4">
-                  <button
-                    type="button"
-                    hidden={index == 0}
-                    className="bg-red-500 text-white py-1 px-2.5 rounded-sm"
-                    onClick={() => removeExtraExpenses(index)}
-                  >
-                    -
-                  </button>
-                  <button
-                    type="button"
-                    className="bg-green-500 text-white py-1 px-2.5 rounded-sm"
-                    onClick={addExtraExpenses}
-                  >
-                    +
-                  </button>
-                </div>
-              </section>
-            ))}
-
-            <br />
-            <label
-              htmlFor="withholdings"
-              className={`${styles.label} font-bold text-black`}
-            >
-              GRA Tax Withholding (if applicable)
-            </label>
-
-            {values.withholdings_gra?.map((withholding, index) => (
-              <section className="flex gap-3" key={index}>
-                <div className="flex w-11/12 gap-4">
-                  <div className="w-1/2">
-                    <label className={`${styles.label}`}>Description</label>
-                    <Select
-                      id={`description-${index}`}
-                      showSearch
-                      value={withholding.description} // Bind the selected value
-                      onChange={(value) =>
-                        handleWithholdingsGRAChange(index, value, "description")
-                      } // Update the description field
-                      className="w-full"
-                      placeholder="Select Parent Cost Code E.g Steel"
-                      optionFilterProp="children" // Enables filtering based on option text
+                      -
+                    </button>
+                    <button
+                      type="button"
+                      className="bg-green-500 text-white py-1 px-2.5 rounded-sm"
+                      onClick={addExtraExpenses}
                     >
-                      <Option value="" label="choose">
-                        - - - -
-                      </Option>
-                      {witholdingsData?.data &&
-                        witholdingsData.data
-                          .filter((item) => item.flag === "GRA")
-                          .map((item, i) => (
-                            <Option key={i} value={item.name} label={item.name}>
-                              {item.name}
-                            </Option>
-                          ))}
-                    </Select>
+                      +
+                    </button>
+                  </div>
+                </section>
+              ))}
+
+              <br />
+              <label
+                htmlFor="withholdings"
+                className={`${styles.label} font-bold text-black`}
+              >
+                GRA Tax Withholding (if applicable)
+              </label>
+
+              {values.withholdings_gra?.map((withholding, index) => (
+                <section className="flex gap-3" key={index}>
+                  <div className="flex w-11/12 gap-4">
+                    <div className="w-1/2">
+                      <label className={`${styles.label}`}>Description</label>
+                      <Select
+                        id={`description-${index}`}
+                        showSearch
+                        value={withholding.description} // Bind the selected value
+                        onChange={(value) =>
+                          handleWithholdingsGRAChange(
+                            index,
+                            value,
+                            "description"
+                          )
+                        } // Update the description field
+                        className="w-full"
+                        placeholder="Select Parent Cost Code E.g Steel"
+                        optionFilterProp="children" // Enables filtering based on option text
+                      >
+                        <Option value="" label="choose">
+                          - - - -
+                        </Option>
+                        {witholdingsData?.data &&
+                          witholdingsData.data
+                            .filter((item) => item.flag === "GRA")
+                            .map((item, i) => (
+                              <Option
+                                key={i}
+                                value={item.name}
+                                label={item.name}
+                              >
+                                {item.name}
+                              </Option>
+                            ))}
+                      </Select>
+                    </div>
+
+                    <div className="w-1/2">
+                      <label className={`${styles.label}`}>Amount</label>
+                      <Input
+                        type="number"
+                        name="amount"
+                        value={withholding.amount}
+                        placeholder="Ex: 350.34"
+                        onChange={(e) =>
+                          handleWithholdingsGRAChange(
+                            index,
+                            e.target.value,
+                            "amount"
+                          )
+                        }
+                      />
+                    </div>
                   </div>
 
-                  <div className="w-1/2">
-                    <label className={`${styles.label}`}>Amount</label>
-                    <Input
-                      type="number"
-                      name="amount"
-                      value={withholding.amount}
-                      placeholder="Ex: 350.34"
-                      onChange={(e) =>
-                        handleWithholdingsGRAChange(
-                          index,
-                          e.target.value,
-                          "amount"
-                        )
-                      }
-                    />
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1 mt-4">
-                  <button
-                    type="button"
-                    hidden={index == 0}
-                    className="bg-red-500 text-white py-1 px-2.5 rounded-sm"
-                    onClick={() => removeWithholdingsGRA(index)}
-                  >
-                    -
-                  </button>
-                  <button
-                    type="button"
-                    className="bg-green-500 text-white py-1 px-2.5 rounded-sm"
-                    onClick={addWithholdingsGRA}
-                  >
-                    +
-                  </button>
-                </div>
-              </section>
-            ))}
-
-            <br />
-            <label
-              htmlFor="withholdings"
-              className={`${styles.label} font-bold text-black`}
-            >
-              Internal Withholding (if applicable)
-            </label>
-
-            {values.withholdings?.map((withholding, index) => (
-              <section className="flex gap-3" key={index}>
-                <div className="flex w-11/12 gap-4">
-                  <div className="w-1/2">
-                    <label className={`${styles.label}`}>Description</label>
-                    <Select
-                      id={`description-${index}`}
-                      showSearch
-                      value={withholding.description}
-                      onChange={(value) =>
-                        handleWithholdingsChange(index, value, "description")
-                      }
-                      className="w-full"
-                      placeholder="Select Parent Cost Code E.g Steel"
-                      optionFilterProp="children"
+                  <div className="flex items-center gap-1 mt-4">
+                    <button
+                      type="button"
+                      hidden={index == 0}
+                      className="bg-red-500 text-white py-1 px-2.5 rounded-sm"
+                      onClick={() => removeWithholdingsGRA(index)}
                     >
-                      <Option value="" label="choose">
-                        - - - -
-                      </Option>
-                      {witholdingsData?.data &&
-                        witholdingsData.data
-                          .filter((item) => item.flag === "Internal")
-                          .map((item, i) => (
-                            <Option key={i} value={item.name} label={item.name}>
-                              {item.name}
-                            </Option>
-                          ))}
-                    </Select>
+                      -
+                    </button>
+                    <button
+                      type="button"
+                      className="bg-green-500 text-white py-1 px-2.5 rounded-sm"
+                      onClick={addWithholdingsGRA}
+                    >
+                      +
+                    </button>
+                  </div>
+                </section>
+              ))}
+
+              <br />
+              <label
+                htmlFor="withholdings"
+                className={`${styles.label} font-bold text-black`}
+              >
+                Internal Withholding (if applicable)
+              </label>
+
+              {values.withholdings?.map((withholding, index) => (
+                <section className="flex gap-3" key={index}>
+                  <div className="flex w-11/12 gap-4">
+                    <div className="w-1/2">
+                      <label className={`${styles.label}`}>Description</label>
+                      <Select
+                        id={`description-${index}`}
+                        showSearch
+                        value={withholding.description}
+                        onChange={(value) =>
+                          handleWithholdingsChange(index, value, "description")
+                        }
+                        className="w-full"
+                        placeholder="Select Parent Cost Code E.g Steel"
+                        optionFilterProp="children"
+                      >
+                        <Option value="" label="choose">
+                          - - - -
+                        </Option>
+                        {witholdingsData?.data &&
+                          witholdingsData.data
+                            .filter((item) => item.flag === "Internal")
+                            .map((item, i) => (
+                              <Option
+                                key={i}
+                                value={item.name}
+                                label={item.name}
+                              >
+                                {item.name}
+                              </Option>
+                            ))}
+                      </Select>
+                    </div>
+
+                    <div className="w-1/2">
+                      <label className={`${styles.label}`}>Amount</label>
+                      <Input
+                        type="number"
+                        name="amount"
+                        value={withholding.amount}
+                        placeholder="Ex: 350.34"
+                        onChange={(e) =>
+                          handleWithholdingsChange(
+                            index,
+                            e.target.value,
+                            "amount"
+                          )
+                        }
+                      />
+                    </div>
                   </div>
 
-                  <div className="w-1/2">
-                    <label className={`${styles.label}`}>Amount</label>
-                    <Input
-                      type="number"
-                      name="amount"
-                      value={withholding.amount}
-                      placeholder="Ex: 350.34"
-                      onChange={(e) =>
-                        handleWithholdingsChange(
-                          index,
-                          e.target.value,
-                          "amount"
-                        )
-                      }
-                    />
+                  <div className="flex items-center gap-1 mt-4">
+                    <button
+                      type="button"
+                      hidden={index == 0}
+                      className="bg-red-500 text-white py-1 px-2.5 rounded-sm"
+                      onClick={() => removeWithholdings(index)}
+                    >
+                      -
+                    </button>
+                    <button
+                      type="button"
+                      className="bg-green-500 text-white py-1 px-2.5 rounded-sm"
+                      onClick={addWithholdings}
+                    >
+                      +
+                    </button>
                   </div>
-                </div>
-
-                <div className="flex items-center gap-1 mt-4">
-                  <button
-                    type="button"
-                    hidden={index == 0}
-                    className="bg-red-500 text-white py-1 px-2.5 rounded-sm"
-                    onClick={() => removeWithholdings(index)}
-                  >
-                    -
-                  </button>
-                  <button
-                    type="button"
-                    className="bg-green-500 text-white py-1 px-2.5 rounded-sm"
-                    onClick={addWithholdings}
-                  >
-                    +
-                  </button>
-                </div>
-              </section>
-            ))}
+                </section>
+              ))}
+            </div>
 
             <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
               <button
