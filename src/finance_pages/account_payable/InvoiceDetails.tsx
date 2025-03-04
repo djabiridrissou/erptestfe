@@ -340,7 +340,13 @@ const InvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                   <p className="text-sm flex bg-amber-50 justify-between">
                     <span className="font-bold text-black">Sub Total:</span>{" "}
                     <span className="font-extrabold">
-                      {formatNumber(invoice?.amount)}
+                      {formatNumber(invoice?.net_amount)}
+                    </span>{" "}
+                  </p>
+                  <p className="text-sm flex bg-amber-50 justify-between">
+                    <span className="font-bold text-black">Discount:</span>{" "}
+                    <span className="font-extrabold">
+                      {`(${formatNumber(invoice?.discount || "0")})`}
                     </span>{" "}
                   </p>
 
@@ -511,7 +517,6 @@ const schema = Yup.object().shape({
     ),
 });
 
-
 const PayNow = ({ invoice, setOpen, refetch }) => {
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     if (e.target === e.currentTarget) {
@@ -521,17 +526,23 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
 
   const ivCurrency = invoice?.po_id?.currency || "";
 
-  const { data: bankAccountsData } = useFetchAllBankAccountsAndAssociatedCashbookQuery({
-    page: 1,
-    limit: -1,
-    searchTerm: "",
-    sortField: "createdAt",
-    sortOrder: "desc",
-  });
+  const { data: bankAccountsData } =
+    useFetchAllBankAccountsAndAssociatedCashbookQuery({
+      page: 1,
+      limit: -1,
+      searchTerm: "",
+      sortField: "createdAt",
+      sortOrder: "desc",
+    });
 
-  const [makePayment, { data, isSuccess, isLoading, error }] = usePayBillMutation();
+  const [makePayment, { data, isSuccess, isLoading, error }] =
+    usePayBillMutation();
 
-  const validateCurrencyMatch = (ivCurrency: string, debitAccountId: string, bankAccountsData: any) => {
+  const validateCurrencyMatch = (
+    ivCurrency: string,
+    debitAccountId: string,
+    bankAccountsData: any
+  ) => {
     const selectedBankAccount = bankAccountsData?.data?.find(
       (account: any) => account._id === debitAccountId
     );
@@ -577,7 +588,10 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
             formData.append("payment_method", values.payment_method);
             formData.append("payment_date", values.payment_date);
             formData.append("debit_account", values.debit_account);
-            formData.append("reference_number", values.reference_number.toString());
+            formData.append(
+              "reference_number",
+              values.reference_number.toString()
+            );
             formData.append("notes", values.notes);
             formData.append("invoice_id", invoice._id);
 
@@ -632,7 +646,8 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
     }
   }, [isSuccess, error]);
 
-  const { errors, touched, values, setValues, handleChange, handleSubmit } = formik;
+  const { errors, touched, values, setValues, handleChange, handleSubmit } =
+    formik;
 
   const selectedBankAccount = bankAccountsData?.data?.find(
     (account: any) => account._id === values.debit_account
@@ -879,7 +894,7 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
 //     }
 //   };
 
-//   const ivCurrency = invoice?.po_id?.currency || ""; 
+//   const ivCurrency = invoice?.po_id?.currency || "";
 
 //   const { data: bankAccountsData } =
 //     useFetchAllBankAccountsAndAssociatedCashbookQuery({
