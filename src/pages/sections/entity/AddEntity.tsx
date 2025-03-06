@@ -192,7 +192,7 @@ const AddEntity = ({ setOpen, refetch }: any) => {
           <>
             <div>
               <label htmlFor="min" className={`${styles.label}`}>
-              Cost Cendter Code From
+              Cost Center Code From
               </label>
               <input
                 type="number"
@@ -210,7 +210,7 @@ const AddEntity = ({ setOpen, refetch }: any) => {
             </div>
             <div>
               <label htmlFor="max" className={`${styles.label}`}>
-              Cost Cendter Code To
+              Cost Center Code To
               </label>
               <input
                 type="number"
