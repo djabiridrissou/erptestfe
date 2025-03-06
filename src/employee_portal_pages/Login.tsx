@@ -62,7 +62,7 @@ const Login = () => {
         <div className="sm:mx-auto sm:w-full sm:max-w-sm flex flex-col justify-center items-center">
           <p className="text-xl text-[#000] font-semibold">
             {" "}
-            Welcome to JODI Construction{" "}
+            Welcome to JODI Drilling Services{" "}
           </p>
           <p className="text-xl text-[#000] font-semibold">Employee Portal</p>
         </div>
