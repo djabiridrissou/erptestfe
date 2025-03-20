@@ -517,7 +517,7 @@ const App = () => {
           {/* ===============================finance routes ================================*/}
           {/* Finance routes with access control */}
           <Route
-            path="finance/config/chart-of-accounts"
+            path="accounts/config/chart-of-accounts"
             element={
               <ProtectedRoute hasAccess={hasCOAAccess}>
                 <COASegments />
@@ -525,7 +525,7 @@ const App = () => {
             }
           />
           <Route
-            path="finance/chart-of-accounts/:segment"
+            path="accounts/chart-of-accounts/:segment"
             element={
               <ProtectedRoute hasAccess={hasCOAAccess}>
                 <GeneralCOA />
@@ -534,7 +534,7 @@ const App = () => {
           />
 
           <Route
-            path="finance/purchase-payable"
+            path="accounts/purchase-payable"
             element={
               <ProtectedRoute hasAccess={hasPurchaseAPAccess}>
                 <AccountPayablePage />
@@ -543,7 +543,7 @@ const App = () => {
           />
 
           <Route
-            path="finance/expense-payable"
+            path="accounts/expense-payable"
             element={
               <ProtectedRoute hasAccess={hasExpenseAPAccess}>
                 <ExpensePayablePage />
@@ -552,7 +552,7 @@ const App = () => {
           />
 
           <Route
-            path="finance/tds-payable"
+            path="accounts/tds-payable"
             element={
               <ProtectedRoute hasAccess={hasExpenseAPAccess}>
                 <TDS_payable />
@@ -561,7 +561,7 @@ const App = () => {
           />
 
           <Route
-            path="finance/config/bank-accounts"
+            path="accounts/config/bank-accounts"
             element={
               <ProtectedRoute hasAccess={hasBankCashbookAccess}>
                 <BanksAndCashbooks />
@@ -570,7 +570,7 @@ const App = () => {
           />
 
           <Route
-            path="finance/config/exchange-rates"
+            path="accounts/config/exchange-rates"
             element={
               <ProtectedRoute hasAccess={hasRateCardAccess}>
                 <CurrencyRates />
@@ -579,7 +579,7 @@ const App = () => {
           />
 
           <Route
-            path="finance/config/withholdings"
+            path="accounts/config/withholdings"
             element={
               <ProtectedRoute hasAccess={hasRateCardAccess}>
                 <Witholdings />

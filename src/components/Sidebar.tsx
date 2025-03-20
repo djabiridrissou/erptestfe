@@ -427,6 +427,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                 !hasInventoryAccess && "!hidden"
               }`,
             },
+
             // Asset Mget
             {
               key: "asset",
@@ -491,7 +492,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                     hasCOAAccess && {
                       key: "chart-of-accounts",
                       label: (
-                        <Link to="/finance/config/chart-of-accounts">
+                        <Link to="/accounts/config/chart-of-accounts">
                           Chart of Accounts
                         </Link>
                       ),
@@ -499,7 +500,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                     hasBankCashbookAccess && {
                       key: "banks-cashbook",
                       label: (
-                        <Link to="/finance/config/bank-accounts">
+                        <Link to="/accounts/config/bank-accounts">
                           Bank Accounts
                         </Link>
                       ),
@@ -507,7 +508,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                     hasRateCardAccess && {
                       key: "rates",
                       label: (
-                        <Link to="/finance/config/exchange-rates">
+                        <Link to="/accounts/config/exchange-rates">
                           Rate Card
                         </Link>
                       ),
@@ -515,7 +516,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                     hasRateCardAccess && {
                       key: "withholding",
                       label: (
-                        <Link to="/finance/config/withholdings">
+                        <Link to="/accounts/config/withholdings">
                           TDS & Charges
                         </Link>
                       ),
@@ -526,32 +527,30 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                 hasPurchaseAPAccess && {
                   key: "purchase-payable",
                   label: (
-                    <Link to="/finance/purchase-payable">Purchase Payable</Link>
+                    <Link to="/accounts/purchase-payable">Purchase Payable</Link>
                   ),
                 },
                 hasExpenseAPAccess && {
                   key: "expense-payable",
                   label: (
-                    <Link to="/finance/expense-payable">Expense Payable</Link>
+                    <Link to="/accounts/expense-payable">Expense Payable</Link>
                   ),
                 },
                 {
                   key: "general-ledger",
                   label: (
-                    <Link to="/finance/general-ledger">General Ledger</Link>
+                    <Link to="/accounts/general-ledger">General Ledger</Link>
                   ),
                   className: "!hidden",
                 },
                 hasRateCardAccess && {
                   key: "withholding-expense",
-                  label: <Link to="/finance/tds-payable">TDS Payable</Link>,
+                  label: <Link to="/accounts/tds-payable">TDS Payable</Link>,
                 },
                 {
                   key: "financial-reports",
-                  label: (
-                    <Link to="/financial-reports">Financial Reporting</Link>
-                  ),
-                  className: "!hidden",
+                  label: <Link to="accounts/reports">Reports</Link>,
+                  className: "",
                 },
               ],
               className: `${!hasFinanceAccess && "hidden"}`,

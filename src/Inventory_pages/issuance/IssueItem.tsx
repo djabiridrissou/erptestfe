@@ -13,10 +13,17 @@ import Swal from "sweetalert2";
 import { useProjectsListQuery } from "../../redux/features/finance/projects";
 
 const schema = Yup.object().shape({
-  product_id: Yup.string().required("Item is required."),
-  quantity_issued: Yup.number()
-    .min(1, "Quantity issued must be greater than or equal to 1")
-    .required("Quantity issued is required."),
+  items: Yup.array()
+    .of(
+      Yup.object().shape({
+        product_id: Yup.string().required("Item is required."),
+        quantity_issued: Yup.number()
+          .min(1, "Quantity issued must be greater than or equal to 1")
+          .required("Quantity issued is required."),
+      })
+    )
+    .min(1, "At least one item must be added."),
+
   issued_to: Yup.string().required("Issued to is required."),
   work_front: Yup.string().required("Project or work front is required."),
 
@@ -63,6 +70,7 @@ const IssueItem = ({ setOpen, refetch }: any) => {
 
   const formik = useFormik({
     initialValues: {
+      items: [{ product_id: "", quantity_issued: "" }] as any,
       issued_to: "",
       product_id: "",
       quantity_issued: "",
@@ -84,7 +92,7 @@ const IssueItem = ({ setOpen, refetch }: any) => {
       }).then(async (result) => {
         if (result.isConfirmed) {
           try {
-            await issueItem(values); // Call your API function
+            await issueItem(values);
             Swal.fire(
               "Issued!",
               "The item has been successfully issued.",
@@ -166,7 +174,7 @@ const IssueItem = ({ setOpen, refetch }: any) => {
           </h1>
 
           <div className="text-black">
-            <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
+            <section className=" grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm hidden">
               {/* Left Column */}
               <div className="space-y-4">
                 <p className="text-sm">
@@ -292,72 +300,6 @@ const IssueItem = ({ setOpen, refetch }: any) => {
                 )}
               </div>
               <div className="w-1/2">
-                <label htmlFor="product_id" className={`${styles.label}`}>
-                  Select Item <span className="text-[red]">*</span>
-                </label>
-                <Select
-                  id="product_id"
-                  showSearch
-                  value={values.product_id}
-                  disabled={!values?.work_front}
-                  onChange={(value) => {
-                    const selectedItem = stockInventoryData?.data.find(
-                      (item) => item._id === value
-                    );
-
-                    setValues((prev) => ({
-                      ...prev,
-                      product_id: value,
-                    }));
-                    setSelectedProduct(selectedItem || null);
-                  }}
-                  className="w-full"
-                  placeholder="Select the Item"
-                  optionFilterProp="children"
-                >
-                  <Option value="" label="choose">
-                    - - - -
-                  </Option>
-                  {stockInventoryData?.data &&
-                    stockInventoryData?.data.map((item: any, i: number) => (
-                      <Option
-                        key={i}
-                        value={item?._id}
-                        label={`${item.description} - ${item.code} `}
-                      >
-                        {item.pat_number && `${item.pat_number} - `} {item.code}-{" "}
-                        {item.description}
-                      </Option>
-                    ))}
-                </Select>
-                {errors.product_id && touched.product_id && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.product_id}
-                  </span>
-                )}
-              </div>
-            </section>
-
-            <section className="flex justify-between gap-6">
-              <div className="w-1/2">
-                <label htmlFor="quantity_issued" className={`${styles.label}`}>
-                  Quantity Issued <span className="text-[red]">*</span>
-                </label>
-                <Input
-                  type="number"
-                  id="quantity_issued"
-                  value={values.quantity_issued}
-                  onChange={handleChange}
-                  placeholder="Ex. 5"
-                  min={1}
-                />
-                {errors.quantity_issued && touched.quantity_issued && (
-                  <span className="text-red-500 pt-2 block fade-in">
-                    {errors.quantity_issued}
-                  </span>
-                )}
-              </div>
-              <div className="w-1/2">
                 <label htmlFor="stock_location" className={`${styles.label}`}>
                   Issued To <span className="text-[red]">*</span>
                 </label>
@@ -403,6 +345,185 @@ const IssueItem = ({ setOpen, refetch }: any) => {
                   </span>
                 )}
               </div>
+            </section>
+
+            <section className="flex justify-between gap-6">
+              <div className="w-1/2 hidden">
+                <label htmlFor="quantity_issued" className={`${styles.label}`}>
+                  Quantity Issued <span className="text-[red]">*</span>
+                </label>
+                <Input
+                  type="number"
+                  id="quantity_issued"
+                  value={values.quantity_issued}
+                  onChange={handleChange}
+                  placeholder="Ex. 5"
+                  min={1}
+                />
+                {errors.quantity_issued && touched.quantity_issued && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.quantity_issued}
+                  </span>
+                )}
+              </div>
+              <div className="w-1/2 hidden">
+                <label htmlFor="product_id" className={`${styles.label}`}>
+                  Select Item <span className="text-[red]">*</span>
+                </label>
+                <Select
+                  id="product_id"
+                  mode="multiple"
+                  showSearch
+                  value={values.product_id}
+                  disabled={!values?.work_front}
+                  onChange={(value) => {
+                    const selectedItem = stockInventoryData?.data.find(
+                      (item) => item._id === value
+                    );
+
+                    setValues((prev) => ({
+                      ...prev,
+                      product_id: value,
+                    }));
+                    setSelectedProduct(selectedItem || null);
+                  }}
+                  className="w-full"
+                  placeholder="Select the Item"
+                  optionFilterProp="children"
+                >
+                  <Option value="" label="choose">
+                    - - - -
+                  </Option>
+                  {stockInventoryData?.data &&
+                    stockInventoryData?.data.map((item: any, i: number) => (
+                      <Option
+                        key={i}
+                        value={item?._id}
+                        label={`${item.description} - ${item.code} `}
+                      >
+                        {item.pat_number && `${item.pat_number} - `} {item.code}
+                        - {item.description}
+                      </Option>
+                    ))}
+                </Select>
+                {errors.product_id && touched.product_id && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.product_id}
+                  </span>
+                )}
+              </div>
+            </section>
+
+            <section className="">
+              {formik.values.items.map((item, index) => {
+                // Get selected product IDs
+                const selectedProductIds = formik.values.items.map(
+                  (i) => i.product_id
+                );
+
+                return (
+                  <div key={index} className="flex gap-4 mb-2 w-full">
+                    {/* Select Item Field */}
+                    <div className="flex flex-col w-full">
+                      <label>
+                        Select Item <span className="text-[red]">*</span>
+                      </label>
+                      <Select
+                        showSearch
+                        filterOption={(input, option: any) =>
+                          option.label
+                            .toLowerCase()
+                            .includes(input.toLowerCase())
+                        }
+                        optionFilterProp="label"
+                        id={`items[${index}].product_id`}
+                        value={
+                          item.product_id
+                            ? stockInventoryData?.data.find(
+                                (stockItem) => stockItem._id === item.product_id
+                              )?.description || ""
+                            : undefined
+                        }
+                        onChange={(value) => {
+                          formik.setFieldValue(
+                            `items[${index}].product_id`,
+                            value
+                          );
+                        }}
+                        options={stockInventoryData?.data
+                          .filter(
+                            (stockItem) =>
+                              !selectedProductIds.includes(stockItem._id)
+                          ) // Exclude selected items
+                          .map((stockItem) => ({
+                            label: `${
+                              stockItem.pat_number
+                                ? `${stockItem.pat_number} - `
+                                : ""
+                            }${stockItem.description} - ${stockItem.code}`,
+                            value: stockItem._id,
+                          }))}
+                        placeholder="Select an item"
+                      />
+
+                      {formik.touched.items?.[index]?.product_id &&
+                        formik.errors.items?.[index]?.product_id && (
+                          <span className="text-red-500 text-sm">
+                            {formik.errors.items[index].product_id}
+                          </span>
+                        )}
+                    </div>
+
+                    {/* Quantity Issued Field */}
+                    <div className="flex flex-col w-full">
+                      <label>
+                        Quantity Issued <span className="text-[red]">*</span>
+                      </label>
+                      <Input
+                        type="number"
+                        name={`items[${index}].quantity_issued`}
+                        value={item.quantity_issued}
+                        onChange={formik.handleChange}
+                        placeholder="Ex. 5"
+                      />
+                      {formik.touched.items?.[index]?.quantity_issued &&
+                        formik.errors.items?.[index]?.quantity_issued && (
+                          <span className="text-red-500 text-sm">
+                            {formik.errors.items[index].quantity_issued}
+                          </span>
+                        )}
+                    </div>
+
+                    {/* Add/Remove Buttons */}
+                    <div className="flex items-center gap-1 mt-4">
+                      <button
+                        type="button"
+                        className="bg-red-500 text-white py-1 px-2.5 rounded-sm"
+                        onClick={() =>
+                          formik.setFieldValue(
+                            "items",
+                            formik.values.items.filter((_, i) => i !== index)
+                          )
+                        }
+                      >
+                        -
+                      </button>
+                      <button
+                        type="button"
+                        className="bg-green-500 text-white py-1 px-2.5 rounded-sm"
+                        onClick={() =>
+                          formik.setFieldValue("items", [
+                            ...formik.values.items,
+                            { product_id: "", quantity_issued: "" },
+                          ])
+                        }
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </section>
 
             <section className="flex justify-between gap-6">

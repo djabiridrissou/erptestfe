@@ -10,6 +10,7 @@ export const issuancepi = financeSlice.injectEndpoints({
         waybill_no,
         work_front,
         doc,
+        items,
       }) => {
         const formData = new FormData();
         // Append data to FormData
@@ -19,6 +20,8 @@ export const issuancepi = financeSlice.injectEndpoints({
         formData.append(`quantity_issued`, quantity_issued);
         formData.append(`waybill_no`, waybill_no);
         formData.append(`work_front`, work_front);
+        formData.append(`items`, JSON.stringify(items));
+
 
         return {
           url: "/issuance/create",

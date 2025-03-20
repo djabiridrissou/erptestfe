@@ -10,7 +10,7 @@ import { LiaPlusSquareSolid } from "react-icons/lia";
 import { styles } from "../../styles";
 import { PageTitle } from "../../utils/PageTitle";
 import { useDeleteStockItemMutation } from "../../redux/features/inventory/stock";
-import { formatDate4 } from "../../utils/helperFunction";
+import { formatDate4, formatNumber } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
 import EditModal from "../../utils/EditModal";
 import EditStock from "../stock/EditStock";
@@ -320,27 +320,22 @@ const StockIssuance = () => {
                 >
                   Description
                 </th>
-                <th className={`${styles.wide_tb_th} border`}>
-                  Quantity Issued
-                </th>
-                <th className={`${styles.wide_tb_th} border`}>
-                  Quantity Returned
-                </th>
-                <th className={`${styles.wide_tb_th} border`}>Net Issued</th>
-                <th className={`${styles.wide_tb_th} border`}>
-                  Unit of messure
-                </th>
-                {/* <th className={`${styles.wide_tb_th} border`}>Waybill No</th> */}
+                <th className={`${styles.wide_tb_th2} border`}>Qty Issued</th>
+                <th className={`${styles.wide_tb_th2} border`}>Qty Returned</th>
+                <th className={`${styles.wide_tb_th2} border`}>Net Issued</th>
+                <th className={`${styles.wide_tb_th2} border bg-green-700 text-white font-extrabold`}>Net Amount($)</th>
+                <th className={`${styles.th} border`}>UOM</th>
                 <th className={`${styles.wide_tb_th} border`}>Issued By</th>
                 <th className={`${styles.wide_tb_th} border`}>Issued To</th>
+                <th className={`${styles.wide_tb_th} border`}>Cost Center</th>
                 <th className={`${styles.wide_tb_th} border`}>
                   Project/Work Front
                 </th>
                 <th className={`${styles.wide_tb_th} border`}>
                   Stock Location
                 </th>
-                <th className={`${styles.wide_tb_th} text-center border`}>
-                  Request Document
+                <th className={`${styles.wide_tb_th2} text-center border`}>
+                  Document
                 </th>
                 <th className={`${styles.th} text-center hidden`}>Actions</th>
               </tr>
@@ -425,16 +420,20 @@ const StockIssuance = () => {
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}
-                    title={item.quantity_returned}
+                    title={item.net_issued}
                   >
                     {item?.net_issued}
+                  </td>
+                  <td
+                    className={`${styles.td} border truncate-25 bg-green-700 text-white font-extrabold`}
+                    title={item.net_amount}
+                  >
+                    {formatNumber(item?.net_amount) ?? "-"}
                   </td>
                   <td className={`${styles.td} border truncate-25`}>
                     {item?.product_id?.unit_of_measure}
                   </td>
-                  {/* <td className={`${styles.td} border truncate-25`}>
-                    {item?.waybill_no}
-                  </td> */}
+                
                   <td className={`${styles.td} border`}>
                     {item?.issued_by &&
                       item?.issued_by?.firstname +
@@ -442,11 +441,15 @@ const StockIssuance = () => {
                         item?.issued_by?.lastname}
                   </td>
                   <td className={`${styles.td} border`}>
-                    {item?.issued_to +
+                    {item?.issued_to?.firstname +
                       " " +
                       item?.issued_to?.lastname +
                       " " +
                       item?.issued_to?.other_names}
+                  </td>
+                  <td className={`${styles.td} border`}>
+                    {item?.issued_to?.entity_id &&
+                      `${item?.issued_to?.entity_id?.name} - (${item?.issued_to?.entity_id?.naturalCode})`}
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}

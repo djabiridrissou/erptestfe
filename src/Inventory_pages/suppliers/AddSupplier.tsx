@@ -7,7 +7,10 @@ import { useEffect } from "react";
 import { useCreateSupplierMutation } from "../../redux/features/finance/suppliers";
 import Swal from "sweetalert2";
 const { Option } = Select;
-import { useFetchExchageRatessQuery,useFetchCurrenciesQuery } from "../../redux/features/finance/exchange_rate";
+import {
+  useFetchExchageRatessQuery,
+  useFetchCurrenciesQuery,
+} from "../../redux/features/finance/exchange_rate";
 
 const schema = Yup.object().shape({
   name: Yup.string().required("Supplier name is required."),
@@ -48,6 +51,12 @@ const AddSupplier = ({ setOpen, refetch }: any) => {
       services: "",
       location_type: "ON-SHORE",
       currency: "GHS",
+      vat: "",
+      tin: "",
+      banking_name: "",
+      account_number: "",
+      branch: "",
+      payment_terms: "",
     },
     validationSchema: schema,
     onSubmit: async () => {
@@ -267,7 +276,7 @@ const AddSupplier = ({ setOpen, refetch }: any) => {
                   }}
                   className="w-full"
                   placeholder="Select Unit E.g GHS"
-                  optionFilterProp="children" 
+                  optionFilterProp="children"
                 >
                   <Option value="" label="choose">
                     - - - -
@@ -284,6 +293,90 @@ const AddSupplier = ({ setOpen, refetch }: any) => {
                     {errors.currency}
                   </span>
                 )}
+              </div>
+            </section>
+
+            <section className="flex justify-between gap-6">
+              <div className="w-1/2">
+                <label htmlFor="vat" className={`${styles.label}`}>
+                  VAT
+                </label>
+                <Input
+                  type="text"
+                  id="vat"
+                  value={values.vat}
+                  onChange={handleChange}
+                  placeholder="Ex. 365V000116"
+                />
+              </div>
+
+              <div className="w-1/2">
+                <label htmlFor="tin" className={`${styles.label}`}>
+                  TIN
+                </label>
+                <Input
+                  type="text"
+                  id="tin"
+                  value={values.tin}
+                  onChange={handleChange}
+                  placeholder="Ex. C0002577771"
+                />
+              </div>
+            </section>
+
+            <section className="flex justify-between gap-6">
+              <div className="w-1/2">
+                <label htmlFor="banking_name" className={`${styles.label}`}>
+                  Bank Name
+                </label>
+                <Input
+                  type="text"
+                  id="banking_name"
+                  value={values.banking_name}
+                  onChange={handleChange}
+                  placeholder="Ex. ZENITH BANK GHANA LTD"
+                />
+              </div>
+
+              <div className="w-1/2">
+                <label htmlFor="account_number" className={`${styles.label}`}>
+                  Account Number
+                </label>
+                <Input
+                  type="text"
+                  id="account_number"
+                  value={values.account_number}
+                  onChange={handleChange}
+                  placeholder="Ex. 0006012101651"
+                />
+              </div>
+            </section>
+
+            <section className="flex justify-between gap-6">
+              <div className="w-1/2">
+                <label htmlFor="branch" className={`${styles.label}`}>
+                  Branch Name
+                </label>
+                <Input
+                  type="text"
+                  id="branch"
+                  value={values.branch}
+                  onChange={handleChange}
+                  placeholder="Ex. TARKWA"
+                />
+              </div>
+
+              <div className="w-1/2">
+                <label htmlFor="payment_terms" className={`${styles.label}`}>
+                  Payment Terms
+                </label>
+                <Input
+                  type="text"
+                  id="payment_terms"
+                  value={values.payment_terms}
+                  onChange={handleChange}
+                  placeholder="Ex. 30 DAYS"
+                />
               </div>
             </section>
             <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">

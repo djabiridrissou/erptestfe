@@ -24,6 +24,16 @@ const schema = Yup.object().shape({
   // average_price: Yup.string().required("Unit price is required."),
   // projected_price: Yup.string().required("Estimated cost is required."),
   // unit_of_measure: Yup.string().required("Unit of measure is required."),
+  items: Yup.array()
+    .of(
+      Yup.object().shape({
+        parent_cost_item: Yup.string().required("Item is required."),
+        quantity: Yup.number()
+          .min(1, "Quantity must be greater than or equal to 1")
+          .required("Quantity is required."),
+      })
+    )
+    .min(1, "At least one item must be added."),
   due_date: Yup.date().required("Expected date is required"),
   work_front: Yup.string().required(
     "Please select the project associated with this purchase request."
@@ -80,7 +90,7 @@ const CreateOrderRequest = ({ setOpen }: any) => {
   const formik = useFormik({
     initialValues: {
       type: "Inventory",
-      items: [{ quantity: "", parent_cost_item: "", projected_price: "" }],
+      items: [{ quantity: "", parent_cost_item: "", projected_price: "" }] as any,
       reason: "",
       parent_cost_item: "",
       average_price: calculatedUnitPrice || "",
@@ -265,78 +275,118 @@ const CreateOrderRequest = ({ setOpen }: any) => {
               </div>
             </section>
             <section className="">
-              {formik.values.items.map((item, index) => (
-                <div key={index} className="flex gap-4 mb-2 w-full">
-                  <div className="flex flex-col w-full">
-                    <label>
-                      Select Order Item <span className="text-[red]">*</span>
-                    </label>
-                    <Select
-                      showSearch
-                      filterOption={(input, option: any) =>
-                        option.label.toLowerCase().includes(input.toLowerCase())
-                      }
-                      optionFilterProp="label"
-                      id={`items[${index}].parent_cost_item`}
-                      value={item.parent_cost_item}
-                      onChange={(value) => {
-                        console.log("Selected Value:", value);
-                        formik.setFieldValue(
-                          `items[${index}].parent_cost_item`,
-                          value
-                        );
-                      }}
-                      options={stockInventoryData?.data.map((item) => ({
-                        label: `${
-                          item.pat_number ? `${item.pat_number} - ` : ""
-                        }${item.description} - ${item.code}`,
-                        value: item._id,
-                      }))}
-                    />
-                  </div>
-                  <div className="flex flex-col w-full">
-                    <label>Quantity</label>
-                    <Input
-                      type="number"
-                      name={`items[${index}].quantity`}
-                      value={item.quantity}
-                      onChange={formik.handleChange}
-                      placeholder="Quantity"
-                    />
-                  </div>
+              {formik.values.items.map((item, index) => {
+                // Get selected IDs to exclude them from the next dropdown
+                const selectedProductIds = formik.values.items
+                  .map((selectedItem) => selectedItem.parent_cost_item)
+                  .filter(Boolean); // Remove empty values
 
-                  <div className="flex items-center gap-1 mt-4">
-                    <button
-                      type="button"
-                      className="bg-red-500 text-white py-1 px-2.5 rounded-sm"
-                      onClick={() =>
-                        formik.setFieldValue(
-                          "items",
-                          formik.values.items.filter((_, i) => i !== index)
-                        )
-                      }
-                    >
-                      -
-                    </button>
-                    <button
-                      type="button"
-                      className="bg-green-500 text-white py-1 px-2.5 rounded-sm"
-                      onClick={() =>
-                        formik.setFieldValue("items", [
-                          ...formik.values.items,
-                          {
-                            quantity: "",
-                            parent_cost_item: "",
-                            projected_price: "",
-                          },
-                        ])
-                      }
-                    >
-                      +
-                    </button>
+                return (
+                  <div key={index} className="flex gap-4 mb-2 w-full">
+                    {/* Select Order Item */}
+                    <div className="flex flex-col w-full">
+                      <label>
+                        Select Order Item <span className="text-[red]">*</span>
+                      </label>
+                      <Select
+                        showSearch
+                        filterOption={(input, option: any) =>
+                          option.label
+                            .toLowerCase()
+                            .includes(input.toLowerCase())
+                        }
+                        optionFilterProp="label"
+                        id={`items[${index}].parent_cost_item`}
+                        value={
+                          item.parent_cost_item
+                            ? stockInventoryData?.data.find(
+                                (stockItem) =>
+                                  stockItem._id === item.parent_cost_item
+                              )?.description || ""
+                            : undefined
+                        }
+                        onChange={(value) => {
+                          formik.setFieldValue(
+                            `items[${index}].parent_cost_item`,
+                            value
+                          );
+                        }}
+                        options={stockInventoryData?.data
+                          .filter(
+                            (stockItem) =>
+                              !selectedProductIds.includes(stockItem._id)
+                          ) // Exclude selected items
+                          .map((stockItem) => ({
+                            label: `${
+                              stockItem.pat_number
+                                ? `${stockItem.pat_number} - `
+                                : ""
+                            }${stockItem.description} - ${stockItem.code}`,
+                            value: stockItem._id,
+                          }))}
+                        placeholder="Select an item"
+                      />
+                      {formik.touched.items?.[index]?.parent_cost_item &&
+                        formik.errors.items?.[index]?.parent_cost_item && (
+                          <span className="text-red-500 text-sm">
+                            {formik.errors.items[index].parent_cost_item}
+                          </span>
+                        )}
+                    </div>
+
+                    {/* Quantity Input */}
+                    <div className="flex flex-col w-full">
+                      <label>Quantity</label>
+                      <Input
+                        type="number"
+                        name={`items[${index}].quantity`}
+                        value={item.quantity}
+                        onChange={formik.handleChange}
+                        placeholder="Quantity"
+                      />
+                      {formik.touched.items?.[index]?.quantity &&
+                        formik.errors.items?.[index]?.quantity && (
+                          <span className="text-red-500 text-sm">
+                            {formik.errors.items[index].quantity}
+                          </span>
+                        )}
+                    </div>
+
+                    {/* Add/Remove Buttons */}
+                    <div className="flex items-center gap-1 mt-4">
+                      <button
+                        type="button"
+                        className="bg-red-500 text-white py-1 px-2.5 rounded-sm"
+                        hidden={index === 0}
+                        onClick={() =>
+                          formik.setFieldValue(
+                            "items",
+                            formik.values.items.filter((_, i) => i !== index)
+                          )
+                        }
+                      >
+                        -
+                      </button>
+                      <button
+                        type="button"
+                        className="bg-green-500 text-white py-1 px-2.5 rounded-sm"
+                        onClick={() =>
+                          formik.setFieldValue("items", [
+                            ...formik.values.items,
+                            {
+                              quantity: "",
+                              parent_cost_item: "",
+                              projected_price: "",
+                            },
+                          ])
+                        }
+                      >
+                        +
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </section>
 
             <section className="flex justify-between gap-6">
