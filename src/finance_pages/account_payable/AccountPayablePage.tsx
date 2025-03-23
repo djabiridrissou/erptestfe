@@ -5,13 +5,29 @@ import InvoiceVerification from "./InvoiceVerification";
 import PendingPayments from "./PendingPayments";
 import PaidInvoices from "./PaidInvoices";
 import AccountPayableDashboard from "./AccountPayableDashboard";
+import { useSelector } from "react-redux";
+import { RootState } from "../../redux/store";
+
+// "",
+// "",
+// "",
 
 const AccountPayablePage = () => {
+  const { privileges } = useSelector((state: RootState) => state.auth);
+
+  const tabContainerRef = useRef(null);
+
+  const hasProcessingAccess = privileges?.includes(
+    "FINANCE_INVOICE_PROCESSING"
+  );
+  const hasVerificationAccess = privileges?.includes(
+    "FINANCE_INVOICE_VERIFICATION"
+  );
+  const hasPaymentAccess = privileges?.includes("FINANCE_INVOICE_PAYMENT");
+
   const [activeTab, setActiveTab] = useState(
     localStorage.getItem("activeTab") || "Dashboard"
   );
-
-  const tabContainerRef = useRef(null);
 
   const scrollTabs = (direction) => {
     if (tabContainerRef.current) {
@@ -69,6 +85,11 @@ const AccountPayablePage = () => {
                       ? "bg-gray-700 text-white"
                       : "text-gray-400"
                   }`}
+                  hidden={
+                    (tab == "Invoice Processing" && !hasProcessingAccess) ||
+                    (tab == "Invoice Verification" && !hasVerificationAccess) ||
+                    (tab == "Pending Payments" && !hasPaymentAccess)
+                  }
                 >
                   {tab}
                 </button>

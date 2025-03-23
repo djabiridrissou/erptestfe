@@ -42,6 +42,8 @@ export const userApi = apiSlice.injectEndpoints({
         type,
         privilege_ids,
         // password,
+        poApprovalLimit,
+        expenseApprovalLimit,
       }) => ({
         url: "/users/store",
         method: "POST",
@@ -54,6 +56,8 @@ export const userApi = apiSlice.injectEndpoints({
           phone,
           // password,
           privilege_ids,
+          poApprovalLimit,
+          expenseApprovalLimit,
         },
         credentials: "include" as const,
       }),
@@ -69,6 +73,8 @@ export const userApi = apiSlice.injectEndpoints({
         phone: string;
         type: string;
         privilege_ids: string;
+        poApprovalLimit: number;
+        expenseApprovalLimit: number;
       }
     >({
       query: ({
@@ -80,6 +86,8 @@ export const userApi = apiSlice.injectEndpoints({
         phone,
         type,
         privilege_ids,
+        poApprovalLimit,
+        expenseApprovalLimit,
       }) => ({
         url: `/users/update/`,
         method: "PATCH",
@@ -92,6 +100,8 @@ export const userApi = apiSlice.injectEndpoints({
           phone,
           type,
           privilege_ids,
+          poApprovalLimit,
+          expenseApprovalLimit,
         },
         credentials: "include" as const,
       }),

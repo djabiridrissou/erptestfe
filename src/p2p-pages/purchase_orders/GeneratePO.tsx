@@ -3,7 +3,7 @@ import html2pdf from "html2pdf.js";
 import { formatDate2, formatNumber } from "../../utils/helperFunction";
 
 const GeneratePO = ({ data, company }) => {
-  const [extraNote, setExtraNote] = useState(""); 
+  const [extraNote, setExtraNote] = useState("");
 
   // Function to generate and download PDF
   const handleDownloadPDF = () => {
@@ -13,7 +13,7 @@ const GeneratePO = ({ data, company }) => {
       filename: `purchase-order-${data?.po_no}_${data?.supplier_id?.name}.pdf`,
       image: { type: "jpeg", quality: 0.98 },
       html2canvas: { scale: 2 },
-      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+      jsPDF: { unit: "mm", format: "a3", orientation: "portrait" },
     };
 
     html2pdf().set(options).from(node).save();
@@ -58,7 +58,7 @@ const GeneratePO = ({ data, company }) => {
   };
 
   // Get the supplier's currency
-  const supplierCurrency = data?.currency || ""; 
+  const supplierCurrency = data?.currency || "";
 
   return (
     <div className="bg-white min-h-[70vh] flex flex-col items-center p-6">
@@ -101,6 +101,13 @@ const GeneratePO = ({ data, company }) => {
           </p>
           <p className="font-extrabold">Currency: {supplierCurrency}</p>
         </div>
+
+        <span
+          hidden={!(data?.status === "Rejected" || data?.status === "Pending")}
+          className="text-red-600 font-extrabold pb-3 block text-center text-xl"
+        >
+          NOT VALID
+        </span>
 
         {/* Items Table */}
         <div className="overflow-x-auto">
@@ -196,9 +203,25 @@ const GeneratePO = ({ data, company }) => {
 
         <br />
         <h1>Authorized Name & Signature</h1>
-        <br />
         <p>
-          ..............................................................................
+          {data?.updatedBy ? (
+            <span className="font-extrabold">
+              {data?.updatedBy?.firstname + " " + data?.updatedBy?.lastname ||
+                "-"}
+            </span>
+          ) : (
+            <>
+              <br />
+              ..............................................................................
+            </>
+          )}
+        </p>
+
+        <br />
+        <br />
+        <h1 hidden={!extraNote}>Comment:</h1>
+        <p>
+          <span className="text-black">{extraNote}</span>
         </p>
       </div>
 
@@ -213,7 +236,7 @@ const GeneratePO = ({ data, company }) => {
         {data?.supplier_id?.contact_email && (
           <button
             onClick={handleSendEmail}
-            className="px-4 py-2 bg-green-600 text-white rounded shadow hover:bg-green-700"
+            className="px-4 py-2 bg-green-600 text-white rounded shadow hover:bg-green-700 hidden"
           >
             Email PO to Supplier
           </button>
@@ -221,7 +244,7 @@ const GeneratePO = ({ data, company }) => {
       </div>
 
       {/* Extra Note Input */}
-      {data?.supplier_id?.contact_email && (
+      {!(data?.status === "Rejected" || data?.status === "Pending") && (
         <div className="mt-4 w-full max-w-5xl">
           <textarea
             value={extraNote}

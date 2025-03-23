@@ -1,5 +1,5 @@
 import { Modal, Pagination } from "antd";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AiOutlineSearch } from "react-icons/ai";
 import { FaClipboardList, FaFileDownload, FaUserCircle } from "react-icons/fa";
 import { PiExportBold } from "react-icons/pi";
@@ -16,41 +16,82 @@ import OrderDetails from "./OrderDetails";
 import { BiSolidPurchaseTag } from "react-icons/bi";
 import GeneratePO from "./GeneratePO";
 import { company } from "../../utils/generalData";
+import { useSelector } from "react-redux";
+import { RootState } from "../../redux/store";
+
+
+
+// 
 
 const OrdersPOs = () => {
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(1);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [sortField, setSortField] = useState("createdAt");
-  const [sortOrder, setSortOrder] = useState("desc");
+  const { privileges } = useSelector((state: RootState) => state.auth);
+
+  const hasPoEvaluation = privileges?.includes("P2P_PURCHASE_ORDER_EVALUATION");
+
+  const hasPoCreation = privileges?.includes("P2P_PURCHASE_ORDER_CREATION");
+
+  
 
   const { data: unprocessed } = useFetchPurchaseRequestsWithoutPOsQuery({
-    page,
+    page: 1,
     limit: 1,
-    searchTerm,
-    sortField,
-    sortOrder,
+    searchTerm: "",
+    sortField: "createdAt",
+    sortOrder: "desc",
     type: "Inventory",
     scope: "",
     status: "Approved",
   });
 
   const { data: processed } = useFetchPurchaseOrdersQuery({
-    page,
+    page: 1,
     limit: 1,
-    searchTerm,
-    sortField,
-    sortOrder,
+    searchTerm: "",
+    sortField: "createdAt",
+    sortOrder: "desc",
     type: "Inventory",
     scope: "",
-    status: "",
+    status: JSON.stringify(["Pending"]),
   });
 
-  const [activeTab, setActiveTab] = useState<string>("unprocessed");
+  const { data: approved } = useFetchPurchaseOrdersQuery({
+    page: 1,
+    limit: 1,
+    searchTerm: "",
+    sortField: "createdAt",
+    sortOrder: "desc",
+    type: "Inventory",
+    scope: "",
+    status: JSON.stringify(["Delivered", "Undelivered", "Partially Received"]),
+  });
+
+  const { data: rejected } = useFetchPurchaseOrdersQuery({
+    page: 1,
+    limit: 1,
+    searchTerm: "",
+    sortField: "createdAt",
+    sortOrder: "desc",
+    type: "Inventory",
+    scope: "",
+    status: JSON.stringify(["Rejected"]),
+  });
+
+  const [activeTab, setActiveTab] = useState(
+    localStorage.getItem("activeTab") || "unprocessed"
+  );
 
   const handleTabClick = (tab: string) => {
     setActiveTab(tab);
   };
+
+   useEffect(() => {
+      localStorage.setItem("activeTab", activeTab);
+  
+      return () => {
+        localStorage.removeItem("activeTab");
+      };
+    }, [activeTab]);
+  
 
   return (
     <div className="px-4">
@@ -61,6 +102,7 @@ const OrdersPOs = () => {
               activeTab === "unprocessed" ? "border-green-700" : ""
             } hover:bg-gray-200 hover:font-medium transition-all duration-300`}
             onClick={() => handleTabClick("unprocessed")}
+            hidden={!hasPoCreation}
           >
             Pending Purchase Orders {unprocessed?.pagination?.total}
           </button>
@@ -69,14 +111,33 @@ const OrdersPOs = () => {
               activeTab === "processed" ? "border-b-blue-700" : ""
             } hover:bg-gray-200 hover:font-medium transition-all duration-300`}
             onClick={() => handleTabClick("processed")}
+            hidden={!hasPoEvaluation}
           >
-            Created Purchase Orders {processed?.pagination?.total}
+            PO Evaluation {processed?.pagination?.total}
+          </button>
+          <button
+            className={`w-[200px] border-b-2 ${
+              activeTab === "approved" ? "border-b-blue-700" : ""
+            } hover:bg-gray-200 hover:font-medium transition-all duration-300`}
+            onClick={() => handleTabClick("approved")}
+          >
+            Approved POs {approved?.pagination?.total}
+          </button>
+          <button
+            className={`w-[200px] border-b-2 ${
+              activeTab === "rejected" ? "border-b-blue-700" : ""
+            } hover:bg-gray-200 hover:font-medium transition-all duration-300`}
+            onClick={() => handleTabClick("rejected")}
+          >
+            Rejected POs {rejected?.pagination?.total}
           </button>
         </div>
       </nav>
 
       {activeTab == "unprocessed" && <UnprocessedOrderRequest />}
       {activeTab == "processed" && <CreatedOrderPOs />}
+      {activeTab == "approved" && <ApprovedOrderPOs />}
+      {activeTab == "rejected" && <RejectedOrderPOs />}
     </div>
   );
 };
@@ -183,7 +244,7 @@ const UnprocessedOrderRequest = () => {
                 </th>
                 <th className={`${styles.wide_tb_th2} border`}>
                   Submitted Date
-                </th>{" "}
+                </th>
                 <th className={`${styles.wide_tb_th2} border`}>Due Date</th>
                 <th className={`${styles.wide_tb_th2} border`}>Requested By</th>
                 <th className={`${styles.wide_tb_th2} border`}>Approved By</th>
@@ -247,7 +308,7 @@ const UnprocessedOrderRequest = () => {
                     >
                       {order?.created_by?.firstname +
                         " " +
-                        order?.created_by?.lastname}{" "}
+                        order?.created_by?.lastname}
                     </td>
 
                     <td
@@ -257,7 +318,7 @@ const UnprocessedOrderRequest = () => {
                       {order?.validated_by &&
                         order?.validated_by?.firstname +
                           " " +
-                          order?.validated_by?.lastname}{" "}
+                          order?.validated_by?.lastname}
                     </td>
                     <td className={`${styles.td} border truncate-25`}>
                       <span className="flex items-center gap-4">
@@ -336,7 +397,7 @@ const CreatedOrderPOs = () => {
     sortOrder,
     type: "Inventory",
     scope: "",
-    status: "",
+    status: "Pending",
   });
 
   return (
@@ -429,7 +490,7 @@ const CreatedOrderPOs = () => {
                       title={order.po_no}
                     >
                       <span className="flex items-center gap-4">
-                        <span className="bg-green-700 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white ">
+                        <span className="bg-amber-600 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white ">
                           <FaClipboardList className="text-[12px]" />
                           {order?.po_no}
                         </span>
@@ -510,4 +571,432 @@ const CreatedOrderPOs = () => {
   );
 };
 
+const ApprovedOrderPOs = () => {
+  const [view, setView] = useState(false);
+  const [po, setPO] = useState(false);
+  const [order, setOrder] = useState({});
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(25);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortField, setSortField] = useState("createdAt");
+  const [sortOrder, setSortOrder] = useState("desc");
+
+  const handleViewDetails = async (order) => {
+    setView(true);
+    setOrder(order);
+  };
+
+  const handleDownloadPO = async (order) => {
+    setPO(true);
+    setOrder(order);
+  };
+
+  const handleDownloadPOClose = async (order) => {
+    setPO(false);
+    setOrder({});
+  };
+
+  const handleChangePage = (page: any) => {
+    setPage(page);
+  };
+
+  const { data, refetch } = useFetchPurchaseOrdersQuery({
+    page,
+    limit,
+    searchTerm,
+    sortField,
+    sortOrder,
+    type: "Inventory",
+    scope: "",
+    status: JSON.stringify(["Delivered", "Undelivered", "Partially Received"]),
+  });
+
+  return (
+    <div>
+      {view && <PoDetails setOpen={setView} refetch={refetch} order={order} />}
+
+      <Modal
+        width={"90%"}
+        open={po}
+        onCancel={handleDownloadPOClose}
+        footer={null}
+      >
+        <GeneratePO data={order} company={company} />
+      </Modal>
+      <main className="bg-white p-2">
+        <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">
+          <div className="flex gap-1 items-center">
+            <span className="max-md:hidden">Show</span>
+            <select
+              name="limit"
+              id="limit"
+              value={limit}
+              onChange={(e) => setLimit(parseInt(e.target.value))}
+              className={`text-[14px] px-[1rem] py-[0.2rem] border border-gray-400 rounded-[0.25rem] shadow-md placeholder-[#8391a2] focus:ring-[0.3px] focus:ring-gray-300 focus:border-gray-500`}
+            >
+              <option value={25}>25</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+            <span className="max-md:hidden">entries</span>
+          </div>
+          <div className="flex relative w-[25%] max-md:w-[55%]">
+            <input
+              type="text"
+              name="search"
+              id="search"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              autoFocus
+              placeholder="Search..."
+              className={`w-full px-[1rem] border border-gray-300 rounded-md shadow-sm placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-[#39afd1] focus:border-transparent transition duration-200`}
+            />
+            <AiOutlineSearch
+              size={18}
+              className="absolute right-3 top-[50%] transform -translate-y-1/2 text-gray-500"
+            />
+          </div>
+
+          <div className="hidden items-center gap-2">
+            <button
+              className={`${styles.primary_button}`}
+              // onClick={() => exportData("employees/export", "Employee_list")}
+            >
+              <PiExportBold size={15} />
+              <span className="ml-2 max-md:hidden font-medium">Export</span>
+            </button>
+          </div>
+        </div>
+        <hr />
+
+        <div className="table-wrapper max-h-[60vh] overflow-y-auto bg-white rounded-sm shadow-sm">
+          <table className={`${styles.table} border-collapse`}>
+            <thead className={`${styles.thead} text-xs`}>
+              <tr>
+                <th className={`${styles.th} border`}>#</th>
+                <th className={`${styles.wide_tb_th2} border`}>PO NO.</th>
+                <th className={`${styles.wide_tb_th2} border`}>Purchased By</th>
+                <th className={`${styles.wide_tb_th2} border`}>Supplier</th>
+                <th className={`${styles.wide_tb_th2} border`}>PO Date</th>
+                <th className={`${styles.wide_tb_th2} border`}>Due Date</th>
+                <th className={`${styles.wide_tb_th2} border`}>Status</th>
+                <th className={`${styles.th} text-center border`}>Action</th>
+              </tr>
+            </thead>
+            <tbody className="text-xs">
+              {data?.data && data?.data?.length ? (
+                data?.data?.map((order, index) => (
+                  <tr
+                    title="Click to view details"
+                    key={index}
+                    className={`${
+                      index % 2 === 0 ? "bg-white" : "bg-gray-50"
+                    } hover:bg-gray-100 hover:cursor-pointer `}
+                  >
+                    <td className={`${styles.td} border`}>
+                      {(page - 1) * limit + index + 1}
+                    </td>
+                    <td
+                      onClick={() => handleViewDetails(order)}
+                      className={`${styles.td} border truncate-25`}
+                      title={order.po_no}
+                    >
+                      <span className="flex items-center gap-4">
+                        <span className="bg-green-700 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white ">
+                          <FaClipboardList className="text-[12px]" />
+                          {order?.po_no}
+                        </span>
+                      </span>
+                    </td>
+
+                    <td
+                      onClick={() => handleViewDetails(order)}
+                      className={`${styles.td} border truncate-25`}
+                      title={order?.created_by?.lastname}
+                    >
+                      {order.created_by?.firstname +
+                        " " +
+                        order.created_by.lastname}
+                    </td>
+                    <td
+                      onClick={() => handleViewDetails(order)}
+                      className={`${styles.td} border truncate-25`}
+                      title={order?.supplier_id?.name}
+                    >
+                      {order?.supplier_id?.name}
+                    </td>
+                    <td
+                      onClick={() => handleViewDetails(order)}
+                      className={`${styles.td} border truncate-25`}
+                      title={order.createdAt}
+                    >
+                      {formatDate2(order?.createdAt)}
+                    </td>
+                    <td
+                      onClick={() => handleViewDetails(order)}
+                      className={`${styles.td} border truncate-25`}
+                      title={order.due_date}
+                    >
+                      {formatDate2(order?.due_date)}
+                    </td>
+                    <td
+                      onClick={() => handleViewDetails(order)}
+                      className={`${styles.td} border font-bold`}
+                      title={order?.status}
+                    >
+                      {order?.status}
+                    </td>
+                    <td className={`${styles.td} border truncate-25`}>
+                      <span className="flex items-center justify-center gap-4">
+                        <span
+                          className={`bg-blue-700 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white cursor-pointer`}
+                          title="P0"
+                          onClick={() => handleDownloadPO(order)}
+                        >
+                          <FaFileDownload size={14} />
+                          PO
+                        </span>
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td
+                    className="text-center py-4 text-red-500 font-bold"
+                    colSpan={9}
+                  >
+                    No data
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <div className="flex  mt-4 justify-end">
+          <Pagination
+            current={page}
+            pageSize={limit}
+            total={data?.pagination && data?.pagination?.total}
+            onChange={handleChangePage}
+            showSizeChanger={false}
+          />
+        </div>
+      </main>
+
+      {/* <GeneratePO data={order} company={company} /> */}
+    </div>
+  );
+};
+
+const RejectedOrderPOs = () => {
+  const [view, setView] = useState(false);
+  const [po, setPO] = useState(false);
+  const [order, setOrder] = useState({});
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(25);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortField, setSortField] = useState("createdAt");
+  const [sortOrder, setSortOrder] = useState("desc");
+
+  const handleViewDetails = async (order) => {
+    setView(true);
+    setOrder(order);
+  };
+
+  const handleDownloadPO = async (order) => {
+    setPO(true);
+    setOrder(order);
+  };
+
+  const handleDownloadPOClose = async (order) => {
+    setPO(false);
+    setOrder({});
+  };
+
+  const handleChangePage = (page: any) => {
+    setPage(page);
+  };
+
+  const { data, refetch } = useFetchPurchaseOrdersQuery({
+    page,
+    limit,
+    searchTerm,
+    sortField,
+    sortOrder,
+    type: "Inventory",
+    scope: "",
+    status: JSON.stringify(["Rejected"]),
+  });
+
+  return (
+    <div>
+      {view && <PoDetails setOpen={setView} refetch={refetch} order={order} />}
+
+      <Modal
+        width={"90%"}
+        open={po}
+        onCancel={handleDownloadPOClose}
+        footer={null}
+      >
+        <GeneratePO data={order} company={company} />
+      </Modal>
+      <main className="bg-white p-2">
+        <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">
+          <div className="flex gap-1 items-center">
+            <span className="max-md:hidden">Show</span>
+            <select
+              name="limit"
+              id="limit"
+              value={limit}
+              onChange={(e) => setLimit(parseInt(e.target.value))}
+              className={`text-[14px] px-[1rem] py-[0.2rem] border border-gray-400 rounded-[0.25rem] shadow-md placeholder-[#8391a2] focus:ring-[0.3px] focus:ring-gray-300 focus:border-gray-500`}
+            >
+              <option value={25}>25</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+            <span className="max-md:hidden">entries</span>
+          </div>
+          <div className="flex relative w-[25%] max-md:w-[55%]">
+            <input
+              type="text"
+              name="search"
+              id="search"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              autoFocus
+              placeholder="Search..."
+              className={`w-full px-[1rem] border border-gray-300 rounded-md shadow-sm placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-[#39afd1] focus:border-transparent transition duration-200`}
+            />
+            <AiOutlineSearch
+              size={18}
+              className="absolute right-3 top-[50%] transform -translate-y-1/2 text-gray-500"
+            />
+          </div>
+
+          <div className="hidden items-center gap-2">
+            <button
+              className={`${styles.primary_button}`}
+              // onClick={() => exportData("employees/export", "Employee_list")}
+            >
+              <PiExportBold size={15} />
+              <span className="ml-2 max-md:hidden font-medium">Export</span>
+            </button>
+          </div>
+        </div>
+        <hr />
+
+        <div className="table-wrapper max-h-[60vh] overflow-y-auto bg-white rounded-sm shadow-sm">
+          <table className={`${styles.table} border-collapse`}>
+            <thead className={`${styles.thead} text-xs`}>
+              <tr>
+                <th className={`${styles.th} border`}>#</th>
+                <th className={`${styles.wide_tb_th2} border`}>PO NO.</th>
+                <th className={`${styles.wide_tb_th2} border`}>Purchased By</th>
+                <th className={`${styles.wide_tb_th2} border`}>Supplier</th>
+                <th className={`${styles.wide_tb_th2} border`}>PO Date</th>
+                <th className={`${styles.wide_tb_th2} border`}>Due Date</th>
+                <th className={`${styles.th} text-center border`}>Action</th>
+              </tr>
+            </thead>
+            <tbody className="text-xs">
+              {data?.data && data?.data?.length ? (
+                data?.data?.map((order, index) => (
+                  <tr
+                    title="Click to view details"
+                    key={index}
+                    className={`${
+                      index % 2 === 0 ? "bg-white" : "bg-gray-50"
+                    } hover:bg-gray-100 hover:cursor-pointer `}
+                  >
+                    <td className={`${styles.td} border`}>
+                      {(page - 1) * limit + index + 1}
+                    </td>
+                    <td
+                      onClick={() => handleViewDetails(order)}
+                      className={`${styles.td} border truncate-25`}
+                      title={order.po_no}
+                    >
+                      <span className="flex items-center gap-4">
+                        <span className="bg-red-700 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white ">
+                          <FaClipboardList className="text-[12px]" />
+                          {order?.po_no}
+                        </span>
+                      </span>
+                    </td>
+
+                    <td
+                      onClick={() => handleViewDetails(order)}
+                      className={`${styles.td} border truncate-25`}
+                      title={order?.created_by?.lastname}
+                    >
+                      {order.created_by?.firstname +
+                        " " +
+                        order.created_by.lastname}
+                    </td>
+                    <td
+                      onClick={() => handleViewDetails(order)}
+                      className={`${styles.td} border truncate-25`}
+                      title={order?.supplier_id?.name}
+                    >
+                      {order?.supplier_id?.name}
+                    </td>
+                    <td
+                      onClick={() => handleViewDetails(order)}
+                      className={`${styles.td} border truncate-25`}
+                      title={order.createdAt}
+                    >
+                      {formatDate2(order?.createdAt)}
+                    </td>
+                    <td
+                      onClick={() => handleViewDetails(order)}
+                      className={`${styles.td} border truncate-25`}
+                      title={order.due_date}
+                    >
+                      {formatDate2(order?.due_date)}
+                    </td>
+
+                    <td className={`${styles.td} border truncate-25`}>
+                      <span className="flex items-center justify-center gap-4">
+                        <span
+                          className={`bg-blue-700 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white cursor-pointer`}
+                          title="P0"
+                          onClick={() => handleDownloadPO(order)}
+                        >
+                          <FaFileDownload size={14} />
+                          PO
+                        </span>
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td
+                    className="text-center py-4 text-red-500 font-bold"
+                    colSpan={9}
+                  >
+                    No data
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <div className="flex  mt-4 justify-end">
+          <Pagination
+            current={page}
+            pageSize={limit}
+            total={data?.pagination && data?.pagination?.total}
+            onChange={handleChangePage}
+            showSizeChanger={false}
+          />
+        </div>
+      </main>
+
+      {/* <GeneratePO data={order} company={company} /> */}
+    </div>
+  );
+};
 export default OrdersPOs;

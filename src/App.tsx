@@ -78,6 +78,7 @@ import {
   Requisitions,
   RFQs,
   PurchaseOrders,
+  ExpenseRequisitions,
 } from "./routes/p2p";
 import {
   COASegments,
@@ -140,6 +141,7 @@ const App = () => {
   const hasCOAAccess = privileges?.includes("FINANCE_COA");
   const hasPurchaseAPAccess = privileges?.includes("FINANCE_PURCHASE_PAYABLE");
   const hasExpenseAPAccess = privileges?.includes("FINANCE_EXPENSE_PAYABLE");
+  const hasTdsAPAccess = privileges?.includes("FINANCE_TDS_PAYABLE");
   const hasBankCashbookAccess = privileges?.includes("FINANCE_BANK_CASHBOOK");
   const hasRateCardAccess = privileges?.includes("FINANCE_RATE_CARD");
 
@@ -554,7 +556,7 @@ const App = () => {
           <Route
             path="accounts/tds-payable"
             element={
-              <ProtectedRoute hasAccess={hasExpenseAPAccess}>
+              <ProtectedRoute hasAccess={hasTdsAPAccess}>
                 <TDS_payable />
               </ProtectedRoute>
             }
@@ -643,6 +645,14 @@ const App = () => {
               element={
                 <ProtectedRoute hasAccess={hasP2P_PurchaseRequestAccess}>
                   <Requisitions />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="expense-requests"
+              element={
+                <ProtectedRoute hasAccess={hasP2P_PurchaseRequestAccess}>
+                  <ExpenseRequisitions />
                 </ProtectedRoute>
               }
             />

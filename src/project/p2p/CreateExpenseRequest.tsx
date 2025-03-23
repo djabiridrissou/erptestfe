@@ -106,6 +106,9 @@ const CreateExpenseRequest = ({ setOpen, refetch }: any) => {
                   <Option value="Job Card" label="Job Card">
                     Job Card Maintenance
                   </Option>
+                  <Option value="Other">
+                    Other (e.g., rentals, subscriptions, and other services)
+                  </Option>
                 </Select>
                 {errors.type && touched.type && (
                   <span className="text-red-500 pt-2 block fade-in">
@@ -152,6 +155,16 @@ const CreateExpenseRequest = ({ setOpen, refetch }: any) => {
             )}
             {values.type === "Fuel" && (
               <CreateFuelRequest
+                type={values.type}
+                project_id={project_id}
+                setOpen={setOpen}
+                refetch={refetch}
+                ratesData={ratesData}
+              />
+            )}
+
+            {values.type === "Other" && (
+              <CreateOtherRequest
                 type={values.type}
                 project_id={project_id}
                 setOpen={setOpen}
@@ -2026,6 +2039,335 @@ const CreateCompensationRequest = ({
             </div>
             <div className="w-1/2"></div>
           </section>
+        )}
+
+        <section className="flex justify-between gap-6">
+          <div className="w-1/2">
+            <label htmlFor="doc" className={`${styles.label}`}>
+              Supporting Document (pdf/image){" "}
+              {/* <span className="text-[red]">*</span> */}
+            </label>
+            <input
+              type="file"
+              id="doc"
+              multiple
+              onChange={(event: any) => {
+                const files = Array.from(event.currentTarget.files);
+                formik.setFieldValue("doc", files); // Use formik's setFieldValue
+              }}
+              accept=".pdf, .jpg, .jpeg, .png"
+              className="border hover:border-blue-400 ring-1 transition-all duration-300 w-full rounded-md"
+            />
+            {errors.doc && touched.doc && (
+              <span className="text-red-500 pt-2 block fade-in">
+                {errors.doc as string}
+              </span>
+            )}
+          </div>
+          <div className="w-1/2">
+            <label htmlFor="currency" className={`${styles.label}`}>
+              Currency
+            </label>
+            <Select
+              id="currency"
+              showSearch
+              value={values.currency}
+              onChange={(value) => {
+                setValues((prev) => ({
+                  ...prev,
+                  currency: value,
+                }));
+              }}
+              className="w-full"
+              placeholder="Select Unit E.g GHS"
+              optionFilterProp="children"
+            >
+              <Option value="" label="choose">
+                - - - -
+              </Option>
+              {ratesData?.data &&
+                ratesData?.data.map((item: any, i: number) => (
+                  <Option key={i} value={item?.to} label={`${item.to} `}>
+                    {item.to}
+                  </Option>
+                ))}
+            </Select>
+            {errors.currency && touched.currency && (
+              <span className="text-red-500 pt-2 block fade-in">
+                {errors.currency}
+              </span>
+            )}
+          </div>{" "}
+        </section>
+
+        <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
+          <button
+            type="submit"
+            className={`${styles.small_btn} `}
+            disabled={isLoading}
+          >
+            {isLoading ? "Please wait" : "Submit"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};
+
+const otherSchema = Yup.object().shape({
+  currency: Yup.string().required("Currency is required."),
+  details: Yup.array()
+    .of(
+      Yup.object().shape({
+        cc_id: Yup.string().required("Cost code  is required."),
+        amount: Yup.string()
+          .required("Amount is required.")
+          .matches(/^\d+(\.\d{1,2})?$/, "Amount must be a valid number."),
+        description: Yup.string().required("Service description is required"),
+      })
+    )
+    .min(1, "At least one expense item must be provided.")
+    .required("Expesne item is required."),
+
+  doc: Yup.mixed()
+    .nullable()
+    .test(
+      "fileFormat",
+      "Unsupported file format. Please select a .pdf, .jpg, or .png file",
+      (values: any) => {
+        if (!values || values.length === 0) return true;
+
+        for (const value of values) {
+          if (!value || !value.type) return false;
+
+          if (
+            !["application/pdf", "image/jpeg", "image/png"].includes(value.type)
+          ) {
+            return false;
+          }
+        }
+        return true;
+      }
+    ),
+});
+const CreateOtherRequest = ({
+  type,
+  project_id,
+  setOpen,
+  refetch,
+  ratesData,
+}: any) => {
+  const { data: costCodes } = useFetchCostCodesQuery({
+    page: 1,
+    limit: -1,
+    sortField: "code",
+    sortOrder: "asc",
+    searchTerm: "",
+    coa_id: "",
+  });
+
+  const [createRequest, { data, isSuccess, isLoading, error }] =
+    useCreateRequisitionsMutation();
+
+  const formik = useFormik({
+    initialValues: {
+      currency: "GHS",
+      details: [
+        {
+          cc_id: "",
+          description: "",
+          amount: "",
+        },
+      ],
+      doc: null,
+    },
+    validationSchema: otherSchema,
+    onSubmit: async (values) => {
+      const formData = new FormData();
+      if (values.doc && Array.isArray(values.doc)) {
+        values.doc.forEach((file: File) => {
+          formData.append("files", file);
+        });
+      }
+      formData.append("project_id", project_id);
+      formData.append("type", type);
+      formData.append("currency", values.currency);
+      formData.append("details", JSON.stringify(values.details) || "");
+
+      Swal.fire({
+        title: "Submit Expense Request?",
+        text: "You are about to make an expense request. This action cannot be undone.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#0000ee",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, submit the request",
+        cancelButtonText: "Cancel",
+      }).then(async (result) => {
+        if (result.isConfirmed) {
+          await createRequest(formData);
+        }
+      });
+    },
+  });
+
+  const handleIncidentalsChange = (index, value, name) => {
+    formik.setFieldValue(`details[${index}].${name}`, value);
+  };
+
+  const addIncidetal = () => {
+    formik.setFieldValue("details", [
+      ...formik.values.details,
+      { cc_id: "", justify_provision: "", amount: "" },
+    ]);
+  };
+
+  const removeIncidental = (index) => {
+    const updatedExtras = formik.values.details.filter((_, i) => i !== index);
+    formik.setFieldValue("details", updatedExtras);
+  };
+
+  useEffect(() => {
+    if (isSuccess) {
+      const message = `${data?.message}` || "Completed";
+      Swal.fire({
+        title: message,
+        icon: "success",
+        timer: 5000,
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      }).then((result) => {
+        if (result.isConfirmed || result.isDismissed) {
+          setOpen(false);
+          refetch();
+        }
+      });
+    }
+    if (error) {
+      if ("data" in error) {
+        const errorData = error as any;
+        Swal.fire({
+          title: "Oops...",
+          text: errorData?.data?.error || "Something went wrong!",
+          icon: "error",
+          // timer: 5000,
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
+      }
+    }
+  }, [isSuccess, error]);
+
+  const { errors, touched, values, setValues, handleSubmit } = formik;
+
+  return (
+    <div>
+      <form className="space-y-4" onSubmit={handleSubmit}>
+        {values?.details?.map((incidental, index) => (
+          <section className="flex gap-3" key={index}>
+            <div className="flex flex-col w-11/12 gap-4 border p-2 rounded-md">
+              <section className="w-full flex gap-4">
+                <div className="w-1/2">
+                  <label className={`${styles.label}`}>
+                    Select Cost Code <span className="text-[red]">*</span>
+                  </label>
+                  <Select
+                    id={`cc_id-${index}`}
+                    showSearch
+                    value={incidental.cc_id}
+                    onChange={(value) =>
+                      handleIncidentalsChange(index, value, "cc_id")
+                    }
+                    className="w-full"
+                    placeholder="Select Parent Cost Code E.g Materials	"
+                    optionFilterProp="children"
+                    getPopupContainer={(trigger) => trigger.parentElement}
+                  >
+                    <Option value="" label="choose">
+                      - - - -
+                    </Option>
+                    {costCodes?.data &&
+                      costCodes?.data.map((item: any, i: number) => (
+                        <Option
+                          key={i}
+                          value={item?._id}
+                          label={`${item.description}`}
+                        >
+                          {`${item.code}. ` + item.description}
+                        </Option>
+                      ))}
+                  </Select>
+                </div>
+
+                <div className="w-1/2">
+                  <label htmlFor="amount" className={`${styles.label}`}>
+                    Amount <span className="text-[red]">*</span>
+                  </label>
+                  <Input
+                    type="number"
+                    id="amount"
+                    name="amount"
+                    value={incidental.amount}
+                    onChange={(e) =>
+                      handleIncidentalsChange(index, e.target.value, "amount")
+                    }
+                    placeholder="Ex. 400.98"
+                  />
+                </div>
+              </section>
+              <section className="w-full flex gap-4">
+                <div className="w-1/2">
+                  <label className={`${styles.label}`}>
+                    Description <span className="text-[red]">*</span>
+                  </label>
+                  <TextArea
+                    id="description"
+                    name="description"
+                    value={incidental.description}
+                    placeholder="E.g., Reason for the expense, details of the service or item"
+                    onChange={(e) =>
+                      handleIncidentalsChange(
+                        index,
+                        e.target.value,
+                        "description"
+                      )
+                    }
+                  />
+                </div>
+              </section>
+            </div>
+
+            <div className="flex items-center gap-1 mt-4">
+              <button
+                type="button"
+                className="bg-red-500 text-white py-1 px-2.5 rounded-sm"
+                onClick={() => removeIncidental(index)}
+              >
+                -
+              </button>
+              <button
+                type="button"
+                className="bg-green-500 text-white py-1 px-2.5 rounded-sm"
+                onClick={addIncidetal}
+              >
+                +
+              </button>
+            </div>
+          </section>
+        ))}
+
+        {Array.isArray(errors.details) && touched.details && (
+          <div className="text-red-500 pt-2 block fade-in">
+            {errors.details.map((error, index) => (
+              <div key={index}>
+                {Object.entries(error || {}).map(([field, message]: any) => (
+                  <p key={field}>
+                    {field}: {message}
+                  </p>
+                ))}
+              </div>
+            ))}
+          </div>
         )}
 
         <section className="flex justify-between gap-6">

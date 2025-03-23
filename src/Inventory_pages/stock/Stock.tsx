@@ -500,13 +500,14 @@ const Stock = () => {
                       >
                         <FaEdit size={14} className="" />
                       </span>
-                      <span
-                        className="border border-[#f43f5e] text-[#f43f5e] hover:text-[#6c757d] flex justify-center items-center py-[3px] px-3 rounded-full hover:bg-[#f43f5e] transition-all duration-300 cursor-pointer"
+                      <button
+                        className="border border-[#f43f5e] text-[#f43f5e] hover:text-[#6c757d] flex justify-center items-center py-[3px] px-3 rounded-full hover:bg-[#f43f5e] transition-all duration-300 cursor-pointer disabled:bg-red-100 disabled:border-none disabled:pointer-events-auto disabled:text-red-200"
                         title="Delete"
                         onClick={() => handleDeleteButtonClick(item)}
+                        disabled
                       >
                         <AiFillDelete size={14} />
-                      </span>
+                      </button>
                     </span>
                   </td>
                 </tr>

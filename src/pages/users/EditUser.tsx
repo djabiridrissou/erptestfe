@@ -1,5 +1,5 @@
 import { styles } from "../../styles";
-import { Select } from "antd";
+import { Input, Select } from "antd";
 const { Option } = Select;
 import { useFormik } from "formik";
 import * as Yup from "yup";
@@ -19,10 +19,19 @@ const schema = Yup.object().shape({
     .required("Please enter your email"),
   phone: Yup.string().required("Phone number is required!"),
   type: Yup.string().required("Please select user type"),
+  poApprovalLimit: Yup.number()
+    .nullable()
+    .min(0, "PO Approval Limit cannot be negative"),
+
+  expenseApprovalLimit: Yup.number()
+    .nullable()
+    .min(0, "Expense Approval Limit cannot be negative"),
 });
 
 const EditUser = ({ setOpen, itemData, refetch }: any) => {
   const [privilege_ids, setPrivilege_ids] = useState(itemData?.privileges);
+
+  console.log("itemData",itemData)
 
   const { data: userPrivileges } = useUserPrivilegesQuery({});
   const [userUpdate, { data, isSuccess, error, isLoading }] =
@@ -37,6 +46,8 @@ const EditUser = ({ setOpen, itemData, refetch }: any) => {
       phone: (itemData?.phone as string) || "",
       password: (itemData?.password as string) || "",
       type: (itemData?.type as string) || "",
+      poApprovalLimit: (itemData?.poApprovalLimit as number) || 0,
+      expenseApprovalLimit: (itemData?.expenseApprovalLimit as number) || 0,
     },
     validationSchema: schema,
     onSubmit: async ({
@@ -46,6 +57,8 @@ const EditUser = ({ setOpen, itemData, refetch }: any) => {
       email,
       phone,
       type,
+      poApprovalLimit,
+      expenseApprovalLimit
     }) => {
       await userUpdate({
         idToEdit: itemData?._id,
@@ -56,6 +69,8 @@ const EditUser = ({ setOpen, itemData, refetch }: any) => {
         phone,
         type,
         privilege_ids: privilege_ids,
+        poApprovalLimit,
+        expenseApprovalLimit
       });
     },
   });
@@ -274,6 +289,62 @@ const EditUser = ({ setOpen, itemData, refetch }: any) => {
               ))}
           </Select>
         </div>
+        <fieldset className="border border-blue-600 p-4 rounded-md">
+          <legend className="text-blue-600 font-bold px-2">
+            Approval Limits
+          </legend>
+
+          <div className="flex gap-4">
+            {/* Purchase Order Approval Limit */}
+            <div className="w-1/2">
+              <label
+                htmlFor="poApprovalLimit"
+                className={`${styles.label} text-blue-600 font-bold`}
+              >
+                Purchase Order Approval Limit (USD)
+              </label>
+              <Input
+                type="number"
+                id="poApprovalLimit"
+                value={values.poApprovalLimit}
+                onChange={handleChange}
+                className={`${styles.input} !border-blue-600`}
+                placeholder="Enter PO Approval Limit"
+                min={0}
+              />
+              {errors.poApprovalLimit && touched.poApprovalLimit && (
+                <span className="text-red-500 pt-2 block fade-in">
+                  {errors.poApprovalLimit}
+                </span>
+              )}
+            </div>
+
+            {/* Expense Approval Limit */}
+            <div className="w-1/2">
+              <label
+                htmlFor="expenseApprovalLimit"
+                className={`${styles.label} text-blue-600 font-bold`}
+              >
+                Expense Approval Limit (USD)
+              </label>
+              <Input
+                type="number"
+                id="expenseApprovalLimit"
+                value={values.expenseApprovalLimit}
+                onChange={handleChange}
+                className={`${styles.input} !border-blue-600`}
+                placeholder="Enter Expense Approval Limit"
+                min={0}
+              />
+              {errors.expenseApprovalLimit && touched.expenseApprovalLimit && (
+                <span className="text-red-500 pt-2 block fade-in">
+                  {errors.expenseApprovalLimit}
+                </span>
+              )}
+            </div>
+          </div>
+        </fieldset>
+
         <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
           <button type="submit" className={`${styles.small_btn} `}>
             {isLoading ? "Please wait" : "Submit"}

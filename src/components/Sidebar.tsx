@@ -14,11 +14,7 @@ import { FaSyncAlt } from "react-icons/fa";
 import { TbReport, TbSettingsBolt } from "react-icons/tb";
 import { AiFillBank } from "react-icons/ai";
 import { FaLandmarkFlag, FaMoneyBillTransfer } from "react-icons/fa6";
-import {
-  MdAccountBalance,
-  MdAssessment,
-  MdOutlineInventory,
-} from "react-icons/md";
+import { MdOutlineInventory } from "react-icons/md";
 import { TfiEmail } from "react-icons/tfi";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -96,6 +92,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
   const hasCOAAccess = privileges?.includes("FINANCE_COA");
   const hasPurchaseAPAccess = privileges?.includes("FINANCE_PURCHASE_PAYABLE");
   const hasExpenseAPAccess = privileges?.includes("FINANCE_EXPENSE_PAYABLE");
+  const hasTdsAPAccess = privileges?.includes("FINANCE_TDS_PAYABLE");
   const hasBankCashbookAccess = privileges?.includes("FINANCE_BANK_CASHBOOK");
   const hasRateCardAccess = privileges?.includes("FINANCE_RATE_CARD");
 
@@ -103,8 +100,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
   const hasP2P_PurchaseRequestAccess = privileges?.includes(
     "P2P_PURCHASE_REQUEST"
   );
+  const hasP2P_ExpenseRequestsAccess = privileges?.includes("P2P_EXPENSE_REQUEST");
+
   const hasP2P_RFQAccess = privileges?.includes("P2P_RFQ");
   const hasP2P_POAccess = privileges?.includes("P2P_PURCHASE_ORDER");
+
   const hasP2P_ReportAccess = privileges?.includes("P2P_REPORT");
 
   const hasAssetAccess = privileges?.includes("ASSET_MANAGEMENT");
@@ -456,6 +456,14 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                     </Link>
                   ),
                 },
+                hasP2P_ExpenseRequestsAccess && {
+                  key: "p2p-expense-request",
+                  label: (
+                    <Link to="/procure-to-pay/expense-requests">
+                      Expense Requests
+                    </Link>
+                  ),
+                },
                 hasP2P_RFQAccess && {
                   key: "p2p-rfq",
                   label: (
@@ -527,7 +535,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                 hasPurchaseAPAccess && {
                   key: "purchase-payable",
                   label: (
-                    <Link to="/accounts/purchase-payable">Purchase Payable</Link>
+                    <Link to="/accounts/purchase-payable">
+                      Purchase Payable
+                    </Link>
                   ),
                 },
                 hasExpenseAPAccess && {
@@ -543,14 +553,14 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                   ),
                   className: "!hidden",
                 },
-                hasRateCardAccess && {
-                  key: "withholding-expense",
+                hasTdsAPAccess && {
+                  key: "tds-payable",
                   label: <Link to="/accounts/tds-payable">TDS Payable</Link>,
                 },
                 {
                   key: "financial-reports",
                   label: <Link to="accounts/reports">Reports</Link>,
-                  className: "",
+                  className: "!hidden",
                 },
               ],
               className: `${!hasFinanceAccess && "hidden"}`,

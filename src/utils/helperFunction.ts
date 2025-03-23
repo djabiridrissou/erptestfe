@@ -159,19 +159,15 @@ export function capitalizeFirstLetter(word: any): string {
 
 export const formatNumber = (numberString: any): string | undefined => {
   if (numberString) {
-    // Convert the input to a number and fix to two decimal places
     const num = parseFloat(numberString).toFixed(2);
 
-    // Split the number into integer and fractional parts
     const parts = num.split(".");
 
-    // Add commas to the integer part
     parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
-    // Join and return the formatted string
     return parts.join(".");
   }
-  return undefined; // Return undefined if the input is falsy
+  return undefined; 
 };
 
 export const monthMap = {

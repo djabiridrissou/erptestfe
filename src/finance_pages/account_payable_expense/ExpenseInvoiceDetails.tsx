@@ -891,6 +891,61 @@ const ExpenseInvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                   </section>
                 )}
 
+              {invoice?.req_id?.type === "Other" &&
+                invoice?.req_id?.otherDetails &&
+                invoice?.req_id?.otherDetails?.map((item, i) => (
+                  <section
+                    className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm"
+                    key={i}
+                  >
+                    {/* Left Column */}
+                    <div className="space-y-4">
+                      <p className="text-sm">
+                        <span className="font-semibold text-black bg-amber-50">
+                          Cost Code Item:
+                        </span>{" "}
+                        <span className="bg-amber-50">
+                          {item?.cc_id?.code + ". " + item?.cc_id?.description}
+                        </span>
+                      </p>
+
+                      <p className="text-sm">
+                        <span className="font-semibold text-black bg-amber-50">
+                          Amount:
+                        </span>{" "}
+                        <span className="bg-amber-50">
+                          {formatNumber(item?.amount)}
+                        </span>
+                      </p>
+                    </div>
+
+                    {/* Right Column */}
+                    <div className="space-y-4">
+                      <p className="text-sm">
+                        <span className="font-semibold text-black">
+                          Description:
+                        </span>{" "}
+                        <span className="">{item?.description}</span>
+                      </p>
+
+                      <p className="text-sm flex gap-2">
+                        <span className="font-semibold text-black">
+                          Attached DOC:
+                        </span>{" "}
+                        <span className="flex items-center justify-center gap-4">
+                          <span
+                            className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                            title="View Document"
+                            onClick={() => viewDocument(invoice?.req_id?._id)}
+                          >
+                            <AiOutlineFilePdf size={14} /> Docs
+                          </span>
+                        </span>
+                      </p>
+                    </div>
+                  </section>
+                ))}
+
               {type == "Verification" && (
                 <div className="flex justify-center mt-10">
                   <span className="flex items-center gap-4">

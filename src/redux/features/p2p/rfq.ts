@@ -37,10 +37,10 @@ export const rfqApi = inventorySlice.injectEndpoints({
     }),
 
     awardPOToSupplier: builder.mutation({
-      query: ({ rfq_id }) => ({
+      query: ({ rfq_id,comments }) => ({
         url: "rfq/approve",
         method: "POST",
-        body: { rfq_id },
+        body: { rfq_id,comments },
         credentials: "include",
       }),
     }),

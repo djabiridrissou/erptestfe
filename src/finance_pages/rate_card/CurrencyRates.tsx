@@ -18,7 +18,6 @@ const CurrencyRates = () => {
   const [rate, setRate] = useState("");
 
   const handleEditPopUp = (rate: any) => {
-    console.log("rate", rate)
     setRate(rate);
     setEdit(true);
   };

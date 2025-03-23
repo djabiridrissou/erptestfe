@@ -735,7 +735,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                     value={po?._id}
                     label={`${po.description} - ${po.code} `}
                   >
-                    {po.gr_no}
+                    {`${po.gr_no}---(${po.po_id?.po_no})---${po?.po_id?.status}`}
                   </Option>
                 ))}
             </Select>

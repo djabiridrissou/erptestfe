@@ -9,6 +9,9 @@ import { AiOutlineFilePdf } from "react-icons/ai";
 import axios from "axios";
 import { FaThumbsDown, FaThumbsUp } from "react-icons/fa";
 import { useValidateExpenseRequestMutation } from "../../redux/features/finance/requisitions";
+import { useSelector } from "react-redux";
+import { RootState } from "../../redux/store";
+import { useFetchExchageRatessQuery } from "../../redux/features/finance/exchange_rate";
 
 const formatAssets = (assets) => {
   return assets?.map((asset) => ({
@@ -34,9 +37,50 @@ function listEmployees(employees) {
   return namesWithIndex.join(", ");
 }
 
-const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
-  const [add, setAdd] = useState(false);
+const getExchangeRate = (currency, ratesData) => {
+  if (currency === "USD") return 1;
 
+  const rateObj = ratesData?.find(
+    (rate) => rate.from === "USD" && rate.to === currency
+  );
+  return rateObj ? rateObj.rate : null;
+};
+
+const convertToUSD = (amount, currency, ratesData) => {
+  const rate = getExchangeRate(currency, ratesData);
+  return rate ? amount / rate : null;
+};
+
+const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
+  const { user } = useSelector((state: RootState) => state.auth) as any;
+
+  const { data: ratesData } = useFetchExchageRatessQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "",
+    sortOrder: "",
+  });
+  // Fetch necessary values
+  const expenseApprovalLimit = user?.expenseApprovalLimit || 0;
+  const currency = expense?.currency;
+  const overallTotal = expense?.total_amount || 0;
+
+  // Convert overallTotal to USD
+  const overallTotalInUSD = convertToUSD(
+    overallTotal,
+    currency,
+    ratesData?.data
+  );
+
+  // Check approval eligibility
+  const isEligible =
+    overallTotalInUSD !== null && overallTotalInUSD <= expenseApprovalLimit;
+
+  // Log results
+  console.log("Overall Total in USD:", overallTotalInUSD);
+  console.log("PO Approval Limit:", expenseApprovalLimit);
+  console.log("Is User Eligible to Approve?", isEligible);
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     if (e.target === e.currentTarget) {
       // setOrder()
@@ -233,7 +277,6 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
 
   console.log("expense", expense);
 
-
   const formattedAssets = formatAssets(expense?.fuelDetails?.equipments) || [];
 
   return (
@@ -428,7 +471,6 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                   </div>
                 </section>
               )}
-
 
               {expense.type === "Travel" && expense?.travelDetails && (
                 <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
@@ -689,9 +731,67 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                     </div>
                   </section>
                 )}
+
+              {expense.type === "Other" &&
+                expense?.otherDetails &&
+                expense?.otherDetails?.map((item, i) => (
+                  <section
+                    className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm"
+                    key={i}
+                  >
+                    {/* Left Column */}
+                    <div className="space-y-4">
+                      <p className="text-sm">
+                        <span className="font-semibold text-black bg-amber-50">
+                          Cost Code Item:
+                        </span>{" "}
+                        <span className="bg-amber-50">
+                          {item?.cc_id?.code + ". " + item?.cc_id?.description}
+                        </span>
+                      </p>
+
+                      <p className="text-sm">
+                        <span className="font-semibold text-black bg-amber-50">
+                          Amount:
+                        </span>{" "}
+                        <span className="bg-amber-50">
+                          {formatNumber(item?.amount)}
+                        </span>
+                      </p>
+                    </div>
+
+                    {/* Right Column */}
+                    <div className="space-y-4">
+                      <p className="text-sm">
+                        <span className="font-semibold text-black">
+                          Description:
+                        </span>{" "}
+                        <span className="">{item?.description}</span>
+                      </p>
+
+                      <p className="text-sm flex gap-2">
+                        <span className="font-semibold text-black">
+                          Attached DOC:
+                        </span>{" "}
+                        <span className="flex items-center justify-center gap-4">
+                          <span
+                            className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                            title="View Document"
+                            onClick={() => viewDocument(expense?._id)}
+                          >
+                            <AiOutlineFilePdf size={14} /> Docs
+                          </span>
+                        </span>
+                      </p>
+                    </div>
+                  </section>
+                ))}
               <br />
 
-              <span className="flex gap-20 justify-center mt-20">
+              <span
+                className="flex gap-20 justify-center mt-20"
+                hidden={!isEligible}
+              >
                 <button
                   className="border bg-green-600 border-[#4caf50] text-[#fff] hover:text-[white] flex gap-2 items-center py-1 px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer disabled:!bg-green-100 disabled:pointer-events-none"
                   onClick={() => handleDecisionMaking(true, expense?._id)}

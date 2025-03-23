@@ -131,7 +131,7 @@ const EditStock = ({ setOpen, refetch, itemData }: any) => {
               id="parent_cost_item"
               showSearch
               value={values.parent_cost_item}
-              disabled
+              // disabled
               onChange={(value) => {
                 setValues((prev) => ({
                   ...prev,

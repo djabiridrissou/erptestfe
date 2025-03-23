@@ -1,16 +1,135 @@
+import { TiCancel } from "react-icons/ti";
 import {
   formatDate,
   formatDate2,
   formatNumber,
 } from "../../utils/helperFunction";
+import { IoMdCheckmark } from "react-icons/io";
+import { styles } from "../../styles";
+import Swal from "sweetalert2";
+import { useValidatePOsMutation } from "../../redux/features/p2p/procurements";
+import { useEffect } from "react";
+import { RootState } from "../../redux/store";
+import { useSelector } from "react-redux";
+import { useFetchExchageRatessQuery } from "../../redux/features/finance/exchange_rate";
+
+const getExchangeRate = (currency, ratesData) => {
+  if (currency === "USD") return 1;
+
+  const rateObj = ratesData?.find(
+    (rate) => rate.from === "USD" && rate.to === currency
+  );
+  return rateObj ? rateObj.rate : null;
+};
+
+const convertToUSD = (amount, currency, ratesData) => {
+  const rate = getExchangeRate(currency, ratesData);
+  return rate ? amount / rate : null;
+};
 
 const PoDetails = ({ order, setOpen, refetch }: any) => {
-  console.log("PO", order);
+  const { user } = useSelector((state: RootState) => state.auth) as any;
+
+  console.log("order", order)
+
+  const { data: ratesData } = useFetchExchageRatessQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "",
+    sortOrder: "",
+  });
+  // Fetch necessary values
+  const poApprovalLimit = user?.poApprovalLimit || 0; 
+  const currency = order?.currency; 
+  const overallTotal = order?.gross_amount || 0; 
+  // Convert overallTotal to USD
+  const overallTotalInUSD = convertToUSD(
+    overallTotal,
+    currency,
+    ratesData?.data
+  );
+
+  // Check approval eligibility
+  const isEligible =
+    overallTotalInUSD !== null && overallTotalInUSD <= poApprovalLimit;
+
+  // console.log("PO", order);
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     if (e.target === e.currentTarget) {
       setOpen(false);
     }
   };
+
+  const [
+    makeDecision,
+    { data: decisionData, isSuccess: decisionMade, error: decisionError },
+  ] = useValidatePOsMutation();
+
+  const handleDecisionMaking = async (validate, order_id) => {
+    console.log("order_id", order_id);
+    const result = await Swal.fire({
+      title: "Confirm Your Decision",
+      text: validate
+        ? "You are about to approve this purchase order. This action cannot be undone."
+        : "You are about to deny this purchase order. Please provide a note explaining your decision. This action cannot be undone.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: validate ? "#28a745" : "#d33",
+      cancelButtonColor: "#6b6a66",
+      confirmButtonText: validate ? "Yes, Approve" : "Yes, Reject",
+      cancelButtonText: "Cancel",
+      ...(validate === false && {
+        input: "textarea",
+        inputPlaceholder: "Enter your note here...",
+        inputValidator: (value) => {
+          if (!value) {
+            return "Please provide a note before proceeding.";
+          }
+        },
+      }),
+    });
+
+    if (result.isConfirmed) {
+      const note = result.value || "";
+      await makeDecision({
+        valid: validate,
+        id: order_id,
+        notes: note,
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (decisionMade) {
+      const message = `${decisionData?.message}` || "Completed";
+      Swal.fire({
+        title: message,
+        icon: "success",
+        timer: 5000,
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      }).then((result) => {
+        if (result.isConfirmed || result.isDismissed) {
+          refetch();
+          setOpen();
+        }
+      });
+    }
+    if (decisionError) {
+      if ("data" in decisionError) {
+        const errorData = decisionError as any;
+        Swal.fire({
+          title: "Oops...",
+          text: errorData?.data?.error || "Something went wrong!",
+          icon: "error",
+          // timer: 5000,
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
+      }
+    }
+  }, [decisionMade, decisionError]);
 
   return (
     <div
@@ -41,6 +160,16 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
                 </p>
                 <p className="text-sm">
                   <span className="font-semibold text-black bg-amber-100">
+                    Project:
+                  </span>{" "}
+                  <span className="bg-amber-100">
+                    {order?.project_id?.project_code == "JPROJ-001"
+                      ? "Global Inventory"
+                      : `${order?.project_id?.description} - ${order?.project_id?.project_code}`}
+                  </span>
+                </p>
+                <p className="text-sm">
+                  <span className="font-semibold text-black bg-amber-100">
                     Status:
                   </span>{" "}
                   <span className="bg-amber-100">{order?.status || "-"}</span>
@@ -48,6 +177,14 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
                 <p className="text-sm">
                   <span className="font-semibold text-black">Supplier:</span>{" "}
                   <span className="">{order?.supplier_id?.name || "-"}</span>
+                </p>
+                <p
+                  className="text-sm"
+                  title={order.notes}
+                  hidden={order?.status !== "Rejected"}
+                >
+                  <span className="font-semibold text-black">Comment:</span>{" "}
+                  <span className="">{order?.notes || "-"}</span>
                 </p>
               </div>
 
@@ -165,13 +302,37 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
             <hr className="border-1 border-gray-800 my-4" />
 
             <span className="flex text-base justify-between">
-              <span className="font-extrabold">Net Total({order?.currency}): </span>{" "}
+              <span className="font-extrabold">
+                Net Total({order?.currency}):{" "}
+              </span>{" "}
               <span className="font-bold">
                 {formatNumber(order?.gross_amount)}
               </span>
             </span>
             <hr className="border-1 border-gray-800 my-4" />
           </div>
+
+          <span
+            className="flex gap-20 justify-center mt-20"
+            hidden={!isEligible}
+          >
+            <button
+              className={`${styles.primary_button} !bg-green-700 hover:bg-green-600 disabled:!bg-green-100 disabled:pointer-events-none`}
+              onClick={() => handleDecisionMaking(true, order?._id)}
+              disabled={order.status !== "Pending"}
+            >
+              <IoMdCheckmark size={18} />
+              {"Approve"}
+            </button>
+            <button
+              className={`${styles.primary_button} !bg-red-700 hover:bg-reed-600 disabled:!bg-red-100 disabled:pointer-events-none`}
+              onClick={() => handleDecisionMaking(false, order?._id)}
+              disabled={order.status !== "Pending"}
+            >
+              <TiCancel size={18} />
+              {"Reject"}
+            </button>
+          </span>
         </div>
       </div>
     </div>

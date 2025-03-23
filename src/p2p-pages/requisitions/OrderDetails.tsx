@@ -15,7 +15,7 @@ import { FaCheck } from "react-icons/fa";
 import { MdOutlineCancel } from "react-icons/md";
 
 const OrderDetails = ({ order, setOpen, refetch }: any) => {
-  console.log("order", order);
+  // console.log("order", order);
   const [approve_line_items, setApproveLineItems] = useState([]);
 
   // Initialize state with item IDs

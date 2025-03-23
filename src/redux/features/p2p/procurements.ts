@@ -37,7 +37,7 @@ export const procumentApi = inventorySlice.injectEndpoints({
     }),
 
     fetchRFQSuppliersProducts: builder.query({
-      query: ({ supplier_id,po_req_id }) => ({
+      query: ({ supplier_id, po_req_id }) => ({
         url: `rfq/product?po_req_id=${po_req_id}&supplier_id=${supplier_id}`,
         method: "GET",
         credentials: "include",
@@ -74,6 +74,15 @@ export const procumentApi = inventorySlice.injectEndpoints({
       }) => ({
         url: `catalog/purchase/order/fetch-all?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&scope=${scope}&type=${type}&status=${status}`,
         method: "GET",
+        credentials: "include",
+      }),
+    }),
+
+    validatePOs: builder.mutation({
+      query: ({ id, valid, notes }) => ({
+        url: "catalog/purchase/order/approve",
+        method: "POST",
+        body: { id, valid, notes },
         credentials: "include",
       }),
     }),
@@ -122,5 +131,6 @@ export const {
   useFetchPRDashboardDataQuery,
   useFetchPODashboardDataQuery,
   useFetchRFQSuppliersQuery,
-  useFetchRFQSuppliersProductsQuery
+  useFetchRFQSuppliersProductsQuery,
+  useValidatePOsMutation,
 } = procumentApi;

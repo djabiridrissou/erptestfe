@@ -154,25 +154,57 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
     { data: decisionData, isSuccess: decisionMade, error: decisionError },
   ] = useAwardPOToSupplierMutation();
 
+  // const handleDecisionMaking = async (rfq_id) => {
+  //   console.log(rfq_id);
+  //   const result = await Swal.fire({
+  //     title: "Award PO",
+  //     text: `You are about to award PO(s) to the selected supplier(s).`,
+  //     icon: "warning",
+  //     showCancelButton: true,
+  //     confirmButtonColor: "#28a745",
+  //     cancelButtonColor: "#6b6a66",
+  //     confirmButtonText: "Yes",
+  //   });
+
+  //   if (result.isConfirmed) {
+  //     await makeDecision({
+  //       rfq_id,
+  //       comments: ""
+  //     });
+  //   }
+  // };
+
+
+
   const handleDecisionMaking = async (rfq_id) => {
     console.log(rfq_id);
-    const result = await Swal.fire({
+    
+    const { value: comments } = await Swal.fire({
       title: "Award PO",
       text: `You are about to award PO(s) to the selected supplier(s).`,
       icon: "warning",
+      input: "text",
+      inputPlaceholder: "Enter comments (optional)",
       showCancelButton: true,
       confirmButtonColor: "#28a745",
       cancelButtonColor: "#6b6a66",
       confirmButtonText: "Yes",
+      preConfirm: (inputValue) => {
+        if (!inputValue) {
+          return ""; // Allow empty input
+        }
+        return inputValue;
+      }
     });
-
-    if (result.isConfirmed) {
+  
+    if (comments !== undefined) {  // Checks if user pressed "Yes" (not cancel)
       await makeDecision({
         rfq_id,
+        comments,
       });
     }
   };
-
+  
   useEffect(() => {
     if (decisionMade) {
       const message = `${decisionData?.message}` || "Completed";

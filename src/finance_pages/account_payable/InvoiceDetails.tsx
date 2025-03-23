@@ -148,6 +148,123 @@ const InvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
     }
   };
 
+  const viewTransactionDocuments = async (id) => {
+    try {
+      const response = await axios.get(
+        `${
+          import.meta.env.VITE_PUBLIC_SERVER_URI_FINANCE
+        }/payment-invoice/all-documents?po_id=${id}`,
+        { withCredentials: true }
+      );
+
+      const documents = response?.data?.data;
+
+      if (documents && documents.length > 0) {
+        const popup = window.open(
+          "",
+          "DocumentsPopup",
+          "width=1000,height=800,scrollbars=yes,resizable=yes"
+        );
+
+        if (!popup) {
+          Swal.fire({
+            title: "Popup Blocked",
+            text: "Your browser blocked the document popups. Please allow popups for this site.",
+            icon: "warning",
+            confirmButtonColor: "#727cf5",
+            showConfirmButton: true,
+          });
+          return;
+        }
+
+        popup.document.write(
+          "<html><head><title>Documents</title></head><body>"
+        );
+        popup.document.write("<h1>Available Documents</h1>");
+        popup.document.write(
+          "<div style='display: flex; flex-direction: column;'>"
+        );
+
+        documents.forEach((doc, index) => {
+          const { base64, mimeType, name } = doc;
+
+          if (base64) {
+            try {
+              const base64Data = base64.includes(",")
+                ? base64.split(",")[1]
+                : base64;
+              const sanitizedBase64 = base64Data.replace(
+                /[^A-Za-z0-9+/=]/g,
+                ""
+              );
+              const paddedBase64 = sanitizedBase64.padEnd(
+                Math.ceil(sanitizedBase64.length / 4) * 4,
+                "="
+              );
+
+              const byteCharacters = atob(paddedBase64);
+              const byteNumbers = Array.from(byteCharacters, (char) =>
+                char.charCodeAt(0)
+              );
+              const byteArray = new Uint8Array(byteNumbers);
+
+              const blob = new Blob([byteArray], {
+                type: mimeType || "application/pdf",
+              });
+              const blobUrl = URL.createObjectURL(blob);
+
+              // Create a div element to display each document as an iframe or embed element
+              popup.document.write(`
+                <div style="margin-bottom: 20px;">
+                  <h3>${name || `Document ${index + 1}`}</h3>
+                  <embed src="${blobUrl}" type="${
+                mimeType || "application/pdf"
+              }" width="800" height="600" />
+                </div>
+              `);
+
+              // Revoke Blob URL after a while to release memory
+              setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+            } catch (error) {
+              console.error(`Error opening document ${doc.id}:`, error);
+              popup.document.write(`
+                <div>
+                  <p>Error opening document ${doc.id}</p>
+                </div>
+              `);
+            }
+          } else {
+            popup.document.write(`
+              <div>
+                <p>Missing content for document ${doc.id || "unknown"}.</p>
+              </div>
+            `);
+          }
+        });
+
+        popup.document.write("</div></body></html>");
+        popup.document.close();
+      } else {
+        Swal.fire({
+          title: "No Documents",
+          text: "No documents are available for this requisition.",
+          icon: "info",
+          confirmButtonColor: "#727cf5",
+          showConfirmButton: true,
+        });
+      }
+    } catch (error) {
+      Swal.fire({
+        title: "Oops...",
+        text: error?.response?.data?.error || "Something went wrong!",
+        icon: "error",
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      });
+      console.error("Failed to fetch document content:", error);
+    }
+  };
+
   const [
     verifyInvoice,
     { data: verifiedData, isSuccess: verified, error: verificationError },
@@ -259,6 +376,20 @@ const InvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                       {formatDate(invoice.supplier_invoice_date)}
                     </span>
                   </p>
+                  <p className="text-sm flex gap-2">
+                    <span className="font-semibold text-black">
+                     Payment & Invoice Doc:
+                    </span>{" "}
+                    <span className="flex items-center justify-center gap-4">
+                      <span
+                        className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                        title="View Document"
+                        onClick={() => viewDocument(invoice?._id)}
+                      >
+                        <AiOutlineFilePdf size={14} /> Docs
+                      </span>
+                    </span>
+                  </p>
                   <p className="text-sm">
                     <span className="font-semibold text-black">Due Date:</span>{" "}
                     <span className="">{formatDate(invoice.due_date)}</span>
@@ -267,6 +398,16 @@ const InvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                     <span className="font-semibold text-black">Supplier:</span>{" "}
                     <span className="">
                       {invoice?.supplier_id?.name || "-"}
+                    </span>
+                  </p>
+                  <p className="text-sm">
+                    <span className="font-semibold text-black bg-amber-100">
+                      Project:
+                    </span>{" "}
+                    <span className="bg-amber-100">
+                      {invoice?.po_id?.project_id?.project_code == "JPROJ-001"
+                        ? "Global Inventory"
+                        : `${invoice?.po_id?.project_id?.description|| ""} - ${invoice?.po_id?.project_id?.project_code || ""}`}
                     </span>
                   </p>
                   <p className="text-sm">
@@ -297,13 +438,15 @@ const InvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                 <div className="space-y-4">
                   <p className="text-sm flex gap-2">
                     <span className="font-semibold text-black">
-                      Attached Doc:
+                      Transaction Docs:
                     </span>{" "}
                     <span className="flex items-center justify-center gap-4">
                       <span
                         className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
                         title="View Document"
-                        onClick={() => viewDocument(invoice?._id)}
+                        onClick={() =>
+                          viewTransactionDocuments(invoice?.po_id?._id)
+                        }
                       >
                         <AiOutlineFilePdf size={14} /> Docs
                       </span>
@@ -403,7 +546,7 @@ const InvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                       </th>
                       <th className="border border-gray-300 px-4 py-2">
                         Qty Received
-                      </th>{" "}
+                      </th>
                       <th className="border border-gray-300 px-4 py-2">
                         Qty Rem.
                       </th>

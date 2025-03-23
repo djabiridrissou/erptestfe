@@ -12,11 +12,13 @@ import { Tooltip } from "react-tooltip";
 const OrderDetails = ({ order, setOpen, refetch }: any) => {
   const [approve_line_items, setApproveLineItems] = useState([]);
 
+  console.log("order",order)
+
   useEffect(() => {
     const initialApprovedItems = order?.items
       .filter((item) => item.approved)
       .map((item) => item._id);
-    console.log("initialApprovedItems", initialApprovedItems);
+    // console.log("initialApprovedItems", initialApprovedItems);
     setApproveLineItems(initialApprovedItems);
   }, [order]);
 
@@ -189,8 +191,20 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
                   data-tooltip-content={order?.description}
                 >
                   <span className="font-semibold text-black">Reason:</span>{" "}
-                  <span className="">{order?.description || "-"}</span>
+                  <span className="">{order?.description || ""}</span>
                   <Tooltip id="set-description-tooltip" />
+                </p>
+                <p
+                  className="text-sm"
+                  title={order.description}
+                  data-tooltip-id="set-comments-tooltip"
+                  data-tooltip-content={order?.rfq_id?.comments}
+                >
+                  <span className="font-semibold text-black">
+                    Award Comments:
+                  </span>{" "}
+                  <span className="">{order?.rfq_id?.comments || ""}</span>
+                  <Tooltip id="set-comments-tooltip" />
                 </p>
               </div>
 

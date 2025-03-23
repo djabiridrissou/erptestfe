@@ -1,22 +1,42 @@
 import { Pagination } from "antd";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AiOutlineSearch } from "react-icons/ai";
 import { FaClipboardList } from "react-icons/fa";
 import { styles } from "../../styles";
-import { formatDate2, formatDate4, formatNumber } from "../../utils/helperFunction";
+import {
+  formatDate2,
+  formatDate4,
+  formatNumber,
+} from "../../utils/helperFunction";
 import OrderDetails from "./OrderDetails";
 import { useFetchPurchaseRequestsWithoutRFQsQuery } from "../../redux/features/p2p/procurements";
 import AttachRFQ from "./AttachRFQ";
 import { useFetchPRWithRFQQuery } from "../../redux/features/p2p/rfq";
 import RFQDeatails from "./RFQDeatails";
-
+import { useSelector } from "react-redux";
+import { RootState } from "../../redux/store";
 
 const RequestsWithoutRFQ = () => {
-  const [activeTab, setActiveTab] = useState<string>("pending");
+  const { privileges } = useSelector((state: RootState) => state.auth);
+
+  const hasP2P_AttachRFQAccess = privileges?.includes("P2P_RFQ_ATTACHMENT");
+  const hasP2P_EvaluateRFQAccess = privileges?.includes("P2P_RFQ_EVALUATION");
+
+  const [activeTab, setActiveTab] = useState(
+    localStorage.getItem("activeTab") || "pending"
+  );
 
   const handleTabClick = (tab: string) => {
     setActiveTab(tab);
   };
+
+  useEffect(() => {
+    localStorage.setItem("activeTab", activeTab);
+
+    return () => {
+      localStorage.removeItem("activeTab");
+    };
+  }, [activeTab]);
 
   return (
     <div className="px-4">
@@ -24,17 +44,19 @@ const RequestsWithoutRFQ = () => {
         <div className="flex gap-4">
           <button
             className={`w-[130px] border-b-2 ${
-              activeTab === "pending" ? "border-gray-700" : ""
+              activeTab === "pending" ? "border-b-amber-700" : ""
             } hover:bg-gray-200 hover:font-medium transition-all duration-300`}
             onClick={() => handleTabClick("pending")}
+            hidden={!hasP2P_AttachRFQAccess}
           >
             Pending RFQs{" "}
           </button>
           <button
             className={`w-[200px] border-b-2 ${
-              activeTab === "evaluation" ? "border-b-amber-700" : ""
+              activeTab === "evaluation" ? "border-b-green-700" : ""
             } hover:bg-gray-200 hover:font-medium transition-all duration-300`}
             onClick={() => handleTabClick("evaluation")}
+            hidden={!hasP2P_EvaluateRFQAccess}
           >
             RFQ Response Evaluation
           </button>
@@ -360,7 +382,9 @@ const RFQEvaluation = () => {
                     >
                       <span className="flex items-center gap-4">
                         <span
-                          className={`${order?.is_finalized && "bg-green-700 text-white"}
+                          className={`${
+                            order?.is_finalized && "bg-green-700 text-white"
+                          }
                             
                           bg--400 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center border`}
                         >

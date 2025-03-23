@@ -43,52 +43,58 @@ const ExpenseRequisitions = () => {
   };
 
   return (
-    <div className="px-4">
-      <nav className=" shadow-sm font-bold">
-        <div className="flex gap-4">
-          <button
-            className={`w-[80px] border-b-2 ${
-              activeTab === "all" ? "border-gray-700" : ""
-            } hover:bg-gray-200 hover:font-medium transition-all duration-300`}
-            onClick={() => handleTabClick("all")}
-          >
-            All{" "}
-            {data?.totals?.pending +
-              data?.totals?.approved +
-              data?.totals?.denied}
-          </button>
-          <button
-            className={`w-[80px] border-b-2 ${
-              activeTab === "pending" ? "border-b-amber-700" : ""
-            } hover:bg-gray-200 hover:font-medium transition-all duration-300`}
-            onClick={() => handleTabClick("pending")}
-          >
-            Pending {data?.totals?.pending}
-          </button>
-          <button
-            className={`w-[80px] border-b-2 ${
-              activeTab === "approved" ? "border-b-green-700" : ""
-            } hover:bg-gray-200 hover:font-medium transition-all duration-300`}
-            onClick={() => handleTabClick("approved")}
-          >
-            Approved {data?.totals?.approved}
-          </button>
-          <button
-            className={`w-[80px] border-b-2 ${
-              activeTab === "denied" ? "border-b-red-700" : ""
-            } hover:bg-gray-200 hover:font-medium transition-all duration-300`}
-            onClick={() => handleTabClick("denied")}
-          >
-            Denied {data?.totals?.denied}
-          </button>
-        </div>
-      </nav>
+    <main>
+      <h1 className="text-xl font-semibold px-4 py-2 text-black">
+        Expense Requests Status
+      </h1>
+      <br />
+      <div className="px-4">
+        <nav className=" shadow-sm font-bold">
+          <div className="flex gap-4">
+            <button
+              className={`w-[80px] border-b-2 ${
+                activeTab === "all" ? "border-gray-700" : ""
+              } hover:bg-gray-200 hover:font-medium transition-all duration-300`}
+              onClick={() => handleTabClick("all")}
+            >
+              All{" "}
+              {data?.totals?.pending +
+                data?.totals?.approved +
+                data?.totals?.denied}
+            </button>
+            <button
+              className={`w-[150px] border-b-2 ${
+                activeTab === "pending" ? "border-b-amber-700" : ""
+              } hover:bg-gray-200 hover:font-medium transition-all duration-300`}
+              onClick={() => handleTabClick("pending")}
+            >
+              Pending {data?.totals?.pending}
+            </button>
+            <button
+              className={`w-[150px] border-b-2 ${
+                activeTab === "approved" ? "border-b-green-700" : ""
+              } hover:bg-gray-200 hover:font-medium transition-all duration-300`}
+              onClick={() => handleTabClick("approved")}
+            >
+              Approved {data?.totals?.approved}
+            </button>
+            <button
+              className={`w-[150px] border-b-2 ${
+                activeTab === "denied" ? "border-b-red-700" : ""
+              } hover:bg-gray-200 hover:font-medium transition-all duration-300`}
+              onClick={() => handleTabClick("denied")}
+            >
+              Denied {data?.totals?.denied}
+            </button>
+          </div>
+        </nav>
 
-      {activeTab == "all" && <AllExpenseRequisitions />}
-      {activeTab == "pending" && <PendingExpenseRequisitions />}
-      {activeTab == "approved" && <ApprovedExpenseRequisitions />}
-      {activeTab == "denied" && <DeniedExpenseRequisitions />}
-    </div>
+        {activeTab == "all" && <AllExpenseRequisitions />}
+        {activeTab == "pending" && <PendingExpenseRequisitions />}
+        {activeTab == "approved" && <ApprovedExpenseRequisitions />}
+        {activeTab == "denied" && <DeniedExpenseRequisitions />}
+      </div>
+    </main>
   );
 };
 
@@ -644,7 +650,7 @@ const PendingExpenseRequisitions = () => {
                 <th className={`${styles.wide_tb_th2} border`}>Request No.</th>
                 <th className={`${styles.wide_tb_th2} border`}>Type</th>
                 <th className={`${styles.wide_tb_th2} border text-right`}>
-                  Total Amount 
+                  Total Amount
                 </th>
                 <th className={`${styles.th} border font-extrabold`}>CY</th>
                 <th className={`${styles.wide_tb_th} border`}>Created By</th>
@@ -865,7 +871,7 @@ const DeniedExpenseRequisitions = () => {
                 <th className={`${styles.wide_tb_th2} border`}>Request No.</th>
                 <th className={`${styles.wide_tb_th2} border`}>Type</th>
                 <th className={`${styles.wide_tb_th2} border text-right`}>
-                  Total Amount 
+                  Total Amount
                 </th>
                 <th className={`${styles.th} border font-extrabold`}>CY</th>
                 <th className={`${styles.wide_tb_th} border`}>Created By</th>
