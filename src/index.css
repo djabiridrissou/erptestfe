@@ -398,3 +398,16 @@ textarea {
 .apply-filters {
   margin-top: 20px;
 }
+
+.swal-custom-popup {
+  background: white !important; /* Fully visible white background */
+  opacity: 1 !important; /* Ensure full opacity */
+  z-index: 99999 !important; /* Keep it on top */
+  border-radius: 10px; /* Optional: Improve appearance */
+  padding: 20px;
+}
+
+.swal2-container {
+  z-index: 99999 !important; /* Ensures nothing covers it */
+}
+

@@ -101,15 +101,18 @@ export const stockApi = inventorySlice.injectEndpoints({
     }),
 
     fetchStockCategories: builder.query({
-      query: ({
-        page,
-        limit,
-        searchTerm,
-        sortOrder,
-        sortField,
-      }) => ({
+      query: ({ page, limit, searchTerm, sortOrder, sortField }) => ({
         url: `/product-category/all?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}`,
         method: "GET",
+        credentials: "include",
+      }),
+    }),
+
+    updateStockBatch: builder.mutation({
+      query: ({ id, newQuantity }) => ({
+        url: `/product/update-batch`,
+        method: "PATCH",
+        body: {id, newQuantity},
         credentials: "include",
       }),
     }),
@@ -126,5 +129,6 @@ export const {
   useFetchStockDashboardDataQuery,
   useFetchStockBatchDataQuery,
   useTransferStockMutation,
-  useFetchStockCategoriesQuery
+  useFetchStockCategoriesQuery,
+  useUpdateStockBatchMutation
 } = stockApi;
