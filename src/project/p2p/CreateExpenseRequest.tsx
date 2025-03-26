@@ -1800,7 +1800,7 @@ const CreateCompensationRequest = ({
       const details = {
         cc_id: values.cc_id,
         id:
-          values.type === "Non Established Batch"
+          values.type === "Non Established Batch" || "Non Established Employee"
             ? "Non Established"
             : values.type,
         amount: values.amount,
@@ -1913,6 +1913,9 @@ const CreateCompensationRequest = ({
               </Option>
               <Option value="Non Established" label="Non Establised">
                 Non Established (Single Supplier)
+              </Option>
+              <Option value="Non Established Employee" label="Non Establised">
+                Non Established (Employee)
               </Option>
               <Option value="Non Established Batch" label="Non Establised">
                 Non Established (Batch)
@@ -2031,11 +2034,11 @@ const CreateCompensationRequest = ({
                     </Option>
                   ))}
               </Select>
-              {errors.cc_id && touched.cc_id && (
+              {/* {errors.cc_id && touched.cc_id && (
                 <span className="text-red-500 pt-2 block fade-in">
                   {errors.cc_id}
                 </span>
-              )}
+              )} */}
             </div>
             <div className="w-1/2"></div>
           </section>
