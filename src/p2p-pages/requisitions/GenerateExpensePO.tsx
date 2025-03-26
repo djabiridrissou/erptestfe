@@ -25,7 +25,7 @@ const GenerateExpensePO = ({ data, company }) => {
     const node = document.getElementById("purchase-order");
     const options = {
       margin: 10,
-      filename: `purchase-order-${data?.po_no}_${data?.supplier_id?.name}.pdf`,
+      filename: `order-${data?.expense_req_no}.pdf`,
       image: { type: "jpeg", quality: 0.98 },
       html2canvas: { scale: 2 },
       jsPDF: { unit: "mm", format: "a3", orientation: "portrait" },
