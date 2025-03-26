@@ -156,10 +156,10 @@ const GeneratePO = ({ data, company }) => {
                     {item?.quantity}
                   </td>
                   <td className="border border-gray-300 px-4 py-2 text-right">
-                    {item?.paid_price?.toFixed(2)}
+                    {formatNumber(item?.paid_price)}
                   </td>
                   <td className="border border-gray-300 px-4 py-2 text-right">
-                    {item?.paid_total?.toFixed(2)}
+                    {formatNumber(item?.paid_total)}
                   </td>
                 </tr>
               ))}
