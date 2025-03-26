@@ -1,4 +1,4 @@
-import { FaUserCircle } from "react-icons/fa";
+import { FaFileDownload, FaUserCircle } from "react-icons/fa";
 import { FiPlus } from "react-icons/fi";
 import { PiExportBold } from "react-icons/pi";
 import { useFetchPurchaseRequestsQuery } from "../../redux/features/catalog/requisitons";
@@ -7,7 +7,7 @@ import { CiViewList } from "react-icons/ci";
 
 import { FaClipboardList, FaEdit } from "react-icons/fa";
 import { AiOutlineSearch } from "react-icons/ai";
-import { Pagination } from "antd";
+import { Modal, Pagination } from "antd";
 import { useState } from "react";
 import { LiaPlusSquareSolid } from "react-icons/lia";
 import { styles } from "../../styles";
@@ -18,6 +18,8 @@ import CreateExpenseRequest from "./CreateExpenseRequest";
 import { useFetchAllRequisitionsQuery } from "../../redux/features/finance/requisitions";
 import { useParams } from "react-router-dom";
 import ExpenseDetails from "./ExpenseDetails";
+import { company } from "../../utils/generalData";
+import GenerateExpensePO from "./GenerateExpensePO";
 
 const ExpenseRequisitions = () => {
   const [page, setPage] = useState(1);
@@ -57,7 +59,7 @@ const ExpenseRequisitions = () => {
               } hover:bg-gray-200 hover:font-medium transition-all duration-300`}
               onClick={() => handleTabClick("all")}
             >
-              All{" "}
+              All{""}
               {data?.totals?.pending +
                 data?.totals?.approved +
                 data?.totals?.denied}
@@ -335,9 +337,17 @@ const ApprovedExpenseRequisitions = () => {
   const [sortField, setSortField] = useState("createdAt");
   const [sortOrder, setSortOrder] = useState("desc");
 
-  const handleEditPopUp = (bank: any) => {
-    setStock(bank);
-    setEdit(true);
+  const [po, setPO] = useState(false);
+  const [order, setOrder] = useState({});
+
+  const handleDownloadPO = async (order) => {
+    setPO(true);
+    setOrder(order);
+  };
+
+  const handleDownloadPOClose = async (order) => {
+    setPO(false);
+    setOrder({});
   };
 
   const handleViewDetails = async (order) => {
@@ -378,6 +388,14 @@ const ApprovedExpenseRequisitions = () => {
         />
       )}
 
+      <Modal
+        width={"90%"}
+        open={po}
+        onCancel={handleDownloadPOClose}
+        footer={null}
+      >
+        <GenerateExpensePO data={order} company={company} />
+      </Modal>
       <div className="bg-white mt-5 p-4">
         <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">
           <div className="flex gap-1 items-center">
@@ -434,9 +452,7 @@ const ApprovedExpenseRequisitions = () => {
                 <th className={`${styles.th} border font-extrabold`}>CY</th>
                 <th className={`${styles.wide_tb_th} border`}>Created By</th>
                 <th className={`${styles.wide_tb_th2} border`}>Created At</th>
-                <th className={`${styles.th} text-center border hidden`}>
-                  Actions
-                </th>
+                <th className={`${styles.th} text-center border`}>Actions</th>
               </tr>
             </thead>
             <tbody className="text-xs">
@@ -503,14 +519,16 @@ const ApprovedExpenseRequisitions = () => {
                       {formatDate2(item?.createdAt)}
                     </td>
 
-                    <td className={`${styles.td} border hidden`}>
+                    <td className={`${styles.td} border`}>
                       <span className="flex items-center justify-center gap-4">
                         <span
-                          className="border border-yellow-500 text-yellow-500 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer"
-                          title="Edit"
-                          onClick={() => handleEditPopUp(item)}
+                          className={`bg-blue-700 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white cursor-pointer`}
+                          title="P0"
+                          onClick={() => handleDownloadPO(item)}
+                          hidden={item?.type !== "Other"}
                         >
-                          <FaEdit size={14} className="" />
+                          <FaFileDownload size={14} />
+                          PO
                         </span>
                       </span>
                     </td>
