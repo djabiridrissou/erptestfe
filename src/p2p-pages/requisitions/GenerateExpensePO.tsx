@@ -2,15 +2,22 @@ import React, { useState } from "react";
 import html2pdf from "html2pdf.js";
 import { formatDate2, formatNumber } from "../../utils/helperFunction";
 import { styles } from "../../styles";
-import { Select } from "antd";
+import { DatePicker, Select } from "antd";
 const { Option } = Select;
+import dayjs from "dayjs";
 
 import { useFetchSuppliersQuery } from "../../redux/features/finance/suppliers";
 
 const GenerateExpensePO = ({ data, company }) => {
   const [extraNote, setExtraNote] = useState("");
 
-  const [selectedSupplier, setSelectedSupplier] = useState<any>(null);
+  // const [selectedSupplier, setSelectedSupplier] = useState<any>(null);
+  const [formValues, setFormValues] = useState<{ supplier: any; dueDate: any }>(
+    {
+      supplier: null,
+      dueDate: null,
+    }
+  );
 
   const { data: suppliersData } = useFetchSuppliersQuery({
     page: 1,
@@ -25,7 +32,7 @@ const GenerateExpensePO = ({ data, company }) => {
     const node = document.getElementById("purchase-order");
     const options = {
       margin: 10,
-      filename: `purchase-order-${data?.po_no}_${data?.supplier_id?.name}.pdf`,
+      filename: `order-${data?.expense_req_no}.pdf`,
       image: { type: "jpeg", quality: 0.98 },
       html2canvas: { scale: 2 },
       jsPDF: { unit: "mm", format: "a3", orientation: "portrait" },
@@ -98,9 +105,9 @@ const GenerateExpensePO = ({ data, company }) => {
           {/* Purchase Order Details */}
           <div className="text-left text-sm">
             <h2 className="text-lg font-bold text-black">Purchase Order</h2>
-            <p>PO No: {data?.po_no}</p>
+            <p>PO No: {data?.expense_req_no}</p>
             <p>Date: {formatDate2(data?.createdAt)}</p>
-            <p>Due Date: {formatDate2(data?.due_date)}</p>
+            <p>Due Date: {formValues?.dueDate?  formatDate2(formValues?.dueDate) : ""}</p>
             <p className="font-extrabold">Currency: {supplierCurrency}</p>
           </div>
         </div>
@@ -108,13 +115,13 @@ const GenerateExpensePO = ({ data, company }) => {
         {/* Supplier Details */}
         <div className="mb-6 text-sm">
           <h3 className="text-base font-semibold text-black">Supplier</h3>
-          <p>{selectedSupplier?.name}</p>
-          <p>{selectedSupplier?.address}</p>
-          <p>{selectedSupplier?.contact_number}</p>
-          <p>{selectedSupplier?.contact_email}</p>
+          <p>{formValues.supplier?.name}</p>
+          <p>{formValues.supplier?.address}</p>
+          <p>{formValues.supplier?.contact_number}</p>
+          <p>{formValues.supplier?.contact_email}</p>
           <p>
-            {selectedSupplier?.payment_terms &&
-              `${selectedSupplier?.payment_terms} Pymt Terms`}
+            {formValues.supplier?.payment_terms &&
+              `${formValues.supplier?.payment_terms} Pymt Terms`}
           </p>
           {/* <p className="font-extrabold">Currency: {supplierCurrency}</p> */}
         </div>
@@ -241,23 +248,44 @@ const GenerateExpensePO = ({ data, company }) => {
       </div>
 
       {/* Buttons */}
-      <div className="mt-4 space-x-8 flex">
-        <button
-          onClick={handleDownloadPDF}
-          className="px-4 py-2 bg-blue-600 text-white rounded shadow hover:bg-blue-700"
+      <div className="mt-4 space-x-8 flex w-1/2">
+        {/* Supplier Select */}
+        <Select
+          id="supplier_id"
+          showSearch
+          value={formValues.supplier ? formValues.supplier.name : undefined}
+          onChange={(value, option: any) => {
+            setFormValues((prev) => ({
+              ...prev,
+              supplier: option.item,
+            }));
+          }}
+          className="w-full border rounded-md !border-blue-800"
+          placeholder="Select Supplier"
+          optionFilterProp="children"
         >
-          Download as PDF
-        </button>
-        {data?.supplier_id?.contact_email && (
-          <button
-            onClick={handleSendEmail}
-            className="px-4 py-2 bg-green-600 text-white rounded shadow hover:bg-green-700 hidden"
-          >
-            Email PO to Supplier
-          </button>
-        )}
+          {suppliersData?.data &&
+            suppliersData?.data.map((item: any) => (
+              <Option key={item._id} value={item._id} item={item}>
+                {item.name}
+              </Option>
+            ))}
+        </Select>
 
-        <div className="">
+        {/* Due Date Picker */}
+        <DatePicker
+          className="w-full !border-blue-800"
+          placeholder="Select Due Date"
+          value={formValues.dueDate ? dayjs(formValues.dueDate) : null}
+          onChange={(date) => {
+            setFormValues((prev) => ({
+              ...prev,
+              dueDate: date ? date.toISOString() : null,
+            }));
+          }}
+        />
+
+        {/* <div className="">
           <label htmlFor="supplier_id" className={`${styles.label}`}>
             Supplier/Vendor <span className="text-[red]">*</span>
           </label>
@@ -279,8 +307,23 @@ const GenerateExpensePO = ({ data, company }) => {
                 </Option>
               ))}
           </Select>
-        </div>
+        </div> */}
       </div>
+<br />
+      <button
+        onClick={handleDownloadPDF}
+        className="px-4 py-2 bg-blue-600 text-white rounded shadow hover:bg-blue-700"
+      >
+        Download as PDF
+      </button>
+      {data?.supplier_id?.contact_email && (
+        <button
+          onClick={handleSendEmail}
+          className="px-4 py-2 bg-green-600 text-white rounded shadow hover:bg-green-700 hidden"
+        >
+          Email PO to Supplier
+        </button>
+      )}
 
       {/* Extra Note Input */}
       {!(data?.status === "Rejected" || data?.status === "Pending") && (
