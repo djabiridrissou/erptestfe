@@ -123,7 +123,7 @@ const EditStock = ({ setOpen, refetch, itemData }: any) => {
       </h1>
       <form className="space-y-4" onSubmit={handleSubmit}>
         <section className="flex justify-between gap-6">
-          <div className="w-1/2">
+          {/* <div className="w-1/2">
             <label htmlFor="parent_cost_item" className={`${styles.label}`}>
               Parent Cost Code
             </label>
@@ -132,6 +132,44 @@ const EditStock = ({ setOpen, refetch, itemData }: any) => {
               showSearch
               value={values.parent_cost_item}
               // disabled
+              onChange={(value) => {
+                setValues((prev) => ({
+                  ...prev,
+                  parent_cost_item: value,
+                }));
+              }}
+              className="w-full"
+              placeholder="Select Parent Cost Code E.g Steel	"
+              optionFilterProp="children" // Enables filtering based on option text
+            >
+              <Option value="" label="choose">
+                - - - -
+              </Option>
+              {costCodes?.data &&
+                costCodes?.data.map((item: any, i: number) => (
+                  <Option
+                    key={i}
+                    value={item?._id}
+                    label={`${item.description}`}
+                  >
+                    {`${item.description} - (${item.code})`}
+                  </Option>
+                ))}
+            </Select>
+            {errors.parent_cost_item && touched.parent_cost_item && (
+              <span className="text-red-500 pt-2 block fade-in">
+                {errors.parent_cost_item}
+              </span>
+            )}
+          </div> */}
+           <div className="w-1/2">
+            <label htmlFor="parent_cost_item" className={`${styles.label}`}>
+              Parent Cost Code <span className="text-[red]">*</span>
+            </label>
+            <Select
+              id="parent_cost_item"
+              showSearch
+              value={values.parent_cost_item}
               onChange={(value) => {
                 setValues((prev) => ({
                   ...prev,
