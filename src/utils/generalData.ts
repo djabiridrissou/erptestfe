@@ -30,7 +30,7 @@ export const company = {
   name: "Jodi Drilling Services",
   address: "City Galleria Mall, 4th Fl-T15,Spintex Rd Accra, Gl-152-5922,",
   phone: "+233 303 400 369",
-  email: " info@jodiconstruction.com",
+  email: " info@jodidrilling.com",
 };
 
 export const parseDate = (isoDate: string): string => {
