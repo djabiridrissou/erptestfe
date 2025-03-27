@@ -126,7 +126,7 @@ const AddWithholding = ({ setOpen, refetch }: any) => {
         </div>
         <div className="w-full">
           <label htmlFor="type" className={`${styles.label}`}>
-            Select Witholding Type <span className="text-[red]">*</span>
+            Select Type <span className="text-[red]">*</span>
           </label>
           <Select
             id="type"

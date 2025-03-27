@@ -15,6 +15,8 @@ import TextArea from "antd/es/input/TextArea";
 import { useFetchSuppliersQuery } from "../../redux/features/finance/suppliers";
 import { useFetchAssetItemsQuery } from "../../redux/features/finance/assets";
 import { useFetchExchageRatessQuery } from "../../redux/features/finance/exchange_rate";
+import { formatDate } from "date-fns";
+import { formatDate2 } from "../../utils/helperFunction";
 
 const CreateExpenseRequest = ({ setOpen, refetch }: any) => {
   PageTitle("Create Expense Request");
@@ -1701,13 +1703,22 @@ const compensationSchema = Yup.object().shape({
   type: Yup.string()
     .required("Compensation type is required.")
     .oneOf(
-      ["Established", "Non Established", "Non Established Batch"],
+      [
+        "Established",
+        "Non Established",
+        "Non Established Batch",
+        "Non Established Employee",
+      ],
       "Invalid Compensation Type"
     ),
   cc_id: Yup.string().required("Cost Code is required."),
   amount: Yup.string().required("Amount is required."),
   justification: Yup.string().required("Reason/Justification is required."),
   supplier_id: Yup.string().optional(),
+  numberOfWorkedHours: Yup.number()
+    .typeError("Total hours worked must be a number.")
+    .optional()
+    .integer("Total hours worked must be a whole number."),
   doc: Yup.mixed()
     .nullable()
     .test(
@@ -1737,6 +1748,12 @@ const CreateCompensationRequest = ({
   refetch,
   ratesData,
 }: any) => {
+  const [selectedEmployee, setSelectedEmployee] = useState<any>(null);
+
+  console.log("selectedEmployee", selectedEmployee);
+
+  const { data: employeeList } = useEmployeeFullListQuery({});
+
   const { data: costCodes } = useFetchCostCodesQuery({
     page: 1,
     limit: -1,
@@ -1759,9 +1776,11 @@ const CreateCompensationRequest = ({
   const formik = useFormik({
     initialValues: {
       cc_id: "",
+      employee_id: "",
       type: "",
       justification: "",
       supplier_id: "",
+      numberOfWorkedHours: "",
       amount: "",
       employees: [],
       doc: null,
@@ -1794,7 +1813,7 @@ const CreateCompensationRequest = ({
             popup: "swal-custom-popup",
           },
         });
-        return; // Exit submission if validation fails
+        return;
       }
 
       const details = {
@@ -1804,8 +1823,9 @@ const CreateCompensationRequest = ({
             ? "Non Established"
             : values.type,
         amount: values.amount,
+        numberOfWorkedHours: values.numberOfWorkedHours,
         description: values.justification,
-        supplier_id: values.supplier_id,
+        supplier_id: values.supplier_id || values?.employee_id,
         is_batch: values.type === "Non Established Batch",
       };
 
@@ -1882,6 +1902,23 @@ const CreateCompensationRequest = ({
 
   const { errors, touched, values, setValues, handleChange, handleSubmit } =
     formik;
+
+  // Calculate amount based on wage type
+  useEffect(() => {
+    if (selectedEmployee) {
+      let calculatedAmount = 0;
+
+      if (selectedEmployee.wage_type === "clock_in") {
+        calculatedAmount =
+          (Number(formik.values.numberOfWorkedHours) || 0) *
+          (selectedEmployee.hourly_rate || 0);
+      } else {
+        calculatedAmount = selectedEmployee.basic_salary || 0;
+      }
+
+      formik.setFieldValue("amount", calculatedAmount);
+    }
+  }, [selectedEmployee, formik.values.numberOfWorkedHours]);
 
   return (
     <div>
@@ -1967,6 +2004,67 @@ const CreateCompensationRequest = ({
           </div>
         </section>
 
+        {values.type === "Non Established Employee" && (
+          <section className="flex justify-between gap-6">
+            <div className="w-1/2">
+              <label htmlFor="supplier_id" className={`${styles.label}`}>
+                Select Employee <span className="text-[red]">*</span>
+              </label>
+              <Select
+                showSearch
+                placeholder="Select Employee"
+                optionFilterProp="label"
+                style={{ width: "100%" }}
+                value={formik.values.employee_id}
+                onChange={(value, option: any) => {
+                  formik.setFieldValue("employee_id", value);
+                  setSelectedEmployee(option.item);
+                }}
+                filterOption={(input, option) =>
+                  (option?.label as string)
+                    ?.toLowerCase()
+                    ?.includes(input.toLowerCase())
+                }
+              >
+                <Option value="" label="choose">
+                  - - - -
+                </Option>
+                {employeeList?.map((employee: any, i: number) => (
+                  <Option
+                    key={i}
+                    value={employee.id}
+                    label={`${employee.staff_id} - ${employee.firstname} ${employee.lastname}`}
+                    item={employee} // Pass the whole employee object
+                  >
+                    {employee.staff_id} -{" "}
+                    {`${employee.firstname} ${employee.lastname} ${employee.other_names}`}
+                  </Option>
+                ))}
+              </Select>
+            </div>
+            <div className="w-1/2">
+              <label
+                htmlFor="numberOfWorkedHours"
+                className={`${styles.label}`}
+              >
+                Total Hours Worked
+              </label>
+              <Input
+                type="number"
+                name="numberOfWorkedHours"
+                value={values.numberOfWorkedHours}
+                placeholder="Enter total hours worked"
+                onChange={handleChange}
+              />
+              {errors.numberOfWorkedHours && touched.numberOfWorkedHours && (
+                <span className="text-red-500 pt-2 block fade-in">
+                  {errors.numberOfWorkedHours}
+                </span>
+              )}
+            </div>
+          </section>
+        )}
+
         <section className="flex justify-between gap-6">
           <div className="w-1/2">
             <label htmlFor="amount" className={`${styles.label}`}>
@@ -2034,9 +2132,9 @@ const CreateCompensationRequest = ({
                     </Option>
                   ))}
               </Select>
-              {/* {errors.cc_id && touched.cc_id && (
+              {/* {errors.supplier_id && touched.supplier_id && (
                 <span className="text-red-500 pt-2 block fade-in">
-                  {errors.cc_id}
+                  {errors.supplier_id}
                 </span>
               )} */}
             </div>
@@ -2111,6 +2209,86 @@ const CreateCompensationRequest = ({
           >
             {isLoading ? "Please wait" : "Submit"}
           </button>
+        </div>
+
+        <div
+          className="border border-gray-200 rounded-md"
+          hidden={
+            values.type !== "Non Established Employee" || !selectedEmployee
+          }
+        >
+          <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
+            {/* Left Column */}
+            <div className="space-y-4">
+              <p className="text-sm">
+                <span className="font-semibold text-black">Full Name:</span>{" "}
+                <span className="">
+                  {selectedEmployee &&
+                    `${selectedEmployee?.firstname} ${selectedEmployee?.lastname} ${selectedEmployee?.other_names}`}
+                </span>
+              </p>
+              <p className="text-sm">
+                <span className="font-semibold text-black">Gender:</span>{" "}
+                <span className="">{selectedEmployee?.gender}</span>
+              </p>
+
+              <p className="text-sm">
+                <span className="font-semibold text-black">
+                  {selectedEmployee?.wage_type == "clock_in"
+                    ? "Hourly Rate:"
+                    : "Salary:"}{" "}
+                </span>{" "}
+                <span className="">
+                  {selectedEmployee?.wage_type == "clock_in"
+                    ? selectedEmployee?.hourly_rate
+                    : selectedEmployee?.basic_salary}
+                </span>
+              </p>
+              <p className="text-sm">
+                <span className="font-semibold text-black">
+                  Account Number:
+                </span>{" "}
+                <span className="">
+                  {selectedEmployee?.bank_account_number}
+                </span>
+              </p>
+
+              <p className="text-sm">
+                <span className="font-semibold text-black">Postion/Grade:</span>{" "}
+                <span className="">{selectedEmployee?.grade_id?.name}</span>
+              </p>
+            </div>
+
+            {/* Right Column */}
+            <div className="space-y-4">
+              <p className="text-sm">
+                <span className="font-semibold text-black">Date of Birth:</span>{" "}
+                <span className="">
+                  {formatDate2(selectedEmployee?.date_of_birth)}
+                </span>
+              </p>
+              <p className="text-sm">
+                <span className="font-semibold text-black">Wage Type:</span>{" "}
+                <span className="">{selectedEmployee?.wage_type}</span>
+              </p>
+              <p className="text-sm">
+                <span className="font-semibold text-black">
+                  Bank Account Name:
+                </span>{" "}
+                <span className="">{selectedEmployee?.bank_account_name}</span>
+              </p>
+              <p className="text-sm">
+                <span className="font-semibold text-black">Bank Name:</span>{" "}
+                <span className="">{selectedEmployee?.bank_id?.name}</span>
+              </p>
+              <p className="text-sm">
+                <span className="font-semibold text-black">Branch Name:</span>{" "}
+                <span className="">
+                  {selectedEmployee?.bank_branch_id?.name}
+                </span>
+              </p>
+            </div>
+          </section>
         </div>
       </form>
     </div>
