@@ -1,5 +1,6 @@
 import html2pdf from "html2pdf.js";
 import { formatDate2, formatNumber } from "../../utils/helperFunction";
+import { styles } from "../../styles";
 
 function listEmployees(employees) {
   // Limit for display
@@ -68,12 +69,18 @@ const PaymentVoucher = ({ data, company }) => {
             <p>Payment Method: {data?.payment_method}</p>
             <p>Reference No: {data?.reference_number}</p>
             <p className="font-extrabold">Currency: {exCurrency}</p>
-            <p className="font-bold">Amount Paid: {data?.gross_amount}</p>
+            <p className="font-bold">
+              Amount Paid: {formatNumber(data?.gross_amount)}
+            </p>
           </div>
         </div>
 
         {/* Line item Details */}
-        <div className="mb-6 text-sm">
+
+        <div
+          className="mb-6 text-sm"
+          hidden={data?.req_id?.compensationDetails?.employee}
+        >
           <h3 className="text-base font-bold text-black">
             Line item(s) {data?.req_id?.type && `(${data?.req_id?.type})`}
           </h3>
@@ -287,7 +294,10 @@ const PaymentVoucher = ({ data, company }) => {
 
         {data?.req_id?.type === "Compensation" &&
           data?.req_id?.compensationDetails && (
-            <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
+            <section
+              className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm"
+              hidden={data?.req_id?.compensationDetails?.employee}
+            >
               {/* Left Column */}
               <div className="space-y-4">
                 <p className="text-sm">
@@ -340,6 +350,106 @@ const PaymentVoucher = ({ data, company }) => {
                 </p>
               </div>
             </section>
+          )}
+
+        {data?.req_id?.type === "Compensation" &&
+          data?.req_id?.compensationDetails?.employee && (
+            <>
+              {/* Purchase Order Details */}
+              <div className="text-left text-sm space-y-2">
+                <h2 className="text-lg font-bold text-black">
+                  Account Details
+                </h2>
+                <p>
+                  <span className="font-bold">Bank Name: </span>
+                  {data?.req_id?.compensationDetails?.employee?.bank_id?.name}
+                </p>
+                <p>
+                  <span className="font-bold">Account Name: </span>
+                  {data?.req_id?.compensationDetails?.employee
+                    ?.bank_account_name ||
+                    `${data?.req_id?.compensationDetails?.employee?.firstname} ${data?.req_id?.compensationDetails?.employee?.lastname}`}
+                </p>
+                <p>
+                  <span className="font-bold">Account Number: </span>
+                  {
+                    data?.req_id?.compensationDetails?.employee
+                      ?.bank_account_number
+                  }
+                </p>
+                <p>
+                  <span className="font-bold">Branch: </span>
+                  {
+                    data?.req_id?.compensationDetails?.employee?.bank_branch_id
+                      ?.name
+                  }
+                </p>
+              </div>
+              <br />
+              {/* Items Table */}
+              <div className="overflow-x-auto">
+                <table className="table-auto w-full border-collapse border border-gray-300">
+                  <thead className="bg-gray-200 text-black text-xs">
+                    <tr>
+                      <th className="border border-gray-300 px-4 py-2 text-left">
+                        CC
+                      </th>
+                      <th
+                        className={`${styles.wide_tb_th} border border-gray-300 text-left`}
+                      >
+                        Description
+                      </th>
+                      <th className="border border-gray-300 px-4 py-2 text-left">
+                        Unit/Hrs
+                      </th>
+                      <th className="border border-gray-300 px-4 py-2 text-right">
+                        Rate/Salary
+                      </th>
+
+                      <th className="border border-gray-300 px-4 py-2 text-right">
+                        Total
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="text-xs">
+                    {data?.req_id?.compensationDetails &&
+                    typeof data.req_id.compensationDetails === "object" ? (
+                      <tr>
+                        <td className="border border-gray-300 px-4 py-2 font-bold">
+                          {`(${data.req_id.compensationDetails?.cc_id?.code}) ${data.req_id.compensationDetails?.cc_id?.description}`}
+                        </td>
+                        <td className="border border-gray-300 px-4 py-2">
+                          {data.req_id.compensationDetails?.description}
+                        </td>
+                        <td className="border border-gray-300 px-4 py-2">
+                          {data.req_id.compensationDetails?.numberOfWorkedHours}
+                        </td>
+                        <td className="border border-gray-300 px-4 py-2 text-right">
+                          {formatNumber(
+                            data.req_id.compensationDetails?.employee
+                              ?.hourly_rate
+                          )}
+                        </td>
+                        <td className="border border-gray-300 px-4 py-2 text-right">
+                          {formatNumber(
+                            data.req_id.compensationDetails?.amount
+                          )}
+                        </td>
+                      </tr>
+                    ) : (
+                      <tr>
+                        <td
+                          colSpan={5}
+                          className="border border-gray-300 px-4 py-2 text-center"
+                        >
+                          No compensation details available
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
 
         {data?.req_id?.type === "Other" &&
@@ -419,7 +529,17 @@ const PaymentVoucher = ({ data, company }) => {
         <h1 className="">Authorized Name & Signature</h1>
         <br />
         <p>
-          ..............................................................................
+          {data?.updated_by ? (
+            <span className="font-extrabold">
+              {data?.updated_by?.firstname + " " + data?.updated_by?.lastname ||
+                "-"}
+            </span>
+          ) : (
+            <>
+              <br />
+              ..............................................................................
+            </>
+          )}
         </p>
       </div>
 

@@ -340,7 +340,9 @@ const InvoiceProcessing = () => {
                     >
                       {formatNumber(item?.gross_amount)}
                     </td>
-                    <td className={`${styles.td} border truncate-25 bg-red-500 font-extrabold text-white`}>
+                    <td
+                      className={`${styles.td} border truncate-25 bg-red-500 font-extrabold text-white`}
+                    >
                       {item?.currency}
                     </td>
                     <td
@@ -549,7 +551,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
     }
   };
 
-  const exCurrency = selectedPO?.currency || ""; 
+  const exCurrency = selectedPO?.currency || "";
 
   const [createBill, { data, isSuccess, isLoading, error }] =
     useCreateExpenseBillMutation();
@@ -1058,78 +1060,222 @@ const CreateBill = ({ setOpen, refetch }: any) => {
 
             {selectedPO?.type === "Compensation" &&
               selectedPO?.compensationDetails && (
-                <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
-                  {/* Left Column */}
-                  <div className="space-y-4">
-                    <p className="text-sm">
-                      <span className="font-semibold text-black bg-amber-50">
-                        Cost Code Item:
-                      </span>{" "}
-                      <span className="bg-amber-50 font-extrabold">
-                        {selectedPO?.compensationDetails?.cc_id?.code +
-                          ". " +
-                          selectedPO?.compensationDetails?.cc_id?.description}
-                      </span>
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black bg-amber-50">
-                        Compensation Type
-                      </span>{" "}
-                      <span className="bg-amber-50">
-                        {selectedPO?.compensationDetails?.type}
-                      </span>
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black bg-amber-50">
-                        Amount:
-                      </span>{" "}
-                      <span className="bg-amber-50 font-extrabold">
-                        {formatNumber(
-                          selectedPO?.compensationDetails?.amount
-                        ) || "0.00"}
-                      </span>
-                    </p>
-                  </div>
-
-                  {/* Right Column */}
-                  <div className="space-y-4">
-                    <p
-                      className="text-sm"
-                      hidden={
-                        !selectedPO?.compensationDetails?.consultant?.name
-                      }
-                    >
-                      <span className="font-semibold text-black bg-amber-50">
-                        Recipient:
-                      </span>{" "}
-                      <span className="bg-amber-50">
-                        {selectedPO?.compensationDetails?.consultant?.name}
-                      </span>
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Description
-                      </span>{" "}
-                      <span className="bg-amber">
-                        {selectedPO?.compensationDetails?.description}
-                      </span>
-                    </p>
-                    <p className="text-sm flex gap-2">
-                      <span className="font-semibold text-black">
-                        Attached DOC:
-                      </span>{" "}
-                      <span className="flex items-center justify-center gap-4">
-                        <span
-                          className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
-                          title="View Document"
-                          onClick={() => viewDocument(selectedPO?._id)}
-                        >
-                          <AiOutlineFilePdf size={14} /> Docs
+                <>
+                  <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
+                    {/* Left Column */}
+                    <div className="space-y-4">
+                      <p className="text-sm">
+                        <span className="font-semibold text-black bg-amber-50">
+                          Cost Code Item:
+                        </span>{" "}
+                        <span className="bg-amber-50 font-extrabold">
+                          {selectedPO?.compensationDetails?.cc_id?.code +
+                            ". " +
+                            selectedPO?.compensationDetails?.cc_id?.description}
                         </span>
-                      </span>
-                    </p>
+                      </p>
+                      <p className="text-sm">
+                        <span className="font-semibold text-black bg-amber-50">
+                          Compensation Type
+                        </span>{" "}
+                        <span className="bg-amber-50">
+                          {selectedPO?.compensationDetails?.type}
+                        </span>
+                      </p>
+                      <p className="text-sm">
+                        <span className="font-semibold text-black bg-amber-50">
+                          Amount:
+                        </span>{" "}
+                        <span className="bg-amber-50 font-extrabold">
+                          {formatNumber(
+                            selectedPO?.compensationDetails?.amount
+                          ) || "0.00"}
+                        </span>
+                      </p>
+                    </div>
+
+                    {/* Right Column */}
+                    <div className="space-y-4">
+                      <p
+                        className="text-sm"
+                        hidden={
+                          !selectedPO?.compensationDetails?.consultant?.name
+                        }
+                      >
+                        <span className="font-semibold text-black bg-amber-50">
+                          Recipient:
+                        </span>{" "}
+                        <span className="bg-amber-50">
+                          {selectedPO?.compensationDetails?.consultant?.name}
+                        </span>
+                      </p>
+                      <p className="text-sm">
+                        <span className="font-semibold text-black">
+                          Description
+                        </span>{" "}
+                        <span className="bg-amber">
+                          {selectedPO?.compensationDetails?.description}
+                        </span>
+                      </p>
+                      <p className="text-sm flex gap-2">
+                        <span className="font-semibold text-black">
+                          Attached DOC:
+                        </span>{" "}
+                        <span className="flex items-center justify-center gap-4">
+                          <span
+                            className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                            title="View Document"
+                            onClick={() => viewDocument(selectedPO?._id)}
+                          >
+                            <AiOutlineFilePdf size={14} /> Docs
+                          </span>
+                        </span>
+                      </p>
+                    </div>
+                  </section>
+
+                  <div
+                    className="border border-gray-200 rounded-md"
+                    hidden={!selectedPO?.compensationDetails?.employee}
+                  >
+                    <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
+                      {/* Left Column */}
+                      <div className="space-y-4">
+                        <p className="text-sm">
+                          <span className="font-semibold text-black">
+                            Full Name:
+                          </span>{" "}
+                          <span className="">
+                            {selectedPO?.compensationDetails?.employee &&
+                              `${selectedPO?.compensationDetails?.employee?.firstname} ${selectedPO?.compensationDetails?.employee?.lastname} ${selectedPO?.compensationDetails?.employee?.other_names}`}
+                          </span>
+                        </p>
+                        <p className="text-sm">
+                          <span className="font-semibold text-black">
+                            Gender:
+                          </span>{" "}
+                          <span className="">
+                            {selectedPO?.compensationDetails?.employee?.gender}
+                          </span>
+                        </p>
+
+                        {/* <p className="text-sm">
+                          <span className="font-semibold text-black">
+                            {selectedPO?.compensationDetails?.employee
+                              ?.wage_type == "Clock_in"
+                              ? "Hourly Rate:"
+                              : "Salary:"}{" "}
+                          </span>{" "}
+                          <span className="">
+                            {
+                              selectedPO?.compensationDetails?.employee
+                                ?.hourly_rate
+                            }
+                          </span>
+                        </p> */}
+
+                        <p className="text-sm">
+                          <span className="font-semibold text-black">
+                            {selectedPO?.compensationDetails?.employee
+                              ?.wage_type == "clock_in"
+                              ? "Hourly Rate:"
+                              : "Salary:"}{" "}
+                          </span>{" "}
+                          <span className="">
+                            {selectedPO?.compensationDetails?.employee
+                              ?.wage_type == "clock_in" ?
+                               selectedPO?.compensationDetails?.employee
+                              ?.hourly_rate 
+                              : selectedPO?.req_id?.compensationDetails
+                                  ?.employee?.basic_salary}
+                          </span>
+                        </p>
+                        <p className="text-sm">
+                          <span className="font-semibold text-black">
+                            Account Number:
+                          </span>{" "}
+                          <span className="">
+                            {
+                              selectedPO?.compensationDetails?.employee
+                                ?.bank_account_number
+                            }
+                          </span>
+                        </p>
+
+                        <p className="text-sm">
+                          <span className="font-semibold text-black">
+                            Postion/Grade:
+                          </span>{" "}
+                          <span className="">
+                            {
+                              selectedPO?.compensationDetails?.employee
+                                ?.grade_id?.name
+                            }
+                          </span>
+                        </p>
+                      </div>
+
+                      {/* Right Column */}
+                      <div className="space-y-4">
+                        <p className="text-sm">
+                          <span className="font-semibold text-black">
+                            Date of Birth:
+                          </span>{" "}
+                          <span className="">
+                            {formatDate2(
+                              selectedPO?.compensationDetails?.employee
+                                ?.date_of_birth
+                            )}
+                          </span>
+                        </p>
+                        <p className="text-sm">
+                          <span className="font-semibold text-black">
+                            Wage Type:
+                          </span>{" "}
+                          <span className="">
+                            {
+                              selectedPO?.compensationDetails?.employee
+                                ?.wage_type
+                            }
+                          </span>
+                        </p>
+                        <p className="text-sm">
+                          <span className="font-semibold text-black">
+                            Bank Account Name:
+                          </span>{" "}
+                          <span className="">
+                            {
+                              selectedPO?.compensationDetails?.employee
+                                ?.bank_account_name
+                            }
+                          </span>
+                        </p>
+                        <p className="text-sm">
+                          <span className="font-semibold text-black">
+                            Bank Name:
+                          </span>{" "}
+                          <span className="">
+                            {
+                              selectedPO?.compensationDetails?.employee?.bank_id
+                                ?.name
+                            }
+                          </span>
+                        </p>
+                        <p className="text-sm">
+                          <span className="font-semibold text-black">
+                            Branch Name:
+                          </span>{" "}
+                          <span className="">
+                            {
+                              selectedPO?.compensationDetails?.employee
+                                ?.bank_branch_id?.name
+                            }
+                          </span>
+                        </p>
+                      </div>
+                    </section>
                   </div>
-                </section>
+                </>
               )}
           </main>
 
