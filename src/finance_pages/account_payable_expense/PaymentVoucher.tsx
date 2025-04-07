@@ -427,7 +427,9 @@ const PaymentVoucher = ({ data, company }) => {
                         <td className="border border-gray-300 px-4 py-2 text-right">
                           {formatNumber(
                             data.req_id.compensationDetails?.employee
-                              ?.hourly_rate
+                              ?.hourly_rate ||
+                              data.req_id.compensationDetails?.employee
+                                ?.basic_salary
                           )}
                         </td>
                         <td className="border border-gray-300 px-4 py-2 text-right">
