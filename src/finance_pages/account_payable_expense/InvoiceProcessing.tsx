@@ -651,8 +651,8 @@ const CreateBill = ({ setOpen, refetch }: any) => {
       );
       formik.setFieldValue(
         `extra_expenses[${index}].amount`,
-        (selectedItem?.rate * selectedPO?.total_amount) / 100 || ""
-      );
+        ((selectedItem?.rate * selectedPO?.total_amount) / 100)?.toFixed(2) || ""
+      );      
     } else {
       formik.setFieldValue(`extra_expenses[${index}].${name}`, value);
     }
@@ -687,8 +687,8 @@ const CreateBill = ({ setOpen, refetch }: any) => {
       );
       formik.setFieldValue(
         `withholdings[${index}].amount`,
-        (selectedItem?.rate * selectedPO?.total_amount) / 100 || ""
-      );
+        Number(((selectedItem?.rate * selectedPO?.total_amount) / 100)?.toFixed(2)) || ""
+      );      
     } else {
       formik.setFieldValue(`withholdings[${index}].${name}`, value);
     }
@@ -730,8 +730,8 @@ const CreateBill = ({ setOpen, refetch }: any) => {
       );
       formik.setFieldValue(
         `withholdings_gra[${index}].amount`,
-        (selectedItem?.rate * selectedPO?.total_amount) / 100 || ""
-      );
+        ((selectedItem?.rate * selectedPO?.total_amount) / 100)?.toFixed(2) || ""
+      );      
     } else {
       formik.setFieldValue(`withholdings_gra[${index}].${name}`, value);
     }
