@@ -22,7 +22,42 @@ import ExpenseInvoiceDetails from "./ExpenseInvoiceDetails";
 import { useFetchWithholdingsQuery } from "../../redux/features/finance/witholdings";
 import { FaClipboardList } from "react-icons/fa";
 
-function calculateFinalAmount(
+type CalculationInput = {
+  amount: any;
+  discount: any;
+  extra_expenses: any;
+  withholdings: any;
+  withholdings_gra: any;
+};
+
+function calculateFinalAmount(input: CalculationInput): number | string {
+  let baseAmount = parseFloat(input.amount) - parseFloat(input.discount);
+
+  // Add extra expenses
+  const extraExpensesTotal = input.extra_expenses.reduce(
+    (sum, expense) => sum + parseFloat(expense.amount || "0"),
+    0
+  );
+
+  baseAmount += extraExpensesTotal;
+
+  // Subtract withholdings
+  const withholdingsTotal = input.withholdings.reduce(
+    (sum, withholding) => sum + parseFloat(withholding.amount || "0"),
+    0
+  );
+
+  const withholdingsGRATotal = input.withholdings_gra.reduce(
+    (sum, withholding) => sum + parseFloat(withholding.amount || "0"),
+    0
+  );
+
+  baseAmount -= withholdingsTotal + withholdingsGRATotal;
+
+  return formatNumber(baseAmount);
+}
+
+function calculateFinalAmounts(
   totalAmount,
   extraExpenses,
   withholdings,
@@ -561,8 +596,8 @@ const CreateBill = ({ setOpen, refetch }: any) => {
       supplier_invoice_no: "",
       supplier_invoice_date: "",
       due_date: "",
-      amount: "0",
-      discount: "0",
+      amount: 0,
+      discount: 0,
       extra_expenses: [{ id: "", description: "", amount: "" }],
       withholdings: [{ id: "", description: "", amount: "" }],
       withholdings_gra: [{ id: "", description: "", amount: "" }],
@@ -573,25 +608,34 @@ const CreateBill = ({ setOpen, refetch }: any) => {
     onSubmit: async (values) => {
       const formData = new FormData();
 
-      // values.doc.forEach((file: File) => {
-      //   formData.append("files", file);
-      // });
+      values.doc.forEach((file: File) => {
+        formData.append("files", file);
+      });
 
-      const cleanExtras = values.extra_expenses?.filter(item => item.description?.trim() !== "").map(item => ({
-        ...item,
-        amount: parseFloat(item.amount)
-      }));
-      
-      const cleanWithholdings = values.withholdings?.filter(item => item.description?.trim() !== "").map(item => ({
-        ...item,
-        amount: parseFloat(item.amount)
-      }));
-      
-      const cleanTaxes = values.withholdings_gra?.filter(item => item.description?.trim() !== "").map(item => ({
-        ...item,
-        amount: parseFloat(item.amount)
-      }));
-      
+      const cleanExtras = values.extra_expenses
+        ?.filter((item) => item.description?.trim() !== "")
+        .map((item) => ({
+          ...item,
+          amount: parseFloat(item.amount),
+        }));
+
+      const cleanWithholdings = values.withholdings
+        ?.filter((item) => item.description?.trim() !== "")
+        .map((item) => ({
+          ...item,
+          amount: parseFloat(item.amount),
+        }));
+
+      const cleanTaxes = values.withholdings_gra
+        ?.filter((item) => item.description?.trim() !== "")
+        .map((item) => ({
+          ...item,
+          amount: parseFloat(item.amount),
+        }));
+
+      formData.append("supplier_invoice_no", values.supplier_invoice_no);
+      formData.append("supplier_invoice_date", values.supplier_invoice_date);
+      formData.append("discount", values.discount.toString());
       formData.append("due_date", values.due_date);
       formData.append("req_id", values.req_id);
       formData.append("extras", JSON.stringify(cleanExtras));
@@ -772,6 +816,17 @@ const CreateBill = ({ setOpen, refetch }: any) => {
     );
     formik.setFieldValue("withholdings_gra", updatedWithholdings);
   };
+
+  // Update `projected_price` dynamically in Formik
+  useEffect(() => {
+    if (selectedPO) {
+      // setFieldValue("extra_expenses", selectedPO?.po_id?.extra_expenses);
+      formik.setFieldValue("amount", selectedPO?.total_amount?.toFixed(2));
+    } else {
+      // setFieldValue("extra_expenses", [{ description: "", amount: "" }]);
+      formik.setFieldValue("amount", "");
+    }
+  }, [selectedPO, values.req_id]);
 
   return (
     <div
@@ -1299,12 +1354,199 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                   </div>
                 </>
               )}
+
+            {selectedPO?.type === "Other" &&
+              selectedPO?.otherDetails &&
+              selectedPO?.otherDetails?.map((item, i) => (
+                <>
+                  {/* Items Table */}
+                  <div className="overflow-x-auto">
+                    <table className="table-auto w-full border-collapse border border-gray-300">
+                      <thead className="bg-gray-200 text-black text-xs">
+                        <tr>
+                          <th className="border border-gray-300 px-4 py-2 text-left">
+                            Cost Code
+                          </th>
+                          <th
+                            className={`${styles.wide_tb_th} border border-gray-300 text-left`}
+                          >
+                            Order Description
+                          </th>
+                          {/* <th className="border border-gray-300 px-4 py-2 text-left">
+                                Unit
+                              </th> */}
+                          {/* <th className="border border-gray-300 px-4 py-2 text-right">
+                                Qty
+                              </th> */}
+                          {/* <th className="border border-gray-300 px-4 py-2 text-right">
+                                Unit Price ({supplierCurrency})
+                              </th> */}
+                          <th className="border border-gray-300 px-4 py-2 text-right">
+                            Total Price ({exCurrency})
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="text-xs">
+                        {selectedPO?.otherDetails?.map((item, index) => (
+                          <tr key={index}>
+                            <td className="border border-gray-300 px-4 py-2 font-bold">
+                              {`(${item?.cc_id?.code}) ${item?.cc_id?.description}`}
+                            </td>
+
+                            <td className="border border-gray-300 px-4 py-2">
+                              {item?.description}
+                            </td>
+                            {/* <td className="border border-gray-300 px-4 py-2">
+                                  {item?.code?.unit_of_measure}
+                                </td>
+                                <td className="border border-gray-300 px-4 py-2 text-right">
+                                  {item?.quantity}
+                                </td> */}
+                            {/* <td className="border border-gray-300 px-4 py-2 text-right">
+                                  {formatNumber(item?.paid_price)}
+                                </td> */}
+                            <td className="border border-gray-300 px-4 py-2 text-right">
+                              {formatNumber(item?.amount)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              ))}
           </main>
 
           <br />
           <form className="space-y-4" onSubmit={handleSubmit}>
             <section className="flex justify-between gap-6">
-              <div className="w-1/2 hidden">
+              <div className="w-1/2">
+                <label htmlFor="amount" className={`${styles.label}`}>
+                  Total Amount <span className="text-[red]">*</span>
+                </label>
+                <Input
+                  type="number"
+                  id="amount"
+                  value={values.amount}
+                  onChange={handleChange}
+                  placeholder="Ex. 4000"
+                  disabled
+                />
+                {errors.amount && touched.amount && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.amount}
+                  </span>
+                )}
+              </div>
+              <div className="w-1/2 ">
+                <label htmlFor="discount" className={`${styles.label}`}>
+                  Discount
+                </label>
+                <Input
+                  type="number"
+                  id="discount"
+                  value={values.discount}
+                  onChange={handleChange}
+                  placeholder="Ex. 200.34"
+                  min={0}
+                />
+                {errors.discount && touched.discount && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.discount}
+                  </span>
+                )}
+              </div>
+            </section>
+            <section className="flex justify-between gap-6">
+              <div className="w-1/2">
+                <label
+                  htmlFor="supplier_invoice_no"
+                  className={`${styles.label}`}
+                >
+                  Supplier's Invoice Number{" "}
+                  <span className="text-[red]">*</span>
+                </label>
+                <Input
+                  type="text"
+                  id="supplier_invoice_no"
+                  value={values.supplier_invoice_no}
+                  onChange={handleChange}
+                  placeholder="Ex. INV00001"
+                />
+                {errors.supplier_invoice_no && touched.supplier_invoice_no && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.supplier_invoice_no}
+                  </span>
+                )}
+              </div>
+              <div className="w-1/2">
+                <label htmlFor="supplier_invoice_date" className={styles.label}>
+                  Supplier's Invoice Date <span className="text-[red]">*</span>
+                </label>
+                <input
+                  type="date"
+                  id="supplier_invoice_date"
+                  className={`${styles.input} !py-0.5 text-[#6c757d] ${
+                    errors.supplier_invoice_date &&
+                    touched.supplier_invoice_date &&
+                    "border-red-500"
+                  }`}
+                  value={values.supplier_invoice_date}
+                  onChange={handleChange}
+                />
+                {errors.due_date && touched.due_date && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.due_date}
+                  </span>
+                )}
+              </div>
+            </section>
+
+            <section className="flex justify-between gap-6">
+              <div className="w-1/2">
+                <label htmlFor="due_date" className={styles.label}>
+                  Due Date <span className="text-[red]">*</span>
+                </label>
+                <input
+                  type="date"
+                  id="due_date"
+                  className={`${styles.input} !py-0.5 text-[#6c757d] ${
+                    errors.due_date && touched.due_date && "border-red-500"
+                  }`}
+                  value={values.due_date}
+                  onChange={handleChange}
+                />
+                {errors.due_date && touched.due_date && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.due_date}
+                  </span>
+                )}
+              </div>
+              <div className="w-1/2">
+                <label htmlFor="doc" className={`${styles.label}`}>
+                  Upload Invoice (pdf/image){" "}
+                  <span className="text-[red]">*</span>
+                </label>
+                <input
+                  type="file"
+                  id="doc"
+                  multiple
+                  onChange={(event: any) => {
+                    const files = Array.from(event.currentTarget.files);
+                    formik.setFieldValue("doc", files); // Use formik's setFieldValue
+                  }}
+                  accept=".pdf, .jpg, .jpeg, .png"
+                  className="border hover:border-blue-400 ring-1 transition-all duration-300 w-full rounded-md"
+                />
+                {errors.doc && touched.doc && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.doc as string}
+                  </span>
+                )}
+              </div>
+            </section>
+            <section className="justify-between gap-6 hidden">
+              <div className="w-1/2">
                 <label htmlFor="amount" className={`${styles.label}`}>
                   Total Amount <span className="text-[red]">*</span>
                 </label>
@@ -1341,7 +1583,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                   </span>
                 )}
               </div>
-              <div className="w-1/2 hidden">
+              <div className="w-1/2">
                 <label htmlFor="doc" className={`${styles.label}`}>
                   Upload Invoice (pdf/image){" "}
                   <span className="text-[red]">*</span>
@@ -1416,6 +1658,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                           "amount"
                         )
                       }
+                      // min={0}
                     />
                   </div>
                 </div>
@@ -1611,6 +1854,14 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                     {formatNumber(selectedPO?.total_amount) || "0.00"}
                   </span>
                 </p>
+                <p className="text-sm text-black font-semibold flex justify-between">
+                  Discount:
+                  <span className="font-semibold text-right">
+                    {values.discount
+                      ? `(${formatNumber(values.discount)})`
+                      : `(${0})`}
+                  </span>
+                </p>
                 {values?.extra_expenses?.map((expense, i) => (
                   <p
                     className="text-sm text-black font-semibold flex justify-between"
@@ -1655,14 +1906,21 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                 <p className="text-sm text-black font-bold flex justify-between ">
                   Net Total({exCurrency}):
                   <span className="font-extrabold text-right">
-                    {formatNumber(
+                    {/* {formatNumber(
                       calculateFinalAmount(
                         selectedPO?.total_amount || 0,
                         values?.extra_expenses || [],
                         values?.withholdings || [],
                         values?.withholdings_gra || []
                       )
-                    )}
+                    )} */}
+                    {calculateFinalAmount({
+                      amount: values.amount,
+                      discount: values.discount,
+                      extra_expenses: values.extra_expenses,
+                      withholdings: values.withholdings,
+                      withholdings_gra: values.withholdings_gra,
+                    })}
                   </span>
                 </p>
               </div>
