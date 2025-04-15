@@ -577,11 +577,29 @@ const CreateBill = ({ setOpen, refetch }: any) => {
       //   formData.append("files", file);
       // });
 
+      const cleanExtras = values.extra_expenses?.filter(item => item.description?.trim() !== "").map(item => ({
+        ...item,
+        amount: parseFloat(item.amount)
+      }));
+      
+      const cleanWithholdings = values.withholdings?.filter(item => item.description?.trim() !== "").map(item => ({
+        ...item,
+        amount: parseFloat(item.amount)
+      }));
+      
+      const cleanTaxes = values.withholdings_gra?.filter(item => item.description?.trim() !== "").map(item => ({
+        ...item,
+        amount: parseFloat(item.amount)
+      }));
+      
       formData.append("due_date", values.due_date);
       formData.append("req_id", values.req_id);
-      formData.append("extras", JSON.stringify(values.extra_expenses));
-      formData.append("withholdings", JSON.stringify(values.withholdings));
-      formData.append("taxes", JSON.stringify(values.withholdings_gra));
+      formData.append("extras", JSON.stringify(cleanExtras));
+      formData.append("withholdings", JSON.stringify(cleanWithholdings));
+      formData.append("taxes", JSON.stringify(cleanTaxes));
+      // formData.append("extras", JSON.stringify(values.extra_expenses));
+      // formData.append("withholdings", JSON.stringify(values.withholdings));
+      // formData.append("taxes", JSON.stringify(values.withholdings_gra));
 
       const result = await Swal.fire({
         title: "Confirm Expense Invoice Submission",
@@ -651,7 +669,8 @@ const CreateBill = ({ setOpen, refetch }: any) => {
       );
       formik.setFieldValue(
         `extra_expenses[${index}].amount`,
-        (selectedItem?.rate * selectedPO?.total_amount) / 100 || ""
+        ((selectedItem?.rate * selectedPO?.total_amount) / 100)?.toFixed(2) ||
+          ""
       );
     } else {
       formik.setFieldValue(`extra_expenses[${index}].${name}`, value);
@@ -687,7 +706,9 @@ const CreateBill = ({ setOpen, refetch }: any) => {
       );
       formik.setFieldValue(
         `withholdings[${index}].amount`,
-        (selectedItem?.rate * selectedPO?.total_amount) / 100 || ""
+        Number(
+          ((selectedItem?.rate * selectedPO?.total_amount) / 100)?.toFixed(2)
+        ) || ""
       );
     } else {
       formik.setFieldValue(`withholdings[${index}].${name}`, value);
@@ -730,7 +751,8 @@ const CreateBill = ({ setOpen, refetch }: any) => {
       );
       formik.setFieldValue(
         `withholdings_gra[${index}].amount`,
-        (selectedItem?.rate * selectedPO?.total_amount) / 100 || ""
+        ((selectedItem?.rate * selectedPO?.total_amount) / 100)?.toFixed(2) ||
+          ""
       );
     } else {
       formik.setFieldValue(`withholdings_gra[${index}].${name}`, value);
@@ -1183,9 +1205,9 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                           </span>{" "}
                           <span className="">
                             {selectedPO?.compensationDetails?.employee
-                              ?.wage_type == "clock_in" ?
-                               selectedPO?.compensationDetails?.employee
-                              ?.hourly_rate 
+                              ?.wage_type == "clock_in"
+                              ? selectedPO?.compensationDetails?.employee
+                                  ?.hourly_rate
                               : selectedPO?.req_id?.compensationDetails
                                   ?.employee?.basic_salary}
                           </span>
