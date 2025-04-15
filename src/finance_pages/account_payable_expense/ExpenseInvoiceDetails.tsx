@@ -498,6 +498,13 @@ const ExpenseInvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                     </span>{" "}
                   </p>
 
+                  <p className="text-sm flex bg-amber-50 justify-between">
+                    <span className="font-bold text-black">Discount:</span>{" "}
+                    <span className="font-extrabold">
+                      {`(${formatNumber(invoice?.discount || "0")})`}
+                    </span>{" "}
+                  </p>
+
                   {invoice?.extra_expenses?.map((expense, i) => (
                     <p
                       className="text-sm bg-amber-50 flex justify-between"
