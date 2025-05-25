@@ -112,7 +112,37 @@ export const stockApi = inventorySlice.injectEndpoints({
       query: ({ id, newQuantity }) => ({
         url: `/product/update-batch`,
         method: "PATCH",
-        body: {id, newQuantity},
+        body: { id, newQuantity },
+        credentials: "include",
+      }),
+    }),
+
+    fetchLowStockItems: builder.query({
+      query: ({
+        page,
+        limit,
+        searchTerm,
+        sortOrder,
+        sortField,
+        project_id,
+      }) => ({
+        url: `/product/low-stock?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&project_id=${project_id}`,
+        method: "GET",
+        credentials: "include",
+      }),
+    }),
+
+    fetchZeroStockItems: builder.query({
+      query: ({
+        page,
+        limit,
+        searchTerm,
+        sortOrder,
+        sortField,
+        project_id,
+      }) => ({
+        url: `/product/out-stock?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&project_id=${project_id}`,
+        method: "GET",
         credentials: "include",
       }),
     }),
@@ -130,5 +160,9 @@ export const {
   useFetchStockBatchDataQuery,
   useTransferStockMutation,
   useFetchStockCategoriesQuery,
-  useUpdateStockBatchMutation
+  useUpdateStockBatchMutation,
+
+  //
+  useFetchLowStockItemsQuery,
+  useFetchZeroStockItemsQuery
 } = stockApi;

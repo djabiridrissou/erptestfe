@@ -8,7 +8,10 @@ import Swal from "sweetalert2";
 import { useNaturalAccountSubSubItemsQuery } from "../../redux/features/accounts/chart_of_accounts";
 import { useCreateBankAccoutMutation } from "../../redux/features/finance/banks";
 const { Option } = Select;
-import { useFetchExchageRatessQuery,useFetchCurrenciesQuery } from "../../redux/features/finance/exchange_rate";
+import {
+  useFetchExchageRatessQuery,
+  useFetchCurrenciesQuery,
+} from "../../redux/features/finance/exchange_rate";
 
 const schema = Yup.object().shape({
   account_name: Yup.string().required("Account name is required."),
@@ -145,7 +148,7 @@ const CreateAccount = ({ setOpen, refetch }: any) => {
             <section className="flex justify-between gap-6">
               <div className="w-1/2">
                 <label htmlFor="coa_id" className={`${styles.label}`}>
-                  Account / GL Code
+                  Natural Account Code
                 </label>
                 <Select
                   id="coa_id"

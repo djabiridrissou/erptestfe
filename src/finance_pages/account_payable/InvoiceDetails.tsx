@@ -378,7 +378,7 @@ const InvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                   </p>
                   <p className="text-sm flex gap-2">
                     <span className="font-semibold text-black">
-                     Payment & Invoice Doc:
+                      Payment & Invoice Doc:
                     </span>{" "}
                     <span className="flex items-center justify-center gap-4">
                       <span
@@ -407,7 +407,9 @@ const InvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                     <span className="bg-amber-100">
                       {invoice?.po_id?.project_id?.project_code == "JPROJ-001"
                         ? "Global Inventory"
-                        : `${invoice?.po_id?.project_id?.description|| ""} - ${invoice?.po_id?.project_id?.project_code || ""}`}
+                        : `${invoice?.po_id?.project_id?.description || ""} - ${
+                            invoice?.po_id?.project_id?.project_code || ""
+                          }`}
                     </span>
                   </p>
                   <p className="text-sm">
@@ -526,6 +528,62 @@ const InvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
 
               <br />
 
+              {/* Supplier Details */}
+              <div className="bg-white shadow-md rounded-lg p-4 border border-gray-200">
+                <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                  Supplier Information
+                </h2>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-3 gap-x-6 text-sm text-gray-700">
+                  <div className="flex gap-1 whitespace-nowrap overflow-hidden text-ellipsis">
+                    <span className="font-medium text-gray-600">Name:</span>
+                    <span className="truncate">
+                      {invoice?.supplier_id?.name || "—"}
+                    </span>
+                  </div>
+
+                  <div className="flex gap-1 whitespace-nowrap overflow-hidden text-ellipsis">
+                    <span className="font-medium text-gray-600">Address:</span>
+                    <span className="truncate">
+                      {invoice?.supplier_id?.address || "—"}
+                    </span>
+                  </div>
+
+                  <div className="flex gap-1 whitespace-nowrap overflow-hidden text-ellipsis">
+                    <span className="font-medium text-gray-600">
+                      Contact Number:
+                    </span>
+                    <span className="truncate">
+                      {invoice?.supplier_id?.contact_number || "—"}
+                    </span>
+                  </div>
+
+                  <div className="flex gap-1 whitespace-nowrap overflow-hidden text-ellipsis">
+                    <span className="font-medium text-gray-600">
+                      Contact Email:
+                    </span>
+                    <span className="truncate">
+                      {invoice?.supplier_id?.contact_email || "—"}
+                    </span>
+                  </div>
+
+                  {invoice?.supplier_id?.payment_terms && (
+                    <div className="flex gap-1 whitespace-nowrap overflow-hidden text-ellipsis">
+                      <span className="font-medium text-gray-600">
+                        Payment Terms:
+                      </span>
+                      <span className="truncate">
+                        {invoice?.supplier_id?.payment_terms} Pymt Terms
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="flex gap-1 whitespace-nowrap overflow-hidden text-ellipsis">
+                    <span className="font-medium text-gray-600">Currency:</span>
+                  </div>
+                </div>
+              </div>
+              <br />
               <h1 className="font-bold">Line item(s)</h1>
 
               <div className="overflow-x-auto">

@@ -9,7 +9,6 @@ import { FaEdit } from "react-icons/fa";
 import { AiFillDelete } from "react-icons/ai";
 import { Pagination } from "antd";
 import { AiOutlineSearch } from "react-icons/ai";
-import Loader from "../../components/Loader";
 import {
   useBankListQuery,
   useBankDeleteMutation,
@@ -99,7 +98,6 @@ const Banks = () => {
       setSortOrder("asc");
     }
   };
-
 
   // if (isBankListLoading) {
   //   return <Loader />;
