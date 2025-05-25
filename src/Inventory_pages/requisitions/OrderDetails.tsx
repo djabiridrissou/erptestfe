@@ -7,9 +7,14 @@ import {
 import { AiOutlineFilePdf } from "react-icons/ai";
 import axios from "axios";
 import { useEffect, useState } from "react";
+import { FaEdit } from "react-icons/fa";
+import EditOrderRequest from "./EditOrderRequest";
+EditOrderRequest;
 
 const OrderDetails = ({ order, setOpen, refetch }: any) => {
-  console.log("order items", order);
+  const [edit, setEdit] = useState(false);
+
+  // console.log("order items", order);
 
   const [approve_line_items, setApproveLineItems] = useState([]);
 
@@ -18,7 +23,6 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
     const initialApprovedItems = order?.items
       .filter((item) => item.approved)
       .map((item) => item._id);
-    console.log("initialApprovedItems", initialApprovedItems);
     setApproveLineItems(initialApprovedItems);
   }, [order]);
 
@@ -136,239 +140,221 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[1000] flex items-center h-screen w-full mx-auto justify-center overflow-x-hidden bg-[#00000080] fade-in"
-      onClick={handleClose}
-    >
-      <div className="fixed top-0 right-0 h-screen max-sm:w-10/12 w-[50%] flex flex-col justify-between bg-white  overflow-y-auto cart-pop-up">
-        <div className="p-4">
-          <div className="flex items-center justify-center fade-in">
-            <img src="/images/jodi-logo.png" alt="" />
-          </div>
-          <h1 className="text-center text-xl text-[#000] font-extrabold my-3 uppercase">
-            Order Details
-          </h1>
+    <>
+      {edit && <EditOrderRequest setOpen={setEdit} itemData={order} />}
 
-          <div className="text-black">
-            <h1 className="font-bold">General Details</h1>
-            <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
-              {/* Left Column */}
-              <div className="space-y-4">
-                <p className="text-sm">
-                  <span className="font-semibold text-black bg-amber-100">
-                    PR NO:
-                  </span>{" "}
-                  <span className="bg-amber-100">{order?.po_req_no}</span>
-                </p>
-                <p className="text-sm">
-                  <span className="font-semibold text-black">Date:</span>{" "}
-                  <span className="">{formatDate(new Date())}</span>
-                </p>
-                <p className="text-sm">
-                  <span className="font-semibold text-black">Status:</span>{" "}
-                  <span className="">{order?.status || "-"}</span>
-                </p>
-                <p className="text-sm">
-                  <span className="font-semibold text-black">
-                    Estimated Amount:
-                  </span>{" "}
-                  <span className="bg-amber-100">
-                    ${formatNumber(order?.total_amount)}
-                  </span>
-                </p>
-                <p className="text-sm">
-                  <span className="font-semibold text-black bg-amber-100">
-                    Project:
-                  </span>{" "}
-                  <span className="bg-amber-100">
-                    {order?.project_id?.project_code == "JPROJ-001"
-                      ? "Global Inventory"
-                      : `${order?.project_id?.description} - ${order?.project_id?.project_code}`}
-                  </span>
-                </p>
-                <p className="text-sm" title={order.description}>
-                  <span className="font-semibold text-black">Reason:</span>{" "}
-                  <span className="">{order?.description || "-"}</span>
-                </p>
+      <div
+        className="fixed inset-0 z-[1000] flex items-center h-screen w-full mx-auto justify-center overflow-x-hidden bg-[#00000080] fade-in"
+        onClick={handleClose}
+      >
+        <div className="fixed top-0 right-0 h-screen max-sm:w-10/12 w-[50%] flex flex-col justify-between bg-white  overflow-y-auto cart-pop-up">
+          <div className="p-4">
+            <div className="flex items-center justify-center fade-in">
+              <img src="/images/jodi-logo.png" alt="" />
+            </div>
+            <h1 className="text-center text-xl text-[#000] font-extrabold my-3 uppercase">
+              Order Details
+            </h1>
 
-                <p className="text-sm" title={order.description}>
-                  <span className="font-semibold text-black">Comment:</span>{" "}
-                  <span className="">{order?.comments || "-"}</span>
-                </p>
-              </div>
-
-              {/* Right Column */}
-              <div className="space-y-4">
-                <p className="text-sm">
-                  <span className="font-semibold text-black">
-                    Requested By:
-                  </span>{" "}
-                  <span className="">
-                    {order?.created_by?.firstname +
-                      " " +
-                      order?.created_by?.lastname || "-"}
-                  </span>
-                </p>
-                <p className="text-sm">
-                  <span className="font-semibold text-black">Currency:</span>{" "}
-                  <span className="">{order?.currency || "-"}</span>
-                </p>
-                <p className="text-sm">
-                  <span className="font-semibold text-black">
-                    Priority Level:
-                  </span>{" "}
-                  <span className="">{order?.priority || "-"}</span>
-                </p>
-                <p className="text-sm">
-                  <span className="font-semibold text-black">Due Date:</span>{" "}
-                  <span className="">{formatDate2(order?.due_date)}</span>
-                </p>
-                <p className="text-sm flex gap-2">
-                  <span className="font-semibold text-black">
-                    Attached Doc:
-                  </span>{" "}
-                  <span className="flex items-center justify-center gap-4">
-                    <span
-                      className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
-                      title="View Document"
-                      onClick={() => viewDocument(order?._id)}
-                    >
-                      <AiOutlineFilePdf size={14} /> Docs
+            <div className="text-black">
+              <h1 className="font-bold">General Details</h1>
+              <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
+                {/* Left Column */}
+                <div className="space-y-4">
+                  <p className="text-sm">
+                    <span className="font-semibold text-black bg-amber-100">
+                      PR NO:
+                    </span>{" "}
+                    <span className="bg-amber-100">{order?.po_req_no}</span>
+                  </p>
+                  <p className="text-sm">
+                    <span className="font-semibold text-black">Date:</span>{" "}
+                    <span className="">{formatDate(new Date())}</span>
+                  </p>
+                  <p className="text-sm">
+                    <span className="font-semibold text-black">Status:</span>{" "}
+                    <span className="">{order?.status || "-"}</span>
+                  </p>
+                  {/* <p className="text-sm">
+                    <span className="font-semibold text-black">
+                      Estimated Amount:
+                    </span>{" "}
+                    <span className="bg-amber-100">
+                      ${formatNumber(order?.total_amount)}
                     </span>
-                  </span>
-                </p>
-              </div>
-            </section>
+                  </p> */}
+                  <p className="text-sm">
+                    <span className="font-semibold text-black bg-amber-100">
+                      Project:
+                    </span>{" "}
+                    <span className="bg-amber-100">
+                      {order?.project_id?.project_code == "JPROJ-001"
+                        ? "Global Inventory"
+                        : `${order?.project_id?.description} - ${order?.project_id?.project_code}`}
+                    </span>
+                  </p>
+                  <p className="text-sm" title={order.description}>
+                    <span className="font-semibold text-black">Reason:</span>{" "}
+                    <span className="">{order?.description || "-"}</span>
+                  </p>
 
-            <br />
+                  <p className="text-sm" title={order.description}>
+                    <span className="font-semibold text-black">Comment:</span>{" "}
+                    <span className="">{order?.comments || "-"}</span>
+                  </p>
+                </div>
 
-            <h1 className="font-bold">Line item(s)</h1>
-            {order?.items &&
-              order?.items?.map((item, i) => (
-                <section
-                  className={`grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm relative ${
-                    item.approved
-                      ? "border-r-8 !border-r-green-500 mb-2"
-                      : item.approved == null
-                      ? ""
-                      : "border-r-8 !border-r-red-500 mb-2"
-                  }`}
-                  key={i}
-                >
-                  <div className="absolute top-4 right-4 flex items-center space-x-2">
-                    <h1
-                      className="text-red-500 text-xs font-bold"
-                      hidden={order.status !== "Denied"}
-                    >
-                      Denied
-                    </h1>
-                  </div>
-
-                  {/* Left Column */}
-                  <div className="space-y-4">
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Item Name:
-                      </span>{" "}
-                      <span className="">{item?.product_id?.description}</span>
-                    </p>
-                    {/* <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Category:
-                      </span>{" "}
-                      <span className="">{item?.product_id?.category}</span>
-                    </p> */}
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Item Code:
-                      </span>{" "}
-                      <span className="">{item?.product_id?.code}</span>
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Part Number:
-                      </span>{" "}
-                      <span className="">{item?.product_id?.pat_number}</span>
-                    </p>
-                    {/* <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Unit of Measure:
-                      </span>{" "}
-                      <span className="">
-                        {item?.product_id?.unit_of_measure}
-                      </span>
-                    </p> */}
-                    {/* <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Specifications:
-                      </span>{" "}
-                      <span className="">
-                        {item?.product_id?.specifications}
-                      </span>
-                    </p> */}
-                  </div>
-
-                  {/* Right Column */}
-                  <div className="space-y-4">
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Maximum Stock Level:
-                      </span>{" "}
-                      <span className="">
-                        {item?.product_id?.maximum_stock_level}
-                      </span>{" "}
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Quantity Ordered:
-                      </span>{" "}
-                      <span className="">{item?.quantity}</span>{" "}
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Average Unit Price:
-                      </span>{" "}
-                      <span className="">
-                        ${formatNumber(item?.product_id?.average_price)}
-                      </span>{" "}
-                    </p>
-                    {/* <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Quantity In Stock:
-                      </span>{" "}
-                      <span className="">{item?.product_id?.in_stock}</span>{" "}
-                    </p> */}
-                    {/* <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Reorder Level:
-                      </span>{" "}
-                      <span className="">
-                        {item?.product_id?.reorder_level}
-                      </span>{" "}
-                    </p> */}
-
-                    {/* <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Stock Location:
-                      </span>{" "}
-                      <span className="">
-                        {item?.product_id?.stock_location}
-                      </span>{" "}
-                    </p> */}
-                    <hr />
-                    <span className="block">
-                      <span className="font-extrabold">Estimated Cost: </span>{" "}
-                      <span className="">
-                        ${formatNumber(item?.projected_total)}
+                {/* Right Column */}
+                <div className="space-y-4">
+                  <p className="text-sm">
+                    <span className="font-semibold text-black">
+                      Requested By:
+                    </span>{" "}
+                    <span className="">
+                      {order?.created_by?.firstname +
+                        " " +
+                        order?.created_by?.lastname || "-"}
+                    </span>
+                  </p>
+                  <p className="text-sm">
+                    <span className="font-semibold text-black">Currency:</span>{" "}
+                    <span className="">{order?.currency || "-"}</span>
+                  </p>
+                  <p className="text-sm">
+                    <span className="font-semibold text-black">
+                      Priority Level:
+                    </span>{" "}
+                    <span className="">{order?.priority || "-"}</span>
+                  </p>
+                  <p className="text-sm">
+                    <span className="font-semibold text-black">Due Date:</span>{" "}
+                    <span className="">{formatDate2(order?.due_date)}</span>
+                  </p>
+                  <p className="text-sm flex gap-2">
+                    <span className="font-semibold text-black">
+                      Attached Doc:
+                    </span>{" "}
+                    <span className="flex items-center justify-center gap-4">
+                      <span
+                        className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                        title="View Document"
+                        onClick={() => viewDocument(order?._id)}
+                      >
+                        <AiOutlineFilePdf size={14} /> Docs
                       </span>
                     </span>
-                  </div>
-                </section>
-              ))}
+                  </p>
+                </div>
+              </section>
+
+              <br />
+
+              <div>
+                <div className="flex items-center justify-between pr-4 py-2">
+                  <h1 className="font-bold">Line item(s)</h1>
+                  <button
+                    className="bg-amber-600 disabled:bg-amber-200 disabled:pointer-events-none px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white cursor-pointer"
+                    title="View Document"
+                    onClick={() => setEdit(true)}
+                    disabled={order?.status !== "Pending"}
+                  >
+                    <FaEdit size={14} /> Edit
+                  </button>
+                </div>
+
+                <table className="min-w-full divide-y divide-gray-200 border rounded-lg overflow-hidden">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Item Details
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Stock & Pricing
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Status
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {order?.items &&
+                      order?.items?.map((item, i) => (
+                        <tr
+                          key={i}
+                          className={`hover:bg-gray-50 ${
+                            item.approved
+                              ? "border-l-4 border-l-green-500"
+                              : item.approved == null
+                              ? ""
+                              : "border-l-4 !border-l-red-500"
+                          }`}
+                        >
+                          <td className="px-6 py-4">
+                            <div className="space-y-2">
+                              <p className="text-sm">
+                                <span className="font-semibold text-black">
+                                  Item Name:{" "}
+                                </span>
+                                <span>{item?.product_id?.description}</span>
+                              </p>
+                              <p className="text-sm">
+                                <span className="font-semibold text-black">
+                                  Item Code:{" "}
+                                </span>
+                                <span>{item?.product_id?.code}</span>
+                              </p>
+                              <p className="text-sm">
+                                <span className="font-semibold text-black">
+                                  Part Number:{" "}
+                                </span>
+                                <span>{item?.product_id?.pat_number}</span>
+                              </p>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4">
+                            <div className="space-y-2">
+                              <p className="text-sm">
+                                <span className="font-semibold text-black">
+                                  Maximum Stock Level:{" "}
+                                </span>
+                                <span>
+                                  {item?.product_id?.maximum_stock_level}
+                                </span>
+                              </p>
+                              <p className="text-sm">
+                                <span className="font-semibold text-black">
+                                  Quantity Ordered:{" "}
+                                </span>
+                                <span>{item?.quantity}</span>
+                              </p>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 text-right">
+                            {order.status === "Denied" && (
+                              <span className="text-red-500 text-xs font-bold">
+                                Denied
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

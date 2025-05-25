@@ -38,10 +38,10 @@ function listEmployees(employees) {
 }
 
 const getExchangeRate = (currency, ratesData) => {
-  if (currency === "USD") return 1;
+  if (currency === "GHS") return 1;
 
   const rateObj = ratesData?.find(
-    (rate) => rate.from === "USD" && rate.to === currency
+    (rate) => rate.from === "GHS" && rate.to === currency
   );
   return rateObj ? rateObj.rate : null;
 };
@@ -67,7 +67,7 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
   const overallTotal = expense?.total_amount || 0;
 
   // Convert overallTotal to USD
-  const overallTotalInUSD = convertToUSD(
+  const overallTotalInGHS = convertToUSD(
     overallTotal,
     currency,
     ratesData?.data
@@ -75,12 +75,8 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
 
   // Check approval eligibility
   const isEligible =
-    overallTotalInUSD !== null && overallTotalInUSD <= expenseApprovalLimit;
+    overallTotalInGHS !== null && overallTotalInGHS <= expenseApprovalLimit;
 
-  // Log results
-  console.log("Overall Total in USD:", overallTotalInUSD);
-  console.log("PO Approval Limit:", expenseApprovalLimit);
-  console.log("Is User Eligible to Approve?", isEligible);
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     if (e.target === e.currentTarget) {
       // setOrder()

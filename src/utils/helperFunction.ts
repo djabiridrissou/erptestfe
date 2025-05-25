@@ -28,6 +28,40 @@ export const exportData = async (route: string, file_name: string) => {
   }
 };
 
+
+export const exportData2 = async (
+  route: string,
+  file_name: string,
+  file_type: "xlsx" | "csv" = "xlsx"
+) => {
+  try {
+    const response = await axios.get(
+      `${import.meta.env.VITE_MAIN_SERVER}/api/${route}`,
+      {
+        withCredentials: true,
+        responseType: "blob",
+      }
+    );
+
+    const mimeType =
+      file_type === "csv"
+        ? "text/csv"
+        : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+    const extension = file_type === "csv" ? "csv" : "xlsx";
+
+    const blob = new Blob([response.data], { type: mimeType });
+
+    const link = document.createElement("a");
+    link.href = window.URL.createObjectURL(blob);
+    link.download = `${file_name}.${extension}`;
+    link.click();
+  } catch (error) {
+    console.error("Error during export:", error);
+    toast.error("Error during export");
+  }
+};
+
 //function to export zip data
 export const exportZipData = async (route: string, file_name: string) => {
   try {

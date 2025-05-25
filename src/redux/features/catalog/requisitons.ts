@@ -23,6 +23,35 @@ export const requisitionsApi = inventorySlice.injectEndpoints({
       },
     }),
 
+    editPurchaseRequest: builder.mutation({
+      query: (payload) => {
+        const formData = new FormData();
+        // Append data to FormData
+        formData.append(`files`, payload.doc);
+        formData.append("items", JSON.stringify(payload.items));
+        formData.append(`type`, payload.type);
+        formData.append(`project_id`, payload.project_id);
+        formData.append(`due_date`, payload.due_date);
+        formData.append(`description`, payload.description);
+        formData.append(`priority`, payload.priority);
+
+        return {
+          url: `catalog/purchase/update-request/${payload.id}`,
+          method: "PATCH",
+          body: formData,
+          credentials: "include",
+        };
+      },
+    }),
+
+    deletePurchaseRequest: builder.mutation({
+      query: (id) => ({
+        url: `/catalog/purchase/delete-request/${id}`,
+        method: "DELETE",
+        credentials: "include",
+      }),
+    }),
+
     editStockItem: builder.mutation({
       query: ({ reqBody, id }) => ({
         url: `/catalog/update?productId=${id}`,
@@ -62,6 +91,8 @@ export const requisitionsApi = inventorySlice.injectEndpoints({
 
 export const {
   useCreatePurchaseRequestMutation,
+  useEditPurchaseRequestMutation,
+  useDeletePurchaseRequestMutation,
   useFetchPurchaseRequestsQuery,
   useValidatePRsMutation,
   useEditStockItemMutation,
