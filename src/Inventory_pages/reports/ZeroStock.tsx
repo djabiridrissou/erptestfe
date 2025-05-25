@@ -136,7 +136,7 @@ const ZeroStock = () => {
             title="Export"
             onClick={() =>
               exportData2(
-                `inventory/catalog/delivery/download-csv-report`,
+                `inventory/product/export-out-stock`,
                 `ZERO STOCK ITEMS`,
                 "csv"
               )

@@ -136,7 +136,7 @@ const LowStock = () => {
             title="Export"
             onClick={() =>
               exportData2(
-                `inventory/catalog/delivery/download-csv-report`,
+                `inventory/product/export-low-stock`,
                 `LOW STOCK ITEMS`,
                 "csv"
               )
