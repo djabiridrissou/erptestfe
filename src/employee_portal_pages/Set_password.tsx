@@ -10,10 +10,19 @@ import Loader from "../components/Loader";
 import { EyeInvisibleOutlined, EyeTwoTone } from "@ant-design/icons";
 import { Input } from "antd";
 import Swal from "sweetalert2";
+import PasswordStrengthIndicator from "../utils/PasswordStrengthIndicator";
+// Enhanced password validation with regex
+const passwordRules = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[^a-zA-Z0-9])(?!.*\s).{8,}$/;
 
 const schema = Yup.object().shape({
   staff_id: Yup.string().required("Staff ID is required"),
-  password: Yup.string().required("Password is required").min(8),
+  password: Yup.string()
+    .required("Password is required")
+    .min(8, "Password must be at least 8 characters")
+    .matches(
+      passwordRules,
+      "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character"
+    ),
   confirm_password: Yup.string()
     .oneOf([Yup.ref("password"), ""], "Passwords must match!")
     .required("Confirm password is required!"),
@@ -64,7 +73,6 @@ const Set_password = () => {
           title: "Oops...",
           text: errorData?.data?.error || "Something went wrong!",
           icon: "error",
-          // timer: 5000,
           confirmButtonColor: "#727cf5",
           showConfirmButton: true,
         });
@@ -93,7 +101,7 @@ const Set_password = () => {
           <div className="bg-white py-6 px-3 shadow sm:rounded-lg sm:px-10">
             <form onSubmit={handleSubmit}>
               <div className="w-full mb-3">
-                <label htmlFor="email" className={`${styles.label}`}>
+                <label htmlFor="staff_id" className={`${styles.label}`}>
                   Staff ID
                 </label>
                 <input
@@ -115,6 +123,7 @@ const Set_password = () => {
                   </span>
                 )}
               </div>
+              
               <div className="w-full mb-3">
                 <label htmlFor="password" className={`${styles.label} !mb-4`}>
                   Password
@@ -125,12 +134,16 @@ const Set_password = () => {
                   className={`${styles.input}`}
                   style={{ backgroundColor: "rgba(255, 255, 255, 0.75)" }}
                   placeholder="Enter Password"
-                  iconRender={(visible: any) =>
+                  iconRender={(visible) =>
                     visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />
                   }
                   value={values.password}
                   onChange={handleChange}
                 />
+                
+                {/* Password Strength Indicator */}
+                <PasswordStrengthIndicator password={values.password} />
+                
                 {errors.password && touched.password && (
                   <span className="text-red-500 pt-2 block fade-in">
                     {errors.password}
@@ -139,7 +152,7 @@ const Set_password = () => {
               </div>
 
               <div className="w-full mb-3">
-                <label htmlFor="password" className={`${styles.label} !mb-4`}>
+                <label htmlFor="confirm_password" className={`${styles.label} !mb-4`}>
                   Confirm Password
                 </label>
                 <Input.Password
@@ -148,7 +161,7 @@ const Set_password = () => {
                   className={`${styles.input}`}
                   style={{ backgroundColor: "rgba(255, 255, 255, 0.75)" }}
                   placeholder="Confirm Password"
-                  iconRender={(visible: any) =>
+                  iconRender={(visible) =>
                     visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />
                   }
                   value={values.confirm_password}

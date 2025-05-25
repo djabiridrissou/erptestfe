@@ -22,7 +22,6 @@ export const issuancepi = financeSlice.injectEndpoints({
         formData.append(`work_front`, work_front);
         formData.append(`items`, JSON.stringify(items));
 
-
         return {
           url: "/issuance/create",
           method: "POST",
@@ -51,8 +50,16 @@ export const issuancepi = financeSlice.injectEndpoints({
     }),
 
     fetchDistributionLog: builder.query({
-      query: ({ page, limit, searchTerm, sortOrder, sortField }) => ({
-        url: `/issuance/fetch-all?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}`,
+      query: ({
+        page,
+        limit,
+        searchTerm,
+        sortOrder,
+        sortField,
+        startDate,
+        endDate,
+      }) => ({
+        url: `/issuance/fetch-all?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&startDate=${startDate}&endDate=${endDate}`,
         method: "GET",
         credentials: "include",
       }),

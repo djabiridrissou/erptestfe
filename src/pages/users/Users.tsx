@@ -332,23 +332,37 @@ const Users = () => {
                           >
                             <FaEdit size={14} className="" />
                           </span>
+
                           {user?.enabled ? (
-                            <span
-                              className="border border-yellow-500 text-yellow-500 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer"
-                              title="Disable User"
-                              onClick={() => handleDisableButtonClick(user)}
-                            >
-                              <FaUserLock size={14} className="" />
-                            </span>
+                            // ENABLED - Option to disable
+                            <div className="flex items-center gap-2">
+                              <span
+                                className="border border-red-500 text-red-500 hover:text-white flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-red-500 transition-all duration-300 cursor-pointer"
+                                title="Disable User"
+                                onClick={() => handleDisableButtonClick(user)}
+                              >
+                                <FaUserLock size={14} />
+                              </span>
+                              <span className="text-xs px-2 py-1 rounded-full bg-green-100 text-green-700">
+                                Active
+                              </span>
+                            </div>
                           ) : (
-                            <span
-                              className="border border-green-500 text-green-500 hover:text-white flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-green-500 transition-all duration-300 cursor-pointer"
-                              title="Enable User"
-                              onClick={() => handleEnableButtonClick(user)}
-                            >
-                              <FaUserCheck size={14} className="" />
-                            </span>
+                            // DISABLED - Option to enable
+                            <div className="flex items-center gap-2">
+                              <span
+                                className="border border-green-500 text-green-500 hover:text-white flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-green-500 transition-all duration-300 cursor-pointer"
+                                title="Enable User"
+                                onClick={() => handleEnableButtonClick(user)}
+                              >
+                                <FaUserCheck size={14} />
+                              </span>
+                              <span className="text-xs px-2 py-1 rounded-full bg-red-100 text-red-700">
+                                Disabled
+                              </span>
+                            </div>
                           )}
+
                           <span
                             className="border border-[#f43f5e] text-[#f43f5e] hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#f43f5e] transition-all duration-300 cursor-pointer"
                             title="Delete"

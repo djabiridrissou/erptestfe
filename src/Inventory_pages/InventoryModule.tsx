@@ -10,6 +10,8 @@ import StockReturns from "./stock_returns/StockReturns";
 import StockDashboard from "./StockDashboard";
 import { useSelector } from "react-redux";
 import { RootState } from "../redux/store";
+import Reports from "./reports/Reports";
+
 
 const InventoryModule = () => {
   const tabContainerRef = useRef(null);
@@ -120,6 +122,9 @@ const InventoryModule = () => {
       {activeTab === "Receiving History" && <StockReceiving />}
       {activeTab === "Purchase Orders" && <Procuments />}
       {activeTab === "Requisitions" && <AllRequistions />}
+      {activeTab === "Reports" && <Reports />}
+
+      
     </>
   );
 };

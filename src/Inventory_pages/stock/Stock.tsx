@@ -13,6 +13,7 @@ import {
   useFetchStockItemsQuery,
 } from "../../redux/features/inventory/stock";
 import {
+  exportData2,
   formatDate2,
   formatNumber,
   getSupplierNames,
@@ -25,6 +26,7 @@ import AddStock from "./AddStock";
 import LoadStock from "./LoadStock";
 import EditStock from "./EditStock";
 import ReassignStock from "./ReassignStock";
+import { MdDownload } from "react-icons/md";
 
 const Stock = () => {
   PageTitle("Stock | Inventory");
@@ -242,6 +244,20 @@ const Stock = () => {
               <span className="ml-2 max-md:hidden font-medium">
                 Reassign Stock
               </span>
+            </button>
+            <button
+              className="flex items-center justify-center bg-[#39afd1] text-white py-[5px] px-[14.4px] max-md:px-[10px] shadow-md rounded-md focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
+              title="Export"
+              onClick={() =>
+                exportData2(
+                  `inventory/product/export`,
+                  `JODI_DRILLING_INVENTORY`,
+                  "csv"
+                )
+              }
+            >
+              <MdDownload size={18} />
+              <span className="max-md:hidden flex">Export</span>
             </button>
           </div>
         </div>

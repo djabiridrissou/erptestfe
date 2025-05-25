@@ -3,7 +3,11 @@ import { Modal, Pagination } from "antd";
 import { useState } from "react";
 import { styles } from "../../styles";
 import { PageTitle } from "../../utils/PageTitle";
-import { formatDate2, formatDate4, formatNumber } from "../../utils/helperFunction";
+import {
+  formatDate2,
+  formatDate4,
+  formatNumber,
+} from "../../utils/helperFunction";
 import Swal from "sweetalert2";
 import { useFetchBillsQuery } from "../../redux/features/finance/accounts_payable";
 import axios from "axios";
@@ -224,7 +228,7 @@ const PaidInvoices = () => {
             <thead className={`${styles.thead} text-xs`}>
               <tr>
                 <th className={styles.th}>#</th>
-                <th className={styles.th}>No</th>
+                <th className={styles.wide_tb_th2}>Voucher No</th>
                 <th className={`${styles.wide_tb_th} border`}>Invoice No</th>
                 <th className={`${styles.wide_tb_th} border`}>Payment Date</th>
                 <th className={`${styles.wide_tb_th} border`}>Paid Amount</th>

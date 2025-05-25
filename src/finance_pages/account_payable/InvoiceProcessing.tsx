@@ -585,21 +585,65 @@ const CreateBill = ({ setOpen, refetch }: any) => {
     setCalculatedPrice(discountedAmount);
   }, [formik.values.amount, formik.values.discount]);
 
+  // const handleExtraExpensesChange = (index, value, name) => {
+  //   if (name === "description") {
+  //     const selectedItem = witholdingsData?.data.find(
+  //       (item) => item.name === value
+  //     );
+
+  //     formik.setFieldValue(`extra_expenses[${index}].description`, value);
+  //     formik.setFieldValue(
+  //       `extra_expenses[${index}].id`,
+  //       selectedItem?._id || ""
+  //     );
+  //     formik.setFieldValue(
+  //       `extra_expenses[${index}].amount`,
+  //       Number(((selectedItem?.rate * calculatedPrice) / 100).toFixed(2)) || ""
+  //     );
+  //   } else {
+  //     formik.setFieldValue(`extra_expenses[${index}].${name}`, value);
+  //   }
+  // };
+
   const handleExtraExpensesChange = (index, value, name) => {
     if (name === "description") {
       const selectedItem = witholdingsData?.data.find(
         (item) => item.name === value
       );
 
+      // Update description and ID
       formik.setFieldValue(`extra_expenses[${index}].description`, value);
       formik.setFieldValue(
         `extra_expenses[${index}].id`,
         selectedItem?._id || ""
       );
-      formik.setFieldValue(
-        `extra_expenses[${index}].amount`,
-        Number(((selectedItem?.rate * calculatedPrice) / 100).toFixed(2)) || ""
-      );
+
+      if (
+        selectedItem &&
+        /vat/i.test(selectedItem.name) &&
+        selectedItem.rate >= 15
+      ) {
+        // Calculate total of other extra expenses (excluding current VAT entry)
+        console.log(
+          "formik.values.extra_expenses",
+          formik.values.extra_expenses
+        );
+        const otherExpensesTotal = formik.values.extra_expenses
+          .filter((_, i) => i !== index)
+          .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+        const baseAmount = calculatedPrice + otherExpensesTotal;
+        const vatAmount = Number(
+          ((selectedItem.rate * baseAmount) / 100).toFixed(2)
+        );
+
+        formik.setFieldValue(`extra_expenses[${index}].amount`, vatAmount);
+      } else {
+        const normalAmount =
+          Number(((selectedItem?.rate * calculatedPrice) / 100).toFixed(2)) ||
+          "";
+        formik.setFieldValue(`extra_expenses[${index}].amount`, normalAmount);
+      }
     } else {
       formik.setFieldValue(`extra_expenses[${index}].${name}`, value);
     }
@@ -767,9 +811,69 @@ const CreateBill = ({ setOpen, refetch }: any) => {
 
           <br />
 
-          <p className="font-bold text-red-600" hidden={!poCurrency}>
+          <p
+            className="font-bold text-red-600 text-center"
+            hidden={!poCurrency}
+          >
             Currency for the selected PO is {poCurrency}
           </p>
+
+          {/* Supplier Details */}
+          <div className="bg-white shadow-md rounded-lg p-4 border border-gray-200">
+            <h2 className="text-lg font-semibold text-gray-800 mb-4">
+              Supplier Information
+            </h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-3 gap-x-6 text-sm text-gray-700">
+              <div className="flex gap-1 whitespace-nowrap overflow-hidden text-ellipsis">
+                <span className="font-medium text-gray-600">Name:</span>
+                <span className="truncate">
+                  {selectedPO?.supplier_id?.name || "—"}
+                </span>
+              </div>
+
+              <div className="flex gap-1 whitespace-nowrap overflow-hidden text-ellipsis">
+                <span className="font-medium text-gray-600">Address:</span>
+                <span className="truncate">
+                  {selectedPO?.supplier_id?.address || "—"}
+                </span>
+              </div>
+
+              <div className="flex gap-1 whitespace-nowrap overflow-hidden text-ellipsis">
+                <span className="font-medium text-gray-600">
+                  Contact Number:
+                </span>
+                <span className="truncate">
+                  {selectedPO?.supplier_id?.contact_number || "—"}
+                </span>
+              </div>
+
+              <div className="flex gap-1 whitespace-nowrap overflow-hidden text-ellipsis">
+                <span className="font-medium text-gray-600">
+                  Contact Email:
+                </span>
+                <span className="truncate">
+                  {selectedPO?.supplier_id?.contact_email || "—"}
+                </span>
+              </div>
+
+              {selectedPO?.supplier_id?.payment_terms && (
+                <div className="flex gap-1 whitespace-nowrap overflow-hidden text-ellipsis">
+                  <span className="font-medium text-gray-600">
+                    Payment Terms:
+                  </span>
+                  <span className="truncate">
+                    {selectedPO?.supplier_id?.payment_terms} Pymt Terms
+                  </span>
+                </div>
+              )}
+
+              <div className="flex gap-1 whitespace-nowrap overflow-hidden text-ellipsis">
+                <span className="font-medium text-gray-600">Currency:</span>
+                <span className="truncate">{poCurrency || "—"}</span>
+              </div>
+            </div>
+          </div>
 
           <br />
 

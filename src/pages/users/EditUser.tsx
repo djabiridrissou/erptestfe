@@ -301,7 +301,7 @@ const EditUser = ({ setOpen, itemData, refetch }: any) => {
                 htmlFor="poApprovalLimit"
                 className={`${styles.label} text-blue-600 font-bold`}
               >
-                Purchase Order Approval Limit (USD)
+                Purchase Order Approval Limit (GHS)
               </label>
               <Input
                 type="number"
@@ -325,7 +325,7 @@ const EditUser = ({ setOpen, itemData, refetch }: any) => {
                 htmlFor="expenseApprovalLimit"
                 className={`${styles.label} text-blue-600 font-bold`}
               >
-                Expense Approval Limit (USD)
+                Expense Approval Limit (GHS)
               </label>
               <Input
                 type="number"

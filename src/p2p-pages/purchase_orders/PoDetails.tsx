@@ -14,15 +14,15 @@ import { useSelector } from "react-redux";
 import { useFetchExchageRatessQuery } from "../../redux/features/finance/exchange_rate";
 
 const getExchangeRate = (currency, ratesData) => {
-  if (currency === "USD") return 1;
+  if (currency === "GHS") return 1;
 
   const rateObj = ratesData?.find(
-    (rate) => rate.from === "USD" && rate.to === currency
+    (rate) => rate.from === "GHS" && rate.to === currency
   );
   return rateObj ? rateObj.rate : null;
 };
 
-const convertToUSD = (amount, currency, ratesData) => {
+const convertToGHS = (amount, currency, ratesData) => {
   const rate = getExchangeRate(currency, ratesData);
   return rate ? amount / rate : null;
 };
@@ -30,7 +30,7 @@ const convertToUSD = (amount, currency, ratesData) => {
 const PoDetails = ({ order, setOpen, refetch }: any) => {
   const { user } = useSelector((state: RootState) => state.auth) as any;
 
-  console.log("order", order)
+  // console.log("order", order)
 
   const { data: ratesData } = useFetchExchageRatessQuery({
     page: 1,
@@ -40,11 +40,11 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
     sortOrder: "",
   });
   // Fetch necessary values
-  const poApprovalLimit = user?.poApprovalLimit || 0; 
-  const currency = order?.currency; 
-  const overallTotal = order?.gross_amount || 0; 
+  const poApprovalLimit = user?.poApprovalLimit || 0;
+  const currency = order?.currency;
+  const overallTotal = order?.gross_amount || 0;
   // Convert overallTotal to USD
-  const overallTotalInUSD = convertToUSD(
+  const overallTotalInGHS = convertToGHS(
     overallTotal,
     currency,
     ratesData?.data
@@ -52,7 +52,7 @@ const PoDetails = ({ order, setOpen, refetch }: any) => {
 
   // Check approval eligibility
   const isEligible =
-    overallTotalInUSD !== null && overallTotalInUSD <= poApprovalLimit;
+    overallTotalInGHS !== null && overallTotalInGHS <= poApprovalLimit;
 
   // console.log("PO", order);
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {

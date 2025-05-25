@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { PageTitle } from "../../../utils/PageTitle";
 import { styles } from "../../../styles";
 import { useFormik } from "formik";
@@ -9,13 +9,22 @@ import { useUserVerifyOTPResetMutation } from "../../../redux/features/users/use
 import Swal from "sweetalert2";
 import { Input } from "antd";
 import { EyeInvisibleOutlined, EyeTwoTone } from "@ant-design/icons";
+import PasswordStrengthIndicator from "../../../utils/PasswordStrengthIndicator";
+// Enhanced password validation
+const passwordRules = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[^a-zA-Z0-9])(?!.*\s).{8,}$/;
 
 const schema = Yup.object().shape({
   email: Yup.string()
     .email("Invalid email!")
     .required("Please enter your email"),
   otp: Yup.string().required("OTP is required"),
-  new_password: Yup.string().required("Password is required").min(8),
+  new_password: Yup.string()
+    .required("Password is required")
+    .min(8, "Password must be at least 8 characters")
+    .matches(
+      passwordRules,
+      "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character"
+    ),
   confirm_password: Yup.string()
     .oneOf([Yup.ref("new_password"), ""], "Passwords must match!")
     .required("Confirm password is required!"),
@@ -25,6 +34,7 @@ const SetNewPassword = () => {
   PageTitle("Reset Password");
   const navigate = useNavigate();
   const activation_email = localStorage.getItem("activation_email");
+  const [passwordVisible, setPasswordVisible] = useState(false);
 
   const [verifyOTP, { data, isLoading, isSuccess, error }] =
     useUserVerifyOTPResetMutation();
@@ -66,7 +76,6 @@ const SetNewPassword = () => {
           title: "Oops...",
           text: errorData?.data?.error || "Something went wrong!",
           icon: "error",
-          // timer: 5000,
           confirmButtonColor: "#727cf5",
           showConfirmButton: true,
         });
@@ -139,6 +148,7 @@ const SetNewPassword = () => {
                   </span>
                 )}
               </div>
+
               <div className="w-full mb-3">
                 <label htmlFor="password" className={`${styles.label} !mb-4`}>
                   New Password
@@ -148,13 +158,17 @@ const SetNewPassword = () => {
                   name="new_password"
                   className={`${styles.input}`}
                   style={{ backgroundColor: "rgba(255, 255, 255, 0.75)" }}
-                  placeholder="Enter New  Password"
-                  iconRender={(visible: any) =>
+                  placeholder="Enter New Password"
+                  iconRender={(visible) =>
                     visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />
                   }
                   value={values.new_password}
                   onChange={handleChange}
                 />
+                
+                {/* Password Strength Indicator */}
+                <PasswordStrengthIndicator password={values.new_password} />
+                
                 {errors.new_password && touched.new_password && (
                   <span className="text-red-500 pt-2 block fade-in">
                     {errors.new_password}
@@ -172,7 +186,7 @@ const SetNewPassword = () => {
                   className={`${styles.input}`}
                   style={{ backgroundColor: "rgba(255, 255, 255, 0.75)" }}
                   placeholder="Confirm New Password"
-                  iconRender={(visible: any) =>
+                  iconRender={(visible) =>
                     visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />
                   }
                   value={values.confirm_password}

@@ -23,7 +23,6 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
     const initialApprovedItems = order?.items
       .filter((item) => item.approved)
       .map((item) => item._id);
-    console.log("initialApprovedItems", initialApprovedItems);
     setApproveLineItems(initialApprovedItems);
   }, [order]);
 
@@ -251,12 +250,12 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
                   <span className="font-semibold text-black">Status:</span>{" "}
                   <span className="">{order?.status || "-"}</span>
                 </p>
-                <p className="text-sm">
+                {/* <p className="text-sm">
                   <span className="font-semibold text-black">
                     Estimated Amount:
                   </span>{" "}
                   <span className="">${formatNumber(order?.total_amount)}</span>
-                </p>
+                </p> */}
 
                 <p className="text-sm">
                   <span className="font-semibold text-black bg-amber-100">
@@ -325,142 +324,99 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
             <br />
 
             <h1 className="font-bold">Line item</h1>
-            {order?.items &&
-              order?.items?.map((item, i) => (
-                <section
-                  className={`grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm relative ${
-                    item.approved
-                      ? "border-r-8 !border-r-green-500 mb-2"
-                      : item.approved == null
-                      ? ""
-                      : "border-r-8 !border-r-red-500 mb-2"
-                  }`}
-                  key={i}
-                >
-                  {/* Checkbox for approval */}
-                  <div className="absolute top-4 right-4 flex items-center space-x-2">
-                    <input
-                      hidden={order.status === "Denied"}
-                      type="checkbox"
-                      className="w-5 h-5 accent-green-500 cursor-pointer"
-                      checked={approve_line_items.includes(item._id)}
-                      onChange={() => handleCheckboxChange(item._id)}
-                    />
-                    <h1
-                      className="text-red-500 text-xs font-bold"
-                      hidden={order.status !== "Denied"}
+
+            <table className="min-w-full divide-y divide-gray-200 border rounded-lg overflow-hidden">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Item Details
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Stock & Quantity
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Status
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {order?.items &&
+                  order?.items?.map((item, i) => (
+                    <tr
+                      key={i}
+                      className={`hover:bg-gray-50 ${
+                        item.approved
+                          ? "border-l-4 border-l-green-500"
+                          : item.approved == null
+                          ? ""
+                          : "border-l-4 !border-l-red-500"
+                      }`}
                     >
-                      Denied
-                    </h1>
-                  </div>
-
-                  {/* Left Column */}
-                  <div className="space-y-4">
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Item Name:
-                      </span>{" "}
-                      <span className="">{item?.product_id?.description}</span>
-                    </p>
-                    {/* <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Category:
-                      </span>{" "}
-                      <span className="">{item?.product_id?.category}</span>
-                    </p> */}
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Item Code:
-                      </span>{" "}
-                      <span className="">{item?.product_id?.code}</span>
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Part Number:
-                      </span>{" "}
-                      <span className="">{item?.product_id?.pat_number}</span>
-                    </p>
-                    {/* <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Reorder Level:
-                      </span>{" "}
-                      <span className="">
-                        {item?.product_id?.reorder_level}
-                      </span>{" "}
-                    </p> */}
-                    {/* <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Unit of Measure:
-                      </span>{" "}
-                      <span className="">
-                        {item?.product_id?.unit_of_measure}
-                      </span>
-                    </p> */}
-                    {/* <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Specifications:
-                      </span>{" "}
-                      <span className="">
-                        {item?.product_id?.specifications}
-                      </span>
-                    </p> */}
-                  </div>
-
-                  {/* Right Column */}
-                  <div className="space-y-4">
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Maximum Stock Level:
-                      </span>{" "}
-                      <span className="">
-                        {item?.product_id?.maximum_stock_level}
-                      </span>{" "}
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Quantity Ordered:
-                      </span>{" "}
-                      <span className="">{item?.quantity}</span>{" "}
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Average Unit Price:
-                      </span>{" "}
-                      <span className="">
-                        ${formatNumber(item?.product_id?.average_price)}
-                      </span>{" "}
-                    </p>
-                    {/* <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Quantity In Stock:
-                      </span>{" "}
-                      <span className="">{item?.product_id?.in_stock}</span>{" "}
-                    </p>
-                */}
-                    {/* <p className="text-sm">
-                      <span className="font-semibold text-black">
-                        Stock Location:
-                      </span>{" "}
-                      <span className="">
-                        {item?.product_id?.stock_location}
-                      </span>{" "}
-                    </p> */}
-                    <hr />
-                    <span className="block">
-                      <span className="font-extrabold">Estimated Cost: </span>{" "}
-                      <span className="">
-                        ${formatNumber(item?.projected_total)}
-                      </span>
-                    </span>
-                  </div>
-                  {/* <div className=" absolute bg-red-500 w-7 h-7 rounded-full top-5 right-8 flex items-center justify-center">
-                    <MdOutlineCancel className="text-white" />
-                  </div>
-                  <div className=" absolute bg-green-500 w-7 h-7 rounded-full top-5 right-1 flex items-center justify-center">
-                    <FaCheck className="text-white" />
-                  </div> */}
-                </section>
-              ))}
+                      <td className="px-6 py-4">
+                        <div className="space-y-2">
+                          <p className="text-sm">
+                            <span className="font-semibold text-black">
+                              Item Name:{" "}
+                            </span>
+                            <span>{item?.product_id?.description}</span>
+                          </p>
+                          <p className="text-sm">
+                            <span className="font-semibold text-black">
+                              Item Code:{" "}
+                            </span>
+                            <span>{item?.product_id?.code}</span>
+                          </p>
+                          <p className="text-sm">
+                            <span className="font-semibold text-black">
+                              Part Number:{" "}
+                            </span>
+                            <span>{item?.product_id?.pat_number}</span>
+                          </p>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="space-y-2">
+                          <p className="text-sm">
+                            <span className="font-semibold text-black">
+                              Maximum Stock Level:{" "}
+                            </span>
+                            <span>{item?.product_id?.maximum_stock_level}</span>
+                          </p>
+                          <p className="text-sm">
+                            <span className="font-semibold text-black">
+                              Quantity Ordered:{" "}
+                            </span>
+                            <span>{item?.quantity}</span>
+                          </p>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        {order.status !== "Denied" ? (
+                          <input
+                            type="checkbox"
+                            className="w-5 h-5 accent-green-500 cursor-pointer"
+                            checked={approve_line_items.includes(item._id)}
+                            onChange={() => handleCheckboxChange(item._id)}
+                          />
+                        ) : (
+                          <span className="text-red-500 text-xs font-bold">
+                            Denied
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
 
             <span className="flex gap-20 justify-center mt-20">
               <button

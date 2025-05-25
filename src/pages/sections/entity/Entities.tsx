@@ -244,7 +244,7 @@ const Entities = () => {
 
                   <th className={`${styles.th} border`}>
                     <span className={`${styles.sort_span}`}>
-                      COA Code Range
+                      Cost Center Code Range
                     </span>
                   </th>
 
@@ -265,7 +265,9 @@ const Entities = () => {
                         <td className={`${styles.td} border`}>
                           {(page - 1) * limit + index + 1}
                         </td>
-                        <td className={`${styles.td} border`}>{department.name}</td>
+                        <td className={`${styles.td} border`}>
+                          {department.name}
+                        </td>
                         <td className={`${styles.td} border`}>
                           {capitalizeFirstLetter(department?.designation) || ""}
                         </td>
@@ -542,7 +544,7 @@ const Units = () => {
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("naturalCode")}
                     >
-                      <span> COA Code</span>
+                      <span> Cost Center Code Range</span>
                       {sortField === "naturalCode" &&
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
@@ -565,7 +567,9 @@ const Units = () => {
                         <td className={`${styles.td} border`}>
                           {(page - 1) * limit + index + 1}
                         </td>
-                        <td className={`${styles.td} border`}>{department.name}</td>
+                        <td className={`${styles.td} border`}>
+                          {department.name}
+                        </td>
                         <td className={`${styles.td} border`}>
                           {capitalizeFirstLetter(department?.designation) || ""}
                         </td>
