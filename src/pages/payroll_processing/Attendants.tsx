@@ -894,7 +894,7 @@ const ExportAttendance = ({ setOpen, refetch }) => {
     try {
       await exportData(
         `hours/export-attendance?startDate=${startDate}&endDate=${endDate}`,
-        `Attendance Report`
+        `Attendance_Report_${formatDate2(startDate)}-${formatDate2(endDate)}`
       );
 
       Swal.fire({
