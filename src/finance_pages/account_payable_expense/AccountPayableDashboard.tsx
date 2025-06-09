@@ -142,7 +142,7 @@ const AccountPayableDashboard = () => {
           </ul>
         </div>
       </section>
-      <MonthlyPaymentTrends trendsData={trendsData} />
+      {/* <MonthlyPaymentTrends trendsData={trendsData} /> */}
     </div>
   );
 };
