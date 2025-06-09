@@ -109,6 +109,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
 
   const hasAssetAccess = privileges?.includes("ASSET_MANAGEMENT");
 
+  //old background hex #0B2230
+
   return (
     <Layout
       className={`fixed top-[60px] left-0 bottom-0 z-50 bg-[#ffffff] shadow-xl transition-all duration-500 ${
@@ -116,25 +118,25 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
       }`}
     >
       <Sider
-        theme="dark"
+        theme="light"
         width={230}
         collapsedWidth={56}
         collapsed={!sidebarOpen}
         trigger={null}
-        className="custom-sider h-screen overflow-hidden transition-all duration-500 !bg-[#0B2230] shadow-custom"
+        className="custom-sider h-screen overflow-hidden transition-all duration-500 !bg-[#660013] shadow-custom"
         style={{
           position: "fixed",
           height: "100vh",
         }}
       >
         <Menu
-          theme="dark"
+          theme="light"
           mode="inline"
-          className="sidebar flex flex-col mt-2 !bg-[#0B2230]"
+          className="sidebar flex flex-col mt-2 !bg-[#660013] " 
           openKeys={openKeys}
           onOpenChange={handleOpenChange}
           style={{
-            backgroundColor: "#0B2230",
+            backgroundColor: "#660013",
           }}
           items={[
             // Dashboard

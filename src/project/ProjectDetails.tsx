@@ -81,17 +81,17 @@ const ProjectDetails = () => {
 
   return (
     <>
-      <div className="w-full bg-gray-800 ">
+      <div className="w-full bg-[#660013] ">
         <div className="flex gap-10 py-4 px-2 border-b-2 border-gray-600 font-medium text-[#aaa]">
-          <div className="flex items-center gap-2 uppercase">
+          <div className="flex items-center gap-2 uppercase text-white">
             <FaUserAlt className="text-amber-600" />
             {data?.data?.customer_name}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 text-white">
             <IoPulseOutline className="text-amber-600" />
             {data?.data?.project_code}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 text-white">
             <FaRegCalendarDays className="text-amber-600" />{" "}
             {formatDate2(data?.data?.expected_start)} -{" "}
             {formatDate2(data?.data?.expected_closure)}
@@ -102,7 +102,7 @@ const ProjectDetails = () => {
           <div className="flex items-center gap-2">
             <button
               onClick={() => scrollTabs("prev")}
-              className="py-2 px-4 bg-gray-700 rounded"
+              className="py-2 px-4 bg-[#B00020] rounded text-white font-extrabold"
             >
               <MdOutlineSkipPrevious />
             </button>
@@ -116,8 +116,8 @@ const ProjectDetails = () => {
                   onClick={() => setActiveTab(tab)}
                   className={`py-2 px-4 rounded whitespace-nowrap ${
                     activeTab === tab
-                      ? "bg-gray-700 text-white"
-                      : "text-gray-400"
+                      ? "bg-[#D32F2F] text-white font-bold"
+                      : "text-[#f5f5f5] hover:bg-[#7F0014] transition duration-300"
                   }`}
                   hidden={
                     (tab == "Breakdown Input" && !hasInputAccess) ||
@@ -125,7 +125,8 @@ const ProjectDetails = () => {
                     (tab == "Suppl. Budget" && !hasSuplAccess) ||
                     (tab == "Forecast & Actual" && !hasForecstActualAccess) ||
                     (tab == "Requisitions" && !hasRequistionAccess) ||
-                    (tab == "Forecast Transfer" && !hasForecastTransferAccess) ||
+                    (tab == "Forecast Transfer" &&
+                      !hasForecastTransferAccess) ||
                     (tab == "Documents" && !hasDocumentAccess) ||
                     (tab == "Project Ledger" && !hasLedgerAccess)
                   }
@@ -136,7 +137,7 @@ const ProjectDetails = () => {
             </div>
             <button
               onClick={() => scrollTabs("next")}
-              className="py-2 px-4 bg-gray-700 rounded"
+              className="py-2 px-4 bg-[#B00020] rounded text-white font-extrabold"
             >
               <MdOutlineSkipNext />
             </button>
