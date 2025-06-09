@@ -624,10 +624,10 @@ const CreateBill = ({ setOpen, refetch }: any) => {
         selectedItem.rate >= 15
       ) {
         // Calculate total of other extra expenses (excluding current VAT entry)
-        console.log(
-          "formik.values.extra_expenses",
-          formik.values.extra_expenses
-        );
+        // console.log(
+        //   "formik.values.extra_expenses",
+        //   formik.values.extra_expenses
+        // );
         const otherExpensesTotal = formik.values.extra_expenses
           .filter((_, i) => i !== index)
           .reduce((sum, item) => sum + Number(item.amount || 0), 0);
