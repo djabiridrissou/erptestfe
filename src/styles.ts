@@ -10,11 +10,13 @@ export const styles = {
   limit_select:
     "text-gray-600 text-sm px-4 py-1 border border-gray-300 rounded-md shadow-sm focus:ring-1 focus:ring-[#2e8ba1] focus:border-transparent transition-all duration-200 ease-in-out",
   button:
-    "flex flex-row justify-center item-center py-2 rounded-full cursor-pointer bg-[#727cf5] min-h-[40px] w-full text-[13px] font-[600] text-white",
+    "flex flex-row justify-center item-center py-2  hover:bg-[#99001B] rounded-full cursor-pointer bg-[#99002E] min-h-[40px] w-full text-[13px] font-[600] text-white",
   primary_button:
-    "flex items-center text-xs justify-center bg-[#2e8ba1] text-white py-[6px] px-[14px] max-md:px-[12px] shadow-sm rounded-md focus:ring-1 focus:ring-[#2e8ba1] hover:bg-[#276f7f] hover:shadow-lg transition-all duration-300 ease-in-out transform hover:-translate-y-[2px]",
+    "flex items-center text-xs justify-center bg-[#99002E]  hover:bg-[#99001B] text-white py-[6px] px-[14px] max-md:px-[12px] shadow-sm rounded-md focus:ring-1 focus:ring-[#2e8ba1] hover:bg-[#276f7f] hover:shadow-lg transition-all duration-300 ease-in-out transform hover:-translate-y-[2px]",
   small_btn:
-    "flex flex-row justify-center item-center py-2 rounded-full cursor-pointer bg-[#727cf5] hover:bg-[#5b65c7] min-h-[30px] w-[150px] text-[13px] font-[600] text-white transition-all duration-300",
+    "flex flex-row justify-center item-center py-2 rounded-full cursor-pointer bg-[#99002E] hover:bg-[#99001B] min-h-[30px] w-[150px] text-[13px] font-[600] text-white transition-all duration-300",
+  export_btn:
+    "flex items-center justify-center bg-[#99002E] text-white py-[7px] px-[14px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#99002E] hover:bg-[#99002E] transition-all duration-300 rounded-xl",
   wide_tb_th: "min-w-[205px] relative px-3 border",
   wide_tb_th2: "min-w-[150px] relative px-3 border",
   sort_span: "flex justify-start gap-x-3 items-center cursor-pointer",

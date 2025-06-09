@@ -44,29 +44,56 @@ h6 {
 }
 
 .custom-sider::-webkit-scrollbar-thumb {
-  background-color: #0b2230 !important;
+  background-color: #B00020 !important; 
   border-radius: 5px !important;
 }
 
+/* Submenu background in dark mode */
 .dark .custom-sider .ant-menu-submenu-open .ant-menu-sub {
-  background-color: #061a25 !important;
+  background-color: #4C0C15 !important;
 }
 
-/*  override the default Ant Design styling and apply your custom background color when the menu item is active. */
+/* Override the default Ant Design styling and apply your custom background color when the menu item is active */
 .ant-menu-item-selected {
-  background-color: #000 !important;
-  /* color: white !important; */
+  background-color: #B00020 !important; 
+  color: white !important;
 }
 
 .dark .ant-menu-item-selected {
-  background-color: #061a25 !important;
+  background-color: #660014 !important; 
+  color: white !important;
 }
 
+/* Submenu title styling */
 .ant-menu-submenu-title {
-  font-size: 1rem !important; /* Equivalent to text-lg */
-  color: white !important;
+  font-size: 1rem !important; 
+  color: #FFFFFF !important;
   font-weight: 500 !important;
 }
+
+
+.ant-menu-item:hover {
+  background-color: #D32F2F !important; 
+  color: white !important;
+}
+
+.dark .ant-menu-item:hover {
+  background-color: #7F0014 !important;
+}
+
+
+/* Ant Design submenu override */
+.ant-menu-submenu-popup,
+.ant-menu-sub {
+  background-color: #99001B !important;
+}
+.ant-menu-item,
+.ant-menu-title-content {
+  color: white !important;
+}
+
+
+/* sidebar css ends */
 
 .highlight {
   background-color: yellow;
@@ -76,7 +103,6 @@ h6 {
   background-color: #48bdff;
 }
 
-/* sidebar css ends */
 
 select {
   appearance: none;

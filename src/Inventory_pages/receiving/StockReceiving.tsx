@@ -167,8 +167,8 @@ const StockReceiving = () => {
                 <span className="max-md:hidden">Receive New Item</span>
               </button>
               <button
-                className="flex items-center justify-center bg-[#39afd1] text-white py-[5px] px-[14.4px] max-md:px-[10px] shadow-md rounded-md focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
-                title="Export"
+              className={styles.export_btn}
+              title="Export"
                 onClick={() =>
                   exportData2(
                     `inventory/catalog/delivery/download-csv-report?startDate=${startDate}&endDate=${endDate}`,

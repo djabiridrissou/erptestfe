@@ -1,317 +1,119 @@
-import { useFetchStockDashboardDataQuery } from "../redux/features/inventory/stock";
-import chroma from "chroma-js";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  Legend,
-  CartesianGrid,
-  ResponsiveContainer,
-} from "recharts";
-import ReactApexChart from "react-apexcharts";
-
-const StockDashboard = () => {
-  const { data: dashboardData } = useFetchStockDashboardDataQuery({});
-
-  console.log("dashboard data", dashboardData);
-  return (
-    <div>
-      <StockDashboard1 />
-    </div>
-  );
-};
+// src/pages/StockDashboard.tsx
 
 import React from "react";
-import { Line, Doughnut, Bar as Bar1 } from "react-chartjs-2";
-import "chart.js/auto";
-import { formatNumber } from "../utils/helperFunction";
+import { useFetchStockDashboardDataQuery } from "../redux/features/inventory/stock";
+import { Row, Col, Typography, Spin, Flex } from "antd";
+import {
+  DollarCircleOutlined,
+  WarningOutlined,
+  StopOutlined,
+  AppstoreOutlined,
+} from "@ant-design/icons";
+import { SummaryCard } from "./dashboard/SummaryCard";
+import { MonthlyTrendsChart } from "./dashboard/MonthlyTrendsChart";
+import { CategoryPieChart } from "./dashboard/CategoryPieChart";
+import { TopProductsTable } from "./dashboard/TopProductsTable";
 
-const StockDashboard1: React.FC = () => {
-  const { data: dashboardData } = useFetchStockDashboardDataQuery({});
-  // Function to generate dynamic color palette based on the number of categories
-  const generateColorPalette = (numCategories) => {
-    return chroma.scale("Set3").mode("lab").colors(numCategories); // Using Set3 color palette as an example
-  };
+const { Title } = Typography;
 
-  const summaryStats = {
-    lowStock: dashboardData?.data?.["low-stock"] || 0,
-    zeroStock: dashboardData?.data?.["zero-stock"] || 0,
-    totalProducts: dashboardData?.data?.["totalProducts"] || 0,
-    stockValue: dashboardData?.data?.["stockValue"] || 0,
-  };
+const StockDashboard = () => {
+  // 1. Fetch data in one central place
+  const { data: dashboardData, isLoading } = useFetchStockDashboardDataQuery({});
 
-  const categoryDistribution =
-    dashboardData?.data && dashboardData?.data?.categoryDistribution;
+  // 2. Show a full-page loader for a better initial experience
+  if (isLoading) {
+    return (
+      <Flex align="center" justify="center" style={{ minHeight: "80vh" }}>
+        <Spin size="large" />
+      </Flex>
+    );
+  }
 
-  const monthlyStockTrends =
-    dashboardData?.data && dashboardData?.data["monthlyStockTrends"];
-
-  const topProducts = dashboardData && dashboardData?.data["five-top-products"];
-
-  const currentStockLevels = dashboardData?.data["current-stock-levels"];
+  // 3. Safely destructure data with default fallbacks
+  const data = dashboardData?.data || {};
+  const summaryStats = [
+    {
+      title: "Total Stock Value",
+      value: data.stockValue || 0,
+      icon: <DollarCircleOutlined />,
+      color: "#3f8600",
+      prefix: "$",
+    },
+    {
+      title: "Total Products",
+      value: data.totalProducts || 0,
+      icon: <AppstoreOutlined />,
+      color: "#1677ff",
+    },
+    {
+      title: "Low Stock Items",
+      value: data["low-stock"] || 0,
+      icon: <WarningOutlined />,
+      color: "#faad14",
+    },
+    {
+      title: "Out of Stock Items",
+      value: data["zero-stock"] || 0,
+      icon: <StopOutlined />,
+      color: "#cf1322",
+    },
+  ];
 
   return (
-    <div className="px-4 py-2">
-      <h1 className="text-base text-[#000] font-extrabold uppercase">
+    <div className="p-4 sm:p-6 bg-gray-50/50 min-h-screen">
+      <Title level={2} className="mb-6">
         Stock Inventory Dashboard
-      </h1>
-      <div className="flex justify-between gap-2">
-        {/* Summary Widgets */}
-        {Object.entries(summaryStats)?.map(([key, value]) => (
-          <div
-            key={key}
-            style={{
-              flex: 1,
-              padding: "20px",
-              backgroundColor: "#f1f1f1",
-              borderRadius: "8px",
-              textAlign: "center",
-            }}
-            className="shadow-sm"
-          >
-            <h3 className="font-medium text-[#555]">
-              {key.replace(/([A-Z])/g, " $1").toUpperCase()}
-            </h3>
-            <p className="font-bold text-[#555] text-base">
-              {key == "stockValue"
-                ? formatNumber(value || "0") + " USD"
-                : parseInt(value)?.toLocaleString()}
-            </p>
-          </div>
+      </Title>
+
+      {/* Summary Cards Section */}
+      <Row gutter={[16, 16]}>
+        {summaryStats.map((stat) => (
+          // 4. Responsive columns: 4 on large, 2 on medium, 1 on small screens
+          <Col xs={24} md={12} lg={6} key={stat.title}>
+            <SummaryCard {...stat} />
+          </Col>
         ))}
-      </div>
+      </Row>
 
-      {/* Charts */}
-      <div className="flex mt-8 w-full gap-4">
-        <div className="w-[60%] flex gap-2">
-          {/* <h3 className="font-bold text-black">Current Stock Levels</h3>
-          <StockLevelChart
-            currentStockLevels={dashboardData?.data["current-stock-levels"]}
-          /> */}
-          <div className="w-1/2">
-            <h3 className="text-[#000] font-bold">Top 5 Products</h3>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
-              <thead className="text-xs">
-                <tr>
-                  <th className="border border-[#ddd] p-1">Name</th>
-                  <th className="border border-[#ddd] p-1">Qty</th>
-                  <th className="border border-[#ddd] p-1">Avg Price ($)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {topProducts?.map((product) => (
-                  <tr key={product.description}>
-                    <td className="border border-[#ddd] p-1">
-                      {product.description}
-                    </td>
-                    <td className="border border-[#ddd] p-1">
-                      {product.in_stock}
-                    </td>
-                    <td className="border border-[#ddd] p-1">
-                      {product.average_price?.toFixed(2)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="w-1/2">
-            <h3 className="text-[#000] font-bold">Top 5 Issued Products</h3>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
-              <thead className="text-xs">
-                <tr>
-                  <th className="border border-[#ddd] p-1">Description</th>
-                  <th className="border border-[#ddd] p-1">Qty Issued</th>
-                </tr>
-              </thead>
-              <tbody>
-                {dashboardData?.data["top-5-issued-products"]?.map(
-                  (product, i) => (
-                    <tr key={i}>
-                      <td className="border border-[#ddd] p-1">
-                        {product.productName}
-                      </td>
-                      <td className="border border-[#ddd] p-1">
-                        {product.totalIssued}
-                      </td>
-                    </tr>
-                  )
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-        {/* Donut Chart */}
-        <div className="w-[40%]">
-          {categoryDistribution && (
-            <CategoryDistributionChart
-              categoryDistribution={categoryDistribution}
-            />
-          )}
-        </div>
-      </div>
-{/* 
-      {currentStockLevels && (
-        <CurrentStockLevelsChart currentStockLevels={currentStockLevels} />
-      )} */}
+      {/* Main Charts Section */}
+      <Row gutter={[16, 16]} className="mt-6">
+        <Col xs={24} lg={16}>
+          <MonthlyTrendsChart data={data.monthlyStockTrends || []} />
+        </Col>
+        <Col xs={24} lg={8}>
+          <CategoryPieChart data={data.categoryDistribution || []} />
+        </Col>
+      </Row>
 
-      <br />
-      {/* <div className="w-2/3">
-        {monthlyStockTrends && (
-          <MonthlyStockTrendsChart monthlyStockTrends={monthlyStockTrends} />
-        )}
-      </div> */}
-    </div>
-  );
-};
-
-const StockLevelChart = ({ currentStockLevels }) => {
-  return (
-    <ResponsiveContainer width="100%" height={400}>
-      <BarChart
-        data={currentStockLevels}
-        margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
-      >
-        <CartesianGrid strokeDasharray="3 3" />
-        <XAxis dataKey="description" />
-        <YAxis />
-        <Tooltip />
-        <Legend />
-        <Bar dataKey="in_stock" fill="#4fa3f7" name="Stock Levels" />
-      </BarChart>
-    </ResponsiveContainer>
-  );
-};
-
-const CategoryDistributionChart = ({ categoryDistribution }: any) => {
-  const labels = categoryDistribution?.map((item) => item.category);
-  const series = categoryDistribution?.map((item) => item.total);
-
-  const options: any = {
-    chart: {
-      type: "donut",
-      height: 350,
-    },
-    labels: labels,
-    responsive: [
-      {
-        breakpoint: 480,
-        options: {
-          chart: {
-            width: 200,
-          },
-          legend: {
-            position: "bottom",
-          },
-        },
-      },
-    ],
-  };
-
-  return (
-    <div className="">
-      <h3 className="font-bold text-black">Category Distribution</h3>
-      <ReactApexChart
-        options={options}
-        series={series}
-        type="donut"
-        height={280}
-      />
-    </div>
-  );
-};
-
-const MonthlyStockTrendsChart = ({ monthlyStockTrends }: any) => {
-  // Extracting month labels and quantities
-  const labels = monthlyStockTrends.map((item) => `${item.month}/${item.year}`);
-  const seriesData = monthlyStockTrends.map((item) => item.totalQuantity);
-
-  // Chart options
-  const options: any = {
-    chart: {
-      type: "line",
-      height: 350,
-    },
-    xaxis: {
-      categories: labels,
-      title: { text: "Months" },
-    },
-    yaxis: {
-      title: { text: "Total Quantity" },
-    },
-    dataLabels: {
-      enabled: true, // Display values on points
-    },
-    stroke: {
-      curve: "smooth", // Smooth curve for the line
-    },
-    tooltip: {
-      enabled: true,
-      x: { format: "MM/yyyy" }, // Tooltip formatting
-    },
-    title: {
-      text: "Monthly Stock Trends",
-      align: "center",
-    },
-  };
-
-  return (
-    <div>
-      {/* <h2>Monthly Stock Trends</h2> */}
-      <ReactApexChart
-        options={options}
-        series={[{ name: "Total Quantity", data: seriesData }]}
-        type="line"
-        height={350}
-      />
-    </div>
-  );
-};
-
-const CurrentStockLevelsChart = ({ currentStockLevels }) => {
-  // Extract chart data
-  const labels = currentStockLevels.map(
-    (item) => `${item.code} (${item.description})`
-  );
-  const seriesData = currentStockLevels.map((item) => item.in_stock);
-
-  // Chart options
-  const options: any = {
-    chart: {
-      type: "bar",
-      height: 350,
-    },
-    xaxis: {
-      categories: labels,
-      title: { text: "Items" },
-    },
-    yaxis: {
-      title: { text: "Quantity in Stock" },
-    },
-    dataLabels: {
-      enabled: true, // Display quantities on bars
-    },
-    colors: ["#4fa3f7"], // Set bar colors
-    tooltip: {
-      enabled: true,
-    },
-    title: {
-      text: "Current Stock Levels",
-      align: "center",
-    },
-  };
-
-  return (
-    <div>
-      <h2 className="text-[#000] font-bold">Current Stock Levels</h2>
-      <ReactApexChart
-        options={options}
-        series={[{ name: "Stock Quantity", data: seriesData }]}
-        type="bar"
-        height={350}
-      />
+      {/* Top Products Tables Section */}
+      <Row gutter={[16, 16]} className="mt-6">
+        <Col xs={24} lg={12}>
+          <TopProductsTable
+            title="Top 5 Products by Stock"
+            data={data["five-top-products"] || []}
+            columns={[
+              { title: "Name", dataIndex: "description" },
+              { title: "Qty in Stock", dataIndex: "in_stock", align: 'right' },
+              {
+                title: "Avg Price",
+                dataIndex: "average_price",
+                align: 'right',
+                render: (val) => `$${val?.toFixed(2)}`,
+              },
+            ]}
+          />
+        </Col>
+        <Col xs={24} lg={12}>
+          <TopProductsTable
+            title="Top 5 Issued Products"
+            data={data["top-5-issued-products"] || []}
+            columns={[
+              { title: "Name", dataIndex: "productName" },
+              { title: "Total Qty Issued", dataIndex: "totalIssued", align: 'right' },
+            ]}
+          />
+        </Col>
+      </Row>
     </div>
   );
 };
