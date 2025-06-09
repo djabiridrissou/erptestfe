@@ -697,25 +697,69 @@ const CreateBill = ({ setOpen, refetch }: any) => {
     }
   }, [isSuccess, error]);
 
+
   // const handleExtraExpensesChange = (index, value, name) => {
-  //   formik.setFieldValue(`extra_expenses[${index}].${name}`, value);
+  //   if (name === "description") {
+  //     const selectedItem = witholdingsData?.data.find(
+  //       (item) => item.name === value
+  //     );
+
+  //     formik.setFieldValue(`extra_expenses[${index}].description`, value);
+  //     formik.setFieldValue(
+  //       `extra_expenses[${index}].id`,
+  //       selectedItem?._id || ""
+  //     );
+  //     formik.setFieldValue(
+  //       `extra_expenses[${index}].amount`,
+  //       ((selectedItem?.rate * selectedPO?.total_amount) / 100)?.toFixed(2) ||
+  //         ""
+  //     );
+  //   } else {
+  //     formik.setFieldValue(`extra_expenses[${index}].${name}`, value);
+  //   }
   // };
+
+
+
   const handleExtraExpensesChange = (index, value, name) => {
     if (name === "description") {
       const selectedItem = witholdingsData?.data.find(
         (item) => item.name === value
       );
 
+      // Update description and ID
       formik.setFieldValue(`extra_expenses[${index}].description`, value);
       formik.setFieldValue(
         `extra_expenses[${index}].id`,
         selectedItem?._id || ""
       );
-      formik.setFieldValue(
-        `extra_expenses[${index}].amount`,
-        ((selectedItem?.rate * selectedPO?.total_amount) / 100)?.toFixed(2) ||
-          ""
-      );
+
+      if (
+        selectedItem &&
+        /vat/i.test(selectedItem.name) &&
+        selectedItem.rate >= 15
+      ) {
+        // Calculate total of other extra expenses (excluding current VAT entry)
+      //  console.log(
+      //     "formik.values.extra_expenses",
+      //     formik.values.extra_expenses
+      //   ); 
+        const otherExpensesTotal = formik.values.extra_expenses
+          .filter((_, i) => i !== index)
+          .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+        const baseAmount = selectedPO?.total_amount + otherExpensesTotal;
+        const vatAmount = Number(
+          ((selectedItem.rate * baseAmount) / 100).toFixed(2)
+        );
+
+        formik.setFieldValue(`extra_expenses[${index}].amount`, vatAmount);
+      } else {
+        const normalAmount =
+          Number(((selectedItem?.rate * selectedPO?.total_amount) / 100).toFixed(2)) ||
+          "";
+        formik.setFieldValue(`extra_expenses[${index}].amount`, normalAmount);
+      }
     } else {
       formik.setFieldValue(`extra_expenses[${index}].${name}`, value);
     }
