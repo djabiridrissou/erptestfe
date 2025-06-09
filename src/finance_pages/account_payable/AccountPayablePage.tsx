@@ -8,10 +8,6 @@ import AccountPayableDashboard from "./AccountPayableDashboard";
 import { useSelector } from "react-redux";
 import { RootState } from "../../redux/store";
 
-// "",
-// "",
-// "",
-
 const AccountPayablePage = () => {
   const { privileges } = useSelector((state: RootState) => state.auth);
 
@@ -57,10 +53,10 @@ const AccountPayablePage = () => {
 
   return (
     <div className="">
-      <div className="w-full bg-gray-800 ">
-        <div className="text-base flex gap-10 py-3 px-2 border-b-2 border-gray-600 font-bold text-[#aaa]">
+      <div className="w-full bg-[#660013] ">
+        <div className="text-base flex gap-10 py-3 px-2 border-b-2 border-gray-600 text-white font-extrabold">
           <div className="flex items-center gap-2">
-            <h1 className="mb-3 font-bold">Accounts Payable (Order)</h1>
+            <h1 className="mb-3 font-bold uppercase">Accounts Payable (Order)</h1>
           </div>
         </div>
 
@@ -68,7 +64,7 @@ const AccountPayablePage = () => {
           <div className="flex items-center gap-2">
             <button
               onClick={() => scrollTabs("prev")}
-              className="py-2 px-4 bg-gray-700 rounded"
+              className="py-2 px-4 bg-[#B00020] rounded text-white font-extrabold"
             >
               <MdOutlineSkipPrevious />
             </button>
@@ -82,8 +78,8 @@ const AccountPayablePage = () => {
                   onClick={() => setActiveTab(tab)}
                   className={`py-2 px-4 rounded whitespace-nowrap ${
                     activeTab === tab
-                      ? "bg-gray-700 text-white"
-                      : "text-gray-400"
+                      ? "bg-[#D32F2F] text-white font-bold"
+                      : "text-[#f5f5f5] hover:bg-[#7F0014] transition duration-300"
                   }`}
                   hidden={
                     (tab == "Invoice Processing" && !hasProcessingAccess) ||
@@ -97,7 +93,7 @@ const AccountPayablePage = () => {
             </div>
             <button
               onClick={() => scrollTabs("next")}
-              className="py-2 px-4 bg-gray-700 rounded"
+              className="py-2 px-4 bg-[#B00020] rounded text-white font-extrabold"
             >
               <MdOutlineSkipNext />
             </button>
