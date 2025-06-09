@@ -1034,56 +1034,70 @@ const ExpenseInvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
               {invoice?.req_id?.type === "Other" &&
                 invoice?.req_id?.otherDetails &&
                 invoice?.req_id?.otherDetails?.map((item, i) => (
-                  <section
-                    className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm"
-                    key={i}
-                  >
-                    {/* Left Column */}
-                    <div className="space-y-4">
-                      <p className="text-sm">
-                        <span className="font-semibold text-black bg-amber-50">
-                          Cost Code Item:
-                        </span>{" "}
-                        <span className="bg-amber-50">
-                          {item?.cc_id?.code + ". " + item?.cc_id?.description}
-                        </span>
-                      </p>
-
-                      <p className="text-sm">
-                        <span className="font-semibold text-black bg-amber-50">
-                          Amount:
-                        </span>{" "}
-                        <span className="bg-amber-50">
-                          {formatNumber(item?.amount)}
-                        </span>
-                      </p>
+                  <>
+                    <div className="overflow-x-auto">
+                      <table className="table-auto w-full border-collapse border border-gray-300">
+                        <thead className="bg-gray-200 text-black text-xs">
+                          <tr>
+                            <th className="border border-gray-300 px-4 py-2 text-left">
+                              Cost Code
+                            </th>
+                            <th
+                              className={`${styles.wide_tb_th} border border-gray-300 text-left`}
+                            >
+                              Order Description
+                            </th>
+                            <th className="border border-gray-300 px-4 py-2 text-right">
+                              Qty
+                            </th>
+                            <th className="border border-gray-300 px-4 py-2 text-right">
+                              Unit Price ({invoice?.currency})
+                            </th>
+                            <th className="border border-gray-300 px-4 py-2 text-right">
+                              Total Price ({invoice?.currency})
+                            </th>
+                            <th className="border border-gray-300 px-4 py-2 text-right">
+                              Doc
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="text-xs">
+                          {invoice?.req_id?.otherDetails.map((item, index) => (
+                            <tr key={index}>
+                              <td className="border border-gray-300 px-4 py-2 font-bold">
+                                {`(${item?.cc_id?.code}) ${item?.cc_id?.description}`}
+                              </td>
+                              <td className="border border-gray-300 px-4 py-2">
+                                {item?.description}
+                              </td>
+                              <td className="border border-gray-300 px-4 py-2 text-right">
+                                {item?.quantity ?? "-"}
+                              </td>
+                              <td className="border border-gray-300 px-4 py-2 text-right">
+                                {formatNumber(item?.unit_price) ?? "-"}
+                              </td>
+                              <td className="border border-gray-300 px-4 py-2 text-right">
+                                {formatNumber(item?.amount)}
+                              </td>
+                              <td className="border border-gray-300 px-2 py-2 text-right">
+                                <span className="flex items-center justify-center">
+                                  <span
+                                    className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                                    title="View Document"
+                                    onClick={() =>
+                                      viewDocument(invoice?.req_id?._id)
+                                    }
+                                  >
+                                    <AiOutlineFilePdf size={14} /> Docs
+                                  </span>
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
-
-                    {/* Right Column */}
-                    <div className="space-y-4">
-                      <p className="text-sm">
-                        <span className="font-semibold text-black">
-                          Description:
-                        </span>{" "}
-                        <span className="">{item?.description}</span>
-                      </p>
-
-                      <p className="text-sm flex gap-2">
-                        <span className="font-semibold text-black">
-                          Attached DOC:
-                        </span>{" "}
-                        <span className="flex items-center justify-center gap-4">
-                          <span
-                            className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
-                            title="View Document"
-                            onClick={() => viewDocument(invoice?.req_id?._id)}
-                          >
-                            <AiOutlineFilePdf size={14} /> Docs
-                          </span>
-                        </span>
-                      </p>
-                    </div>
-                  </section>
+                  </>
                 ))}
 
               {type == "Verification" && (

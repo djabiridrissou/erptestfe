@@ -697,7 +697,6 @@ const CreateBill = ({ setOpen, refetch }: any) => {
     }
   }, [isSuccess, error]);
 
-
   // const handleExtraExpensesChange = (index, value, name) => {
   //   if (name === "description") {
   //     const selectedItem = witholdingsData?.data.find(
@@ -719,8 +718,6 @@ const CreateBill = ({ setOpen, refetch }: any) => {
   //   }
   // };
 
-
-
   const handleExtraExpensesChange = (index, value, name) => {
     if (name === "description") {
       const selectedItem = witholdingsData?.data.find(
@@ -740,10 +737,10 @@ const CreateBill = ({ setOpen, refetch }: any) => {
         selectedItem.rate >= 15
       ) {
         // Calculate total of other extra expenses (excluding current VAT entry)
-      //  console.log(
-      //     "formik.values.extra_expenses",
-      //     formik.values.extra_expenses
-      //   ); 
+        //  console.log(
+        //     "formik.values.extra_expenses",
+        //     formik.values.extra_expenses
+        //   );
         const otherExpensesTotal = formik.values.extra_expenses
           .filter((_, i) => i !== index)
           .reduce((sum, item) => sum + Number(item.amount || 0), 0);
@@ -756,8 +753,9 @@ const CreateBill = ({ setOpen, refetch }: any) => {
         formik.setFieldValue(`extra_expenses[${index}].amount`, vatAmount);
       } else {
         const normalAmount =
-          Number(((selectedItem?.rate * selectedPO?.total_amount) / 100).toFixed(2)) ||
-          "";
+          Number(
+            ((selectedItem?.rate * selectedPO?.total_amount) / 100).toFixed(2)
+          ) || "";
         formik.setFieldValue(`extra_expenses[${index}].amount`, normalAmount);
       }
     } else {
@@ -1400,65 +1398,54 @@ const CreateBill = ({ setOpen, refetch }: any) => {
               )}
 
             {selectedPO?.type === "Other" &&
-              selectedPO?.otherDetails &&
-              selectedPO?.otherDetails?.map((item, i) => (
-                <>
-                  {/* Items Table */}
-                  <div className="overflow-x-auto">
-                    <table className="table-auto w-full border-collapse border border-gray-300">
-                      <thead className="bg-gray-200 text-black text-xs">
-                        <tr>
-                          <th className="border border-gray-300 px-4 py-2 text-left">
-                            Cost Code
-                          </th>
-                          <th
-                            className={`${styles.wide_tb_th} border border-gray-300 text-left`}
-                          >
-                            Order Description
-                          </th>
-                          {/* <th className="border border-gray-300 px-4 py-2 text-left">
-                                Unit
-                              </th> */}
-                          {/* <th className="border border-gray-300 px-4 py-2 text-right">
-                                Qty
-                              </th> */}
-                          {/* <th className="border border-gray-300 px-4 py-2 text-right">
-                                Unit Price ({supplierCurrency})
-                              </th> */}
-                          <th className="border border-gray-300 px-4 py-2 text-right">
-                            Total Price ({exCurrency})
-                          </th>
+              selectedPO?.otherDetails?.length > 0 && (
+                <div className="overflow-x-auto">
+                  <table className="table-auto w-full border-collapse border border-gray-300">
+                    <thead className="bg-gray-200 text-black text-xs">
+                      <tr>
+                        <th className="border border-gray-300 px-4 py-2 text-left">
+                          Cost Code
+                        </th>
+                        <th
+                          className={`${styles.wide_tb_th} border border-gray-300 text-left`}
+                        >
+                          Order Description
+                        </th>
+                        <th className="border border-gray-300 px-4 py-2 text-right">
+                          Qty
+                        </th>
+                        <th className="border border-gray-300 px-4 py-2 text-right">
+                          Unit Price ({selectedPO.currency})
+                        </th>
+                        <th className="border border-gray-300 px-4 py-2 text-right">
+                          Total Price ({exCurrency})
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="text-xs">
+                      {selectedPO.otherDetails.map((item, index) => (
+                        <tr key={index}>
+                          <td className="border border-gray-300 px-4 py-2 font-bold">
+                            {`(${item?.cc_id?.code}) ${item?.cc_id?.description}`}
+                          </td>
+                          <td className="border border-gray-300 px-4 py-2">
+                            {item?.description}
+                          </td>
+                          <td className="border border-gray-300 px-4 py-2 text-right">
+                            {item?.quantity ?? "-"}
+                          </td>
+                          <td className="border border-gray-300 px-4 py-2 text-right">
+                            {formatNumber(item?.unit_price) ?? "-"}
+                          </td>
+                          <td className="border border-gray-300 px-4 py-2 text-right">
+                            {formatNumber(item?.amount)}
+                          </td>
                         </tr>
-                      </thead>
-                      <tbody className="text-xs">
-                        {selectedPO?.otherDetails?.map((item, index) => (
-                          <tr key={index}>
-                            <td className="border border-gray-300 px-4 py-2 font-bold">
-                              {`(${item?.cc_id?.code}) ${item?.cc_id?.description}`}
-                            </td>
-
-                            <td className="border border-gray-300 px-4 py-2">
-                              {item?.description}
-                            </td>
-                            {/* <td className="border border-gray-300 px-4 py-2">
-                                  {item?.code?.unit_of_measure}
-                                </td>
-                                <td className="border border-gray-300 px-4 py-2 text-right">
-                                  {item?.quantity}
-                                </td> */}
-                            {/* <td className="border border-gray-300 px-4 py-2 text-right">
-                                  {formatNumber(item?.paid_price)}
-                                </td> */}
-                            <td className="border border-gray-300 px-4 py-2 text-right">
-                              {formatNumber(item?.amount)}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </>
-              ))}
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
           </main>
 
           <br />
