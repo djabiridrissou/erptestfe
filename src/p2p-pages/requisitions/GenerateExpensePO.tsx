@@ -107,7 +107,10 @@ const GenerateExpensePO = ({ data, company }) => {
             <h2 className="text-lg font-bold text-black">Purchase Order</h2>
             <p>PO No: {data?.expense_req_no}</p>
             <p>Date: {formatDate2(data?.createdAt)}</p>
-            <p>Due Date: {formValues?.dueDate?  formatDate2(formValues?.dueDate) : ""}</p>
+            <p>
+              Due Date:{" "}
+              {formValues?.dueDate ? formatDate2(formValues?.dueDate) : ""}
+            </p>
             <p className="font-extrabold">Currency: {supplierCurrency}</p>
           </div>
         </div>
@@ -146,15 +149,12 @@ const GenerateExpensePO = ({ data, company }) => {
                 >
                   Order Description
                 </th>
-                {/* <th className="border border-gray-300 px-4 py-2 text-left">
-                  Unit
-                </th> */}
-                {/* <th className="border border-gray-300 px-4 py-2 text-right">
+                <th className="border border-gray-300 px-4 py-2 text-right">
                   Qty
-                </th> */}
-                {/* <th className="border border-gray-300 px-4 py-2 text-right">
+                </th>
+                <th className="border border-gray-300 px-4 py-2 text-right">
                   Unit Price ({supplierCurrency})
-                </th> */}
+                </th>
                 <th className="border border-gray-300 px-4 py-2 text-right">
                   Total Price ({supplierCurrency})
                 </th>
@@ -170,15 +170,12 @@ const GenerateExpensePO = ({ data, company }) => {
                   <td className="border border-gray-300 px-4 py-2">
                     {item?.description}
                   </td>
-                  {/* <td className="border border-gray-300 px-4 py-2">
-                    {item?.code?.unit_of_measure}
-                  </td>
                   <td className="border border-gray-300 px-4 py-2 text-right">
                     {item?.quantity}
-                  </td> */}
-                  {/* <td className="border border-gray-300 px-4 py-2 text-right">
-                    {formatNumber(item?.paid_price)}
-                  </td> */}
+                  </td>
+                  <td className="border border-gray-300 px-4 py-2 text-right">
+                    {formatNumber(item?.unit_price)}
+                  </td>
                   <td className="border border-gray-300 px-4 py-2 text-right">
                     {formatNumber(item?.amount)}
                   </td>
@@ -309,7 +306,7 @@ const GenerateExpensePO = ({ data, company }) => {
           </Select>
         </div> */}
       </div>
-<br />
+      <br />
       <button
         onClick={handleDownloadPDF}
         className="px-4 py-2 bg-blue-600 text-white rounded shadow hover:bg-blue-700"
