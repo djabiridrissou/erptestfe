@@ -162,6 +162,8 @@ const EditRank = ({ setOpen, itemData, refetch }: any) => {
                     (allowance.type === "allowance" &&
                       allowance.level === "General") ||
                     (allowance.type === "bonus" &&
+                      allowance.level === "General") ||
+                    (allowance.type === "daily_allowance" &&
                       allowance.level === "General")
                 )
                 .map((allowance: any) => (

@@ -61,6 +61,8 @@ const EditPME = ({ setOpen, itemData, refetch }: any) => {
       deduction_category: (itemData?.deduction_category as string) || "",
       // deduction_perc_allowances_ids: "",
       bonus_amount: (itemData?.bonus_amount as string) || "",
+      daily_allowance_amount:
+        (itemData?.daily_allowance_amount as string) || "",
     },
     validationSchema: schema,
     onSubmit: async ({
@@ -79,6 +81,7 @@ const EditPME = ({ setOpen, itemData, refetch }: any) => {
       deduction_percentage_to,
       deduction_category,
       bonus_amount,
+      daily_allowance_amount,
     }) => {
       await pmeUpdate({
         idToEdit: itemData._id,
@@ -100,6 +103,7 @@ const EditPME = ({ setOpen, itemData, refetch }: any) => {
         deduction_perc_allowances_ids,
         deduction_category,
         bonus_amount,
+        daily_allowance_amount,
       });
     },
   });
@@ -290,6 +294,9 @@ const EditPME = ({ setOpen, itemData, refetch }: any) => {
           >
             <option value="">------</option>
             <option value="allowance">Allowance</option>
+            <option value="daily_allowance">
+              Daily Allowance(Only applicable to clock-In staff)
+            </option>
             <option value="deduction">Deduction</option>
             <option value="bonus">Bonus</option>
           </select>
@@ -574,6 +581,28 @@ const EditPME = ({ setOpen, itemData, refetch }: any) => {
                 className={`${styles.input} disabled:bg-gray-200`}
                 placeholder="Enter Bonus Amount"
                 disabled
+              />
+            </div>
+          </>
+        )}
+
+        {values.type === "daily_allowance" && (
+          <>
+            <div>
+              <label
+                htmlFor="daily_allowance_amount"
+                className={`${styles.label}`}
+              >
+                Daily Allowance Amount
+              </label>
+              <input
+                type="number"
+                id="daily_allowance_amount"
+                value={values.daily_allowance_amount}
+                onChange={handleChange}
+                className={`${styles.input} disabled:bg-gray-200`}
+                placeholder="Enter Daily Allowance Amount"
+                disabled={values.level == "General"}
               />
             </div>
           </>

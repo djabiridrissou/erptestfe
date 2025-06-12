@@ -178,7 +178,7 @@ const schema = Yup.object().shape({
 });
 
 const Login = () => {
-  PageTitle("Login | JODI Construction ERP");
+  PageTitle("Login | JODI ERP");
   const [login, { isSuccess, error, data }] = useLoginMutation();
   const navigate = useNavigate();
 

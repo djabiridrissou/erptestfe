@@ -45,6 +45,7 @@ export const pmeApi = apiSlice.injectEndpoints({
         deduction_perc_allowances_ids,
         deduction_category,
         bonus_amount,
+        daily_allowance_amount,
       }) => ({
         url: "/pme/store",
         method: "POST",
@@ -67,6 +68,7 @@ export const pmeApi = apiSlice.injectEndpoints({
           deduction_perc_allowances_ids,
           deduction_category,
           bonus_amount,
+          daily_allowance_amount
         },
         credentials: "include",
       }),
@@ -92,6 +94,7 @@ export const pmeApi = apiSlice.injectEndpoints({
         deduction_perc_allowances_ids,
         deduction_category,
         bonus_amount,
+        daily_allowance_amount
       }) => ({
         url: `/pme/update`,
         method: "PATCH",
@@ -115,6 +118,7 @@ export const pmeApi = apiSlice.injectEndpoints({
           deduction_perc_allowances_ids,
           deduction_category,
           bonus_amount,
+          daily_allowance_amount
         },
         credentials: "include",
       }),

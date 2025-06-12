@@ -49,8 +49,10 @@ const AddPME = ({ setOpen, refetch }: any) => {
       allowance_amount: "",
       allowance_percentage: "",
       allowance_percentage_to: "",
+      daily_allowance_amount: "",
       // allowance_perc_allowances_ids: [],
       deduction_uom: "",
+
       deduction_amount: "",
       deduction_percentage: "",
       deduction_percentage_to: "",
@@ -75,6 +77,7 @@ const AddPME = ({ setOpen, refetch }: any) => {
       deduction_percentage_to,
       deduction_category,
       bonus_amount,
+      daily_allowance_amount,
     }) => {
       await pmeStore({
         name,
@@ -95,6 +98,7 @@ const AddPME = ({ setOpen, refetch }: any) => {
         deduction_perc_allowances_ids,
         deduction_category,
         bonus_amount,
+        daily_allowance_amount
       });
     },
   });
@@ -282,6 +286,9 @@ const AddPME = ({ setOpen, refetch }: any) => {
           >
             <option value="">------</option>
             <option value="allowance">Allowance</option>
+            <option value="daily_allowance">
+              Daily Allowance(Only applicable to clock-In staff)
+            </option>
             <option value="deduction">Deduction</option>
             <option value="bonus">Bonus</option>
           </select>
@@ -559,8 +566,31 @@ const AddPME = ({ setOpen, refetch }: any) => {
           </>
         )}
 
+        {values.type === "daily_allowance" && (
+          <>
+            <div>
+              <label htmlFor="daily_allowance_amount" className={`${styles.label}`}>
+                Daily Allowance Amount
+              </label>
+              <input
+                type="number"
+                id="daily_allowance_amount"
+                value={values.daily_allowance_amount}
+                onChange={handleChange}
+                className={`${styles.input}`}
+                placeholder="Enter Daily Allowance Amount"
+                disabled={values.level == "General"}
+              />
+            </div>
+          </>
+        )}
+
         <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
-          <button type="submit" className={`${styles.small_btn}`} disabled={isLoading}>
+          <button
+            type="submit"
+            className={`${styles.small_btn}`}
+            disabled={isLoading}
+          >
             {isLoading ? "Please wait" : "Submit"}
           </button>
         </div>

@@ -257,6 +257,8 @@ const PME = () => {
                       <td className={`${styles.td} text-right`}>
                         {pme?.bonus_amount ? (
                           formatNumberToLocaleString(pme?.bonus_amount)
+                        ): pme?.daily_allowance_amount ? (
+                          formatNumberToLocaleString(pme?.daily_allowance_amount)
                         ) : pme?.deduction_amount ? (
                           formatNumberToLocaleString(pme?.deduction_amount)
                         ) : pme?.allowance_amount ? (

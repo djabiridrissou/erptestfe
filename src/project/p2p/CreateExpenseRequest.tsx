@@ -15,8 +15,8 @@ import TextArea from "antd/es/input/TextArea";
 import { useFetchSuppliersQuery } from "../../redux/features/finance/suppliers";
 import { useFetchAssetItemsQuery } from "../../redux/features/finance/assets";
 import { useFetchExchageRatessQuery } from "../../redux/features/finance/exchange_rate";
-import { formatDate } from "date-fns";
 import { formatDate2 } from "../../utils/helperFunction";
+import { units } from "../../utils/generalData";
 
 const CreateExpenseRequest = ({ setOpen, refetch }: any) => {
   PageTitle("Create Expense Request");
@@ -2311,6 +2311,7 @@ const otherSchema = Yup.object().shape({
         unit_price: Yup.string()
           .required("Unit price is required.")
           .matches(/^\d+(\.\d{1,2})?$/, "Unit price must be a valid number."),
+        uom: Yup.string().required("Unit of measure is required."),
         description: Yup.string().required("Service description is required"),
       })
     )
@@ -2364,8 +2365,6 @@ const CreateOtherRequest = ({
         {
           cc_id: "",
           description: "",
-          quantity: 1,
-          unit_price: "",
           amount: "",
         },
       ],
@@ -2505,43 +2504,6 @@ const CreateOtherRequest = ({
 
                 <div className="w-1/2">
                   <label htmlFor="amount" className={`${styles.label}`}>
-                    Quantity <span className="text-[red]">*</span>
-                  </label>
-                  <Input
-                    type="number"
-                    id="quantity"
-                    name="quantity"
-                    value={incidental.quantity}
-                    onChange={(e) =>
-                      handleIncidentalsChange(index, e.target.value, "quantity")
-                    }
-                    placeholder="Ex. 1"
-                  />
-                </div>
-              </section>
-
-              <section className="w-full flex gap-4">
-                <div className="w-1/2">
-                  <label htmlFor="amount" className={`${styles.label}`}>
-                    Unit Price <span className="text-[red]">*</span>
-                  </label>
-                  <Input
-                    type="number"
-                    id="unit_price"
-                    name="unit_price"
-                    value={incidental.unit_price}
-                    onChange={(e) =>
-                      handleIncidentalsChange(
-                        index,
-                        e.target.value,
-                        "unit_price"
-                      )
-                    }
-                    placeholder="Ex. 40.98"
-                  />
-                </div>
-                <div className="w-1/2">
-                  <label htmlFor="amount" className={`${styles.label}`}>
                     Amount <span className="text-[red]">*</span>
                   </label>
                   <Input
@@ -2558,7 +2520,6 @@ const CreateOtherRequest = ({
                   />
                 </div>
               </section>
-
               <section className="w-full flex gap-4">
                 <div className="w-1/2">
                   <label className={`${styles.label}`}>
