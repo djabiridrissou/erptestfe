@@ -152,6 +152,9 @@ const GenerateExpensePO = ({ data, company }) => {
                 <th className="border border-gray-300 px-4 py-2 text-right">
                   Qty
                 </th>
+                <th className="border border-gray-300 px-4 py-2 text-left">
+                  UOM
+                </th>
                 <th className="border border-gray-300 px-4 py-2 text-right">
                   Unit Price ({supplierCurrency})
                 </th>
@@ -172,6 +175,9 @@ const GenerateExpensePO = ({ data, company }) => {
                   </td>
                   <td className="border border-gray-300 px-4 py-2 text-right">
                     {item?.quantity}
+                  </td>
+                  <td className="border border-gray-300 px-4 py-2 text-left">
+                    {item?.uom ?? "-"}
                   </td>
                   <td className="border border-gray-300 px-4 py-2 text-right">
                     {formatNumber(item?.unit_price)}

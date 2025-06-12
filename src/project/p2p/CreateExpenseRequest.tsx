@@ -15,8 +15,8 @@ import TextArea from "antd/es/input/TextArea";
 import { useFetchSuppliersQuery } from "../../redux/features/finance/suppliers";
 import { useFetchAssetItemsQuery } from "../../redux/features/finance/assets";
 import { useFetchExchageRatessQuery } from "../../redux/features/finance/exchange_rate";
-import { formatDate } from "date-fns";
 import { formatDate2 } from "../../utils/helperFunction";
+import { units } from "../../utils/generalData";
 
 const CreateExpenseRequest = ({ setOpen, refetch }: any) => {
   PageTitle("Create Expense Request");
@@ -2311,6 +2311,7 @@ const otherSchema = Yup.object().shape({
         unit_price: Yup.string()
           .required("Unit price is required.")
           .matches(/^\d+(\.\d{1,2})?$/, "Unit price must be a valid number."),
+        uom: Yup.string().required("Unit of measure is required."),
         description: Yup.string().required("Service description is required"),
       })
     )
@@ -2366,6 +2367,7 @@ const CreateOtherRequest = ({
           description: "",
           quantity: 1,
           unit_price: "",
+          uom: "",
           amount: "",
         },
       ],
@@ -2522,6 +2524,35 @@ const CreateOtherRequest = ({
 
               <section className="w-full flex gap-4">
                 <div className="w-1/2">
+                  <label htmlFor="unit" className={`${styles.label}`}>
+                    Unit of Measure <span className="text-[red]">*</span>
+                  </label>
+                  <Select
+                    id="uom"
+                    showSearch
+                    value={incidental.uom}
+                    onChange={(value) =>
+                      handleIncidentalsChange(index, value, "uom")
+                    }
+                    className="w-full"
+                    placeholder="Select Unit E.g Pieces"
+                    optionFilterProp="children"
+                  >
+                    <Option value="" label="choose">
+                      - - - -
+                    </Option>
+                    {units.map((unit) => (
+                      <Option
+                        key={unit.value}
+                        value={unit.label}
+                        label={unit.label}
+                      >
+                        {unit.label}
+                      </Option>
+                    ))}
+                  </Select>
+                </div>
+                <div className="w-1/2">
                   <label htmlFor="amount" className={`${styles.label}`}>
                     Unit Price <span className="text-[red]">*</span>
                   </label>
@@ -2540,6 +2571,9 @@ const CreateOtherRequest = ({
                     placeholder="Ex. 40.98"
                   />
                 </div>
+              </section>
+
+              <section className="w-full flex gap-4">
                 <div className="w-1/2">
                   <label htmlFor="amount" className={`${styles.label}`}>
                     Amount <span className="text-[red]">*</span>
@@ -2557,9 +2591,6 @@ const CreateOtherRequest = ({
                     disabled
                   />
                 </div>
-              </section>
-
-              <section className="w-full flex gap-4">
                 <div className="w-1/2">
                   <label className={`${styles.label}`}>
                     Description <span className="text-[red]">*</span>
