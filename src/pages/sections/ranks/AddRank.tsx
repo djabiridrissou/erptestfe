@@ -154,6 +154,8 @@ const AddRank = ({ setOpen, refetch }: any) => {
                     (allowance.type === "allowance" &&
                       allowance.level === "General") ||
                     (allowance.type === "bonus" &&
+                      allowance.level === "General") ||
+                    (allowance.type === "daily_allowance" &&
                       allowance.level === "General")
                 )
                 .map((allowance: any) => (
@@ -189,7 +191,7 @@ const AddRank = ({ setOpen, refetch }: any) => {
                 ))}
           </Select>
         </div>
-{/* 
+        {/* 
         <div>
           <label htmlFor="allowable_leave_days" className={`${styles.label}`}>
             Allowable leave days

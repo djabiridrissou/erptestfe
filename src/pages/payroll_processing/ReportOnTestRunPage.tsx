@@ -553,6 +553,16 @@ const ReportOnTestRunPage = () => {
 
                     <th className={`${styles.wide_tb_th}`}>
                       <span
+                        className={`${styles.sort_span}`}
+                        onClick={() => handleSort("days_present")}
+                      >
+                        <span>Days Present</span>
+                        {sortField === "days_present" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
                         className={`${styles.sort_span} justify-end`}
                         onClick={() => handleSort("hourly_rate")}
                       >
@@ -790,6 +800,9 @@ const ReportOnTestRunPage = () => {
                           {employee?.pay_month &&
                             capitalizeFirstLetter(employee?.pay_month)}{" "}
                           {employee?.year}
+                        </td>
+                        <td className={`${styles.td} border`}>
+                          {employee.days_present ?? "-"}
                         </td>
                         <td className="text-right border">
                           {formatNumber(employee?.hourly_rate) || "0.00"}
