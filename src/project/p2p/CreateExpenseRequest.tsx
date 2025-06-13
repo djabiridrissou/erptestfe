@@ -2365,6 +2365,9 @@ const CreateOtherRequest = ({
         {
           cc_id: "",
           description: "",
+          quantity: 1,
+          unit_price: "",
+          uom: "",
           amount: "",
         },
       ],
@@ -2504,6 +2507,75 @@ const CreateOtherRequest = ({
 
                 <div className="w-1/2">
                   <label htmlFor="amount" className={`${styles.label}`}>
+                    Quantity <span className="text-[red]">*</span>
+                  </label>
+                  <Input
+                    type="number"
+                    id="quantity"
+                    name="quantity"
+                    value={incidental.quantity}
+                    onChange={(e) =>
+                      handleIncidentalsChange(index, e.target.value, "quantity")
+                    }
+                    placeholder="Ex. 1"
+                  />
+                </div>
+              </section>
+
+              <section className="w-full flex gap-4">
+                <div className="w-1/2">
+                  <label htmlFor="unit" className={`${styles.label}`}>
+                    Unit of Measure <span className="text-[red]">*</span>
+                  </label>
+                  <Select
+                    id="uom"
+                    showSearch
+                    value={incidental.uom}
+                    onChange={(value) =>
+                      handleIncidentalsChange(index, value, "uom")
+                    }
+                    className="w-full"
+                    placeholder="Select Unit E.g Pieces"
+                    optionFilterProp="children"
+                  >
+                    <Option value="" label="choose">
+                      - - - -
+                    </Option>
+                    {units.map((unit) => (
+                      <Option
+                        key={unit.value}
+                        value={unit.label}
+                        label={unit.label}
+                      >
+                        {unit.label}
+                      </Option>
+                    ))}
+                  </Select>
+                </div>
+                <div className="w-1/2">
+                  <label htmlFor="amount" className={`${styles.label}`}>
+                    Unit Price <span className="text-[red]">*</span>
+                  </label>
+                  <Input
+                    type="number"
+                    id="unit_price"
+                    name="unit_price"
+                    value={incidental.unit_price}
+                    onChange={(e) =>
+                      handleIncidentalsChange(
+                        index,
+                        e.target.value,
+                        "unit_price"
+                      )
+                    }
+                    placeholder="Ex. 40.98"
+                  />
+                </div>
+              </section>
+
+              <section className="w-full flex gap-4">
+                <div className="w-1/2">
+                  <label htmlFor="amount" className={`${styles.label}`}>
                     Amount <span className="text-[red]">*</span>
                   </label>
                   <Input
@@ -2519,8 +2591,6 @@ const CreateOtherRequest = ({
                     disabled
                   />
                 </div>
-              </section>
-              <section className="w-full flex gap-4">
                 <div className="w-1/2">
                   <label className={`${styles.label}`}>
                     Description <span className="text-[red]">*</span>
