@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import dotenv from "dotenv";
+import path from "path";
 dotenv.config();
 
 const port = process.env.PORT ? parseInt(process.env.PORT, 10) : 8890;
@@ -22,5 +23,10 @@ export default defineConfig({
     strictPort: true,
     host: true,
     origin: "http://0.0.0.0:9090",
+  },
+  resolve: {
+    alias: {
+      "@": path.resolve(__dirname, "./src"),
+    },
   },
 });
