@@ -174,7 +174,7 @@ const GenerateExpensePO = ({ data, company }) => {
                     {item?.description}
                   </td>
                   <td className="border border-gray-300 px-4 py-2 text-right">
-                    {item?.quantity ?? "-"}
+                    {item?.quantity}
                   </td>
                   <td className="border border-gray-300 px-4 py-2 text-left">
                     {item?.uom ?? "-"}
