@@ -23,6 +23,14 @@ import EProjects from "../employee_portal_pages/projects/EProjects";
 import EProjectDetails from "../employee_portal_pages/projects/EProjectDetails";
 import ETimelineMessages from "../employee_portal_pages/ETimelineMessages";
 
+// =====
+import ProfilePage from "../employee_portal_pages/pages/profile-page";
+import LeavePage from "../employee_portal_pages/pages/leave-page";
+import LeaveManagementPage from "../employee_portal_pages/pages/leave-management-page";
+import SettingsPage from "../employee_portal_pages/pages/settings-page";
+
+
+
 import { useSelector } from "react-redux";
 import { RootState } from "../redux/store";
 
@@ -102,6 +110,12 @@ const EmployeePortal = () => {
           <Route path="projects" element={<EProjects />} />;
           <Route path="project/details/:id" element={<EProjectDetails />} />;
           <Route path="messages" element={<ETimelineMessages />} />;
+
+          {/* new routes */}
+          <Route path="profile" element={<ProfilePage />} />
+          <Route path="leave" element={<LeavePage />} />
+          <Route path="leave-management" element={<LeaveManagementPage />} />
+          <Route path="settings" element={<SettingsPage />} />
         </Route>
       </Routes>
     </>
