@@ -264,6 +264,10 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
               <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
                 {/* Left Column */}
                 <div className="space-y-4">
+                <p className="text-sm">
+                    <span className="font-semibold text-black">RFQ NO:</span>{" "}
+                    <span className="">{order?.rfq_no}</span>
+                  </p>
                   <p className="text-sm">
                     <span className="font-semibold text-black">PR NO:</span>{" "}
                     <span className="">{order?.po_req_no}</span>
@@ -307,6 +311,10 @@ const RFQDeatails = ({ order, setOpen, refetch }: any) => {
                         <AiOutlineFilePdf size={14} /> Docs
                       </span>
                     </span>
+                  </p>
+                  <p className="text-sm">
+                    <span className="font-semibold text-black">Comment:</span>{" "}
+                    <span className="">{order?.comments || "-"}</span>
                   </p>
                 </div>
               </section>

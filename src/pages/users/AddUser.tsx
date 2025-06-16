@@ -9,6 +9,7 @@ import {
   useUserStoreMutation,
 } from "../../redux/features/users/userApi";
 import Swal from "sweetalert2";
+import { useEmployeeFullListQuery } from "@/redux/features/employee/employeeApi";
 
 const schema = Yup.object().shape({
   firstname: Yup.string().required("Please enter first name"),
@@ -23,6 +24,8 @@ const schema = Yup.object().shape({
 
 const AddUser = ({ setOpen, refetch }: any) => {
   const [privilege_ids, setPrivilege_ids] = useState([]);
+
+  const { data: employeeList } = useEmployeeFullListQuery({});
 
   const { data: userPrivileges } = useUserPrivilegesQuery({
     sortField: "name",
@@ -39,6 +42,7 @@ const AddUser = ({ setOpen, refetch }: any) => {
       email: "",
       // password: "",
       phone: "",
+      ref_staff: null,
       type: "",
     },
     validationSchema: schema,
@@ -48,16 +52,17 @@ const AddUser = ({ setOpen, refetch }: any) => {
       other_names,
       email,
       phone,
+      ref_staff,
       // password,
       type,
     }) => {
-      console.log(privilege_ids);
       await userStore({
         firstname,
         lastname,
         other_names,
         email,
         phone,
+        ref_staff,
         // password,
         type,
         privilege_ids,
@@ -96,7 +101,8 @@ const AddUser = ({ setOpen, refetch }: any) => {
     }
   }, [isSuccess, error]);
 
-  const { errors, touched, values, handleChange, handleSubmit } = formik;
+  const { errors, touched, values, handleChange, setValues, handleSubmit } =
+    formik;
 
   return (
     <div className="fade-in">
@@ -235,6 +241,56 @@ const AddUser = ({ setOpen, refetch }: any) => {
           {errors.type && touched.type && (
             <span className="text-red-500 pt-2 block fade-in">
               {errors.type}
+            </span>
+          )}
+        </div>
+
+        <div className="">
+          <label htmlFor="stock_location" className={`${styles.label}`}>
+            Associated Staff Member
+            <span className="text-gray-900 ml-3 font-mono italic text-xs">
+              (Optional)
+            </span>
+          </label>
+          <Select
+            showSearch
+            placeholder="Select Employee"
+            optionFilterProp="label"
+            style={{
+              width: "100%",
+            }}
+            value={values.ref_staff}
+            onChange={(value) => {
+              setValues((prev) => ({
+                ...prev,
+                ref_staff: value,
+              }));
+            }}
+            filterOption={(input, option) =>
+              (option?.label as string)
+                ?.toLowerCase()
+                ?.includes(input.toLowerCase())
+            }
+          >
+            <Option value="" label="choose">
+              - - - -
+            </Option>
+            {employeeList &&
+              employeeList.length > 0 &&
+              employeeList.map((employee: any, i: number) => (
+                <Option
+                  key={i}
+                  value={employee.id}
+                  label={`${employee.staff_id} - ${employee.firstname} ${employee.lastname}`}
+                >
+                  {employee.staff_id} -{" "}
+                  {employee.firstname + " " + employee.lastname}
+                </Option>
+              ))}
+          </Select>
+          {errors.ref_staff && touched.ref_staff && (
+            <span className="text-red-500 pt-2 block fade-in">
+              {errors.ref_staff as string}
             </span>
           )}
         </div>

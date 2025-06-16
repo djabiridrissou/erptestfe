@@ -6,7 +6,7 @@ export const userApi = apiSlice.injectEndpoints({
       any,
       {
         page: number;
-        limit: any;
+        limit?: any;
         searchTerm: string;
         sortOrder: string;
         sortField: string;
@@ -41,6 +41,7 @@ export const userApi = apiSlice.injectEndpoints({
         phone,
         type,
         privilege_ids,
+        ref_staff,
         // password,
         poApprovalLimit,
         expenseApprovalLimit,
@@ -54,6 +55,7 @@ export const userApi = apiSlice.injectEndpoints({
           email,
           type,
           phone,
+          ref_staff,
           // password,
           privilege_ids,
           poApprovalLimit,
@@ -72,6 +74,7 @@ export const userApi = apiSlice.injectEndpoints({
         email: string;
         phone: string;
         type: string;
+        ref_staff: string;
         privilege_ids: string;
         poApprovalLimit: number;
         expenseApprovalLimit: number;
@@ -85,6 +88,7 @@ export const userApi = apiSlice.injectEndpoints({
         email,
         phone,
         type,
+        ref_staff,
         privilege_ids,
         poApprovalLimit,
         expenseApprovalLimit,
@@ -99,6 +103,7 @@ export const userApi = apiSlice.injectEndpoints({
           email,
           phone,
           type,
+          ref_staff,
           privilege_ids,
           poApprovalLimit,
           expenseApprovalLimit,

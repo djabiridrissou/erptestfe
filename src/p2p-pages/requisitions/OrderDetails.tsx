@@ -14,6 +14,16 @@ import axios from "axios";
 import { FaCheck } from "react-icons/fa";
 import { MdOutlineCancel } from "react-icons/md";
 
+function formatApproverNames(approvers) {
+  if (!Array.isArray(approvers)) return "Not Specified";
+
+  return (
+    approvers
+      .map((approver) => `${approver.firstname} ${approver.lastname}`)
+      .join(", ") || "Not Specified"
+  );
+}
+
 const OrderDetails = ({ order, setOpen, refetch }: any) => {
   // console.log("order", order);
   const [approve_line_items, setApproveLineItems] = useState([]);
@@ -291,9 +301,23 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
                   </span>
                 </p>
                 <p className="text-sm">
-                  <span className="font-semibold text-black">Currency:</span>{" "}
-                  <span className="">{order?.currency || "-"}</span>
+                  <span className="font-semibold text-black">
+                    In Attention of:
+                  </span>{" "}
+                  <span className="">
+                    {formatApproverNames(order?.approvers)}
+                  </span>
                 </p>
+
+                <p className="text-sm" hidden={!order?.validated_by}>
+                  <span className="font-semibold text-black">Action By:</span>{" "}
+                  <span className="">
+                    {order?.validated_by?.firstname +
+                      " " +
+                      order?.validated_by?.lastname || "-"}
+                  </span>
+                </p>
+
                 <p className="text-sm">
                   <span className="font-semibold text-black">
                     Priority Level:

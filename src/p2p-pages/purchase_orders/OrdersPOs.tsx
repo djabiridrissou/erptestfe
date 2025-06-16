@@ -18,6 +18,7 @@ import GeneratePO from "./GeneratePO";
 import { company } from "../../utils/generalData";
 import { useSelector } from "react-redux";
 import { RootState } from "../../redux/store";
+import PurchaseOrderPreview from "./PurchaseOrderPreview";
 
 
 
@@ -410,7 +411,8 @@ const CreatedOrderPOs = () => {
         onCancel={handleDownloadPOClose}
         footer={null}
       >
-        <GeneratePO data={order} company={company} />
+        {/* <GeneratePO data={order} company={company} /> */}
+        <PurchaseOrderPreview data={order} company={company}/>
       </Modal>
       <main className="bg-white p-2">
         <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">
@@ -621,8 +623,11 @@ const ApprovedOrderPOs = () => {
         onCancel={handleDownloadPOClose}
         footer={null}
       >
-        <GeneratePO data={order} company={company} />
+        {/* <GeneratePO data={order} company={company} /> */}
+        <PurchaseOrderPreview data={order} company={company}/>
       </Modal>
+
+
       <main className="bg-white p-2">
         <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">
           <div className="flex gap-1 items-center">
@@ -839,7 +844,8 @@ const RejectedOrderPOs = () => {
         onCancel={handleDownloadPOClose}
         footer={null}
       >
-        <GeneratePO data={order} company={company} />
+        {/* <GeneratePO data={order} company={company} /> */}
+        <PurchaseOrderPreview data={order} company={company}/>
       </Modal>
       <main className="bg-white p-2">
         <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">

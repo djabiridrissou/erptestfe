@@ -9,7 +9,16 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import { FaEdit } from "react-icons/fa";
 import EditOrderRequest from "./EditOrderRequest";
-EditOrderRequest;
+
+function formatApproverNames(approvers) {
+  if (!Array.isArray(approvers)) return "Not Specified";
+
+  return (
+    approvers
+      .map((approver) => `${approver.firstname} ${approver.lastname}`)
+      .join(", ") || "Not Specified"
+  );
+}
 
 const OrderDetails = ({ order, setOpen, refetch }: any) => {
   const [edit, setEdit] = useState(false);
@@ -217,9 +226,23 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
                     </span>
                   </p>
                   <p className="text-sm">
-                    <span className="font-semibold text-black">Currency:</span>{" "}
-                    <span className="">{order?.currency || "-"}</span>
+                    <span className="font-semibold text-black">
+                      In Attention of:
+                    </span>{" "}
+                    <span className="">
+                      {formatApproverNames(order?.approvers)}
+                    </span>
                   </p>
+
+                  <p className="text-sm" hidden={!order?.validated_by}>
+                    <span className="font-semibold text-black">Action By:</span>{" "}
+                    <span className="">
+                      {order?.validated_by?.firstname +
+                        " " +
+                        order?.validated_by?.lastname || "-"}
+                    </span>
+                  </p>
+
                   <p className="text-sm">
                     <span className="font-semibold text-black">
                       Priority Level:

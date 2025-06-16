@@ -296,9 +296,10 @@ const Users = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th2}`}>
+                  {/* <th className={`${styles.wide_tb_th2}`}>
                     <span className={`${styles.sort_span}`}>Status</span>
-                  </th>
+                  </th> */}
+                  <th className={`${styles.wide_tb_th}`}>Ref Staff</th>
                   <th className="text-center p-[15px]">Action</th>
                 </tr>
               </thead>
@@ -320,9 +321,33 @@ const Users = () => {
                       <td className={`${styles.td}`}>{user?.email}</td>
                       <td className={`${styles.td}`}>{user?.phone}</td>
                       <td className={`${styles.td}`}>{user?.type}</td>
-                      <td className={`${styles.td}`}>
+                      {/* <td className={`${styles.td}`}>
                         {user?.enabled ? "Enabled" : "Disabled"}
+                      </td> */}
+
+                      <td className={`${styles.td}`}>
+                        <div className="flex cursor-pointer items-center rounded-lg transition-colors hover:bg-slate-50">
+                          {/* Info */}
+                          <div
+                            className="flex-1"
+                            hidden={!user?.ref_staff?.staff_id}
+                          >
+                            <p className="font-semibold text-slate-800 text-xs">
+                              {user?.ref_staff?.firstname}{" "}
+                              {user?.ref_staff?.lastname}
+                              {user?.ref_staff?.is_head && (
+                                <span className="ml-2 inline-block rounded bg-green-100 px-2 py-0.5 text-[10px] font-semibold text-green-600">
+                                  HOD
+                                </span>
+                              )}
+                            </p>
+                            <p className="text-xs text-slate-500">
+                              ID: {user?.ref_staff?.staff_id}
+                            </p>
+                          </div>
+                        </div>
                       </td>
+
                       <td className="text-center p-[10px]">
                         <span className="flex items-center justify-center gap-4">
                           <span
@@ -363,13 +388,14 @@ const Users = () => {
                             </div>
                           )}
 
-                          <span
-                            className="border border-[#f43f5e] text-[#f43f5e] hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#f43f5e] transition-all duration-300 cursor-pointer"
+                          <button
+                            className="border border-[#f43f5e] text-[#f43f5e] hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#f43f5e] transition-all duration-300 cursor-pointer disabled:cursor-not-allowed disabled:bg-red-100 disabled:text-red-300"
                             title="Delete"
                             onClick={() => handleDeleteButtonClick(user)}
+                            // disabled
                           >
                             <AiFillDelete size={14} />
-                          </span>
+                          </button>
                         </span>
                       </td>
                     </tr>

@@ -26,6 +26,7 @@ const schema = Yup.object().shape({
       })
     )
     .min(1, "At least one item is required"),
+    deliveryAddress: Yup.string().required("Ship To / Deliverey Address is required")
 });
 
 const calculateTotalAmount = (items) => {
@@ -74,6 +75,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
       withholdings: [{ id: "", description: "", amount: "" }],
       withholdings_gra: [{ id: "", description: "", amount: "" }],
       items: [] as any,
+      deliveryAddress: "",
     },
     validationSchema: schema,
     onSubmit: async (values) => {
@@ -86,6 +88,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
         extra_expenses: values.extra_expenses,
         withholdings: values.withholdings,
         taxes: values.withholdings_gra,
+        deliveryAddress: values.deliveryAddress,
         // currency: "GHS",
       };
 
@@ -463,6 +466,23 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                 {errors.due_date && touched.due_date && (
                   <span className="text-red-500 pt-2 block fade-in">
                     {errors.due_date}
+                  </span>
+                )}
+              </div>
+              <div className="w-1/2">
+                <label htmlFor="deliveryAddress" className={`${styles.label}`}>
+                  Delivery Address / Ship To
+                </label>
+                <Input
+                  type="text"
+                  id="deliveryAddress"
+                  value={values.deliveryAddress}
+                  onChange={handleChange}
+                  placeholder="Ex. JUDE ATTOH"
+                />
+                {errors.deliveryAddress && touched.deliveryAddress && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.deliveryAddress}
                   </span>
                 )}
               </div>
