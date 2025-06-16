@@ -36,6 +36,8 @@ const ReturnItem = ({ setOpen, refetch }: any) => {
     page: 1,
     limit: -1,
     searchTerm: "",
+    startDate: "",
+    endDate: "",
   });
 
   const { data: employeeList } = useEmployeeFullListQuery({});

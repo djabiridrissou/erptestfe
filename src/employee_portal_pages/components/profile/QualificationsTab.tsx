@@ -1,15 +1,104 @@
 import { useState } from "react";
-import { Card, CardContent } from "../../components/ui/card";
+import { Employee } from "../../types/employee"; 
 import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "../../components/ui/tabs";
-import { Button } from "../../components/ui/button";
-import { Employee } from "../../types/employee";
-import { PlusCircle, Edit, Trash2, Calendar } from "lucide-react";
+  Plus,
+  Edit,
+  Trash2,
+  Calendar,
+  Award,
+  BookOpen,
+  ClipboardCheck,
+  Star,
+} from "lucide-react";
 
+// --- Reusable Type Definition ---
+type QualificationItem = {
+  _id: string;
+  name: string;
+  institution?: string; 
+  body?: string;
+  start_date: string;
+  end_date: string;
+  certification?: string; 
+  expires?: boolean; 
+  proficiency_level?: string; 
+};
+
+// --- Helper Functions & Components ---
+const formatDate = (dateString: string) => {
+  if (!dateString) return "Present";
+  return new Date(dateString).toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "long",
+  });
+};
+
+// A single, powerful card component for list items
+const QualificationCard = ({
+  item,
+  icon,
+  iconBgColor,
+  onEdit,
+  onDelete,
+}: {
+  item: QualificationItem;
+  icon: React.ReactNode;
+  iconBgColor: string;
+  onEdit: (item: QualificationItem) => void;
+  onDelete: (item: QualificationItem) => void;
+}) => (
+  <div className="group relative flex items-start gap-x-4 pl-10">
+    {/* Timeline vertical line */}
+    <div className="absolute left-4 top-5 h-full w-px bg-slate-200 group-last:hidden"></div>
+    {/* Icon */}
+    <div
+      className={`absolute left-0 top-0 flex h-8 w-8 items-center justify-center rounded-full ${iconBgColor}`}
+    >
+      {icon}
+    </div>
+    {/* Content */}
+    <div className="flex-1 rounded-md border border-slate-200 bg-white p-4 transition-shadow duration-200 group-hover:shadow-md">
+      <h4 className="font-bold text-slate-800">{item.name}</h4>
+      <p className="text-sm text-slate-500">{item.institution || item.body}</p>
+
+      {/* Training-specific details */}
+      {item.certification && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
+            Certificate: {item.certification}
+          </span>
+          {item.expires && (
+            <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800">
+              Expires
+            </span>
+          )}
+        </div>
+      )}
+
+      <div className="mt-2 text-xs font-medium text-slate-400 flex items-center">
+        <Calendar className="mr-1.5 h-3.5 w-3.5" />
+        {formatDate(item.start_date)} - {formatDate(item.end_date)}
+      </div>
+    </div>
+    {/* Hover Actions */}
+    {/* <div className="absolute right-3 top-3 flex space-x-1 opacity-0 transition-opacity group-hover:opacity-100">
+      <button
+        onClick={() => onEdit(item)}
+        className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-teal-100 hover:text-teal-600"
+      >
+        <Edit className="h-4 w-4" />
+      </button>
+      <button
+        onClick={() => onDelete(item)}
+        className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-red-100 hover:text-red-600"
+      >
+        <Trash2 className="h-4 w-4" />
+      </button>
+    </div> */}
+  </div>
+);
+
+// --- Main Component ---
 interface QualificationsTabProps {
   employee: Employee;
 }
@@ -19,289 +108,150 @@ export default function QualificationsTab({
 }: QualificationsTabProps) {
   const [activeTab, setActiveTab] = useState("academic");
 
-  const formatDate = (dateString: string) => {
-    if (!dateString) return "";
-    return new Date(dateString).toLocaleDateString();
-  };
+  const handleAddItem = (type: string) => alert(`Adding new ${type}...`);
+  const handleEditItem = (item: QualificationItem) =>
+    alert(`Editing: ${item.name}`);
+  const handleDeleteItem = (item: QualificationItem) =>
+    alert(`Deleting: ${item.name}`);
 
-  return (
-    <Card className="border border-gray-200">
-      <Tabs
-        defaultValue="academic"
-        onValueChange={setActiveTab}
-        value={activeTab}
-      >
-        <TabsList className="border-b border-gray-200 w-full rounded-none px-6">
-          <TabsTrigger
-            value="academic"
-            className="data-[state=active]:text-primary-600 data-[state=active]:border-primary-500 data-[state=active]:border-b-2 rounded-none"
-          >
-            Academic Qualifications
-          </TabsTrigger>
-          <TabsTrigger
-            value="professional"
-            className="data-[state=active]:text-primary-600 data-[state=active]:border-primary-500 data-[state=active]:border-b-2 rounded-none"
-          >
-            Professional Qualifications
-          </TabsTrigger>
-          <TabsTrigger
-            value="trainings"
-            className="data-[state=active]:text-primary-600 data-[state=active]:border-primary-500 data-[state=active]:border-b-2 rounded-none"
-          >
-            Trainings
-          </TabsTrigger>
-          <TabsTrigger
-            value="skills"
-            className="data-[state=active]:text-primary-600 data-[state=active]:border-primary-500 data-[state=active]:border-b-2 rounded-none"
-          >
-            Special Skills
-          </TabsTrigger>
-        </TabsList>
+  const renderContent = () => {
+    switch (activeTab) {
+      case "academic":
+      case "professional":
+      case "trainings":
+        const isAcademic = activeTab === "academic";
+        const isProfessional = activeTab === "professional";
 
-        <TabsContent value="academic" className="p-6">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-lg font-medium text-gray-900">
-              Academic Qualifications
-            </h3>
-            <Button
-              size="sm"
-              variant="outline"
-              className="flex items-center text-primary-600 hover:text-primary-700"
-            >
-              <PlusCircle className="w-4 h-4 mr-1" /> Add Qualification
-            </Button>
-          </div>
+        const data = isAcademic
+          ? employee.academic_qualifications
+          : isProfessional
+          ? employee.professional_qualifications
+          : employee.trainings;
+        const title = isAcademic
+          ? "Academic Qualifications"
+          : isProfessional
+          ? "Professional Qualifications"
+          : "Training & Certifications";
+        const icon = isAcademic ? (
+          <BookOpen className="h-4 w-4 text-sky-600" />
+        ) : isProfessional ? (
+          <Award className="h-4 w-4 text-indigo-600" />
+        ) : (
+          <ClipboardCheck className="h-4 w-4 text-green-600" />
+        );
+        const iconBg = isAcademic
+          ? "bg-sky-100"
+          : isProfessional
+          ? "bg-indigo-100"
+          : "bg-green-100";
 
-          {employee.academic_qualifications &&
-          employee.academic_qualifications.length > 0 ? (
-            employee.academic_qualifications.map((qual) => (
-              <div
-                key={qual._id}
-                className="border rounded-lg p-4 mb-4 bg-gray-50"
-              >
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h4 className="font-medium text-gray-900">{qual.name}</h4>
-                    <p className="text-sm text-gray-500">{qual.institution}</p>
-                  </div>
-                  <div className="flex space-x-2">
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-8 w-8 text-gray-400 hover:text-primary-600"
-                    >
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-8 w-8 text-gray-400 hover:text-destructive"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-                <div className="mt-2">
-                  <span className="text-xs text-gray-500 flex items-center">
-                    <Calendar className="h-3 w-3 mr-1" />
-                    {formatDate(qual.start_date)} - {formatDate(qual.end_date)}
-                  </span>
-                </div>
+        return (
+          <>
+            {data && data.length > 0 ? (
+              <div className="space-y-6">
+                {data.map((item) => (
+                  <QualificationCard
+                    key={item._id}
+                    item={item}
+                    icon={icon}
+                    iconBgColor={iconBg}
+                    onEdit={handleEditItem}
+                    onDelete={handleDeleteItem}
+                  />
+                ))}
               </div>
-            ))
-          ) : (
-            <div className="text-center py-4 text-sm text-gray-500">
-              No academic qualifications added yet.
-            </div>
-          )}
-        </TabsContent>
-
-        <TabsContent value="professional" className="p-6">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-lg font-medium text-gray-900">
-              Professional Qualifications
-            </h3>
-            <Button
-              size="sm"
-              variant="outline"
-              className="flex items-center text-primary-600 hover:text-primary-700"
-            >
-              <PlusCircle className="w-4 h-4 mr-1" /> Add Qualification
-            </Button>
-          </div>
-
-          {employee.professional_qualifications &&
-          employee.professional_qualifications.length > 0 ? (
-            employee.professional_qualifications.map((qual) => (
-              <div
-                key={qual._id}
-                className="border rounded-lg p-4 mb-4 bg-gray-50"
-              >
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h4 className="font-medium text-gray-900">{qual.name}</h4>
-                    <p className="text-sm text-gray-500">{qual.institution}</p>
-                  </div>
-                  <div className="flex space-x-2">
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-8 w-8 text-gray-400 hover:text-primary-600"
-                    >
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-8 w-8 text-gray-400 hover:text-destructive"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-                <div className="mt-2">
-                  <span className="text-xs text-gray-500 flex items-center">
-                    <Calendar className="h-3 w-3 mr-1" />
-                    {formatDate(qual.start_date)} - {formatDate(qual.end_date)}
-                  </span>
-                </div>
+            ) : (
+              <div className="py-12 text-center text-sm text-slate-500">
+                No {title.toLowerCase()} added yet.
               </div>
-            ))
-          ) : (
-            <div className="text-center py-4 text-sm text-gray-500">
-              No professional qualifications added yet.
-            </div>
-          )}
-        </TabsContent>
+            )}
+          </>
+        );
 
-        <TabsContent value="trainings" className="p-6">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-lg font-medium text-gray-900">
-              Training History
-            </h3>
-            <Button
-              size="sm"
-              variant="outline"
-              className="flex items-center text-primary-600 hover:text-primary-700"
-            >
-              <PlusCircle className="w-4 h-4 mr-1" /> Add Training
-            </Button>
-          </div>
-
-          {employee.trainings && employee.trainings.length > 0 ? (
-            employee.trainings.map((training) => (
-              <div
-                key={training._id}
-                className="border rounded-lg p-4 mb-4 bg-gray-50"
-              >
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h4 className="font-medium text-gray-900">
-                      {training.name}
-                    </h4>
-                    <p className="text-sm text-gray-500">{training.body}</p>
-                    <div className="mt-1">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                        Certificate:{" "}
-                        <span className="ml-1">{training.certification}</span>
-                      </span>
-                      {training.expires && (
-                        <span className="ml-1 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                          Expires
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex space-x-2">
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-8 w-8 text-gray-400 hover:text-primary-600"
-                    >
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-8 w-8 text-gray-400 hover:text-destructive"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-                <div className="mt-2">
-                  <span className="text-xs text-gray-500 flex items-center">
-                    <Calendar className="h-3 w-3 mr-1" />
-                    {formatDate(training.start_date)} -{" "}
-                    {formatDate(training.end_date)}
-                  </span>
-                </div>
-              </div>
-            ))
-          ) : (
-            <div className="text-center py-4 text-sm text-gray-500">
-              No training history added yet.
-            </div>
-          )}
-        </TabsContent>
-
-        <TabsContent value="skills" className="p-6">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-lg font-medium text-gray-900">
-              Special Skills
-            </h3>
-            <Button
-              size="sm"
-              variant="outline"
-              className="flex items-center text-primary-600 hover:text-primary-700"
-            >
-              <PlusCircle className="w-4 h-4 mr-1" /> Add Skill
-            </Button>
-          </div>
-
-          {employee.special_skills && employee.special_skills.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {employee.special_skills.map((skill) => (
-                <div
-                  key={skill._id}
-                  className="border rounded-lg p-4 bg-gray-50"
-                >
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h4 className="font-medium text-gray-900">
-                        {skill.name}
-                      </h4>
-                      <p className="text-sm text-gray-500">
-                        Proficiency: <span>{skill.proficiency_level}</span>
-                      </p>
-                    </div>
-                    <div className="flex space-x-2">
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-8 w-8 text-gray-400 hover:text-primary-600"
+      case "skills":
+        return (
+          <>
+            {employee.special_skills && employee.special_skills.length > 0 ? (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {employee.special_skills.map((skill: any) => (
+                  <div
+                    key={skill._id}
+                    className="group relative rounded-lg border border-slate-200 bg-white p-4 transition-shadow hover:shadow-md"
+                  >
+                    <h4 className="font-bold text-slate-800">{skill.name}</h4>
+                    <p className="mt-1 flex items-center text-sm text-slate-500">
+                      <Star className="mr-1.5 h-4 w-4 text-amber-400" />
+                      {skill.proficiency_level}
+                    </p>
+                    <div className="absolute right-3 top-3 flex space-x-1 opacity-0 transition-opacity group-hover:opacity-100">
+                      <button
+                        onClick={() => handleEditItem(skill)}
+                        className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-teal-100 hover:text-teal-600"
                       >
                         <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-8 w-8 text-gray-400 hover:text-destructive"
+                      </button>
+                      <button
+                        onClick={() => handleDeleteItem(skill)}
+                        className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-red-100 hover:text-red-600"
                       >
                         <Trash2 className="h-4 w-4" />
-                      </Button>
+                      </button>
                     </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-4 text-sm text-gray-500">
-              No special skills added yet.
-            </div>
-          )}
-        </TabsContent>
-      </Tabs>
-    </Card>
+                ))}
+              </div>
+            ) : (
+              <div className="py-12 text-center text-sm text-slate-500">
+                No special skills added yet.
+              </div>
+            )}
+          </>
+        );
+      default:
+        return null;
+    }
+  };
+
+  const TABS = [
+    { id: "academic", label: "Academic" },
+    { id: "professional", label: "Professional" },
+    { id: "trainings", label: "Trainings" },
+    { id: "skills", label: "Special Skills" },
+  ];
+
+  const currentTabLabel = TABS.find((t) => t.id === activeTab)?.label || "";
+
+  return (
+    <div className="rounded-lg border border-slate-200 bg-slate-50 shadow-sm">
+      {/* Custom Tabs Header */}
+      <div className="flex items-center justify-between border-b border-slate-200 bg-white p-4 px-6">
+        <div className="flex space-x-1 sm:space-x-4">
+          {TABS.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`rounded-md px-3 py-1.5 text-sm font-semibold transition-colors duration-200
+                        ${
+                          activeTab === tab.id
+                            ? "bg-teal-50 text-teal-700"
+                            : "text-slate-600 hover:bg-slate-100"
+                        }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+        {/* <button
+          onClick={() => handleAddItem(currentTabLabel)}
+          className="flex items-center gap-2 rounded-md bg-teal-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-teal-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+        >
+          <Plus className="h-4 w-4" />
+          <span className="hidden sm:inline">Add {currentTabLabel}</span>
+        </button> */}
+      </div>
+
+      {/* Tab Content */}
+      <div className="p-6">{renderContent()}</div>
+    </div>
   );
 }

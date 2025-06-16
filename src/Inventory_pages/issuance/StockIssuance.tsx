@@ -25,7 +25,7 @@ import { MdDownload } from "react-icons/md";
 
 const StockIssuance = () => {
   PageTitle("Issuance | Inventory");
- 
+
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
@@ -50,7 +50,7 @@ const StockIssuance = () => {
     sortField,
     sortOrder,
     startDate,
-    endDate
+    endDate,
   });
 
   const [
@@ -329,12 +329,13 @@ const StockIssuance = () => {
                 <span className="max-md:hidden">Issue New Item</span>
               </button>
               <button
-              className={styles.export_btn}
-              title="Export"
+                className={styles.export_btn}
+                title="Export"
                 onClick={() =>
                   exportData2(
                     `finance/issuance/download-csv-report?startDate=${startDate}&endDate=${endDate}`,
-                    `Issuance_history_report_${startDate}_${startDate}`, "csv"
+                    `Issuance_history_report_${startDate}_${startDate}`,
+                    "csv"
                   )
                 }
               >
@@ -490,6 +491,12 @@ const StockIssuance = () => {
                     }}
                   >
                     {item?.issuance_no}
+                    <span
+                      className="ml-5 font-mono font-bold text-[#99002E]"
+                      hidden={!item?.ref_req?.so_req_no}
+                    >
+                      REF: {item?.ref_req?.so_req_no}
+                    </span>
                   </td>
                   <td
                     className={`${styles.td} border truncate-25`}

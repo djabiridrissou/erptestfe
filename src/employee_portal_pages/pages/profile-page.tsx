@@ -7,6 +7,7 @@ import { RootState } from "../../redux/store";
 import { useSelector } from "react-redux";
 import SubordinateEntities from "../components/profile/SubordinateEntities";
 import Staff from "../components/profile/Staff";
+import HighlightedCalendar from "../components/profile/HighlightedCalendar";
 
 export default function ProfilePage() {
   const { employee } = useSelector((state: RootState) => state.employee_auth);

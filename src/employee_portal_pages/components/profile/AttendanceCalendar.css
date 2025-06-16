@@ -1,0 +1,117 @@
+/* --- NEW STYLES FOR NAVIGATION DROPDOWNS --- */
+.calendar-nav-select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 0.5rem center;
+  background-repeat: no-repeat;
+  background-size: 1.25em 1.25em;
+  padding-left: 0.75rem;
+  padding-right: 2.25rem;
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+  border-radius: 0.375rem;
+  border: 1px solid #cbd5e1; 
+  font-weight: 600;
+  color: #334155; 
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.calendar-nav-select:hover {
+  border-color: #94a3b8; /* slate-400 */
+}
+
+/* --- Base Calendar Styling --- */
+.calendar-container .react-calendar {
+  width: 100%;
+  border: none;
+  font-family: inherit;
+  background-color: transparent;
+}
+
+/* --- Navigation (Hidden, but good to style in case) --- */
+.calendar-container .react-calendar__navigation {
+  display: none;
+}
+
+/* --- Weekday Headers (S, M, T, W, T, F, S) --- */
+.calendar-container .react-calendar__month-view__weekdays {
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.75rem; 
+  color: #64748b; 
+  margin-bottom: 0.5rem; 
+}
+
+.calendar-container .react-calendar__month-view__weekdays__weekday {
+  padding: 0.5em;
+}
+
+.calendar-container .react-calendar__month-view__weekdays__weekday abbr {
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* --- Day Tiles --- */
+.calendar-container .react-calendar__tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  text-align: center;
+  height: 65px;  
+  padding: 4px;
+  background-color: transparent;
+  border-radius: 0.5rem; 
+  border: 2px solid transparent;
+  transition: background-color 0.2s, border-color 0.2s;
+  color: #475569; 
+}
+
+/* Hover state for non-active days */
+.calendar-container .react-calendar__tile:enabled:hover,
+.calendar-container .react-calendar__tile:enabled:focus {
+  background-color: #f1f5f9; 
+}
+
+/* Today's date */
+.calendar-container .react-calendar__tile--now {
+  background-color: #f1f5f9;
+  font-weight: 700;
+  color: #0f172a; 
+}
+
+/* Neighboring month's days */
+.calendar-container .react-calendar__month-view__days__day--neighboringMonth {
+  color: #cbd5e1; 
+}
+
+.work-day {
+  color: #1e293b !important; 
+  font-weight: 600;
+  position: relative;
+}
+.work-day:enabled:hover,
+.work-day:enabled:focus {
+  border-color: #d32f2f;
+}
+
+.work-light {
+  background-color: #fee2e2 !important;
+} 
+.work-medium {
+  background-color: #fca5a5 !important;
+} 
+.work-heavy {
+  background-color: #ef4444 !important;
+} 
+
+.tile-hours {
+  margin-top: 2px;
+  font-size: 0.7rem; 
+  font-weight: 700;
+  color: #fff; 
+  opacity: 0.9;
+}

@@ -18,13 +18,8 @@ const schema = Yup.object().shape({
 const Login = () => {
   PageTitle("Login | Employee");
 
-  const [passwordVisible, setPasswordVisible] = useState(false);
   const [login, { isSuccess, error, data }] = useEmployeeLoginMutation();
   const navigate = useNavigate();
-
-  const visible = {
-    display: passwordVisible ? "block" : "none",
-  };
 
   const formik = useFormik({
     initialValues: { staff_id: "", password: "" },

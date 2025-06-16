@@ -26,7 +26,6 @@ const schema = Yup.object().shape({
 
   issued_to: Yup.string().required("Issued to is required."),
   work_front: Yup.string().required("Project or work front is required."),
-
   doc: Yup.mixed()
     .optional()
     .test(
