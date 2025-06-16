@@ -7,7 +7,7 @@ import { PiExportBold } from "react-icons/pi";
 import { styles } from "../../styles";
 import {
   useDeletePurchaseRequestMutation,
-  useFetchPurchaseRequestsQuery,
+  useFetchApproversPurchaseRequestsQuery,
 } from "../../redux/features/catalog/requisitons";
 import { formatDate2, formatNumber } from "../../utils/helperFunction";
 import OrderDetails from "./OrderDetails";
@@ -15,7 +15,7 @@ import { CiViewList } from "react-icons/ci";
 import Swal from "sweetalert2";
 
 const OrderRequistions = () => {
-  const { data } = useFetchPurchaseRequestsQuery({
+  const { data } = useFetchApproversPurchaseRequestsQuery({
     page: 1,
     limit: 1,
     searchTerm: "",
@@ -129,7 +129,7 @@ const AllOrderRequisons = () => {
     setPage(page);
   };
 
-  const { data, refetch } = useFetchPurchaseRequestsQuery({
+  const { data, refetch } = useFetchApproversPurchaseRequestsQuery({
     page,
     limit,
     searchTerm,
@@ -380,7 +380,7 @@ const ApprovedOrderRequisons = () => {
     setPage(page);
   };
 
-  const { data, refetch } = useFetchPurchaseRequestsQuery({
+  const { data, refetch } = useFetchApproversPurchaseRequestsQuery({
     page,
     limit,
     searchTerm,
@@ -578,7 +578,7 @@ const PendingOrderRequisons = () => {
     setPage(page);
   };
 
-  const { data, refetch } = useFetchPurchaseRequestsQuery({
+  const { data, refetch } = useFetchApproversPurchaseRequestsQuery({
     page,
     limit,
     searchTerm,
@@ -824,7 +824,7 @@ const DeniedOrderRequisons = () => {
     setPage(page);
   };
 
-  const { data, refetch } = useFetchPurchaseRequestsQuery({
+  const { data, refetch } = useFetchApproversPurchaseRequestsQuery({
     page,
     limit,
     searchTerm,

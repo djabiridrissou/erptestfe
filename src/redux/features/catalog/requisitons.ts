@@ -24,7 +24,7 @@ export const requisitionsApi = inventorySlice.injectEndpoints({
     }),
 
     editPurchaseRequest: builder.mutation({
-      query: ({payload, id}) => {
+      query: ({ payload, id }) => {
         const formData = new FormData();
         // Append data to FormData
         // formData.append(`files`, payload.doc);
@@ -78,6 +78,23 @@ export const requisitionsApi = inventorySlice.injectEndpoints({
       }),
     }),
 
+    fetchApproversPurchaseRequests: builder.query({
+      query: ({
+        page,
+        limit,
+        searchTerm,
+        sortOrder,
+        sortField,
+        scope,
+        type,
+        status,
+      }) => ({
+        url: `catalog/purchase/request/approvers-requests?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&scope=${scope}&type=${type}&status=${status}`,
+        method: "GET",
+        credentials: "include",
+      }),
+    }),
+
     validatePRs: builder.mutation({
       query: ({ id, valid, approve_line_items, comments }) => ({
         url: "catalog/purchase/validate-request",
@@ -94,6 +111,7 @@ export const {
   useEditPurchaseRequestMutation,
   useDeletePurchaseRequestMutation,
   useFetchPurchaseRequestsQuery,
+  useFetchApproversPurchaseRequestsQuery,
   useValidatePRsMutation,
   useEditStockItemMutation,
 } = requisitionsApi;

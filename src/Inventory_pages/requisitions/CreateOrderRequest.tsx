@@ -11,7 +11,7 @@ import { useFetchStockItemsQuery } from "../../redux/features/inventory/stock";
 import { PlusCircleOutlined, DeleteOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { styles } from "@/styles";
-
+import { useUserListQuery } from "@/redux/features/users/userApi";
 const { Option } = Select;
 const { TextArea } = Input;
 
@@ -45,6 +45,10 @@ const schema = Yup.object().shape({
         );
       }
     ),
+  approvers: Yup.array()
+    .of(Yup.string().required("Invalid approver")) 
+    .min(1, "At least one approval manager is required")
+    .required("Approvers field is required"),
 });
 
 const CreateOrderRequest = ({ setOpen }: any) => {
@@ -56,6 +60,13 @@ const CreateOrderRequest = ({ setOpen }: any) => {
       setOpen(false);
     }
   };
+
+  const { data: userListData } = useUserListQuery({
+    page: 1,
+    searchTerm: "",
+    sortField: "ref_staff",
+    sortOrder: "desc",
+  });
 
   const { data: stockInventoryData, refetch } = useFetchStockItemsQuery({
     page: 1,
@@ -83,6 +94,7 @@ const CreateOrderRequest = ({ setOpen }: any) => {
       priority_level: "Normal",
       doc: "",
       due_date: "",
+      approvers: [],
     },
     validationSchema: schema,
     onSubmit: async (values) => {
@@ -93,6 +105,8 @@ const CreateOrderRequest = ({ setOpen }: any) => {
       payload.append("project_id", values.work_front);
       payload.append("priority", values.priority_level);
       payload.append("type", "Inventory");
+      payload.append("approvers", JSON.stringify(values.approvers));
+
       // payload.append("currency", "GHS");
 
       if (values.doc) {
@@ -386,6 +400,47 @@ const CreateOrderRequest = ({ setOpen }: any) => {
                     <span className={errorMsgStyles}>
                       {errors.doc as string}
                     </span>
+                  )}
+                </div>
+                <div>
+                  <label htmlFor="work_front" className={labelStyles}>
+                    Approval Manager(s) <span className="text-red-500">*</span>
+                  </label>
+                  <Select
+                    id="work_front"
+                    mode="multiple"
+                    showSearch
+                    value={values.approvers}
+                    onChange={(value) => setFieldValue("approvers", value)}
+                    className="w-full"
+                    placeholder="Select the approval manager(s)"
+                    optionFilterProp="children"
+                  >
+                    {userListData?.data &&
+                      userListData?.data?.map((user: any) => (
+                        <Option
+                          key={user._id}
+                          value={user._id}
+                          hidden={user.firstname?.toLowerCase() === "calculus"}
+                        >
+                          {`${user.firstname} ${user.lastname}`}{" "}
+                          {user.ref_staff &&
+                          Object.keys(user.ref_staff).length > 0 &&
+                          user.ref_staff.entity_id?.name ? (
+                            <>
+                              • {user.ref_staff.entity_id.name}
+                              {user.ref_staff.is_head && (
+                                <span className="ml-1 text-green-600 font-medium text-xs">
+                                  (HOD)
+                                </span>
+                              )}
+                            </>
+                          ) : null}
+                        </Option>
+                      ))}
+                  </Select>
+                  {errors.approvers && touched.approvers && (
+                    <span className={errorMsgStyles}>{errors.approvers as any}</span>
                   )}
                 </div>
               </div>
