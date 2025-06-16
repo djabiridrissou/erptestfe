@@ -11,6 +11,7 @@ import StockDashboard from "./StockDashboard";
 import { useSelector } from "react-redux";
 import { RootState } from "../redux/store";
 import Reports from "./reports/Reports";
+import AllStockRequistions from "./stock_requests/AllStockRequistions";
 
 
 const InventoryModule = () => {
@@ -23,6 +24,7 @@ const InventoryModule = () => {
     "INVENTORY_RECEIVING_HISTORY"
   );
   const hasIssuanceAccess = privileges?.includes("INVENTORY_ISSUANCE_HISTORY");
+  const hasStockRequestsAccess = privileges?.includes("INVENTORY_STOCK_REQUESTS");
   const hasStockReturnAccess = privileges?.includes("INVENTORY_STOCK_RETURN");
   const hasRequistionAccess = privileges?.includes("INVENTORY_REQUISITION");
   const hasSupplierAccess = privileges?.includes("INVENTORY_SUPPLIER");
@@ -36,6 +38,7 @@ const InventoryModule = () => {
     "Dashboard",
     "Stock",
     "Issuance History",
+    "Stock Requests",
     "Stock Returns",
     "Receiving History",
     "Requisitions",
@@ -97,7 +100,8 @@ const InventoryModule = () => {
                     (tab == "Receiving History" && !hasReceivingAccess) ||
                     (tab == "Requisitions" && !hasRequistionAccess) ||
                     (tab == "Suppliers" && !hasSupplierAccess) ||
-                    (tab == "Reports" && !hasReportAccess)
+                    (tab == "Reports" && !hasReportAccess) ||
+                    (tab == "Stock Requests" && !hasStockRequestsAccess)
                   }
                 >
                   {tab}
@@ -118,13 +122,12 @@ const InventoryModule = () => {
       {activeTab === "Stock" && <Stock />}
       {activeTab === "Suppliers" && <AllSuppliers />}
       {activeTab === "Issuance History" && <StockIssuance />}
+      {activeTab === "Stock Requests" && <AllStockRequistions />}
       {activeTab === "Stock Returns" && <StockReturns />}
       {activeTab === "Receiving History" && <StockReceiving />}
       {activeTab === "Purchase Orders" && <Procuments />}
       {activeTab === "Requisitions" && <AllRequistions />}
       {activeTab === "Reports" && <Reports />}
-
-      
     </>
   );
 };

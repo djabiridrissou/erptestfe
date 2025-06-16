@@ -11,7 +11,6 @@ import {
   Loader,
   ChevronDown,
   ChevronRight,
-  BarChart3,
   ClipboardList,
 } from "lucide-react";
 import { useSelector } from "react-redux";
@@ -22,8 +21,8 @@ import toast from "react-hot-toast";
 import { useEmployeeLogoutMutation } from "../../../redux/features/employee-portal-api/authApi";
 import { useNavigate } from "react-router-dom";
 import { FaFolderOpen } from "react-icons/fa6";
-
-
+import { MdInventory2 } from "react-icons/md";
+import { capitalizeFirstLetter } from "@/utils/helperFunction";
 
 export default function Sidebar({ className, sidebarOpen }) {
   const location = useLocation();
@@ -43,6 +42,8 @@ export default function Sidebar({ className, sidebarOpen }) {
     logout,
     { data: logoutData, isSuccess, isLoading: loggingOut, error },
   ] = useEmployeeLogoutMutation();
+
+  console.log(employee);
 
   const passport_image = employee?.passport_image
     ? employee?.passport_image
@@ -82,18 +83,6 @@ export default function Sidebar({ className, sidebarOpen }) {
   };
 
   const navItems = [
-    // Keep existing employee portal items
-    {
-      path: "/employee-portal/profile",
-      label: "My Profile",
-      icon: <User className="w-5 h-5 mr-2" />,
-    },
-    // {
-    //   path: "/employee-portal/leave-management",
-    //   label: "Leave Management",
-    //   icon: <Users className="w-5 h-5 mr-2" />,
-    //   show: employee?.is_head,
-    // },
     {
       path: "/employee-portal/settings",
       label: "Settings",
@@ -107,9 +96,24 @@ export default function Sidebar({ className, sidebarOpen }) {
       section: "MAIN MENU",
       items: [
         {
-          path: "/employee-portal/dashboard",
-          label: "Dashboard",
-          icon: <BarChart3 className="w-5 h-5 mr-2" />,
+          path: "/employee-portal/profile",
+          label: "My Profile",
+          icon: <User className="w-5 h-5 mr-2" />,
+          show:true
+        },
+        {
+          path: "/employee-portal/my-stock-requests",
+          label: "My Stock Requests",
+          icon: <MdInventory2 className="w-5 h-5 mr-2" />,
+          show: !employee?.is_head,
+        },
+        {
+          path: "/employee-portal/stock-requests",
+          label: `${capitalizeFirstLetter(
+            employee.entity.designation
+          )} Stock Requests`,
+          icon: <MdInventory2 className="w-5 h-5 mr-2" />,
+          show: employee?.is_head,
         },
       ],
     },
@@ -134,23 +138,23 @@ export default function Sidebar({ className, sidebarOpen }) {
       ],
     },
     // Overtime Management
-    {
-      section: "Overtime",
-      sectionKey: "overtime-management",
-      collapsible: true,
-      items: [
-        {
-          path: "/employee-portal/overtime",
-          label: "My Overtime",
-          icon: <ClipboardList className="w-5 h-5 mr-2" />,
-        },
-        {
-          path: "/employee-portal/overtime-managemnt",
-          label: "Overtime Mgt",
-          icon: <FaFolderOpen className="w-5 h-5 mr-2" />,
-        },
-      ],
-    },
+    // {
+    //   section: "Overtime",
+    //   sectionKey: "overtime-management",
+    //   collapsible: true,
+    //   items: [
+    //     {
+    //       path: "/employee-portal/overtime",
+    //       label: "My Overtime",
+    //       icon: <ClipboardList className="w-5 h-5 mr-2" />,
+    //     },
+    //     {
+    //       path: "/employee-portal/overtime-managemnt",
+    //       label: "Overtime Mgt",
+    //       icon: <FaFolderOpen className="w-5 h-5 mr-2" />,
+    //     },
+    //   ],
+    // },
   ];
 
   if (isLoading) {
@@ -274,7 +278,7 @@ export default function Sidebar({ className, sidebarOpen }) {
                   </div>
                   <ul className="space-y-1">
                     {section.items.map((item) => (
-                      <li key={item.path}>
+                      <li key={item.path} hidden={!item.show}>
                         <Link to={item.path || "#"}>
                           <div
                             className={cn(
@@ -300,9 +304,7 @@ export default function Sidebar({ className, sidebarOpen }) {
           {employee && navItems.length > 0 && (
             <div className="mb-6">
               <div className="px-4 mb-2">
-                <h3 className="text-xs font-extrabold text-white uppercase tracking-wider">
-                  EMPLOYEE PORTAL
-                </h3>
+              
               </div>
               <ul className="space-y-1">
                 {navItems.map((item) => {

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
@@ -19,6 +19,7 @@ import {
 import { RootState } from "../../../redux/store";
 import { useEmployeeLogoutMutation } from "../../../redux/features/employee-portal-api/authApi";
 import { useEmployeeNotificationListQuery } from "../../../redux/features/employee-portal-api/notificationApi";
+import AttendanceCalendarModal from "../profile/AttendanceCalendarModal";
 
 interface HeaderProps {
   toggleSidebar: () => void;
@@ -31,6 +32,7 @@ export default function Header({ toggleSidebar, setChangePsd }: HeaderProps) {
   const navigate = useNavigate();
   const screens = useBreakpoint();
   const { employee } = useSelector((state: RootState) => state.employee_auth);
+  const [isCalendarOpen, setCalendarOpen] = useState(false);
 
   const { data: notificationData } = useEmployeeNotificationListQuery({});
   const unreadCount = notificationData?.data?.unread?.length || 0;
@@ -103,10 +105,14 @@ export default function Header({ toggleSidebar, setChangePsd }: HeaderProps) {
       danger: true,
       disabled: isLoading,
     },
-  ].filter((item) => item !== null); 
+  ].filter((item) => item !== null);
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-[#fff] border-b shadow-custom">
+      <AttendanceCalendarModal
+        isOpen={isCalendarOpen}
+        onClose={() => setCalendarOpen(false)}
+      />
       <div className="flex h-16 items-center justify-between px-4 lg:px-6">
         {/* Left Side: Logo and Sidebar Toggle */}
         <div className="flex items-center gap-4">
@@ -127,6 +133,13 @@ export default function Header({ toggleSidebar, setChangePsd }: HeaderProps) {
 
         {/* Right Side: Notifications and User Menu */}
         <Space size="middle">
+          <button
+            onClick={() => setCalendarOpen(true)}
+            className="inline-flex items-center gap-3 rounded-xl bg-white px-6 py-2 font-semibold text-slate-800 shadow-lg ring-1 ring-slate-200 transition-all hover:bg-slate-50 hover:shadow-md active:scale-95"
+          >
+            <CalendarDays className="h-5 w-5 text-red-500" />
+            <span className="max-sm:hidden">View Attendance Calendar</span>
+          </button>
           <Link to="/employee-portal/notifications">
             <Badge count={unreadCount} size="small">
               <Button

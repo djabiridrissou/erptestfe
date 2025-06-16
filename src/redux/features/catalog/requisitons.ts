@@ -6,39 +6,39 @@ export const requisitionsApi = inventorySlice.injectEndpoints({
       query: (payload) => {
         const formData = new FormData();
         // Append data to FormData
-        formData.append(`files`, payload.doc);
-        formData.append("items", JSON.stringify(payload.items));
-        formData.append(`type`, payload.type);
-        formData.append(`project_id`, payload.project_id);
-        formData.append(`due_date`, payload.due_date);
-        formData.append(`description`, payload.description);
-        formData.append(`priority`, payload.priority);
+        // formData.append(`files`, payload.doc);
+        // formData.append("items", JSON.stringify(payload.items));
+        // formData.append(`type`, payload.type);
+        // formData.append(`project_id`, payload.project_id);
+        // formData.append(`due_date`, payload.due_date);
+        // formData.append(`description`, payload.description);
+        // formData.append(`priority`, payload.priority);
 
         return {
           url: "catalog/purchase/create-request",
           method: "POST",
-          body: formData,
+          body: payload,
           credentials: "include",
         };
       },
     }),
 
     editPurchaseRequest: builder.mutation({
-      query: (payload) => {
+      query: ({payload, id}) => {
         const formData = new FormData();
         // Append data to FormData
-        formData.append(`files`, payload.doc);
-        formData.append("items", JSON.stringify(payload.items));
-        formData.append(`type`, payload.type);
-        formData.append(`project_id`, payload.project_id);
-        formData.append(`due_date`, payload.due_date);
-        formData.append(`description`, payload.description);
-        formData.append(`priority`, payload.priority);
+        // formData.append(`files`, payload.doc);
+        // formData.append("items", JSON.stringify(payload.items));
+        // formData.append(`type`, payload.type);
+        // formData.append(`project_id`, payload.project_id);
+        // formData.append(`due_date`, payload.due_date);
+        // formData.append(`description`, payload.description);
+        // formData.append(`priority`, payload.priority);
 
         return {
-          url: `catalog/purchase/update-request/${payload.id}`,
+          url: `catalog/purchase/update-request/${id}`,
           method: "PATCH",
-          body: formData,
+          body: payload,
           credentials: "include",
         };
       },
