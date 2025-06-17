@@ -15,6 +15,8 @@ const PurchaseOrderPreview = ({ data, company }) => {
 
   const poFileName = `PO-${data?.po_no}_${data?.supplier_id?.name}.pdf`;
 
+  console.log("data", data);
+
   // --- PDF Generation Logic (Modified to output Base64) ---
   const generatePdf = (outputType = "save") => {
     const element = document.getElementById("purchase-order-content");
@@ -280,6 +282,7 @@ const PurchaseOrderContent = ({ data, company, extraNote, status }) => {
                   Description
                 </th>
                 <th className="px-4 py-2 text-right font-semibold">Qty</th>
+                <th className="px-4 py-2 text-left font-semibold">UOM</th>
                 <th className="px-4 py-2 text-right font-semibold">
                   Unit Price
                 </th>
@@ -300,6 +303,9 @@ const PurchaseOrderContent = ({ data, company, extraNote, status }) => {
                   </td>
                   <td className="px-4 py-3 text-right text-gray-700">
                     {item?.quantity}
+                  </td>
+                  <td className="px-4 py-3 text-left text-gray-700">
+                    {item?.code?.unit_of_measure}
                   </td>
                   <td className="px-4 py-3 text-right text-gray-700">
                     {formatNumber(item?.paid_price)}
