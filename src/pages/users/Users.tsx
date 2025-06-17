@@ -168,25 +168,12 @@ const Users = () => {
   // }
   return (
     <>
-      {add && (
-        <CustomModal
-          open={add}
-          setOpen={setAdd}
-          Component={AddUser}
-          refetch={refetch}
-          big={true}
-        />
-      )}
-      {edit && (
-        <EditModal
-          open={edit}
-          setOpen={setEdit}
-          Component={EditUser}
-          itemData={user}
-          refetch={refetch}
-          big={true}
-        />
-      )}
+      
+
+      {add && <AddUser setOpen={setAdd} refetch={refetch} />}
+
+      {edit && <EditUser setOpen={setEdit} itemData={user} refetch={refetch} />}
+
       <div className="pt-4 px-2">
         <h1 className="text-[18px] mb-3 font-medium">User & Privileges</h1>
 
