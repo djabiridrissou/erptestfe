@@ -33,81 +33,18 @@ export const userApi = apiSlice.injectEndpoints({
       }),
     }),
     userStore: builder.mutation({
-      query: ({
-        firstname,
-        lastname,
-        other_names,
-        email,
-        phone,
-        type,
-        privilege_ids,
-        ref_staff,
-        // password,
-        poApprovalLimit,
-        expenseApprovalLimit,
-      }) => ({
+      query: ({ payload }) => ({
         url: "/users/store",
         method: "POST",
-        body: {
-          firstname,
-          lastname,
-          other_names,
-          email,
-          type,
-          phone,
-          ref_staff,
-          // password,
-          privilege_ids,
-          poApprovalLimit,
-          expenseApprovalLimit,
-        },
+        body: payload,
         credentials: "include" as const,
       }),
     }),
-    userUpdate: builder.mutation<
-      any,
-      {
-        idToEdit: string;
-        firstname: string;
-        lastname: string;
-        other_names: string;
-        email: string;
-        phone: string;
-        type: string;
-        ref_staff: string;
-        privilege_ids: string;
-        poApprovalLimit: number;
-        expenseApprovalLimit: number;
-      }
-    >({
-      query: ({
-        idToEdit,
-        firstname,
-        lastname,
-        other_names,
-        email,
-        phone,
-        type,
-        ref_staff,
-        privilege_ids,
-        poApprovalLimit,
-        expenseApprovalLimit,
-      }) => ({
+    userUpdate: builder.mutation({
+      query: ({ payload }) => ({
         url: `/users/update/`,
         method: "PATCH",
-        body: {
-          _id: idToEdit,
-          firstname,
-          lastname,
-          other_names,
-          email,
-          phone,
-          type,
-          ref_staff,
-          privilege_ids,
-          poApprovalLimit,
-          expenseApprovalLimit,
-        },
+        body: payload,
         credentials: "include" as const,
       }),
     }),
@@ -203,3 +140,7 @@ export const {
   useUserRequestOTPResetMutation,
   useUserVerifyOTPResetMutation,
 } = userApi;
+
+
+
+

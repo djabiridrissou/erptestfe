@@ -281,7 +281,7 @@ const CreateOrderRequest = ({ setOpen }: any) => {
                                 item.parent_cost_item === stockItem._id
                             )
                             .map((stockItem) => ({
-                              label: `${stockItem.description} (${stockItem.code})`,
+                              label: `${stockItem.pat_number && `(${stockItem.pat_number}) **` } ${stockItem.description}**(${stockItem.code})`,
                               value: stockItem._id,
                             }))}
                           placeholder="Select an item"
