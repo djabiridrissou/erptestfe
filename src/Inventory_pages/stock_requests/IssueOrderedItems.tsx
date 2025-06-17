@@ -184,7 +184,7 @@ const IssueOrderedItems = ({ order, setOpen, refetch }: any) => {
         onClick={handleClose}
       >
         <form
-          className="w-full max-w-4xl h-full bg-gray-50 shadow-2xl flex flex-col transform transition-transform duration-300 ease-in-out"
+          className="w-full max-w-6xl h-full bg-gray-50 shadow-2xl flex flex-col transform transition-transform duration-300 ease-in-out"
           onClick={(e) => e.stopPropagation()}
           onSubmit={handleSubmit}
         >
@@ -364,7 +364,7 @@ const IssueOrderedItems = ({ order, setOpen, refetch }: any) => {
                         <div className="">
                           <div>
                             <label className={labelStyles}>
-                              Rem. Qty <span className="text-red-500">*</span>
+                              Rem. Qty to be Issued <span className="text-red-500">*</span>
                             </label>
                             <Input
                               type="number"
