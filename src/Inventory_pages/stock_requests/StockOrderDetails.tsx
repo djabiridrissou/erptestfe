@@ -262,20 +262,20 @@ const StockOrderDetails = ({ order, setOpen, refetch }: any) => {
                     <tbody className="bg-white divide-y divide-gray-200">
                       {order?.items?.map((item, index) => (
                         <tr key={item._id} className="hover:bg-gray-50">
-                          <td className="px-4 py-3 text-sm text-gray-500">
+                          <td className="px-4 py-2 text-sm text-gray-500">
                             {index + 1}
                           </td>
                           <td className="px-4 py-3 text-sm text-gray-800 font-medium">
                             {item?.product_id?.description}
                           </td>
-                          <td className="px-4 py-3 text-sm text-gray-600">
+                          <td className="px-4 py-2 text-sm text-gray-600">
                             {item?.product_id?.pat_number ||
                               item?.product_id?.code}
                           </td>
-                          <td className="px-4 py-3 text-sm text-center text-gray-800 font-bold">
+                          <td className="px-4 py-2 text-sm text-center text-gray-800 font-bold">
                             {item?.quantity}
                           </td>
-                          <td className="px-4 py-3 text-sm text-gray-600 italic">
+                          <td className="px-4 py-2 text-sm text-gray-600 italic">
                             {item?.comment || "-"}
                           </td>
                         </tr>
@@ -303,6 +303,66 @@ const StockOrderDetails = ({ order, setOpen, refetch }: any) => {
                     {order?.approval_comment ||
                       "No comments from approver yet."}
                   </p>
+                </div>
+              </div>
+
+                 {/* --- Items Table --- */}
+                 <div className="mt-6 pt-6 border-t border-t-black"
+              hidden={order.status !=="Issued"}
+              >
+                <h3 className="text-md font-semibold text-gray-800 mb-3">
+                  Issuance Status
+                </h3>
+                <div className="overflow-x-auto border rounded-lg">
+                  <table className="min-w-full divide-y divide-gray-200">
+                    <thead className="bg-gray-100">
+                      <tr>
+                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase">
+                          #
+                        </th>
+                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase">
+                          Item Description
+                        </th>
+                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase">
+                          Part/Code 
+                        </th>
+                        <th className="px-4 py-2 text-center text-xs font-medium text-gray-600 uppercase">
+                          Qty Issued
+                        </th>
+                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase">
+                          Issuer's Comments
+                        </th>
+                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase">
+                          Status
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white divide-y divide-gray-200">
+                      {order?.items?.map((item, index) => (
+                        <tr key={item._id} className="hover:bg-gray-50">
+                          <td className="px-4 py-3 text-sm text-gray-500">
+                            {index + 1}
+                          </td>
+                          <td className="px-4 py-3 text-sm text-gray-800 font-medium">
+                            {item?.product_id?.description}
+                          </td>
+                          <td className="px-4 py-3 text-sm text-gray-600">
+                            {item?.product_id?.pat_number ||
+                              item?.product_id?.code}
+                          </td>
+                          <td className="px-4 py-3 text-sm text-center text-gray-800 font-bold">
+                            {item?.issued_quantity}
+                          </td>
+                          <td className="px-4 py-3 text-sm text-gray-600 italic">
+                            {item?.issuance_comment || "-"}
+                          </td>
+                          <td className="px-4 py-3 text-sm text-gray-600 italic">
+                            {item?.issue_status || "-"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             </div>
