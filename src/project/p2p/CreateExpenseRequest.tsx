@@ -2355,6 +2355,15 @@ const CreateOtherRequest = ({
     coa_id: "",
   });
 
+
+  const { data: suppliersData } = useFetchSuppliersQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "name",
+    sortOrder: "asc",
+  });
+
   const [createRequest, { data, isSuccess, isLoading, error }] =
     useCreateRequisitionsMutation();
 
@@ -2372,6 +2381,7 @@ const CreateOtherRequest = ({
         },
       ],
       doc: null,
+      supplier_id: ""
     },
     validationSchema: otherSchema,
     onSubmit: async (values) => {
@@ -2385,6 +2395,7 @@ const CreateOtherRequest = ({
       formData.append("type", type);
       formData.append("currency", values.currency);
       formData.append("details", JSON.stringify(values.details) || "");
+      formData.append("supplier_id", values.supplier_id);
 
       Swal.fire({
         title: "Submit Expense Request?",
@@ -2702,6 +2713,43 @@ const CreateOtherRequest = ({
               </span>
             )}
           </div>{" "}
+        </section>
+
+        <section className="flex justify-between gap-6">
+          <div className="w-1/2">
+            <label htmlFor="supplier_id" className={`${styles.label}`}>
+              Supplier <span className="text-[red]">*</span>
+            </label>
+            <Select
+              id="supplier_id"
+              showSearch
+              value={values.supplier_id}
+              onChange={(value) => {
+                setValues((prev) => ({
+                  ...prev,
+                  supplier_id: value,
+                }));
+              }}
+              className="w-full"
+              placeholder="Select Supplier to compensate	"
+              optionFilterProp="children"
+            >
+              <Option value="" label="choose">
+                - - - -
+              </Option>
+              {suppliersData?.data &&
+                suppliersData?.data.map((item: any, i: number) => (
+                  <Option key={i} value={item?._id} label={`${item.name}`}>
+                    {item.name}
+                  </Option>
+                ))}
+            </Select>
+            {/* {errors.supplier_id && touched.supplier_id && (
+                <span className="text-red-500 pt-2 block fade-in">
+                  {errors.supplier_id}
+                </span>
+              )} */}
+          </div>
         </section>
 
         <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">

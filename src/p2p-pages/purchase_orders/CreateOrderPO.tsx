@@ -478,7 +478,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                   id="deliveryAddress"
                   value={values.deliveryAddress}
                   onChange={handleChange}
-                  placeholder="Ex. JUDE ATTOH"
+                  placeholder="Ex. City Galleria Mall, 4th Fl-T15,Spintex Rd Accra, Gl-152-5922"
                 />
                 {errors.deliveryAddress && touched.deliveryAddress && (
                   <span className="text-red-500 pt-2 block fade-in">
