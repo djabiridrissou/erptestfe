@@ -80,7 +80,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
       withholdings: [{ id: "", description: "", amount: "" }],
       withholdings_gra: [{ id: "", description: "", amount: "" }],
       items: [] as any,
-      deliveryAddress: "",
+      deliveryAddress: "Sunyani - Terchire, Plot No. 94, HT-0663-7364 (Terchire Workshop Office)",
     },
     validationSchema: schema,
     onSubmit: async (values) => {
