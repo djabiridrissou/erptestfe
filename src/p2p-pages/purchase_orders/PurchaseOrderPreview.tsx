@@ -15,7 +15,6 @@ const PurchaseOrderPreview = ({ data, company }) => {
 
   const poFileName = `PO-${data?.po_no}_${data?.supplier_id?.name}.pdf`;
 
-  console.log("data", data);
 
   // --- PDF Generation Logic (Modified to output Base64) ---
   const generatePdf = (outputType = "save") => {

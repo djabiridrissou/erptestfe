@@ -485,7 +485,7 @@ const InvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                   <p className="text-sm flex bg-amber-50 justify-between">
                     <span className="font-bold text-black">Sub Total:</span>{" "}
                     <span className="font-extrabold">
-                      {formatNumber(invoice?.net_amount)}
+                      {formatNumber(invoice?.amount)}
                     </span>{" "}
                   </p>
                   <p className="text-sm flex bg-amber-50 justify-between">

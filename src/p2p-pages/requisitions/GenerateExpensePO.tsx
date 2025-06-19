@@ -11,6 +11,8 @@ import { useFetchSuppliersQuery } from "../../redux/features/finance/suppliers";
 const GenerateExpensePO = ({ data, company }) => {
   const [extraNote, setExtraNote] = useState("");
 
+  console.log("suplier_id", data?.supplier_id)
+
   // const [selectedSupplier, setSelectedSupplier] = useState<any>(null);
   const [formValues, setFormValues] = useState<{ supplier: any; dueDate: any }>(
     {
@@ -118,13 +120,13 @@ const GenerateExpensePO = ({ data, company }) => {
         {/* Supplier Details */}
         <div className="mb-6 text-sm">
           <h3 className="text-base font-semibold text-black">Supplier</h3>
-          <p>{formValues.supplier?.name}</p>
-          <p>{formValues.supplier?.address}</p>
-          <p>{formValues.supplier?.contact_number}</p>
-          <p>{formValues.supplier?.contact_email}</p>
+          <p>{data?.supplier_id?.name}</p>
+          <p>{data?.supplier_id?.address}</p>
+          <p>{data.supplier_id?.contact_number}</p>
+          <p>{data.supplier_id?.contact_email}</p>
           <p>
-            {formValues.supplier?.payment_terms &&
-              `${formValues.supplier?.payment_terms} Pymt Terms`}
+            {data.supplier_id?.payment_terms &&
+              `${data.supplier_id?.payment_terms} Pymt Terms`}
           </p>
           {/* <p className="font-extrabold">Currency: {supplierCurrency}</p> */}
         </div>

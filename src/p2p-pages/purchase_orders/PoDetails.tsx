@@ -78,6 +78,7 @@ const PoDetails = ({ order, setOpen, refetch }) => {
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: validate ? "#28a745" : "#d33",
+      cancelButtonColor: "#6b6a66",
       confirmButtonText: validate ? "Yes, Approve" : "Yes, Reject",
       ...(validate === false && {
         input: "textarea",

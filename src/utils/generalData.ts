@@ -33,6 +33,30 @@ export const company = {
   email: " info@jodidrilling.com",
 };
 
+
+export const deliveryAddresses = [
+  {
+    label: "City Galleria Mall, 4th Fl-T15, Spintex Rd Accra, Gl-152-5922 (Head Office)",
+    value: "City Galleria Mall, 4th Fl-T15, Spintex Rd Accra, Gl-152-5922 (Head Office)",
+  },
+  {
+    label: "7 Dzebobo Avenue – Off Spintex Rd, Accra - GT-353-7323 (Lashibi Office)",
+    value: "7 Dzebobo Avenue – Off Spintex Rd, Accra - GT-353-7323 (Lashibi Office)",
+  },
+  {
+    label: "Sunyani - Terchire, Plot No. 94, HT-0663-7364 (Terchire Workshop Office)",
+    value: "Sunyani - Terchire, Plot No. 94, HT-0663-7364 (Terchire Workshop Office)",
+  },
+  {
+    label: "Jodi Drilling Services , Kenyasi-Sunyani Rd, HQ-0055-9056 (Kenyasi Office)",
+    value: "Jodi Drilling Services , Kenyasi-Sunyani Rd, HQ-0055-9056 (Kenyasi Office)",
+  },
+  {
+    label: "Other",
+    value: "Other",
+  },
+];
+
 export const parseDate = (isoDate: string): string => {
   const date = new Date(isoDate);
 

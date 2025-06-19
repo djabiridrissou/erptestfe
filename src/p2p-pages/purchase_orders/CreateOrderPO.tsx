@@ -13,6 +13,7 @@ import {
   useFetchRFQSuppliersQuery,
 } from "../../redux/features/p2p/procurements";
 import { useFetchWithholdingsQuery } from "../../redux/features/finance/witholdings";
+import { deliveryAddresses } from "@/utils/generalData";
 
 const schema = Yup.object().shape({
   due_date: Yup.date().required("Expected date is required"),
@@ -26,7 +27,9 @@ const schema = Yup.object().shape({
       })
     )
     .min(1, "At least one item is required"),
-    deliveryAddress: Yup.string().required("Ship To / Deliverey Address is required")
+  deliveryAddress: Yup.string().required(
+    "Ship To / Deliverey Address is required"
+  ),
 });
 
 const calculateTotalAmount = (items) => {
@@ -40,6 +43,8 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
 
   const [calculatedPrice, setCalculatedPrice] = useState("");
   const [suppliersPOProducts, setSuppliersPOProducts] = useState([]);
+  const [isCustomAddress, setIsCustomAddress] = useState(false);
+
 
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     if (e.target === e.currentTarget) {
@@ -75,7 +80,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
       withholdings: [{ id: "", description: "", amount: "" }],
       withholdings_gra: [{ id: "", description: "", amount: "" }],
       items: [] as any,
-      deliveryAddress: "",
+      deliveryAddress: "Sunyani - Terchire, Plot No. 94, HT-0663-7364 (Terchire Workshop Office)",
     },
     validationSchema: schema,
     onSubmit: async (values) => {
@@ -469,7 +474,7 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                   </span>
                 )}
               </div>
-              <div className="w-1/2">
+              <div className="w-1/2 hidden">
                 <label htmlFor="deliveryAddress" className={`${styles.label}`}>
                   Delivery Address / Ship To
                 </label>
@@ -478,8 +483,54 @@ const CreateOrderPO = ({ setOpen, refetch, order }: any) => {
                   id="deliveryAddress"
                   value={values.deliveryAddress}
                   onChange={handleChange}
-                  placeholder="Ex. JUDE ATTOH"
+                  placeholder="Ex. City Galleria Mall, 4th Fl-T15,Spintex Rd Accra, Gl-152-5922"
                 />
+                {errors.deliveryAddress && touched.deliveryAddress && (
+                  <span className="text-red-500 pt-2 block fade-in">
+                    {errors.deliveryAddress}
+                  </span>
+                )}
+              </div>
+
+              <div className="w-1/2">
+                <label htmlFor="deliveryAddress" className={styles.label}>
+                  Delivery Address / Ship To
+                </label>
+
+                <Select
+                  id="deliveryAddress"
+                  showSearch
+                  placeholder="Select or type an address"
+                  value={
+                    deliveryAddresses.find(
+                      (opt) => opt.value === values.deliveryAddress
+                    )
+                      ? values.deliveryAddress
+                      : "Other"
+                  }
+                  onChange={(value) => {
+                    if (value === "Other") {
+                      setIsCustomAddress(true);
+                      formik.setFieldValue("deliveryAddress", "");
+                    } else {
+                      setIsCustomAddress(false);
+                      formik.setFieldValue("deliveryAddress", value);
+                    }
+                  }}
+                  options={deliveryAddresses}
+                  style={{ width: "100%" }}
+                />
+
+                {isCustomAddress && (
+                  <Input
+                    name="deliveryAddress"
+                    className="mt-2"
+                    placeholder="Enter custom delivery address"
+                    value={values.deliveryAddress}
+                    onChange={handleChange}
+                  />
+                )}
+
                 {errors.deliveryAddress && touched.deliveryAddress && (
                   <span className="text-red-500 pt-2 block fade-in">
                     {errors.deliveryAddress}

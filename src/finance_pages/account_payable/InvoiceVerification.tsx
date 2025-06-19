@@ -12,6 +12,8 @@ import {
   useApproveBillMutation,
 } from "../../redux/features/finance/accounts_payable";
 import InvoiceDetails from "./InvoiceDetails";
+import InvoiceDetails2 from "./InvoiceDetails2";
+
 
 const InvoiceVerification = () => {
   PageTitle("Invoice Verification | AP");
@@ -158,6 +160,8 @@ const InvoiceVerification = () => {
     }
   };
 
+
+
   const [
     verifyInvoice,
     { data: verifiedData, isSuccess: verified, error: verificationError },
@@ -226,7 +230,7 @@ const InvoiceVerification = () => {
   return (
     <>
       {view && (
-        <InvoiceDetails
+        <InvoiceDetails2
           setOpen={setView}
           refetch={refetch}
           type="Verification"

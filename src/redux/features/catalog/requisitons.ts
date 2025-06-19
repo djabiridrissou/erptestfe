@@ -52,15 +52,6 @@ export const requisitionsApi = inventorySlice.injectEndpoints({
       }),
     }),
 
-    editStockItem: builder.mutation({
-      query: ({ reqBody, id }) => ({
-        url: `/catalog/update?productId=${id}`,
-        method: "PATCH",
-        body: reqBody,
-        credentials: "include",
-      }),
-    }),
-
     fetchPurchaseRequests: builder.query({
       query: ({
         page,
@@ -113,5 +104,4 @@ export const {
   useFetchPurchaseRequestsQuery,
   useFetchApproversPurchaseRequestsQuery,
   useValidatePRsMutation,
-  useEditStockItemMutation,
 } = requisitionsApi;
