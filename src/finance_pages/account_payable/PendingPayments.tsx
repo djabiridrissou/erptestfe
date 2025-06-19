@@ -19,6 +19,7 @@ import axios from "axios";
 import TextArea from "antd/es/input/TextArea";
 import { useFetchAllBankAccountsAndAssociatedCashbookQuery } from "../../redux/features/finance/banks";
 import InvoiceDetails from "./InvoiceDetails";
+import InvoiceDetails2 from "./InvoiceDetails2";
 
 const PendingPayments = () => {
   PageTitle("Pending Payments | AP");
@@ -176,7 +177,7 @@ const PendingPayments = () => {
       {pay && <PayNow setOpen={setPay} invoice={invoice} refetch={refetch} />}
 
       {view && (
-        <InvoiceDetails
+        <InvoiceDetails2
           setOpen={setView}
           refetch={refetch}
           type="Payments"

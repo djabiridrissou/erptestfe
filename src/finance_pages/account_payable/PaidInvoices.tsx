@@ -15,6 +15,7 @@ import PaymentVoucher from "./PaymentVoucher";
 import { FaFileDownload } from "react-icons/fa";
 import { company } from "../../utils/generalData";
 import InvoiceDetails from "./InvoiceDetails";
+import InvoiceDetails2 from "./InvoiceDetails2";
 
 const PaidInvoices = () => {
   PageTitle("Paid Invoices | AP");
@@ -176,7 +177,8 @@ const PaidInvoices = () => {
   return (
     <>
       {view && (
-        <InvoiceDetails setOpen={setView} refetch={refetch} invoice={invoice} />
+        <InvoiceDetails2 setOpen={setView} refetch={refetch} invoice={invoice}           type="Paid"
+/>
       )}
       <Modal
         width={"90%"}
