@@ -282,7 +282,7 @@ const EditStock = ({ setOpen, refetch, itemData }: any) => {
             </label>
             <Input
               type="number"
-              // disabled
+              disabled
               id="average_price"
               value={values.average_price}
               onChange={handleChange}
