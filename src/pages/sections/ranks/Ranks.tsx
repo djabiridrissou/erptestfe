@@ -166,6 +166,7 @@ const Ranks = () => {
           setOpen={setAdd}
           Component={AddRank}
           refetch={refetch}
+          big={true}
         />
       )}
       {edit && (
@@ -175,6 +176,7 @@ const Ranks = () => {
           Component={EditRank}
           itemData={rank}
           refetch={refetch}
+          big={true}
         />
       )}
       <div className="pt-4 px-2">
@@ -301,11 +303,33 @@ const Ranks = () => {
                         {(page - 1) * limit + index + 1}
                       </td>
                       <td className={`${styles.td} border`}>{rank?.name}</td>
-                      <td className={`${styles.td} text-right border`}>
-                        {formatNumber(rank?.basic_salary) || "0.00"}
+                      <td
+                        className={`${styles.td} text-right border text-[11px]`}
+                      >
+                        <p className="flex flex-col">
+                          <span className="font-mono font-bold">
+                            <span className="font-mono">GHS</span>{" "}
+                            {formatNumber(rank?.basic_salary) || "0.00"}{" "}
+                          </span>
+                          <span className="font-mono text-red-600 font-bold">
+                            <span className="font-mono">USD</span>{" "}
+                            {formatNumber(rank?.basic_salary_usd) || "0.00"}{" "}
+                          </span>
+                        </p>
                       </td>
-                      <td className={`${styles.td} text-right border`}>
-                        {formatNumber(rank?.hourly_rate) || "0.00"}
+                      <td
+                        className={`${styles.td} text-right border  text-[11px]`}
+                      >
+                        <p className="flex flex-col">
+                          <span className="font-mono font-bold">
+                            <span className="font-mono">GHS</span>{" "}
+                            {formatNumber(rank?.hourly_rate) || "0.00"}{" "}
+                          </span>
+                          <span className="font-mono text-red-600 font-bold">
+                            <span className="font-mono">USD</span>{" "}
+                            {formatNumber(rank?.hourly_rate_usd) || "0.00"}{" "}
+                          </span>
+                        </p>
                       </td>
                       <td className={`${styles.td} border`}>
                         {formatNames(rank?.allowance_names)}
@@ -313,7 +337,7 @@ const Ranks = () => {
                       <td className={`${styles.td} border`}>
                         {formatNames(rank?.deduction_names)}
                       </td>
-{/* 
+                      {/* 
                       <td className={`${styles.td}`}>
                         {rank?.allowable_leave_days}
                       </td> */}

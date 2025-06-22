@@ -4,7 +4,7 @@ import {
   useSsnitTier2ListQuery,
 } from "../redux/features/configurations/ssnitApi";
 
-const DashboardSummarizedReports = ({ year, pay_month }: any) => {
+const DashboardSummarizedReports = ({ year, pay_month, currency="GHS" }: any) => {
   const { data: employerData, isLoading: isEmployerDataLoading } =
     useSsnitTier1ListQuery({});
   const { data: employeeData, isLoading: isEmployeeDataLoading } =
@@ -15,6 +15,7 @@ const DashboardSummarizedReports = ({ year, pay_month }: any) => {
       year,
       pay_month,
       // forecast: 0,
+      currency
     });
 
   const tier_1_rate = employerData?.data[0]?.rate;
@@ -32,7 +33,7 @@ const DashboardSummarizedReports = ({ year, pay_month }: any) => {
             <span className="text-[12px] font-bold">Total Gross</span>
             <span>-</span>
             <span className="text-[14.4px]">
-              GHS {reportsData?.data ? reportsData?.data?.totalGross : "0.00"}
+              {currency} {reportsData?.data ? reportsData?.data?.totalGross : "0.00"}
             </span>
           </div>
         </div>
@@ -41,7 +42,7 @@ const DashboardSummarizedReports = ({ year, pay_month }: any) => {
             <span className="text-[12px] font-bold">Total Net</span>
             <span>-</span>
             <span className="text-[14.4px]">
-              GHS {reportsData?.data ? reportsData?.data?.totalNet : "0.00"}
+            {currency} {reportsData?.data ? reportsData?.data?.totalNet : "0.00"}
             </span>{" "}
           </div>
         </div>
@@ -55,7 +56,7 @@ const DashboardSummarizedReports = ({ year, pay_month }: any) => {
             </span>
             <span>-</span>
             <span className="text-[14.4px]">
-              GHS {reportsData?.data ? reportsData?.data?.totalPaye : "0.00"}
+            {currency} {reportsData?.data ? reportsData?.data?.totalPaye : "0.00"}
             </span>{" "}
           </div>
         </div>
@@ -64,7 +65,7 @@ const DashboardSummarizedReports = ({ year, pay_month }: any) => {
             <span className="text-[12px] font-bold">Total Tier 1</span>
             <span>{tier_1_rate ? `(${tier_1_rate})` : "-"}</span>
             <span className="text-[14.4px]">
-              GHS {reportsData?.data ? reportsData?.data?.totalTier1 : "0.00"}
+            {currency} {reportsData?.data ? reportsData?.data?.totalTier1 : "0.00"}
             </span>
           </div>
         </div>
@@ -73,7 +74,7 @@ const DashboardSummarizedReports = ({ year, pay_month }: any) => {
             <span className="text-[12px] font-bold">Total Tier 2</span>
             <span>{tier_2_rate ? `(${tier_2_rate})` : "-"}</span>
             <span className="text-[14.4px]">
-              GHS {reportsData?.data ? reportsData?.data?.totalTier2 : "0.00"}
+            {currency} {reportsData?.data ? reportsData?.data?.totalTier2 : "0.00"}
             </span>
           </div>
         </div>
@@ -82,7 +83,7 @@ const DashboardSummarizedReports = ({ year, pay_month }: any) => {
             <span className="text-[12px] font-bold">Total Tier 3</span>
             <span>-</span>
             <span className="text-[14.4px]">
-              GHS {reportsData?.data ? reportsData?.data?.totalTier3 : "0.00"}
+            {currency} {reportsData?.data ? reportsData?.data?.totalTier3 : "0.00"}
             </span>
           </div>
         </div>

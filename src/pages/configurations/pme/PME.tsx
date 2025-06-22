@@ -16,7 +16,10 @@ import {
 } from "../../../redux/features/configurations/pmeApi";
 import { styles } from "../../../styles";
 import Swal from "sweetalert2";
-import { capitalizeFirstLetter } from "../../../utils/helperFunction";
+import {
+  capitalizeFirstLetter,
+  formatNumber,
+} from "../../../utils/helperFunction";
 
 function formatNumberToLocaleString(number: any) {
   if (typeof number !== "number" || isNaN(number)) {
@@ -123,6 +126,7 @@ const PME = () => {
           setOpen={setAdd}
           Component={AddPME}
           refetch={refetch}
+          big={true}
         />
       )}
       {edit && (
@@ -132,6 +136,7 @@ const PME = () => {
           Component={EditPME}
           itemData={pme}
           refetch={refetch}
+          big={true}
         />
       )}
       <div className="pt-4 px-2">
@@ -254,15 +259,55 @@ const PME = () => {
                         {capitalizeFirstLetter(pme?.level) || ""}
                       </td>
                       <td className={`${styles.td}`}>{pme?.type}</td>
-                      <td className={`${styles.td} text-right`}>
+                      <td className={`${styles.td} text-right text-[11px]`}>
                         {pme?.bonus_amount ? (
-                          formatNumberToLocaleString(pme?.bonus_amount)
-                        ): pme?.daily_allowance_amount ? (
-                          formatNumberToLocaleString(pme?.daily_allowance_amount)
+                          <p className="flex flex-col">
+                            <span className="font-mono font-bold">
+                              <span className="font-mono">GHS</span>{" "}
+                              {formatNumber(pme?.bonus_amount) || "0.00"}
+                            </span>
+                            <span className="font-mono text-red-600 font-bold">
+                              <span className="font-mono">USD</span>{" "}
+                              {formatNumber(pme?.bonus_amount_usd) || "0.00"}{" "}
+                            </span>
+                          </p>
+                        ) : pme?.daily_allowance_amount ? (
+                          <p className="flex flex-col">
+                            <span className="font-mono font-bold">
+                              <span className="font-mono">GHS</span>{" "}
+                              {formatNumber(pme?.daily_allowance_amount) ||
+                                "0.00"}
+                            </span>
+                            <span className="font-mono text-red-600 font-bold">
+                              <span className="font-mono">USD</span>{" "}
+                              {formatNumber(pme?.daily_allowance_amount_usd) ||
+                                "0.00"}{" "}
+                            </span>
+                          </p>
                         ) : pme?.deduction_amount ? (
-                          formatNumberToLocaleString(pme?.deduction_amount)
+                          <p className="flex flex-col">
+                            <span className="font-mono font-bold">
+                              <span className="font-mono">GHS</span>{" "}
+                              {formatNumber(pme?.deduction_amount) || "0.00"}
+                            </span>
+                            <span className="font-mono text-red-600 font-bold">
+                              <span className="font-mono">USD</span>{" "}
+                              {formatNumber(pme?.deduction_amount_usd) ||
+                                "0.00"}{" "}
+                            </span>
+                          </p>
                         ) : pme?.allowance_amount ? (
-                          formatNumberToLocaleString(pme?.allowance_amount)
+                          <p className="flex flex-col">
+                            <span className="font-mono font-bold">
+                              <span className="font-mono">GHS</span>{" "}
+                              {formatNumber(pme?.allowance_amount) || "0.00"}
+                            </span>
+                            <span className="font-mono text-red-600 font-bold">
+                              <span className="font-mono">USD</span>{" "}
+                              {formatNumber(pme?.allowance_amount_usd) ||
+                                "0.00"}{" "}
+                            </span>
+                          </p>
                         ) : pme?.allowance_percentage &&
                           pme?.allowance_percentage_to == "salary" ? (
                           <span>

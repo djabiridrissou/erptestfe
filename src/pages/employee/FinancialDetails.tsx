@@ -161,7 +161,7 @@ const FinancialDetails = () => {
                         </th>
                         <th className="text-sm px-4 py-1 text-left">Level</th>
                         <th className="text-sm px-4 py-1 text-left">
-                          Amount
+                          Amount/Rate
                         </th>{" "}
                       </tr>
                     </thead>

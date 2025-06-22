@@ -35,8 +35,7 @@ const monthNameToNumber = {
   December: "12",
 };
 
-const ReportOnTestRunPage = () => {
-  PageTitle("Payslip Report | Payroll");
+const ReportOnTestRunPage = ({currency}) => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
@@ -57,6 +56,7 @@ const ReportOnTestRunPage = () => {
     month: pay_month,
     year: year1,
     forecast,
+    currency,
   });
 
   const handleChangePage = (page: any) => {
@@ -101,6 +101,7 @@ const ReportOnTestRunPage = () => {
         month: pay_month,
         is_single: 0,
         forecast,
+        currency: currency,
       });
     }
   };
@@ -124,6 +125,7 @@ const ReportOnTestRunPage = () => {
         is_single: 1,
         forecast,
         staff_id: employee?.staff_id,
+        currency: currency,
       });
     }
   };
@@ -281,6 +283,9 @@ const ReportOnTestRunPage = () => {
             year: year1,
             forecast,
             staff_id: employee?.staff_id,
+            currency,
+            startDate: `${monthNameToNumber[pay_month]}/${year1}`,
+            endDate: `${monthNameToNumber[pay_month]}/${year1}`,
           },
           withCredentials: true,
         }
@@ -337,6 +342,7 @@ const ReportOnTestRunPage = () => {
             forecast,
             startDate: `${monthNameToNumber[pay_month]}/${year1}`,
             endDate: `${monthNameToNumber[pay_month]}/${year1}`,
+            currency
           },
           withCredentials: true,
         }
@@ -416,8 +422,8 @@ const ReportOnTestRunPage = () => {
               title="Export"
               onClick={() =>
                 exportData(
-                  `reports/export-bank-summary?forecast=${forecast}&year=${year1}&month=${pay_month}`,
-                  `Summary_pay_report_${pay_month}_${year1}`
+                  `reports/export-bank-summary?forecast=${forecast}&year=${year1}&month=${pay_month}&currency=${currency}`,
+                  `Summary_pay_report_${pay_month}_${year1}_${currency}`
                 )
               }
             >

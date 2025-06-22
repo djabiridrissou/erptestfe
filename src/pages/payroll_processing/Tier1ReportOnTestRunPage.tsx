@@ -12,8 +12,7 @@ import {
   formatNumber,
 } from "../../utils/helperFunction";
 
-const SsnitReport1OnTestRunPage = () => {
-  PageTitle("Tier 1 Report | Payroll");
+const SsnitReport1OnTestRunPage = ({currency}) => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
@@ -35,6 +34,7 @@ const SsnitReport1OnTestRunPage = () => {
       month: pay_month,
       year: year1,
       forecast,
+      currency
     });
 
   const handleChangePage = (page: any) => {
@@ -66,8 +66,8 @@ const SsnitReport1OnTestRunPage = () => {
               className={styles.export_btn}
               onClick={() =>
                 exportData(
-                  `reports/export-ssnit-tiers?forecast=${forecast}&year=${year1}&month=${pay_month}&tier=1`,
-                  `Tier1_report_${pay_month}_${year1}`
+                  `reports/export-ssnit-tiers?forecast=${forecast}&year=${year1}&month=${pay_month}&tier=1&currency=${currency}`,
+                  `Tier1_report_${pay_month}_${year1}_${currency}`
                 )
               }
             >

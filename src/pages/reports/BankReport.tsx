@@ -14,6 +14,8 @@ import {
   exportZipData,
   formatNumber,
 } from "../../utils/helperFunction";
+import { popularCurrencies } from "@/utils/generalData";
+import { ChevronDown } from "lucide-react";
 
 const getCurrentMonth = () => {
   const currentDate = new Date();
@@ -34,6 +36,18 @@ const BankReport = () => {
   const [sortField, setSortField] = useState("full_name");
   const [sortOrder, setSortOrder] = useState("asc");
   const [forecast, setForecast] = useState("0");
+
+  const [selectedCurrency, setSelectedCurrency] = useState("GHS");
+  const [isOpen, setIsOpen] = useState(false);
+
+  const handleCurrencySelect = (currencyCode) => {
+    setSelectedCurrency(currencyCode);
+    setIsOpen(false);
+  };
+
+  const selectedCurrencyData = popularCurrencies.find(
+    (curr) => curr.code === selectedCurrency
+  );
 
   const { data: reportsData, isLoading: reportLoading } =
     useReportsDashboardDataQuery({
@@ -97,6 +111,7 @@ const BankReport = () => {
     month,
     year,
     forecast,
+    currency: selectedCurrencyData.code,
   });
 
   const handleChangePage = (page: any) => {
@@ -119,8 +134,84 @@ const BankReport = () => {
   return (
     <>
       <div className="pt-4 px-2">
-        <h1 className="text-[18px] mb-3 font-medium">Bank Report</h1>
-        <DashboardSummarizedReports year={year} pay_month={month} />
+        <div className="flex justify-between">
+          <h1 className="text-[18px] mb-3 font-medium">Bank Report</h1>
+
+          <div className="flex gap-2 items-center">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Report Currency
+            </label>
+            <div className="relative">
+              <button
+                type="button"
+                className="relative w-full bg-white border border-gray-300 rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 sm:text-sm hover:border-gray-400 transition-colors"
+                onClick={() => setIsOpen(!isOpen)}
+              >
+                <span className="flex items-center">
+                  <span className="font-medium text-gray-900 mr-2">
+                    {selectedCurrencyData?.symbol}
+                  </span>
+                  <span className="block truncate">
+                    {selectedCurrencyData?.code} - {selectedCurrencyData?.name}
+                  </span>
+                </span>
+                <span className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
+                  <ChevronDown
+                    className={`h-4 w-4 text-gray-400 transition-transform duration-200 ${
+                      isOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </span>
+              </button>
+
+              {isOpen && (
+                <div className="absolute z-10 mt-1 w-full bg-white shadow-lg max-h-60 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm">
+                  {popularCurrencies.map((currency) => (
+                    <div
+                      key={currency.code}
+                      className={`cursor-pointer select-none relative py-2 pl-3 pr-9 hover:bg-blue-50 ${
+                        selectedCurrency === currency.code
+                          ? "bg-blue-50 text-blue-900"
+                          : "text-gray-900"
+                      }`}
+                      onClick={() => handleCurrencySelect(currency.code)}
+                    >
+                      <div className="flex items-center">
+                        <span className="font-medium mr-2 text-gray-600">
+                          {currency.symbol}
+                        </span>
+                        <span className="block truncate">
+                          {currency.code} - {currency.name}
+                        </span>
+                      </div>
+                      {selectedCurrency === currency.code && (
+                        <span className="absolute inset-y-0 right-0 flex items-center pr-4">
+                          <svg
+                            className="h-4 w-4 text-blue-600"
+                            fill="currentColor"
+                            viewBox="0 0 20 20"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <DashboardSummarizedReports
+          year={year}
+          pay_month={month}
+          currency={selectedCurrencyData.code}
+        />
         <br />
         <div className="flex justify-between items-center w-full p-4 bg-white rounded-md">
           <div className="flex items-center gap-1">
@@ -139,8 +230,8 @@ const BankReport = () => {
               title="Export"
               onClick={() =>
                 exportData(
-                  `reports/export-consolidated-net-pay?forecast=${forecast}&year=${year1}&month=${pay_month}`,
-                  `Consolidated_Bank_report_${pay_month}_${year1}`
+                  `reports/export-consolidated-net-pay?forecast=${forecast}&year=${year1}&month=${pay_month}&currency=${selectedCurrencyData.code}`,
+                  `Consolidated_Bank_report_${pay_month}_${year1}_${selectedCurrencyData.code}`
                 )
               }
             >
@@ -154,13 +245,13 @@ const BankReport = () => {
               className={styles.export_btn}
               onClick={() =>
                 exportZipData(
-                  `reports/export-net-pay-zip?forecast=${forecast}&year=${year}&month=${month}`,
-                  `Bank_report_${month}_${year}`
+                  `reports/export-net-pay-zip?forecast=${forecast}&year=${year}&month=${month}&currency=${selectedCurrencyData.code}`,
+                  `Bank_report_${month}_${year}_${selectedCurrencyData.code}`
                 )
               }
             >
               <MdDownload size={18} />
-              <span className="max-md:hidden flex">Export</span>
+              <span className="max-md:hidden flex">Bank-wise Netpay (ZIP)</span>
             </button>
             <hr />
           </div>

@@ -13,8 +13,7 @@ import {
   formatNumber,
 } from "../../utils/helperFunction";
 
-const BankReportOnTestRunPage = () => {
-  PageTitle("Bank Report | Payroll");
+const BankReportOnTestRunPage = ({currency}) => {
   const year1 = localStorage.getItem("year");
   const pay_month = localStorage.getItem("pay_month");
   // const forecast = localStorage.getItem("forecast");
@@ -36,6 +35,7 @@ const BankReportOnTestRunPage = () => {
       month: pay_month,
       year: year1,
       forecast,
+      currency
     }
   );
 
@@ -73,8 +73,8 @@ const BankReportOnTestRunPage = () => {
               title="Export"
               onClick={() =>
                 exportData(
-                  `reports/export-consolidated-net-pay?forecast=${forecast}&year=${year1}&month=${pay_month}`,
-                  `Consolidated_Bank_report_${pay_month}_${year1}`
+                  `reports/export-consolidated-net-pay?forecast=${forecast}&year=${year1}&month=${pay_month}&currency=${currency}`,
+                  `Consolidated_Bank_report_${pay_month}_${year1}_${currency}`
                 )
               }
             >
@@ -85,8 +85,8 @@ const BankReportOnTestRunPage = () => {
               className={styles.export_btn}
               onClick={() =>
                 exportZipData(
-                  `reports/export-net-pay-zip?forecast=${forecast}&year=${year1}&month=${pay_month}`,
-                  `Bank_report_${pay_month}_${year1}`
+                  `reports/export-net-pay-zip?forecast=${forecast}&year=${year1}&month=${pay_month}&currency=${currency}`,
+                  `Bank_report_${pay_month}_${year1}_${currency}`
                 )
               }
             >
