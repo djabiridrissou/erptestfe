@@ -26,9 +26,6 @@ const getCurrentMonth = () => {
 
 const BankReport = () => {
   PageTitle("Bank Report | Payroll");
-  const year1 = localStorage.getItem("year");
-  const pay_month = localStorage.getItem("pay_month");
-
   const [selectedMonth, setSelectedMonth] = useState(getCurrentMonth());
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
@@ -36,6 +33,11 @@ const BankReport = () => {
   const [sortField, setSortField] = useState("full_name");
   const [sortOrder, setSortOrder] = useState("asc");
   const [forecast, setForecast] = useState("0");
+
+
+  const year1 = localStorage.getItem("year");
+  const pay_month = localStorage.getItem("pay_month");
+
 
   const [selectedCurrency, setSelectedCurrency] = useState("GHS");
   const [isOpen, setIsOpen] = useState(false);
@@ -230,8 +232,8 @@ const BankReport = () => {
               title="Export"
               onClick={() =>
                 exportData(
-                  `reports/export-consolidated-net-pay?forecast=${forecast}&year=${year1}&month=${pay_month}&currency=${selectedCurrencyData.code}`,
-                  `Consolidated_Bank_report_${pay_month}_${year1}_${selectedCurrencyData.code}`
+                  `reports/export-consolidated-net-pay?forecast=${forecast}&year=${year}&month=${month}&currency=${selectedCurrencyData.code}`,
+                  `Consolidated_Bank_report_${month}_${year}_${selectedCurrencyData.code}`
                 )
               }
             >
