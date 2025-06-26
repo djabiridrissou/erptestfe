@@ -13,6 +13,17 @@ export const requisitionsApi = financeSlice.injectEndpoints({
       },
     }),
 
+    editRequisition: builder.mutation({
+      query: ({formData, id}) => {
+        return {
+          url: `/purchase/expense/update?id=${id}`,
+          method: "PATCH",
+          body: formData,
+          credentials: "include",
+        };
+      },
+    }),
+
     fetchAllRequisitions: builder.query({
       query: ({
         page,
@@ -50,6 +61,7 @@ export const requisitionsApi = financeSlice.injectEndpoints({
 
 export const {
   useCreateRequisitionsMutation,
+  useEditRequisitionMutation,
   useFetchAllRequisitionsQuery,
   useValidateExpenseRequestMutation,
   useFetchRequisitionsWithoutInvoiceQuery

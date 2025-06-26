@@ -1,5 +1,5 @@
 import { AiOutlineFilePdf, AiOutlineSearch } from "react-icons/ai";
-import { Pagination } from "antd";
+import { Descriptions, Pagination } from "antd";
 import { useState, useEffect } from "react";
 import { LiaPlusSquareSolid } from "react-icons/lia";
 import { styles } from "../../styles";
@@ -358,6 +358,7 @@ const InvoiceProcessing = () => {
                         </span>
                       </span>
                     </td>
+
                     <td
                       className={`${styles.td} border truncate-25`}
                       title={item.due_date}
@@ -563,22 +564,34 @@ const CreateBill = ({ setOpen, refetch }: any) => {
 
   console.log("selected po", selectedPO);
 
-  const { data: witholdingsData } = useFetchWithholdingsQuery({
-    page: 1,
-    limit: -1,
-    searchTerm: "",
-    sortField: "name",
-    sortOrder: "asc",
-    flag: "",
-  });
+  const { data: witholdingsData } = useFetchWithholdingsQuery(
+    {
+      page: 1,
+      limit: -1,
+      searchTerm: "",
+      sortField: "name",
+      sortOrder: "asc",
+      flag: "",
+    },
+    {
+      refetchOnFocus: true,
+      refetchOnMountOrArgChange: true,
+    }
+  );
 
-  const { data: expenseData } = useFetchRequisitionsWithoutInvoiceQuery({
-    page: 1,
-    limit: -1,
-    searchTerm,
-    sortField: "createdAt",
-    sortOrder: "desc",
-  });
+  const { data: expenseData } = useFetchRequisitionsWithoutInvoiceQuery(
+    {
+      page: 1,
+      limit: -1,
+      searchTerm,
+      sortField: "createdAt",
+      sortOrder: "desc",
+    },
+    {
+      refetchOnFocus: true,
+      refetchOnMountOrArgChange: true,
+    }
+  );
 
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     if (e.target === e.currentTarget) {
@@ -930,6 +943,33 @@ const CreateBill = ({ setOpen, refetch }: any) => {
             Currency for the selected PO is {exCurrency}
           </p>
           <br />
+
+          {selectedPO && selectedPO.supplier_id && (
+            <section>
+              <h3 className="text-lg font-semibold text-gray-800 mb-3">
+                Supplier Information
+              </h3>
+              <Descriptions
+                bordered
+                column={1}
+                size="small"
+                labelStyle={{ fontWeight: 600 }}
+              >
+                <Descriptions.Item label="Name">
+                  {selectedPO?.supplier_id?.name}
+                </Descriptions.Item>
+                <Descriptions.Item label="Email">
+                  {selectedPO?.supplier_id?.contact_email}
+                </Descriptions.Item>
+                <Descriptions.Item label="Phone">
+                  {selectedPO?.supplier_id?.contact_number}
+                </Descriptions.Item>
+                <Descriptions.Item label="Address">
+                  {selectedPO?.supplier_id?.address}
+                </Descriptions.Item>
+              </Descriptions>
+            </section>
+          )}
 
           <main className="">
             {selectedPO?.type === "Fuel" && selectedPO?.fuelDetails && (

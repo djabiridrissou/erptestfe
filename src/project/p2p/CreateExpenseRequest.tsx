@@ -66,7 +66,7 @@ const CreateExpenseRequest = ({ setOpen, refetch }: any) => {
             <img src="/images/jodi-logo.png" alt="" />
           </div>
           <h1 className="text-center text-xl text-[#000] font-bold my-3 uppercase">
-            Create Expense Request
+            Create Expense Requestss
           </h1>
 
           <br />

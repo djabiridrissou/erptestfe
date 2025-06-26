@@ -12,9 +12,7 @@ import {
   formatNumber,
 } from "../../utils/helperFunction";
 
-const TaxReportOnTestRunPage = () => {
-  PageTitle("Tax Report | Payroll");
-
+const TaxReportOnTestRunPage = ({currency}) => {
   const year1 = localStorage.getItem("year");
   const pay_month = localStorage.getItem("pay_month");
   // const forecast = localStorage.getItem("forecast");
@@ -35,6 +33,7 @@ const TaxReportOnTestRunPage = () => {
     month: pay_month,
     year: year1,
     forecast,
+    currency
   });
 
   const handleChangePage = (page: any) => {
@@ -66,8 +65,8 @@ const TaxReportOnTestRunPage = () => {
               className={styles.export_btn}
               onClick={() =>
                 exportData(
-                  `reports/export-tax?forecast=${forecast}&year=${year1}&month=${pay_month}`,
-                  `Tax_report_${pay_month}_${year1}`
+                  `reports/export-tax?forecast=${forecast}&year=${year1}&month=${pay_month}&currency=${currency}`,
+                  `Tax_report_${pay_month}_${year1}_${currency}`
                 )
               }
             >

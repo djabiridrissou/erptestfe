@@ -12,7 +12,7 @@ import TextArea from "antd/es/input/TextArea";
 import { styles } from "../../styles";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { Input } from "antd";
+import { Descriptions, Input } from "antd";
 import { Select } from "antd";
 import { useFetchAllBankAccountsAndAssociatedCashbookQuery } from "../../redux/features/finance/banks";
 import {
@@ -537,6 +537,33 @@ const ExpenseInvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
               </section>
 
               <br />
+
+              {invoice?.req_id?.supplier_id && (
+                <section>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-3">
+                    Supplier Information
+                  </h3>
+                  <Descriptions
+                    bordered
+                    column={1}
+                    size="small"
+                    labelStyle={{ fontWeight: 600 }}
+                  >
+                    <Descriptions.Item label="Name">
+                      {invoice?.req_id?.supplier_id?.name}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="Email">
+                      {invoice?.req_id?.supplier_id?.contact_email}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="Phone">
+                      {invoice?.req_id?.supplier_id?.contact_number}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="Address">
+                      {invoice?.req_id?.supplier_id?.address}
+                    </Descriptions.Item>
+                  </Descriptions>
+                </section>
+              )}
 
               <h1 className="font-bold">Line item</h1>
               {invoice?.req_id?.type === "Fuel" &&

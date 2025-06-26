@@ -10,9 +10,10 @@ export const emailServiceApi = apiSlice.injectEndpoints({
         forecast: string;
         is_single: number | string;
         staff_id?: string;
+        currency: string
       }
     >({
-      query: ({ year, month, forecast, is_single, staff_id }) => ({
+      query: ({ year, month, forecast, is_single, staff_id, currency }) => ({
         url: `/reports/email-service`,
         method: "POST",
         body: {
@@ -21,6 +22,7 @@ export const emailServiceApi = apiSlice.injectEndpoints({
           forecast,
           is_single,
           staff_id,
+          currency
         },
         credentials: "include" as const,
       }),

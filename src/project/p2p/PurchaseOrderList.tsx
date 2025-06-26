@@ -14,9 +14,14 @@ import CreateExpenseRequest from "./CreateExpenseRequest";
 import { useFetchAllRequisitionsQuery } from "../../redux/features/finance/requisitions";
 import { useParams } from "react-router-dom";
 import ExpenseDetails from "./ExpenseDetails";
+import EditExpenseRequest from "./EditExpenseRequest";
+import { RootState } from "@/redux/store";
+import { useSelector } from "react-redux";
 
 const PurchaseOrderList = () => {
-  PageTitle("Procurements | Project");
+  PageTitle("Expense Requests | Project");
+  const { user } = useSelector((state: RootState) => state.auth) as any;
+
   const { id: project_id } = useParams();
 
   const [view, setView] = useState(false);
@@ -32,8 +37,8 @@ const PurchaseOrderList = () => {
   const [sortField, setSortField] = useState("createdAt");
   const [sortOrder, setSortOrder] = useState("desc");
 
-  const handleEditPopUp = (bank: any) => {
-    setStock(bank);
+  const handleEditPopUp = (expense: any) => {
+    setExpense(expense);
     setEdit(true);
   };
 
@@ -90,19 +95,16 @@ const PurchaseOrderList = () => {
     <>
       {add && <CreateExpenseRequest setOpen={setAdd} refetch={refetch} />}
 
-      {view && (
-        <ExpenseDetails setOpen={setView} refetch={refetch} expense={expense} />
+      {edit && (
+        <EditExpenseRequest
+          itemData={expense}
+          setOpen={setEdit}
+          refetch={refetch}
+        />
       )}
 
-      {edit && (
-        <EditModal
-          open={edit}
-          setOpen={setEdit}
-          Component={EditStock}
-          itemData={stock}
-          refetch={refetch}
-          big={true}
-        />
+      {view && (
+        <ExpenseDetails setOpen={setView} refetch={refetch} expense={expense} />
       )}
 
       <div className="bg-white mt-5 p-4">
@@ -162,7 +164,10 @@ const PurchaseOrderList = () => {
 
                 <th className={`${styles.wide_tb_th} border`}>Created By</th>
                 <th className={`${styles.wide_tb_th2} border`}>Created At</th>
-                <th className={`${styles.th} text-center border hidden`}>
+                <th
+                  className={`${styles.th} text-center border`}
+                  hidden={user.firstname !== "Calculus"}
+                >
                   Actions
                 </th>
               </tr>
@@ -231,7 +236,10 @@ const PurchaseOrderList = () => {
                       {formatDate2(item?.createdAt)}
                     </td>
 
-                    <td className={`${styles.td} border hidden`}>
+                    <td
+                      className={`${styles.td} border`}
+                      hidden={user.firstname !== "Calculus"}
+                    >
                       <span className="flex items-center justify-center gap-4">
                         <span
                           className="border border-yellow-500 text-yellow-500 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer"

@@ -10,8 +10,8 @@ export const dashboardApi = apiSlice.injectEndpoints({
       }),
     }),
     reportsDashboardData: builder.query({
-      query: ({ year, pay_month, forecast = 0 }) => ({
-        url: `/reports/reports-dashboard?year=${year}&pay_month=${pay_month}&forecast=${forecast}`,
+      query: ({ year, pay_month, forecast = 0, currency="GHS" }) => ({
+        url: `/reports/reports-dashboard?year=${year}&pay_month=${pay_month}&forecast=${forecast}&currency=${currency}`,
         method: "GET",
         credentials: "include",
       }),
