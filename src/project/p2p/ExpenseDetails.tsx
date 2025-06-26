@@ -8,6 +8,7 @@ import Swal from "sweetalert2";
 import { AiOutlineFilePdf } from "react-icons/ai";
 import axios from "axios";
 import { styles } from "../../styles";
+import { Descriptions } from "antd";
 
 // Function to format the assets
 const formatAssets = (assets) => {
@@ -247,6 +248,33 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
               </section>
 
               <br />
+
+              {expense.supplier_id && (
+                <section>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-3">
+                    Supplier Information
+                  </h3>
+                  <Descriptions
+                    bordered
+                    column={1}
+                    size="small"
+                    labelStyle={{ fontWeight: 600 }}
+                  >
+                    <Descriptions.Item label="Name">
+                      {expense?.supplier_id?.name}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="Email">
+                      {expense?.supplier_id?.contact_email}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="Phone">
+                      {expense?.supplier_id?.contact_number}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="Address">
+                      {expense?.supplier_id?.address}
+                    </Descriptions.Item>
+                  </Descriptions>
+                </section>
+              )}
 
               <h1 className="font-bold flex justify-between">
                 Line item(s){" "}
@@ -740,7 +768,7 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                             Total Price ({expense.currency})
                           </th>
                           <th className="border border-gray-300 px-4 py-2 text-right">
-                            Doc 
+                            Doc
                           </th>
                         </tr>
                       </thead>
