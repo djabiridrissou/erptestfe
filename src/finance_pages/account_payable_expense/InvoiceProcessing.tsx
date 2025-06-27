@@ -971,6 +971,8 @@ const CreateBill = ({ setOpen, refetch }: any) => {
             </section>
           )}
 
+          <br />
+
           <main className="">
             {selectedPO?.type === "Fuel" && selectedPO?.fuelDetails && (
               <section className="grid grid-cols-2 gap-8 p-6 bg-white border rounded-md shadow-sm">
