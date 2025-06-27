@@ -14,6 +14,7 @@ import Swal from "sweetalert2";
 import axios from "axios";
 import { popularCurrencies } from "@/utils/generalData";
 import { ChevronDown } from "lucide-react";
+import { exportErrorDataToPDF, openPdfFromApi } from "@/utils/payslip.service";
 
 const getCurrentMonth = () => {
   const currentDate = new Date();
@@ -192,17 +193,47 @@ const PaySlipReport = () => {
     }
   };
 
-  useEffect(() => {
+ useEffect(() => {
     if (isSendingSuccess) {
-      const message = `${sentData?.message}` || "Completed";
+      const emailFailures = sentData?.data || [];
+      const smsFailures = sentData?.smsResponse?.failedData || [];
+  
+      const emailFailureList = emailFailures.length
+        ? `<strong>Email Failures (${emailFailures.length}):</strong><ul style="text-align:left;">${emailFailures
+            .map(
+              (item: any) =>
+                `<li>${item.full_name} (${item.employee_number}) – ${item.error_message}</li>`
+            )
+            .join("")}</ul>`
+        : "";
+  
+      const smsFailureList = smsFailures.length
+        ? `<strong>SMS Failures (${smsFailures.length}):</strong><ul style="text-align:left;">${smsFailures
+            .map(
+              (item: any) =>
+                `<li>${item.full_name} (${item.employee_number}) – ${item.error_message}</li>`
+            )
+            .join("")}</ul>`
+        : "";
+  
+      const hasFailures = emailFailures.length > 0 || smsFailures.length > 0;
+  
       Swal.fire({
-        title: message,
-        icon: "success",
-        timer: 5000,
+        title: hasFailures ? "Completed with some issues" : sentData?.message || "Completed",
+        html: `${emailFailureList}${smsFailureList}`,
+        icon: hasFailures ? "warning" : "success",
+        confirmButtonText: "OK",
+        showDenyButton: hasFailures,
+        denyButtonText: "Download Report",
+        denyButtonColor: "#99002E",
         confirmButtonColor: "#727cf5",
-        showConfirmButton: true,
+      }).then((result) => {
+        if (result.isDenied) {
+          exportErrorDataToPDF(emailFailures, smsFailures);
+        }
       });
     }
+  
     if (isSendingError) {
       if ("data" in isSendingError) {
         const errorData = isSendingError as any;
@@ -215,19 +246,52 @@ const PaySlipReport = () => {
         });
       }
     }
-  }, [isSendingSuccess, isSendingError, sentData]);
+  }, [isSendingSuccess, isSendingError]);
+  
+// ========================================
+
 
   useEffect(() => {
     if (individualSuccess) {
-      const message = `${individualData?.message}` || "Completed";
+      const emailFailures = individualData?.data || [];
+      const smsFailures = individualData?.smsResponse?.failedData || [];
+  
+      const emailFailureList = emailFailures.length
+        ? `<strong>Email Failures (${emailFailures.length}):</strong><ul style="text-align:left;">${emailFailures
+            .map(
+              (item: any) =>
+                `<li>${item.full_name} (${item.employee_number}) – ${item.error_message}</li>`
+            )
+            .join("")}</ul>`
+        : "";
+  
+      const smsFailureList = smsFailures.length
+        ? `<strong>SMS Failures (${smsFailures.length}):</strong><ul style="text-align:left;">${smsFailures
+            .map(
+              (item: any) =>
+                `<li>${item.full_name} (${item.employee_number}) – ${item.error_message}</li>`
+            )
+            .join("")}</ul>`
+        : "";
+  
+      const hasFailures = emailFailures.length > 0 || smsFailures.length > 0;
+  
       Swal.fire({
-        title: message,
-        icon: "success",
-        timer: 5000,
+        title: hasFailures ? "Completed with some issues" : sentData?.message || "Completed",
+        html: `${emailFailureList}${smsFailureList}`,
+        icon: hasFailures ? "warning" : "success",
+        confirmButtonText: "OK",
+        showDenyButton: hasFailures,
+        denyButtonText: "Download Report",
+        denyButtonColor: "#99002E",
         confirmButtonColor: "#727cf5",
-        showConfirmButton: true,
+      }).then((result) => {
+        if (result.isDenied) {
+          exportErrorDataToPDF(emailFailures, smsFailures); 
+        }
       });
     }
+  
     if (individualError) {
       if ("data" in individualError) {
         const errorData = individualError as any;
@@ -241,6 +305,7 @@ const PaySlipReport = () => {
       }
     }
   }, [individualSuccess, individualError]);
+  
 
   const handleSort = (field: any) => {
     if (field === sortField) {
@@ -251,65 +316,86 @@ const PaySlipReport = () => {
     }
   };
 
+
+
   const handleViewPaySlip = async (employee: any) => {
-    try {
-      const response = await axios.get(
-        `${import.meta.env.VITE_PUBLIC_SERVER_URI}/reports/view-pay-slip-pdf`,
-        {
-          params: {
-            month: month,
-            year: year,
-            forecast,
-            staff_id: employee?.staff_id,
-            startDate: `${accumulationStartMonth.split("-")[1]}/${
-              accumulationStartMonth.split("-")[0]
-            }`,
-            endDate: `${monthNo}/${year}`,
-            currency: selectedCurrencyData.code
-          },
-          withCredentials: true,
-        }
-      );
-
-      const fileBase64 = response?.data?.file;
-
-      if (fileBase64) {
-        // Convert base64 string to binary data
-        const byteCharacters = atob(fileBase64.split(",")[1]); // Strip the data URL part
-        const byteNumbers = new Array(byteCharacters.length);
-        for (let i = 0; i < byteCharacters.length; i++) {
-          byteNumbers[i] = byteCharacters.charCodeAt(i);
-        }
-        const byteArray = new Uint8Array(byteNumbers);
-
-        // Create a Blob from the binary data
-        const blob = new Blob([byteArray], { type: "application/pdf" });
-
-        // Create a URL for the Blob and open it in a new tab
-        const blobUrl = URL.createObjectURL(blob);
-        // window.open(blobUrl, "_blank");
-        window.open(
-          blobUrl,
-          "PaySlipPopup",
-          "width=800,height=900,scrollbars=yes,resizable=yes"
-        );
-      } else {
-        alert("Pay slip not available");
-      }
-    } catch (error) {
-      Swal.fire({
-        title: "Oops...",
-        text: error?.response?.data?.error
-          ? error?.response?.data?.error
-          : "Something went wrong!",
-        icon: "error",
-        confirmButtonColor: "#727cf5",
-        showConfirmButton: true,
-      });
-      console.error("Failed to fetch pay slip:", error);
-    }
+    const url = `${import.meta.env.VITE_PUBLIC_SERVER_URI}/reports/view-pay-slip-pdf`;
+    const params = {
+      month: month,
+      year: year,
+      forecast,
+      staff_id: employee?.staff_id,
+      startDate: `${accumulationStartMonth.split("-")[1]}/${accumulationStartMonth.split("-")[0]}`,
+      endDate: `${monthNo}/${year}`,
+      currency: selectedCurrencyData.code,
+    };
+    await openPdfFromApi(url, params, "single pay slip");
   };
+  
 
+  // const handleViewPaySlip = async (employee: any) => {
+  //   try {
+  //     const response = await axios.get(
+  //       `${import.meta.env.VITE_PUBLIC_SERVER_URI}/reports/view-pay-slip-pdf`,
+  //       {
+  //         params: {
+  //           month: month,
+  //           year: year,
+  //           forecast,
+  //           staff_id: employee?.staff_id,
+  //           startDate: `${accumulationStartMonth.split("-")[1]}/${
+  //             accumulationStartMonth.split("-")[0]
+  //           }`,
+  //           endDate: `${monthNo}/${year}`,
+  //           currency: selectedCurrencyData.code
+  //         },
+  //         withCredentials: true,
+  //       }
+  //     );
+
+  //     const fileBase64 = response?.data?.file;
+
+  //     if (fileBase64) {
+  //       // Convert base64 string to binary data
+  //       const byteCharacters = atob(fileBase64.split(",")[1]); // Strip the data URL part
+  //       const byteNumbers = new Array(byteCharacters.length);
+  //       for (let i = 0; i < byteCharacters.length; i++) {
+  //         byteNumbers[i] = byteCharacters.charCodeAt(i);
+  //       }
+  //       const byteArray = new Uint8Array(byteNumbers);
+
+  //       // Create a Blob from the binary data
+  //       const blob = new Blob([byteArray], { type: "application/pdf" });
+
+  //       // Create a URL for the Blob and open it in a new tab
+  //       const blobUrl = URL.createObjectURL(blob);
+  //       // window.open(blobUrl, "_blank");
+  //       window.open(
+  //         blobUrl,
+  //         "PaySlipPopup",
+  //         "width=800,height=900,scrollbars=yes,resizable=yes"
+  //       );
+  //     } else {
+  //       alert("Pay slip not available");
+  //     }
+  //   } catch (error) {
+  //     Swal.fire({
+  //       title: "Oops...",
+  //       text: error?.response?.data?.error
+  //         ? error?.response?.data?.error
+  //         : "Something went wrong!",
+  //       icon: "error",
+  //       confirmButtonColor: "#727cf5",
+  //       showConfirmButton: true,
+  //     });
+  //     console.error("Failed to fetch pay slip:", error);
+  //   }
+  // };
+
+
+
+
+  
   const handleViewAllPaySlips = async (employee: any) => {
     setLoading(true); // Show loader
     try {
@@ -496,7 +582,7 @@ const PaySlipReport = () => {
             <button
               className={styles.export_btn}
               title="Export"
-              onClick={() => handleViewAllPaySlips("")}
+              onClick={() => handleViewAllPaySlips({})}
             >
               <AiOutlineFilePdf size={18} />
               <span className="max-md:hidden flex">View All Payslips</span>
