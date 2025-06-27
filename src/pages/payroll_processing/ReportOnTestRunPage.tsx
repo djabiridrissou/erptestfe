@@ -19,6 +19,7 @@ import {
 } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
 import axios from "axios";
+import { exportErrorDataToExcel, exportErrorDataToPDF } from "@/utils/payslip.service";
 
 const monthNameToNumber = {
   January: "01",
@@ -132,15 +133,45 @@ const ReportOnTestRunPage = ({currency}) => {
 
   useEffect(() => {
     if (isSendingSuccess) {
-      const message = `${sentData?.message}` || "Completed";
+      const emailFailures = sentData?.data || [];
+      const smsFailures = sentData?.smsResponse?.failedData || [];
+  
+      const emailFailureList = emailFailures.length
+        ? `<strong>Email Failures (${emailFailures.length}):</strong><ul style="text-align:left;">${emailFailures
+            .map(
+              (item: any) =>
+                `<li>${item.full_name} (${item.employee_number}) – ${item.error_message}</li>`
+            )
+            .join("")}</ul>`
+        : "";
+  
+      const smsFailureList = smsFailures.length
+        ? `<strong>SMS Failures (${smsFailures.length}):</strong><ul style="text-align:left;">${smsFailures
+            .map(
+              (item: any) =>
+                `<li>${item.full_name} (${item.employee_number}) – ${item.error_message}</li>`
+            )
+            .join("")}</ul>`
+        : "";
+  
+      const hasFailures = emailFailures.length > 0 || smsFailures.length > 0;
+  
       Swal.fire({
-        title: message,
-        icon: "success",
-        timer: 5000,
+        title: hasFailures ? "Completed with some issues" : sentData?.message || "Completed",
+        html: `${emailFailureList}${smsFailureList}`,
+        icon: hasFailures ? "warning" : "success",
+        confirmButtonText: "OK",
+        showDenyButton: hasFailures,
+        denyButtonText: "Download Report",
+        denyButtonColor: "#99002E",
         confirmButtonColor: "#727cf5",
-        showConfirmButton: true,
+      }).then((result) => {
+        if (result.isDenied) {
+          exportErrorDataToPDF(emailFailures, smsFailures);
+        }
       });
     }
+  
     if (isSendingError) {
       if ("data" in isSendingError) {
         const errorData = isSendingError as any;
@@ -153,19 +184,52 @@ const ReportOnTestRunPage = ({currency}) => {
         });
       }
     }
-  }, [isSendingSuccess, isSendingError, sentData]);
+  }, [isSendingSuccess, isSendingError]);
+  
+// ========================================
+
 
   useEffect(() => {
     if (individualSuccess) {
-      const message = `${individualData?.message}` || "Completed";
+      const emailFailures = individualData?.data || [];
+      const smsFailures = individualData?.smsResponse?.failedData || [];
+  
+      const emailFailureList = emailFailures.length
+        ? `<strong>Email Failures (${emailFailures.length}):</strong><ul style="text-align:left;">${emailFailures
+            .map(
+              (item: any) =>
+                `<li>${item.full_name} (${item.employee_number}) – ${item.error_message}</li>`
+            )
+            .join("")}</ul>`
+        : "";
+  
+      const smsFailureList = smsFailures.length
+        ? `<strong>SMS Failures (${smsFailures.length}):</strong><ul style="text-align:left;">${smsFailures
+            .map(
+              (item: any) =>
+                `<li>${item.full_name} (${item.employee_number}) – ${item.error_message}</li>`
+            )
+            .join("")}</ul>`
+        : "";
+  
+      const hasFailures = emailFailures.length > 0 || smsFailures.length > 0;
+  
       Swal.fire({
-        title: message,
-        icon: "success",
-        timer: 5000,
+        title: hasFailures ? "Completed with some issues" : sentData?.message || "Completed",
+        html: `${emailFailureList}${smsFailureList}`,
+        icon: hasFailures ? "warning" : "success",
+        confirmButtonText: "OK",
+        showDenyButton: hasFailures,
+        denyButtonText: "Download Report",
+        denyButtonColor: "#99002E",
         confirmButtonColor: "#727cf5",
-        showConfirmButton: true,
+      }).then((result) => {
+        if (result.isDenied) {
+          exportErrorDataToPDF(emailFailures, smsFailures); 
+        }
       });
     }
+  
     if (individualError) {
       if ("data" in individualError) {
         const errorData = individualError as any;
@@ -179,7 +243,7 @@ const ReportOnTestRunPage = ({currency}) => {
       }
     }
   }, [individualSuccess, individualError]);
-
+  
   const handleSort = (field: any) => {
     if (field === sortField) {
       setSortOrder(sortOrder === "asc" ? "desc" : "asc");
