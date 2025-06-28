@@ -1,18 +1,17 @@
 import { AiOutlineSearch } from "react-icons/ai";
-import { Pagination } from "antd";
+import { Pagination, Select } from "antd";
 import { useState } from "react";
 import { LiaPlusSquareSolid } from "react-icons/lia";
 import { styles } from "../../styles";
 import { PageTitle } from "../../utils/PageTitle";
 import { formatDate2, formatNumber } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
-import {
-  useFetchBillsQuery,
-} from "../../redux/features/finance/accounts_payable";
+import { useFetchBillsQuery } from "../../redux/features/finance/accounts_payable";
 import axios from "axios";
-
 import CreateBill2 from "./CreateBill";
 import InvoiceDetails2 from "./InvoiceDetails2";
+import { useFetchSuppliersQuery } from "@/redux/features/finance/suppliers";
+const { Option } = Select;
 
 const InvoiceProcessing = () => {
   PageTitle("Invoice Processing | AP");
@@ -23,11 +22,20 @@ const InvoiceProcessing = () => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
+  const [supplier_id, setSupplier_id] = useState<string | null>(null);
 
   const handleViewDetails = async (order) => {
     setView(true);
     setInvoice(order);
   };
+
+  const { data: suppliersData } = useFetchSuppliersQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "name",
+    sortOrder: "asc",
+  });
 
   const { data: billData, refetch } = useFetchBillsQuery({
     page,
@@ -36,6 +44,7 @@ const InvoiceProcessing = () => {
     sortOrder: "desc",
     sortField: "createdAt",
     status: "",
+    supplier_id: supplier_id ?? ""
   });
 
   const handleChangePage = (page: any) => {
@@ -193,7 +202,7 @@ const InvoiceProcessing = () => {
             </select>
             <span className="max-md:hidden">entries</span>
           </div>
-          <div className="flex relative w-[25%] max-md:w-[55%]">
+          <div className="flex gap-2 relative w-[60%] max-md:w-[55%] max-md:flex-col">
             <input
               type="text"
               name="search"
@@ -204,10 +213,23 @@ const InvoiceProcessing = () => {
               placeholder="Search..."
               className={`w-full px-[1rem] border border-gray-300 rounded-md shadow-sm placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-[#39afd1] focus:border-transparent transition duration-200`}
             />
-            <AiOutlineSearch
-              size={18}
-              className="absolute right-3 top-[50%] transform -translate-y-1/2 text-gray-500"
-            />
+           
+            <Select
+              id="supplier_id"
+              showSearch
+              value={supplier_id}
+              onChange={(value) => setSupplier_id(value)}
+              className="w-full"
+              placeholder="Filter by supplier"
+              optionFilterProp="children"
+              allowClear
+            >
+              {suppliersData?.data?.map((item: any, i: number) => (
+                <Option key={i} value={item._id}>
+                  {item.name}
+                </Option>
+              ))}
+            </Select>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -226,14 +248,14 @@ const InvoiceProcessing = () => {
                 <th className={styles.th}>#</th>
                 <th className={styles.th}>No</th>
                 <th className={`${styles.wide_tb_th} border`}>Invoice No</th>
-                <th className={`${styles.wide_tb_th} border`}>Invoice Date</th>
+                <th className={`${styles.th} border`}>Invoice Date</th>
                 {/* <th className={`${styles.wide_tb_th} border`}>PO No</th> */}
-                <th className={`${styles.wide_tb_th} border`}>GR No</th>
+                <th className={`${styles.th} border`}>GR No</th>
                 <th className={`${styles.wide_tb_th} border`}>
                   Total Inv. Amount
                 </th>
                 <th className={`${styles.th} border font-extrabold`}>CY</th>
-                {/* <th className={`${styles.wide_tb_th} border`}>Attached Doc</th> */}
+                <th className={`${styles.wide_tb_th} border`}>Supplier</th>
                 <th className={`${styles.wide_tb_th} border`}>Status</th>
                 {/* <th className={`${styles.wide_tb_th} border`}>Comment</th> */}
                 {/* <th className={`${styles.wide_tb_th} border`}>Created At</th>
@@ -290,6 +312,12 @@ const InvoiceProcessing = () => {
                       className={`${styles.td} border truncate-25 bg-red-500 font-extrabold text-white`}
                     >
                       {item?.po_id?.currency}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25 font-mono bg-gray-500 text-white`}
+                      title={item?.supplier_id?.name}
+                    >
+                      {item?.supplier_id?.name ?? "-"}
                     </td>
                     {/* <td className={`${styles.td} border truncate-25`}>
                     <span className="flex items-center gap-4">

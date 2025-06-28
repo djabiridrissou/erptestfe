@@ -20,6 +20,7 @@ import TextArea from "antd/es/input/TextArea";
 import { useFetchAllBankAccountsAndAssociatedCashbookQuery } from "../../redux/features/finance/banks";
 import InvoiceDetails from "./InvoiceDetails";
 import InvoiceDetails2 from "./InvoiceDetails2";
+import { useFetchSuppliersQuery } from "@/redux/features/finance/suppliers";
 
 const PendingPayments = () => {
   PageTitle("Pending Payments | AP");
@@ -27,6 +28,7 @@ const PendingPayments = () => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
+  const [supplier_id, setSupplier_id] = useState<string | null>(null);
   const [pay, setPay] = useState(false);
   const [invoice, setInvoice] = useState([]);
 
@@ -42,6 +44,14 @@ const PendingPayments = () => {
     setInvoice(order);
   };
 
+  const { data: suppliersData } = useFetchSuppliersQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "name",
+    sortOrder: "asc",
+  });
+
   const { data: billData, refetch } = useFetchBillsQuery({
     page,
     limit,
@@ -49,6 +59,7 @@ const PendingPayments = () => {
     sortOrder: "desc",
     sortField: "createdAt",
     status: "Unpaid",
+    supplier_id: supplier_id ?? ""
   });
 
   const handleChangePage = (page: any) => {
@@ -205,7 +216,7 @@ const PendingPayments = () => {
             </select>
             <span className="max-md:hidden">entries</span>
           </div>
-          <div className="flex relative w-[25%] max-md:w-[55%]">
+          <div className="flex gap-2 relative w-[60%] max-md:w-[55%] max-md:flex-col">
             <input
               type="text"
               name="search"
@@ -216,10 +227,24 @@ const PendingPayments = () => {
               placeholder="Search..."
               className={`w-full px-[1rem] border border-gray-300 rounded-md shadow-sm placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-[#39afd1] focus:border-transparent transition duration-200`}
             />
-            <AiOutlineSearch
-              size={18}
-              className="absolute right-3 top-[50%] transform -translate-y-1/2 text-gray-500"
-            />
+          
+
+            <Select
+              id="supplier_id"
+              showSearch
+              value={supplier_id}
+              onChange={(value) => setSupplier_id(value)}
+              className="w-full"
+              placeholder="Filter by supplier"
+              optionFilterProp="children"
+              allowClear
+            >
+              {suppliersData?.data?.map((item: any, i: number) => (
+                <Option key={i} value={item._id}>
+                  {item.name}
+                </Option>
+              ))}
+            </Select>
           </div>
         </div>
         <div className="table-wrapper max-h-[60vh] overflow-y-auto bg-white rounded-sm shadow-sm">
@@ -229,13 +254,14 @@ const PendingPayments = () => {
                 <th className={styles.th}>#</th>
                 <th className={styles.th}>No</th>
                 <th className={`${styles.wide_tb_th} border`}>Invoice No</th>
-                <th className={`${styles.wide_tb_th} border`}>Invoice Date</th>
+                <th className={`${styles.th} border`}>Invoice Date</th>
                 {/* <th className={`${styles.wide_tb_th} border`}>PO No</th> */}
-                <th className={`${styles.wide_tb_th} border`}>GR No</th>
+                <th className={`${styles.th} border`}>GR No</th>
                 <th className={`${styles.wide_tb_th} border`}>
                   Total Inv. Amount
                 </th>
                 <th className={`${styles.th} border font-extrabold`}>CY</th>
+                <th className={`${styles.wide_tb_th} border`}>Supplier</th>
                 {/* <th className={`${styles.wide_tb_th} border`}>Due Date</th> */}
                 {/* <th className={`${styles.wide_tb_th} border`}>Supplier</th> */}
                 {/* <th className={`${styles.wide_tb_th} border`}>Attached Doc</th> */}
@@ -294,6 +320,12 @@ const PendingPayments = () => {
                       className={`${styles.td} border truncate-25 bg-red-500 font-extrabold text-white`}
                     >
                       {item?.po_id?.currency}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25 font-mono bg-gray-500 text-white`}
+                      title={item?.supplier_id?.name}
+                    >
+                      {item?.supplier_id?.name ?? "-"}
                     </td>
                     {/* <td
                     className={`${styles.td} border truncate-25`}

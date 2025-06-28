@@ -8,13 +8,15 @@ import toast from "react-hot-toast";
 import { useEffect } from "react";
 import { RootState } from "../redux/store";
 import { useSelector } from "react-redux";
-import { MdOutlineNotificationsNone, MdOutlinePassword } from "react-icons/md";
+import { MdOutlineAdminPanelSettings, MdOutlineNotificationsNone, MdOutlinePassword } from "react-icons/md";
 import { useNotificationListQuery } from "../redux/features/users/notificationApi";
 import { formatDistanceToNow } from "date-fns";
 
 const Nav = ({ changPsd, setChangePsd }: any) => {
   const navigate = useNavigate();
   const { user } = useSelector((state: RootState) => state.auth) as any;
+
+  console.log("user",user)
 
   const [logout, { data, isSuccess, error }] = useLogoutMutation();
 
@@ -132,6 +134,16 @@ const Nav = ({ changPsd, setChangePsd }: any) => {
                 </div>
               </MenuItems>
             </Menu>
+
+            <Link
+              to="/employee"
+              className="flex items-center gap-2 text-sm font-medium text-primary-black dark:text-white hover:text-blue-600 transition"
+              title="Go to Staff Portal"
+              hidden={!user.ref_staff}
+            >
+              <MdOutlineAdminPanelSettings size={24} />
+              <span className="hidden md:inline">My Staff Portal</span>
+            </Link>
 
             <Dropdown overlay={menu}>
               <a

@@ -9,7 +9,7 @@ import {
 } from "../../redux/features/users/userApi";
 import { useEmployeeFullListQuery } from "@/redux/features/employee/employeeApi";
 
-const { Option } = Select;
+const { Option, OptGroup } = Select;
 
 // --- Enhanced Validation Schema with Range for Approval Limits ---
 const schema = Yup.object().shape({
@@ -129,6 +129,16 @@ const EditUser = ({ setOpen, itemData, refetch }) => {
     formik;
   const labelStyles = "block text-sm font-medium text-gray-700 mb-1";
   const errorMsgStyles = "text-red-500 text-xs mt-1";
+
+  const groupedPrivileges = userPrivileges?.data?.reduce(
+    (acc: any, priv: any) => {
+      const [group] = priv.name.split("_");
+      if (!acc[group]) acc[group] = [];
+      acc[group].push(priv);
+      return acc;
+    },
+    {}
+  );
 
   return (
     <div className="fixed inset-0 z-[1000] flex justify-end bg-black bg-opacity-60">
@@ -303,11 +313,57 @@ const EditUser = ({ setOpen, itemData, refetch }) => {
                 Permissions & Limits
               </legend>
               <div className="space-y-4">
-                <div>
+                <div className="">
                   <label htmlFor="privileges" className={labelStyles}>
                     Privileges
                   </label>
                   <Select
+                    mode="multiple"
+                    id="privileges"
+                    className="w-full"
+                    placeholder="Select user privileges"
+                    value={privilege_ids}
+                    optionFilterProp="label"
+                    allowClear
+                    onChange={(selectedOptions) => {
+                      if (selectedOptions.includes("all")) {
+                        if (
+                          privilege_ids.length === userPrivileges.data.length
+                        ) {
+                          setPrivilege_ids([]); // Deselect all
+                        } else {
+                          setPrivilege_ids(
+                            userPrivileges.data.map((p: any) => p.id)
+                          ); // Select all
+                        }
+                      } else {
+                        setPrivilege_ids(selectedOptions);
+                      }
+                    }}
+                  >
+                    <Option key="all" value="all" label="Select All">
+                      <strong>Select All</strong>
+                    </Option>
+
+                    {/* Step 2: Render grouped privileges */}
+                    {groupedPrivileges &&
+                      Object.entries(groupedPrivileges)?.map(
+                        ([groupName, privileges]: any) => (
+                          <OptGroup key={groupName} label={groupName}>
+                            {privileges.map((priv: any) => (
+                              <Option
+                                key={priv.id}
+                                value={priv.id}
+                                label={priv.name}
+                              >
+                                {priv.name.replace(`${groupName}_`, "")}
+                              </Option>
+                            ))}
+                          </OptGroup>
+                        )
+                      )}
+                  </Select>
+                  {/* <Select
                     mode="multiple"
                     id="privileges"
                     className="w-full"
@@ -343,7 +399,7 @@ const EditUser = ({ setOpen, itemData, refetch }) => {
                         {privilege.name}
                       </Option>
                     ))}
-                  </Select>
+                  </Select> */}
                 </div>
 
                 {/* PO Approval Limit */}

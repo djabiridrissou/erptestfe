@@ -13,6 +13,9 @@ import {
 } from "../../redux/features/finance/accounts_payable";
 import InvoiceDetails from "./InvoiceDetails";
 import InvoiceDetails2 from "./InvoiceDetails2";
+import { useFetchSuppliersQuery } from "@/redux/features/finance/suppliers";
+import { Select } from "antd";
+const { Option } = Select;
 
 
 const InvoiceVerification = () => {
@@ -21,7 +24,7 @@ const InvoiceVerification = () => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
-
+  const [supplier_id, setSupplier_id] = useState<string | null>(null);
   const [view, setView] = useState(false);
   const [invoice, setInvoice] = useState({});
 
@@ -30,6 +33,14 @@ const InvoiceVerification = () => {
     setInvoice(order);
   };
 
+  const { data: suppliersData } = useFetchSuppliersQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "name",
+    sortOrder: "asc",
+  });
+
   const { data: billData, refetch } = useFetchBillsQuery({
     page,
     limit,
@@ -37,6 +48,7 @@ const InvoiceVerification = () => {
     sortOrder: "desc",
     sortField: "createdAt",
     status: "Waiting Approval",
+    supplier_id: supplier_id ?? "",
   });
 
   const handleChangePage = (page: any) => {
@@ -160,8 +172,6 @@ const InvoiceVerification = () => {
     }
   };
 
-
-
   const [
     verifyInvoice,
     { data: verifiedData, isSuccess: verified, error: verificationError },
@@ -257,7 +267,7 @@ const InvoiceVerification = () => {
             </select>
             <span className="max-md:hidden">entries</span>
           </div>
-          <div className="flex relative w-[25%] max-md:w-[55%]">
+          <div className="flex gap-2 relative w-[60%] max-md:w-[55%] max-md:flex-col">
             <input
               type="text"
               name="search"
@@ -268,10 +278,24 @@ const InvoiceVerification = () => {
               placeholder="Search..."
               className={`w-full px-[1rem] border border-gray-300 rounded-md shadow-sm placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-[#39afd1] focus:border-transparent transition duration-200`}
             />
-            <AiOutlineSearch
-              size={18}
-              className="absolute right-3 top-[50%] transform -translate-y-1/2 text-gray-500"
-            />
+          
+
+            <Select
+              id="supplier_id"
+              showSearch
+              value={supplier_id}
+              onChange={(value) => setSupplier_id(value)}
+              className="w-full"
+              placeholder="Filter by supplier"
+              optionFilterProp="children"
+              allowClear
+            >
+              {suppliersData?.data?.map((item: any, i: number) => (
+                <Option key={i} value={item._id}>
+                  {item.name}
+                </Option>
+              ))}
+            </Select>
           </div>
         </div>
         <div className="table-wrapper max-h-[60vh] overflow-y-auto bg-white rounded-sm shadow-sm">
@@ -288,7 +312,7 @@ const InvoiceVerification = () => {
                   Total Inv. Amount
                 </th>
                 <th className={`${styles.th} border font-extrabold`}>CY</th>
-                {/* <th className={`${styles.wide_tb_th} border`}>Attached Doc</th> */}
+                <th className={`${styles.wide_tb_th} border`}>Supplier</th>
                 <th className={`${styles.wide_tb_th} border`}>Status</th>
                 {/* <th className={`${styles.wide_tb_th} border`}>Created At</th>
                 <th className={`${styles.wide_tb_th} border`}>Updated At</th> */}
@@ -346,6 +370,12 @@ const InvoiceVerification = () => {
                       className={`${styles.td} border truncate-25 bg-red-500 font-extrabold text-white`}
                     >
                       {item?.po_id?.currency}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25 font-mono bg-gray-500 text-white`}
+                      title={item?.supplier_id?.name}
+                    >
+                      {item?.supplier_id?.name ?? "-"}
                     </td>
                     {/* <td className={`${styles.td} border truncate-25`}>
                     <span className="flex items-center gap-4">

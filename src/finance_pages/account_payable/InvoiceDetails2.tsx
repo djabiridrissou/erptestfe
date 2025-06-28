@@ -575,7 +575,7 @@ const InvoiceDetails2 = ({ invoice, setOpen, type, refetch }) => {
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {/* Use invoice.invoice_items for partial, or pr_id.items for full */}
-                    {(!invoice.invoice_items
+                    {(invoice.invoice_items?.length > 0
                       ? invoice.invoice_items
                       : invoice.pr_id?.items
                     )?.map((item) => (

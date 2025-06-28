@@ -1,5 +1,5 @@
 import { AiOutlineFilePdf, AiOutlineSearch } from "react-icons/ai";
-import { Modal, Pagination } from "antd";
+import { Modal, Pagination, Select } from "antd";
 import { useState } from "react";
 import { styles } from "../../styles";
 import { PageTitle } from "../../utils/PageTitle";
@@ -16,6 +16,8 @@ import { FaFileDownload } from "react-icons/fa";
 import { company } from "../../utils/generalData";
 import InvoiceDetails from "./InvoiceDetails";
 import InvoiceDetails2 from "./InvoiceDetails2";
+import { useFetchSuppliersQuery } from "@/redux/features/finance/suppliers";
+const { Option } = Select;
 
 const PaidInvoices = () => {
   PageTitle("Paid Invoices | AP");
@@ -23,6 +25,7 @@ const PaidInvoices = () => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
+  const [supplier_id, setSupplier_id] = useState<string | null>(null);
   const [voucher, setVoucher] = useState({});
   const [showVoucher, setShowVoucer] = useState(false);
   const [invoice, setInvoice] = useState([]);
@@ -44,6 +47,14 @@ const PaidInvoices = () => {
     setVoucher({});
   };
 
+  const { data: suppliersData } = useFetchSuppliersQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "name",
+    sortOrder: "asc",
+  });
+
   const { data: billData, refetch } = useFetchBillsQuery({
     page,
     limit,
@@ -51,6 +62,7 @@ const PaidInvoices = () => {
     sortOrder: "desc",
     sortField: "createdAt",
     status: "Paid",
+    supplier_id: supplier_id ?? "",
   });
 
   const handleChangePage = (page: any) => {
@@ -177,8 +189,12 @@ const PaidInvoices = () => {
   return (
     <>
       {view && (
-        <InvoiceDetails2 setOpen={setView} refetch={refetch} invoice={invoice}           type="Paid"
-/>
+        <InvoiceDetails2
+          setOpen={setView}
+          refetch={refetch}
+          invoice={invoice}
+          type="Paid"
+        />
       )}
       <Modal
         width={"90%"}
@@ -208,7 +224,7 @@ const PaidInvoices = () => {
             </select>
             <span className="max-md:hidden">entries</span>
           </div>
-          <div className="flex relative w-[25%] max-md:w-[55%]">
+          <div className="flex gap-2 relative w-[60%] max-md:w-[55%] max-md:flex-col">
             <input
               type="text"
               name="search"
@@ -219,10 +235,23 @@ const PaidInvoices = () => {
               placeholder="Search..."
               className={`w-full px-[1rem] border border-gray-300 rounded-md shadow-sm placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-[#39afd1] focus:border-transparent transition duration-200`}
             />
-            <AiOutlineSearch
-              size={18}
-              className="absolute right-3 top-[50%] transform -translate-y-1/2 text-gray-500"
-            />
+
+            <Select
+              id="supplier_id"
+              showSearch
+              value={supplier_id}
+              onChange={(value) => setSupplier_id(value)}
+              className="w-full"
+              placeholder="Filter by supplier"
+              optionFilterProp="children"
+              allowClear
+            >
+              {suppliersData?.data?.map((item: any, i: number) => (
+                <Option key={i} value={item._id}>
+                  {item.name}
+                </Option>
+              ))}
+            </Select>
           </div>
         </div>
         <div className="table-wrapper max-h-[60vh] overflow-y-auto bg-white rounded-sm shadow-sm">
@@ -244,6 +273,7 @@ const PaidInvoices = () => {
                 {/* <th className={`${styles.wide_tb_th} border`}>Supplier</th> */}
                 {/* <th className={`${styles.wide_tb_th} border`}>Attached Doc</th> */}
                 <th className={`${styles.wide_tb_th} border`}>Status</th>
+                <th className={`${styles.wide_tb_th} border`}>Supplier</th>
                 {/* <th className={`${styles.wide_tb_th} border`}>Notes</th> */}
                 {/* <th className={`${styles.wide_tb_th} border`}>Action By</th> */}
                 {/* <th className={`${styles.wide_tb_th} border`}>Role</th> */}
@@ -339,6 +369,12 @@ const PaidInvoices = () => {
                       title={item.status}
                     >
                       {item?.status}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25 font-mono bg-gray-500 text-white`}
+                      title={item?.supplier_id?.name}
+                    >
+                      {item?.supplier_id?.name ?? "-"}
                     </td>
                     {/* <td
                       className={`${styles.td} border truncate-25`}
