@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import {  useMemo, useState } from "react";
 import {
   formatDate,
   formatDate2,
@@ -7,6 +7,8 @@ import {
 import Swal from "sweetalert2";
 import { AiOutlineFilePdf } from "react-icons/ai";
 import axios from "axios";
+import RfqPreview from "./RfqPreview";
+import { Modal } from "antd";
 
 function formatApproverNames(approvers) {
   if (!Array.isArray(approvers)) return "Not Specified";
@@ -19,15 +21,6 @@ function formatApproverNames(approvers) {
 }
 
 const OrderDetails = ({ order, setOpen, refetch }: any) => {
-  const [approve_line_items, setApproveLineItems] = useState([]);
-
-  useEffect(() => {
-    const initialApprovedItems = order?.items
-      .filter((item) => item.approved)
-      .map((item) => item._id);
-    setApproveLineItems(initialApprovedItems);
-  }, [order]);
-
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     if (e.target === e.currentTarget) {
       setOpen(false);
@@ -140,19 +133,56 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
     }
   };
 
-  const handleCheckboxChange = (itemId) => {
-    setApproveLineItems((prevState) =>
-      prevState.includes(itemId)
-        ? prevState.filter((id) => id !== itemId)
-        : [...prevState, itemId]
-    );
+  const [selectedItemIds, setSelectedItemIds] = useState(new Set());
+
+  const [isRfqModalOpen, setIsRfqModalOpen] = useState(false);
+
+  const selectedItems = useMemo(() => {
+    return order.items.filter((item) => selectedItemIds.has(item._id));
+  }, [order.items, selectedItemIds]);
+
+  const handleSelectAll = (e) => {
+    if (e.target.checked) {
+      // Select all items
+      const allItemIds = new Set(order.items.map((item) => item._id));
+      setSelectedItemIds(allItemIds);
+    } else {
+      // Deselect all items
+      setSelectedItemIds(new Set());
+    }
   };
+
+  const handleSelectItem = (itemId) => {
+    setSelectedItemIds((prevSelectedIds) => {
+      const newSelectedIds = new Set(prevSelectedIds);
+      if (newSelectedIds.has(itemId)) {
+        newSelectedIds.delete(itemId);
+      } else {
+        newSelectedIds.add(itemId);
+      }
+      return newSelectedIds;
+    });
+  };
+
+  const allItemsSelected =
+    selectedItemIds.size > 0 && selectedItemIds.size === order?.items?.length;
+
+    console.log("selectedItems",selectedItems)
 
   return (
     <div
       className="fixed inset-0 z-[1000] flex items-center h-screen w-full mx-auto justify-center overflow-x-hidden bg-[#00000080] fade-in"
       onClick={handleClose}
     >
+      <Modal
+        width={"70%"}
+        open={isRfqModalOpen}
+        onCancel={() => setIsRfqModalOpen(false)}
+        footer={null}
+      >
+        <RfqPreview rfqData={selectedItems} validator={order?.validated_by} />
+      </Modal>
+
       <div className="fixed top-0 right-0 h-screen max-sm:w-10/12 w-[50%] flex flex-col justify-between bg-white  overflow-y-auto cart-pop-up">
         <div className="p-4">
           <div className="flex items-center justify-center fade-in">
@@ -263,129 +293,121 @@ const OrderDetails = ({ order, setOpen, refetch }: any) => {
 
             <br />
 
-            <div>
-              <h1 className="font-bold">Line item</h1>
+            <div className="flex justify-between items-center mb-4">
+              <h1 className="text-2xl font-bold">Line Items</h1>
+              <button
+                onClick={() => setIsRfqModalOpen(true)}
+                disabled={selectedItemIds.size === 0}
+                className="px-4 py-2 bg-blue-600 text-white rounded-md font-semibold shadow-md disabled:bg-gray-400 disabled:cursor-not-allowed hover:bg-blue-700 transition-colors"
+              >
+                Create RFQ from Selection ({selectedItemIds.size})
+              </button>
+            </div>
 
-              <table className="min-w-full divide-y divide-gray-200 border rounded-lg overflow-hidden">
-                <thead className="bg-gray-50">
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-sm border">
+                <thead className="bg-gray-100">
                   <tr>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      Item Details
+                    <th className="p-2 w-10 text-center">
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4"
+                        checked={allItemsSelected}
+                        onChange={handleSelectAll}
+                      />
                     </th>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      Stock & Pricing
+                    <th className="px-4 py-2 text-left font-semibold text-gray-600">
+                      Description
                     </th>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      Status
+                    <th className="px-4 py-2 text-left font-semibold text-gray-600">
+                      UOM
+                    </th>
+                    <th className="px-4 py-2 text-right font-semibold text-gray-600">
+                      Qty Ordered
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {order?.items &&
-                    order?.items?.map(
-                      (item, i) =>
-                        // Only show approved items
-                        item.approved && (
-                          <tr
-                            key={i}
-                            className={`hover:bg-gray-50 ${
-                              item.approved
-                                ? "border-l-4 border-l-green-500"
-                                : item.approved == null
-                                ? ""
-                                : "border-l-4 border-l-red-500"
-                            }`}
-                          >
-                            <td className="px-6 py-4">
-                              <div className="space-y-2">
-                                <p className="text-sm">
-                                  <span className="font-semibold text-black">
-                                    Item Name:{" "}
-                                  </span>
-                                  <span>{item?.product_id?.description}</span>
-                                </p>
-                                <p className="text-sm">
-                                  <span className="font-semibold text-black">
-                                    Item Code:{" "}
-                                  </span>
-                                  <span>{item?.product_id?.code}</span>
-                                </p>
-                                <p className="text-sm">
-                                  <span className="font-semibold text-black">
-                                    Part Number:{" "}
-                                  </span>
-                                  <span>{item?.product_id?.pat_number}</span>
-                                </p>
-                              </div>
-                            </td>
-                            <td className="px-6 py-4">
-                              <div className="space-y-2">
-                                <p className="text-sm">
-                                  <span className="font-semibold text-black">
-                                    Maximum Stock Level:{" "}
-                                  </span>
-                                  <span>
-                                    {item?.product_id?.maximum_stock_level}
-                                  </span>
-                                </p>
-                                <p className="text-sm">
-                                  <span className="font-semibold text-black">
-                                    Quantity Ordered:{" "}
-                                  </span>
-                                  <span>{item?.quantity}</span>
-                                </p>
-                                <p className="text-sm">
-                                  <span className="font-semibold text-black">
-                                    Average Unit Price:{" "}
-                                  </span>
-                                  <span>
-                                    $
-                                    {formatNumber(
-                                      item?.product_id?.average_price
-                                    )}
-                                  </span>
-                                </p>
-                                <hr className="my-1" />
-                                <p className="text-sm">
-                                  <span className="font-extrabold">
-                                    Estimated Cost:{" "}
-                                  </span>
-                                  <span>
-                                    ${formatNumber(item?.projected_total)}
-                                  </span>
-                                </p>
-                              </div>
-                            </td>
-                            <td className="px-6 py-4 text-right relative">
-                              {order.status !== "Denied" ? (
-                                <input
-                                  type="checkbox"
-                                  className="w-5 h-5 accent-green-500 cursor-pointer"
-                                  checked={approve_line_items.includes(
-                                    item._id
-                                  )}
-                                  onChange={() =>
-                                    handleCheckboxChange(item._id)
-                                  }
-                                />
-                              ) : (
-                                <span className="text-red-500 text-xs font-bold">
-                                  Denied
-                                </span>
-                              )}
-                            </td>
-                          </tr>
-                        )
-                    )}
+                <tbody className="divide-y divide-gray-100 text-xs">
+                  {order?.items?.map((item) => (
+                    <tr
+                      key={item._id}
+                      className={
+                        selectedItemIds.has(item._id) ? "bg-blue-50" : ""
+                      }
+                    >
+                      <td className="p-2 text-center border-l">
+                        <input
+                          type="checkbox"
+                          className="h-4 w-4"
+                          checked={selectedItemIds.has(item._id)}
+                          onChange={() => handleSelectItem(item._id)}
+                        />
+                      </td>
+                      <td className="px-4 py-2 border-l">
+                        <p className="font-medium text-gray-800">
+                          {item?.product_id?.description}
+                        </p>
+                        <div className="flex gap-4">
+                          <p className="text-xs font-mono italic font-bold">
+                            Code: {item?.product_id?.code}
+                          </p>
+                          <p className="text-xs font-mono italic font-bold">
+                            Part No: {item?.product_id?.pat_number}
+                          </p>
+                        </div>
+                      </td>
+                      <td className="px-4 py-2 text-left border-l">
+                        {item?.product_id?.unit_of_measure}
+                      </td>
+                      <td className="px-4 py-2 text-right border-l border-r">
+                        {item?.quantity}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="hidden">
+              <h1 className="font-bold">Line item</h1>
+              <table className="min-w-full text-sm">
+                <thead className="bg-gray-100">
+                  <tr>
+                    <th className="px-4 py-2 text-left font-semibold text-gray-600">
+                      Description
+                    </th>
+                    <th className="px-4 py-2 text-left font-semibold text-gray-600">
+                      UOM
+                    </th>
+                    <th className="px-4 py-2 text-right font-semibold text-gray-600">
+                      Qty Ordered
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 text-xs">
+                  {order?.items?.map((item) => (
+                    <tr key={item._id}>
+                      <td className="px-4 py-2 border">
+                        <p className="font-medium text-gray-800">
+                          {item?.product_id?.description}
+                        </p>
+                        <div className="flex gap-4">
+                          <p className="text-xs font-mono italic font-bold">
+                            Code: {item?.product_id?.code}
+                          </p>
+                          <p className="text-xs font-mono italic font-bold">
+                            Part No: {item?.product_id?.pat_number}
+                          </p>
+                        </div>
+                      </td>
+                      <td className="px-4 py-2 text-left border">
+                        {item?.product_id?.unit_of_measure}
+                      </td>
+                      <td className="px-4 py-2 text-right border">
+                        {item?.quantity}
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>

@@ -12,8 +12,8 @@ export const apApi = financeSlice.injectEndpoints({
     }),
 
     fetchBills: builder.query({
-      query: ({ page, limit, searchTerm, sortField, sortOrder, status }) => ({
-        url: `payment-invoice/fetch-all?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&status=${status}`,
+      query: ({ page, limit, searchTerm, sortField, sortOrder, status,supplier_id }) => ({
+        url: `payment-invoice/fetch-all?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&status=${status}&supplier_id=${supplier_id}`,
         method: "GET",
         credentials: "include",
       }),

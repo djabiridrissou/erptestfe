@@ -382,7 +382,7 @@ const PurchaseOrderContent = ({ data, company, extraNote, status }) => {
                   </>
                 )}
               </p>
-              <div className="border-b-2 border-gray-300 "></div>
+              <div className="border-b-2 mt-2 border-gray-300 "></div>
               <p className="mt-2">Authorized Name & Signature</p>
             </div>
           </div>

@@ -11,8 +11,6 @@ import { useFetchSuppliersQuery } from "../../redux/features/finance/suppliers";
 const GenerateExpensePO = ({ data, company }) => {
   const [extraNote, setExtraNote] = useState("");
 
-  console.log("suplier_id", data?.supplier_id)
-
   // const [selectedSupplier, setSelectedSupplier] = useState<any>(null);
   const [formValues, setFormValues] = useState<{ supplier: any; dueDate: any }>(
     {
@@ -84,7 +82,6 @@ const GenerateExpensePO = ({ data, company }) => {
   // Get the supplier's currency
   const supplierCurrency = data?.currency || "";
 
-  console.log("data data data", data);
 
   return (
     <div className="bg-white min-h-[70vh] flex flex-col items-center p-6">
@@ -265,7 +262,7 @@ const GenerateExpensePO = ({ data, company }) => {
               supplier: option.item,
             }));
           }}
-          className="w-full border rounded-md !border-blue-800"
+          className="w-full border rounded-md !border-blue-800 hidden"
           placeholder="Select Supplier"
           optionFilterProp="children"
         >
