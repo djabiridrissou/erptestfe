@@ -29,15 +29,23 @@ const PurchaseOrderList = () => {
 
   const [add, setAdd] = useState(false);
   const [edit, setEdit] = useState(false);
-  const [selectedStatus, setSelectedStatus] = useState<string[] | string>("All");
+  const [selectedStatus, setSelectedStatus] = useState<string[] | string>(
+    "All"
+  );
 
   const statusFilter =
-  selectedStatus === "All"
-    ? ["Pending", "Approved", "Denied", "Delivered", "Undelivered", "Partially Received"]
-    : Array.isArray(selectedStatus)
-    ? selectedStatus
-    : [selectedStatus];
-
+    selectedStatus === "All"
+      ? [
+          "Pending",
+          "Approved",
+          "Denied",
+          "Delivered",
+          "Undelivered",
+          "Partially Received",
+        ]
+      : Array.isArray(selectedStatus)
+      ? selectedStatus
+      : [selectedStatus];
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
@@ -101,7 +109,7 @@ const PurchaseOrderList = () => {
 
   const handleStatusChange = (e) => {
     const value = e.target.value;
-  
+
     try {
       const parsed = JSON.parse(value);
       if (Array.isArray(parsed)) {
@@ -111,7 +119,7 @@ const PurchaseOrderList = () => {
     } catch {
       // Not a JSON string, use as-is
     }
-  
+
     setSelectedStatus(value);
   };
 
@@ -161,16 +169,32 @@ const PurchaseOrderList = () => {
                 onChange={handleStatusChange}
                 className="text-[14px] px-[1rem] py-[0.2rem] border border-gray-400 rounded-[0.25rem] shadow-md"
               >
-                <option value="All">All Statuses ({expenseRequests?.pagination?.total})</option>
-                <option value="Pending">Pending ({expenseRequests?.totals?.pending})</option>
-                <option value="Approved">Approved ({expenseRequests?.totals?.approved})</option>
-                <option value='["Delivered","Undelivered","Partially Received"]'>
-                  Approved For Receiving ({expenseRequests?.totals?.required_receipt})
+                <option value="All">
+                  All Statuses ({expenseRequests?.pagination?.total})
                 </option>
-                <option value="Denied">Denied ({expenseRequests?.totals?.denied})</option>
-                <option value="Delivered">Delivered ({expenseRequests?.totals?.delivered})</option>
-                <option value="Undelivered">Undelivered ({expenseRequests?.totals?.undelivered})</option>
-                <option value="Partially Received">Partially Received ({expenseRequests?.totals?.partially_received})</option>
+                <option value="Pending">
+                  Pending ({expenseRequests?.totals?.pending})
+                </option>
+                <option value="Approved">
+                  Approved ({expenseRequests?.totals?.approved})
+                </option>
+                <option value='["Delivered","Undelivered","Partially Received"]'>
+                  Approved For Receiving (
+                  {expenseRequests?.totals?.required_receipt})
+                </option>
+                <option value="Denied">
+                  Denied ({expenseRequests?.totals?.denied})
+                </option>
+                <option value="Delivered">
+                  Delivered ({expenseRequests?.totals?.delivered})
+                </option>
+                <option value="Undelivered">
+                  Undelivered ({expenseRequests?.totals?.undelivered})
+                </option>
+                <option value="Partially Received">
+                  Partially Received (
+                  {expenseRequests?.totals?.partially_received})
+                </option>
               </select>
             </div>
           </section>
@@ -248,7 +272,12 @@ const PurchaseOrderList = () => {
                       <span className="flex items-center gap-4">
                         <span
                           className={`${
-                            item?.status == "Approved"
+                            [
+                              "Approved",
+                              "Undelivered",
+                              "Delivered",
+                              "Partially Received",
+                            ].includes(item.status)
                               ? "bg-green-800"
                               : item?.status == "Denied" && "bg-red-600"
                           } bg-amber-400 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white `}
