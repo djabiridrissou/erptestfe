@@ -29,7 +29,15 @@ const PurchaseOrderList = () => {
 
   const [add, setAdd] = useState(false);
   const [edit, setEdit] = useState(false);
-  const [stock, setStock] = useState(false);
+  const [selectedStatus, setSelectedStatus] = useState<string[] | string>("All");
+
+  const statusFilter =
+  selectedStatus === "All"
+    ? ["Pending", "Approved", "Denied", "Delivered", "Undelivered", "Partially Received"]
+    : Array.isArray(selectedStatus)
+    ? selectedStatus
+    : [selectedStatus];
+
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
@@ -54,7 +62,7 @@ const PurchaseOrderList = () => {
     sortField,
     sortOrder,
     project_id,
-    status: "",
+    status: JSON.stringify(statusFilter),
   });
 
   const [
@@ -91,6 +99,22 @@ const PurchaseOrderList = () => {
     setPage(page);
   };
 
+  const handleStatusChange = (e) => {
+    const value = e.target.value;
+  
+    try {
+      const parsed = JSON.parse(value);
+      if (Array.isArray(parsed)) {
+        setSelectedStatus(parsed);
+        return;
+      }
+    } catch {
+      // Not a JSON string, use as-is
+    }
+  
+    setSelectedStatus(value);
+  };
+
   return (
     <>
       {add && <CreateExpenseRequest setOpen={setAdd} refetch={refetch} />}
@@ -107,23 +131,49 @@ const PurchaseOrderList = () => {
         <ExpenseDetails setOpen={setView} refetch={refetch} expense={expense} />
       )}
 
-      <div className="bg-white mt-5 p-4">
+      <div className="bg-white mt-5 p-4 ">
         <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">
-          <div className="flex gap-1 items-center">
-            <span className="max-md:hidden">Shows</span>
-            <select
-              name="limit"
-              id="limit"
-              value={limit}
-              onChange={(e) => setLimit(parseInt(e.target.value))}
-              className={`text-[14px] px-[1rem] py-[0.2rem] border border-gray-400 rounded-[0.25rem] shadow-md placeholder-[#8391a2] focus:ring-[0.3px] focus:ring-gray-300 focus:border-gray-500`}
-            >
-              <option value={25}>25</option>
-              <option value={50}>50</option>
-              <option value={100}>100</option>
-            </select>
-            <span className="max-md:hidden">entries</span>
-          </div>
+          <section className="flex gap-5">
+            <div className="flex gap-1 items-center">
+              <span className="max-md:hidden">Shows</span>
+              <select
+                name="limit"
+                id="limit"
+                value={limit}
+                onChange={(e) => setLimit(parseInt(e.target.value))}
+                className={`text-[14px] px-[1rem] py-[0.2rem] border border-gray-400 rounded-[0.25rem] shadow-md placeholder-[#8391a2] focus:ring-[0.3px] focus:ring-gray-300 focus:border-gray-500`}
+              >
+                <option value={25}>25</option>
+                <option value={50}>50</option>
+                <option value={100}>100</option>
+              </select>
+              <span className="max-md:hidden">entries</span>
+            </div>
+
+            {/* --- Status filter dropdown --- */}
+            <div className="flex gap-2 items-center">
+              <select
+                value={
+                  Array.isArray(selectedStatus)
+                    ? JSON.stringify(selectedStatus)
+                    : selectedStatus
+                }
+                onChange={handleStatusChange}
+                className="text-[14px] px-[1rem] py-[0.2rem] border border-gray-400 rounded-[0.25rem] shadow-md"
+              >
+                <option value="All">All Statuses ({expenseRequests?.pagination?.total})</option>
+                <option value="Pending">Pending ({expenseRequests?.totals?.pending})</option>
+                <option value="Approved">Approved ({expenseRequests?.totals?.approved})</option>
+                <option value='["Delivered","Undelivered","Partially Received"]'>
+                  Approved For Receiving ({expenseRequests?.totals?.required_receipt})
+                </option>
+                <option value="Denied">Denied ({expenseRequests?.totals?.denied})</option>
+                <option value="Delivered">Delivered ({expenseRequests?.totals?.delivered})</option>
+                <option value="Undelivered">Undelivered ({expenseRequests?.totals?.undelivered})</option>
+                <option value="Partially Received">Partially Received ({expenseRequests?.totals?.partially_received})</option>
+              </select>
+            </div>
+          </section>
           <div className="flex relative w-[25%] max-md:w-[55%]">
             <input
               type="text"
@@ -161,7 +211,9 @@ const PurchaseOrderList = () => {
                   Total Amount
                 </th>
                 <th className={`${styles.th} border font-extrabold`}>CY</th>
-
+                <th className={`${styles.wide_tb_th} border`}>
+                  Receipt Required
+                </th>
                 <th className={`${styles.wide_tb_th} border`}>Created By</th>
                 <th className={`${styles.wide_tb_th2} border`}>Created At</th>
                 <th
@@ -222,6 +274,17 @@ const PurchaseOrderList = () => {
                       className={`${styles.td} border truncate-25 bg-red-500 font-extrabold text-white`}
                     >
                       {item?.currency}
+                    </td>
+                    <td className={`${styles.td} border truncate-25`}>
+                      {item.requireReceipt ? (
+                        <span className="text-green-600 font-semibold">
+                          Required
+                        </span>
+                      ) : (
+                        <span className="text-gray-500 italic">
+                          Not Required
+                        </span>
+                      )}
                     </td>
                     <td
                       className={`${styles.td} border`}

@@ -1,7 +1,7 @@
 import { styles } from "../../styles";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { Input } from "antd";
+import { Input, Switch } from "antd";
 import { Select } from "antd";
 const { Option } = Select;
 import { useEffect, useMemo, useState } from "react";
@@ -2301,6 +2301,7 @@ const CreateCompensationRequest = ({
 
 const otherSchema = Yup.object().shape({
   currency: Yup.string().required("Currency is required."),
+  supplier_id: Yup.string().required("Supplier is required"),
   details: Yup.array()
     .of(
       Yup.object().shape({
@@ -2402,6 +2403,7 @@ const CreateOtherRequest = ({
       details: transformedDetails,
       doc: null,
       supplier_id: (existingData?.supplier_id?._id as string) ?? "",
+      requireReceipt: existingData.requireReceipt || false,
     },
     validationSchema: otherSchema,
     onSubmit: async (values) => {
@@ -2416,6 +2418,8 @@ const CreateOtherRequest = ({
       formData.append("currency", values.currency);
       formData.append("details", JSON.stringify(values.details) || "");
       formData.append("supplier_id", values.supplier_id);
+      formData.append("requireReceipt", values.requireReceipt ? "1" : "0");
+
 
       Swal.fire({
         title: "Submit Expense Request?",
@@ -2760,11 +2764,30 @@ const CreateOtherRequest = ({
                   </Option>
                 ))}
             </Select>
-            {/* {errors.supplier_id && touched.supplier_id && (
-                <span className="text-red-500 pt-2 block fade-in">
-                  {errors.supplier_id}
-                </span>
-              )} */}
+            {errors.supplier_id && touched.supplier_id && (
+              <span className="text-red-500 pt-2 block fade-in">
+                {errors.supplier_id}
+              </span>
+            )}
+          </div>
+          <div className="w-1/2">
+            <label htmlFor="requireReceipt" className={`${styles.label}`}>
+              Require Goods Receipt <span className="text-[red]">*</span>
+            </label>
+
+            <Switch
+              checked={values.requireReceipt}
+              onChange={(checked) =>
+                formik.setFieldValue("requireReceipt", checked)
+              }
+              className="bg-gray-500 block"
+            />
+
+            <p className="text-black text-xs mt-1  font-mono italic">
+             NB: Enable this if the items being requested must be physically
+              received and confirmed before processing payment or marking the
+              request as complete. 
+            </p>
           </div>
         </section>
 

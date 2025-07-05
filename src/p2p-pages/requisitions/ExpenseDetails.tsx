@@ -61,6 +61,7 @@ const ExpenseDetails = ({ expense, setOpen, refetch }) => {
       showCancelButton: true,
       confirmButtonColor: validate ? "#28a745" : "#d33",
       confirmButtonText: validate ? "Yes, Approve" : "Yes, Deny",
+      cancelButtonColor: "#bbb",
       ...(validate === false && {
         input: "textarea",
         inputPlaceholder: "Enter reason for denial...",
@@ -185,6 +186,11 @@ const ExpenseDetails = ({ expense, setOpen, refetch }) => {
                   label="Project"
                   value={`${expense.project_id?.description} (${expense.project_id?.project_code})`}
                 />
+                 <DetailItem
+                  label="Supplier"
+                  highlight
+                  value={`${expense.supplier_id?.name} | ${expense.supplier_id?.contact_number} | ${expense.supplier_id?.contact_email}`}
+                />
                 <DetailItem
                   label="Total Amount"
                   value={`${expense?.currency} ${formatNumber(
@@ -193,7 +199,21 @@ const ExpenseDetails = ({ expense, setOpen, refetch }) => {
                 />
               </div>
               <div className="space-y-3">
+                <DetailItem
+                  label="Receipt Required"
+                  highlight
+                  value={
+                    expense?.requireReceipt ? (
+                      <span className="text-green-600 font-mono italic font-extrabold">
+                        Required
+                      </span>
+                    ) : (
+                      <span className="text-black font-mono italic">Not Required</span>
+                    )
+                  }
+                />
                 <DetailItem label="Status" value={expense?.status} />
+
                 <DetailItem
                   label="Created By"
                   value={`${expense?.created_by?.firstname} ${expense?.created_by?.lastname}`}
@@ -351,6 +371,9 @@ const OtherDetailsSection = ({ details, total_amount, currency, id }: any) => (
     <div className="flex justify-between">
       <h4 className="font-semibold mb-3 text-gray-800">Expense Items</h4>
 
+      <div className="text-right ">
+        <DocsButton id={id} />
+      </div>
       <DetailItem
         label="Total Amount"
         value={`${currency} ${formatNumber(total_amount)}`}

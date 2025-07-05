@@ -1,5 +1,5 @@
 import { AiOutlineSearch } from "react-icons/ai";
-import { Pagination } from "antd";
+import { Pagination, Select } from "antd";
 import { useState } from "react";
 import { LiaPlusSquareSolid } from "react-icons/lia";
 import { styles } from "../../styles";
@@ -11,6 +11,8 @@ import ReceiveItem from "./ReceiveItem";
 import { useFetchReceivingLogQuery } from "../../redux/features/inventory/receive";
 import ReceivedDetails from "./ReceivedDetails";
 import { MdDownload } from "react-icons/md";
+import { useFetchSuppliersQuery } from "@/redux/features/finance/suppliers";
+const { Option } = Select;
 
 const StockReceiving = () => {
   PageTitle("Receive Logs | Inventory");
@@ -24,11 +26,20 @@ const StockReceiving = () => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
+  const [supplier_id, setSupplier_id] = useState<any>("");
 
   const handleViewDetails = async (item) => {
     setView(true);
     setGr(item);
   };
+
+  const { data: suppliersData } = useFetchSuppliersQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "name",
+    sortOrder: "asc",
+  });
 
   const { data: receivingLogData, refetch } = useFetchReceivingLogQuery({
     page,
@@ -39,7 +50,8 @@ const StockReceiving = () => {
     po_id: "",
     created_by: "",
     startDate,
-    endDate
+    endDate,
+    supplier_id: supplier_id?._id || "",
   });
 
   const handleChangePage = (page: any) => {
@@ -103,8 +115,9 @@ const StockReceiving = () => {
               <span className="max-md:hidden">entries</span>
             </div>
 
-            {/* Center Section - Date Filters */}
+            {/* Center Section - Date & Supplier Filters */}
             <div className="flex flex-col sm:flex-row gap-4">
+              {/* Start Date */}
               <div className="flex flex-col gap-1">
                 <label
                   htmlFor="start-date"
@@ -117,11 +130,12 @@ const StockReceiving = () => {
                   id="start-date"
                   value={startDate}
                   onChange={handleStartDateChange}
-                  className={`px-3 py-1 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 ease-in-out`}
+                  className="px-3 py-1 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 ease-in-out"
                   aria-label="Filter start date"
                 />
               </div>
 
+              {/* End Date */}
               <div className="flex flex-col gap-1">
                 <label
                   htmlFor="end-date"
@@ -134,10 +148,42 @@ const StockReceiving = () => {
                   id="end-date"
                   value={endDate}
                   onChange={handleEndDateChange}
-                  min={startDate} // Prevent selecting end date before start date
-                  className={`px-3 py-1 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 ease-in-out`}
+                  min={startDate}
+                  className="px-3 py-1 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 ease-in-out"
                   aria-label="Filter end date"
                 />
+              </div>
+
+              {/* Supplier Filter */}
+              <div className="flex flex-col gap-1 min-w-[180px]">
+                <label
+                  htmlFor="supplier_id"
+                  className="text-sm font-medium text-gray-700"
+                >
+                  Supplier
+                </label>
+                <Select
+                  id="supplier_id"
+                  showSearch
+                  value={supplier_id?._id || undefined}
+                  onChange={(value) => {
+                    const selectedSupplier = suppliersData?.data?.find(
+                      (s) => s._id === value
+                    );
+                    setSupplier_id(selectedSupplier || null);
+                  }}
+                  className="w-full"
+                  placeholder="Filter by supplier"
+                  optionFilterProp="children"
+                  allowClear
+                  size="middle"
+                >
+                  {suppliersData?.data?.map((item: any) => (
+                    <Option key={item._id} value={item._id}>
+                      {item.name}
+                    </Option>
+                  ))}
+                </Select>
               </div>
             </div>
 
@@ -167,12 +213,12 @@ const StockReceiving = () => {
                 <span className="max-md:hidden">Receive New Item</span>
               </button>
               <button
-              className={styles.export_btn}
-              title="Export"
+                className={styles.export_btn}
+                title="Export"
                 onClick={() =>
                   exportData2(
-                    `inventory/catalog/delivery/download-csv-report?startDate=${startDate}&endDate=${endDate}`,
-                    `Receiving_history_report_${startDate}_${startDate}`,
+                    `inventory/catalog/delivery/download-csv-report?startDate=${startDate}&endDate=${endDate}&supplier_id=${supplier_id?._id}`,
+                    `Receiving_history_report_${startDate}_${startDate}_${supplier_id?.name}`,
                     "csv"
                   )
                 }
@@ -203,6 +249,11 @@ const StockReceiving = () => {
                     Search: "{searchTerm}"
                   </span>
                 )}
+                {supplier_id && (
+                  <span className="inline-flex items-center px-2 py-1 bg-green-100 text-green-800 rounded-full">
+                    Supplier: "{supplier_id?.name}"
+                  </span>
+                )}
                 <button
                   onClick={() => {
                     setStartDate("");
@@ -226,7 +277,7 @@ const StockReceiving = () => {
                 <th className={`${styles.wide_tb_th} border`}>PO NO REF</th>
                 <th className={`${styles.wide_tb_th} border`}>Date</th>
                 <th className={`${styles.wide_tb_th} border`}>Supplier</th>
-                <th className={`${styles.wide_tb_th} border`}>Ordered By</th>
+                <th className={`${styles.wide_tb_th} border`}>Received By</th>
                 <th className={`${styles.wide_tb_th} border`}>Updated At</th>
                 <th className={`${styles.wide_tb_th} border`}>Status</th>
               </tr>

@@ -100,7 +100,16 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
   const hasP2P_PurchaseRequestAccess = privileges?.includes(
     "P2P_PURCHASE_REQUEST"
   );
-  const hasP2P_ExpenseRequestsAccess = privileges?.includes("P2P_EXPENSE_REQUEST");
+  const hasP2P_ExpenseRequestsAccess = privileges?.includes(
+    "P2P_EXPENSE_REQUEST"
+  );
+
+  const hasP2P_ExpenseReceivingAccess = privileges?.includes(
+    "P2P_EXPENSE_RECEIVING"
+  );
+
+
+  
 
   const hasP2P_RFQAccess = privileges?.includes("P2P_RFQ");
   const hasP2P_POAccess = privileges?.includes("P2P_PURCHASE_ORDER");
@@ -132,7 +141,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
         <Menu
           theme="light"
           mode="inline"
-          className="sidebar flex flex-col mt-2 !bg-[#660013] " 
+          className="sidebar flex flex-col mt-2 !bg-[#660013] "
           openKeys={openKeys}
           onOpenChange={handleOpenChange}
           style={{
@@ -458,6 +467,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                     </Link>
                   ),
                 },
+              
+
                 hasP2P_ExpenseRequestsAccess && {
                   key: "p2p-expense-request",
                   label: (
@@ -466,6 +477,16 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                     </Link>
                   ),
                 },
+
+                hasP2P_ExpenseReceivingAccess && {
+                  key: "p2p-expense-receiving",
+                  label: (
+                    <Link to="/procure-to-pay/expense-receiving">
+                      Expense Receiving
+                    </Link>
+                  ),
+                },
+
                 hasP2P_RFQAccess && {
                   key: "p2p-rfq",
                   label: (
