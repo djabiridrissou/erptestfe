@@ -16,7 +16,6 @@ const Nav = ({ changPsd, setChangePsd }: any) => {
   const navigate = useNavigate();
   const { user } = useSelector((state: RootState) => state.auth) as any;
 
-  console.log("user",user)
 
   const [logout, { data, isSuccess, error }] = useLogoutMutation();
 

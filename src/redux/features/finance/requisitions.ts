@@ -14,7 +14,7 @@ export const requisitionsApi = financeSlice.injectEndpoints({
     }),
 
     editRequisition: builder.mutation({
-      query: ({formData, id}) => {
+      query: ({ formData, id }) => {
         return {
           url: `/purchase/expense/update?id=${id}`,
           method: "PATCH",
@@ -48,6 +48,20 @@ export const requisitionsApi = financeSlice.injectEndpoints({
       }),
     }),
 
+    fetchExpensePOsRequirignReceiptWithoutGR: builder.query({
+      query: ({
+        page,
+        limit,
+        searchTerm,
+        sortOrder,
+        sortField,
+      }) => ({
+        url: `/purchase/expense/undelivered?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}`,
+        method: "GET",
+        credentials: "include",
+      }),
+    }),
+
     validateExpenseRequest: builder.mutation({
       query: ({ req_id, valid, comments }) => ({
         url: "purchase/expense/validate",
@@ -63,6 +77,7 @@ export const {
   useCreateRequisitionsMutation,
   useEditRequisitionMutation,
   useFetchAllRequisitionsQuery,
+  useFetchExpensePOsRequirignReceiptWithoutGRQuery,
   useValidateExpenseRequestMutation,
-  useFetchRequisitionsWithoutInvoiceQuery
+  useFetchRequisitionsWithoutInvoiceQuery,
 } = requisitionsApi;

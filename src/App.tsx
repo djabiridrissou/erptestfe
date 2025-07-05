@@ -79,6 +79,7 @@ import {
   RFQs,
   PurchaseOrders,
   ExpenseRequisitions,
+  ExpenseReceiving,
 } from "./routes/p2p";
 import {
   COASegments,
@@ -135,6 +136,14 @@ const App = () => {
   const hasP2P_PurchaseRequestAccess = privileges?.includes(
     "P2P_PURCHASE_REQUEST"
   );
+
+  const hasP2P_ExpenseRequestsAccess = privileges?.includes(
+    "P2P_EXPENSE_REQUEST"
+  );
+  const hasP2P_ExpenseReceivingAccess = privileges?.includes(
+    "P2P_EXPENSE_RECEIVING"
+  );
+  
   const hasP2P_RFQAccess = privileges?.includes("P2P_RFQ");
   const hasP2P_POAccess = privileges?.includes("P2P_PURCHASE_ORDER");
 
@@ -651,8 +660,16 @@ const App = () => {
             <Route
               path="expense-requests"
               element={
-                <ProtectedRoute hasAccess={hasP2P_PurchaseRequestAccess}>
+                <ProtectedRoute hasAccess={hasP2P_ExpenseRequestsAccess}>
                   <ExpenseRequisitions />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="expense-receiving"
+              element={
+                <ProtectedRoute hasAccess={hasP2P_ExpenseReceivingAccess}>
+                  <ExpenseReceiving />
                 </ProtectedRoute>
               }
             />
