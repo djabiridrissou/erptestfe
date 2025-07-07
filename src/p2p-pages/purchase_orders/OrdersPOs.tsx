@@ -844,7 +844,7 @@ const ApprovedOrderPOs = () => {
           </div>
         </div>
 
-        <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2 hidden">
+        <div className="justify-between mb-2 max-sm:flex-wrap gap-2 hidden">
           <div className="flex gap-1 items-center">
             <span className="max-md:hidden">Show</span>
             <select
@@ -941,7 +941,7 @@ const ApprovedOrderPOs = () => {
                     </td>
                     <td
                       onClick={() => handleViewDetails(order)}
-                      className={`${styles.td} border truncate-25`}
+                      className={`${styles.td} border truncate-25 font-mono bg-gray-500 text-white`}
                       title={order?.supplier_id?.name}
                     >
                       {order?.supplier_id?.name}
