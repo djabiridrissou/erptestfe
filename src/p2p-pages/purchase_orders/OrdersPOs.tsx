@@ -1,4 +1,4 @@
-import { Modal, Pagination } from "antd";
+import { Modal, Pagination, Select } from "antd";
 import { useEffect, useState } from "react";
 import { AiOutlineSearch } from "react-icons/ai";
 import { FaClipboardList, FaFileDownload, FaUserCircle } from "react-icons/fa";
@@ -19,10 +19,10 @@ import { company } from "../../utils/generalData";
 import { useSelector } from "react-redux";
 import { RootState } from "../../redux/store";
 import PurchaseOrderPreview from "./PurchaseOrderPreview";
+import { useFetchSuppliersQuery } from "@/redux/features/finance/suppliers";
+const { Option } = Select;
 
-
-
-// 
+//
 
 const OrdersPOs = () => {
   const { privileges } = useSelector((state: RootState) => state.auth);
@@ -30,8 +30,6 @@ const OrdersPOs = () => {
   const hasPoEvaluation = privileges?.includes("P2P_PURCHASE_ORDER_EVALUATION");
 
   const hasPoCreation = privileges?.includes("P2P_PURCHASE_ORDER_CREATION");
-
-  
 
   const { data: unprocessed } = useFetchPurchaseRequestsWithoutPOsQuery({
     page: 1,
@@ -85,14 +83,13 @@ const OrdersPOs = () => {
     setActiveTab(tab);
   };
 
-   useEffect(() => {
-      localStorage.setItem("activeTab", activeTab);
-  
-      return () => {
-        localStorage.removeItem("activeTab");
-      };
-    }, [activeTab]);
-  
+  useEffect(() => {
+    localStorage.setItem("activeTab", activeTab);
+
+    return () => {
+      localStorage.removeItem("activeTab");
+    };
+  }, [activeTab]);
 
   return (
     <div className="px-4">
@@ -412,7 +409,7 @@ const CreatedOrderPOs = () => {
         footer={null}
       >
         {/* <GeneratePO data={order} company={company} /> */}
-        <PurchaseOrderPreview data={order} company={company}/>
+        <PurchaseOrderPreview data={order} company={company} />
       </Modal>
       <main className="bg-white p-2">
         <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">
@@ -582,6 +579,23 @@ const ApprovedOrderPOs = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortField, setSortField] = useState("createdAt");
   const [sortOrder, setSortOrder] = useState("desc");
+  const [supplier_id, setSupplier_id] = useState<any>("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [selectedStatus, setSelectedStatus] = useState("All");
+
+  const statusFilter =
+    selectedStatus === "All"
+      ? ["Delivered", "Undelivered", "Partially Received"]
+      : [selectedStatus];
+
+  const { data: suppliersData } = useFetchSuppliersQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "name",
+    sortOrder: "asc",
+  });
 
   const handleViewDetails = async (order) => {
     setView(true);
@@ -610,8 +624,28 @@ const ApprovedOrderPOs = () => {
     sortOrder,
     type: "Inventory",
     scope: "",
-    status: JSON.stringify(["Delivered", "Undelivered", "Partially Received"]),
+    // status: JSON.stringify(["Delivered", "Undelivered", "Partially Received"]),
+    status: JSON.stringify(statusFilter),
+    supplier_id: supplier_id?._id || "",
+    startDate,
+    endDate,
   });
+
+  // Handle date changes
+  const handleStartDateChange = (e) => {
+    const selectedDate = e.target.value;
+    setStartDate(selectedDate);
+
+    // Ensure end date is not before start date
+    if (endDate && selectedDate > endDate) {
+      setEndDate("");
+    }
+  };
+
+  const handleEndDateChange = (e) => {
+    const selectedDate = e.target.value;
+    setEndDate(selectedDate);
+  };
 
   return (
     <div>
@@ -624,12 +658,193 @@ const ApprovedOrderPOs = () => {
         footer={null}
       >
         {/* <GeneratePO data={order} company={company} /> */}
-        <PurchaseOrderPreview data={order} company={company}/>
+        <PurchaseOrderPreview data={order} company={company} />
       </Modal>
 
-
       <main className="bg-white p-2">
-        <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">
+        <div className="space-y-4 p-4 bg-white rounded-lg shadow-sm">
+          {/* Top Row - Entries and Search */}
+          <div className="flex flex-col sm:flex-row justify-between gap-4">
+            {/* Entries per page */}
+            <div className="flex items-center gap-2 text-sm">
+              <span className="text-gray-700 whitespace-nowrap">Show</span>
+              <select
+                name="limit"
+                id="limit"
+                value={limit}
+                onChange={(e) => setLimit(parseInt(e.target.value))}
+                className="px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+              >
+                <option value={25}>25</option>
+                <option value={50}>50</option>
+                <option value={100}>100</option>
+              </select>
+              <span className="text-gray-700 whitespace-nowrap">entries</span>
+            </div>
+
+            {/* Search */}
+            <div className="relative w-full sm:w-80">
+              <input
+                type="text"
+                name="search"
+                id="search"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search..."
+                className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-md shadow-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+              />
+              <AiOutlineSearch
+                size={18}
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+              />
+            </div>
+          </div>
+
+          {/* Advanced Filters - Collapsible for all screen sizes */}
+          <details className="bg-gray-50 rounded-lg border border-gray-200">
+            <summary className="px-4 py-3 cursor-pointer font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition duration-200 flex items-center justify-between">
+              <span className="flex items-center gap-2">
+                <svg
+                  className="w-5 h-5 text-gray-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4"
+                  />
+                </svg>
+                Advanced Filters
+              </span>
+              <svg
+                className="w-4 h-4 text-gray-400 transform transition-transform duration-200"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M19 9l-7 7-7-7"
+                />
+              </svg>
+            </summary>
+
+            <div className="px-4 pb-4 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {/* Status Filter */}
+                <div className="space-y-1">
+                  <label className="block text-sm font-medium text-gray-700">
+                    Status
+                  </label>
+                  <select
+                    value={selectedStatus}
+                    onChange={(e) => setSelectedStatus(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+                  >
+                    <option value="All">All Statuses</option>
+                    <option value="Delivered">Delivered</option>
+                    <option value="Undelivered">Undelivered</option>
+                    <option value="Partially Received">
+                      Partially Received
+                    </option>
+                  </select>
+                </div>
+
+                {/* Start Date */}
+                <div className="space-y-1">
+                  <label
+                    htmlFor="start-date"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    Start Date
+                  </label>
+                  <input
+                    type="date"
+                    id="start-date"
+                    value={startDate}
+                    onChange={handleStartDateChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+                    aria-label="Filter start date"
+                  />
+                </div>
+
+                {/* End Date */}
+                <div className="space-y-1">
+                  <label
+                    htmlFor="end-date"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    End Date
+                  </label>
+                  <input
+                    type="date"
+                    id="end-date"
+                    value={endDate}
+                    onChange={handleEndDateChange}
+                    min={startDate}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+                    aria-label="Filter end date"
+                  />
+                </div>
+
+                {/* Supplier Filter */}
+                <div className="space-y-1">
+                  <label
+                    htmlFor="supplier_id"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    Supplier
+                  </label>
+                  <Select
+                    id="supplier_id"
+                    showSearch
+                    value={supplier_id?._id || undefined}
+                    onChange={(value) => {
+                      const selectedSupplier = suppliersData?.data?.find(
+                        (s) => s._id === value
+                      );
+                      setSupplier_id(selectedSupplier || null);
+                    }}
+                    className="w-full"
+                    placeholder="Filter by supplier"
+                    optionFilterProp="children"
+                    allowClear
+                    size="middle"
+                  >
+                    {suppliersData?.data?.map((item: any) => (
+                      <Option key={item._id} value={item._id}>
+                        {item.name}
+                      </Option>
+                    ))}
+                  </Select>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          {/* Clear Filters Button */}
+          <div className="flex justify-end">
+            <button
+              onClick={() => {
+                setSelectedStatus("All");
+                setStartDate("");
+                setEndDate("");
+                setSupplier_id(null);
+                setSearchTerm("");
+              }}
+              className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-md transition duration-200"
+            >
+              Clear All Filters
+            </button>
+          </div>
+        </div>
+
+        <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2 hidden">
           <div className="flex gap-1 items-center">
             <span className="max-md:hidden">Show</span>
             <select
@@ -672,6 +887,7 @@ const ApprovedOrderPOs = () => {
             </button>
           </div>
         </div>
+
         <hr />
 
         <div className="table-wrapper max-h-[60vh] overflow-y-auto bg-white rounded-sm shadow-sm">
@@ -845,7 +1061,7 @@ const RejectedOrderPOs = () => {
         footer={null}
       >
         {/* <GeneratePO data={order} company={company} /> */}
-        <PurchaseOrderPreview data={order} company={company}/>
+        <PurchaseOrderPreview data={order} company={company} />
       </Modal>
       <main className="bg-white p-2">
         <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">

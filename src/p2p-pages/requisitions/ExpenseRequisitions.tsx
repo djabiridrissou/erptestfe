@@ -7,7 +7,7 @@ import { CiViewList } from "react-icons/ci";
 
 import { FaClipboardList, FaEdit } from "react-icons/fa";
 import { AiOutlineSearch } from "react-icons/ai";
-import { Modal, Pagination } from "antd";
+import { Modal, Pagination, Select } from "antd";
 import { useState } from "react";
 import { LiaPlusSquareSolid } from "react-icons/lia";
 import { styles } from "../../styles";
@@ -20,6 +20,8 @@ import { useParams } from "react-router-dom";
 import ExpenseDetails from "./ExpenseDetails";
 import { company } from "../../utils/generalData";
 import GenerateExpensePO from "./GenerateExpensePO";
+import { useFetchSuppliersQuery } from "@/redux/features/finance/suppliers";
+const { Option } = Select;
 
 const ExpenseRequisitions = () => {
   const [page, setPage] = useState(1);
@@ -36,6 +38,9 @@ const ExpenseRequisitions = () => {
     sortOrder,
     project_id: "",
     status: "",
+    supplier_id: "",
+    startDate: "",
+    endDate: "",
   });
 
   const [activeTab, setActiveTab] = useState<string>("all");
@@ -129,10 +134,16 @@ const AllExpenseRequisitions = () => {
   const [sortOrder, setSortOrder] = useState("desc");
   const [selectedStatus, setSelectedStatus] = useState("All");
 
-
   const statusFilter =
     selectedStatus === "All"
-      ? ["Pending", "Approved","Denied","Delivered", "Undelivered", "Partially Received"]
+      ? [
+          "Pending",
+          "Approved",
+          "Denied",
+          "Delivered",
+          "Undelivered",
+          "Partially Received",
+        ]
       : [selectedStatus];
 
   const handleEditPopUp = (bank: any) => {
@@ -153,6 +164,9 @@ const AllExpenseRequisitions = () => {
     sortOrder,
     project_id: "",
     status: JSON.stringify(statusFilter),
+    supplier_id: "",
+    startDate: "",
+    endDate: "",
   });
 
   const handleChangePage = (page: any) => {
@@ -195,8 +209,8 @@ const AllExpenseRequisitions = () => {
             </select>
             <span className="max-md:hidden">entries</span>
           </div>
-           {/* --- Status filter dropdown --- */}
-           <div className="flex gap-2 items-center">
+          {/* --- Status filter dropdown --- */}
+          <div className="flex gap-2 items-center">
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
@@ -419,6 +433,9 @@ const ApprovedExpenseRequisitions = () => {
     sortOrder,
     project_id: "",
     status: JSON.stringify(["Approved"]),
+    supplier_id: "",
+    startDate: "",
+    endDate: "",
   });
 
   const handleChangePage = (page: any) => {
@@ -624,12 +641,15 @@ const ApprovedForRecevingExpenseRequisitions = () => {
   const [edit, setEdit] = useState(false);
   const [stock, setStock] = useState(false);
 
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
   const [sortField, setSortField] = useState("createdAt");
   const [sortOrder, setSortOrder] = useState("desc");
   const [selectedStatus, setSelectedStatus] = useState("All");
+  const [supplier_id, setSupplier_id] = useState<any>("");
 
   const [po, setPO] = useState(false);
   const [order, setOrder] = useState({});
@@ -654,6 +674,14 @@ const ApprovedForRecevingExpenseRequisitions = () => {
     setExpense(order);
   };
 
+  const { data: suppliersData } = useFetchSuppliersQuery({
+    page: 1,
+    limit: -1,
+    searchTerm: "",
+    sortField: "name",
+    sortOrder: "asc",
+  });
+
   const { data: expenseRequests, refetch } = useFetchAllRequisitionsQuery({
     page,
     limit,
@@ -662,10 +690,29 @@ const ApprovedForRecevingExpenseRequisitions = () => {
     sortOrder,
     project_id: "",
     status: JSON.stringify(statusFilter),
+    supplier_id: supplier_id?._id || "",
+    startDate,
+    endDate,
   });
 
   const handleChangePage = (page: any) => {
     setPage(page);
+  };
+
+  // Handle date changes
+  const handleStartDateChange = (e) => {
+    const selectedDate = e.target.value;
+    setStartDate(selectedDate);
+
+    // Ensure end date is not before start date
+    if (endDate && selectedDate > endDate) {
+      setEndDate("");
+    }
+  };
+
+  const handleEndDateChange = (e) => {
+    const selectedDate = e.target.value;
+    setEndDate(selectedDate);
   };
 
   return (
@@ -696,60 +743,184 @@ const ApprovedForRecevingExpenseRequisitions = () => {
         <GenerateExpensePO data={order} company={company} />
       </Modal>
       <div className="bg-white mt-5 p-4">
-        <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">
-          <div className="flex gap-1 items-center">
-            <span className="max-md:hidden">Shows</span>
-            <select
-              name="limit"
-              id="limit"
-              value={limit}
-              onChange={(e) => setLimit(parseInt(e.target.value))}
-              className={`text-[14px] px-[1rem] py-[0.2rem] border border-gray-400 rounded-[0.25rem] shadow-md placeholder-[#8391a2] focus:ring-[0.3px] focus:ring-gray-300 focus:border-gray-500`}
-            >
-              <option value={25}>25</option>
-              <option value={50}>50</option>
-              <option value={100}>100</option>
-            </select>
-            <span className="max-md:hidden">entries</span>
+        <div className="space-y-4 p-4 bg-white rounded-lg shadow-sm">
+          {/* Top Row - Entries and Search */}
+          <div className="flex flex-col sm:flex-row justify-between gap-4">
+            {/* Entries per page */}
+            <div className="flex items-center gap-2 text-sm">
+              <span className="text-gray-700 whitespace-nowrap">Show</span>
+              <select
+                name="limit"
+                id="limit"
+                value={limit}
+                onChange={(e) => setLimit(parseInt(e.target.value))}
+                className="px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+              >
+                <option value={25}>25</option>
+                <option value={50}>50</option>
+                <option value={100}>100</option>
+              </select>
+              <span className="text-gray-700 whitespace-nowrap">entries</span>
+            </div>
+
+            {/* Search */}
+            <div className="relative w-full sm:w-80">
+              <input
+                type="text"
+                name="search"
+                id="search"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search..."
+                className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-md shadow-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+              />
+              <AiOutlineSearch
+                size={18}
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+              />
+            </div>
           </div>
 
-          {/* --- Status filter dropdown --- */}
-          <div className="flex gap-2 items-center">
-            <select
-              value={selectedStatus}
-              onChange={(e) => setSelectedStatus(e.target.value)}
-              className="text-[14px] px-[1rem] py-[0.2rem] border border-gray-400 rounded-[0.25rem] shadow-md"
-            >
-              <option value="All">All Statuses</option>
-              <option value="Delivered">Delivered</option>
-              <option value="Undelivered">Undelivered</option>
-              <option value="Partially Received">Partially Received</option>
-            </select>
-          </div>
+          {/* Advanced Filters - Collapsible for all screen sizes */}
+          <details className="bg-gray-50 rounded-lg border border-gray-200">
+            <summary className="px-4 py-3 cursor-pointer font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition duration-200 flex items-center justify-between">
+              <span className="flex items-center gap-2">
+                <svg
+                  className="w-5 h-5 text-gray-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4"
+                  />
+                </svg>
+                Advanced Filters
+              </span>
+              <svg
+                className="w-4 h-4 text-gray-400 transform transition-transform duration-200"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M19 9l-7 7-7-7"
+                />
+              </svg>
+            </summary>
 
-          <div className="flex relative w-[25%] max-md:w-[55%]">
-            <input
-              type="text"
-              name="search"
-              id="search"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              autoFocus
-              placeholder="Search..."
-              className={`w-full px-[1rem] border border-gray-300 rounded-md shadow-sm placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-[#39afd1] focus:border-transparent transition duration-200`}
-            />
-            <AiOutlineSearch
-              size={18}
-              className="absolute right-3 top-[50%] transform -translate-y-1/2 text-gray-500"
-            />
-          </div>
-          <div className="items-center gap-2 hidden">
+            <div className="px-4 pb-4 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {/* Status Filter */}
+                <div className="space-y-1">
+                  <label className="block text-sm font-medium text-gray-700">
+                    Status
+                  </label>
+                  <select
+                    value={selectedStatus}
+                    onChange={(e) => setSelectedStatus(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+                  >
+                    <option value="All">All Statuses</option>
+                    <option value="Delivered">Delivered</option>
+                    <option value="Undelivered">Undelivered</option>
+                    <option value="Partially Received">
+                      Partially Received
+                    </option>
+                  </select>
+                </div>
+
+                {/* Start Date */}
+                <div className="space-y-1">
+                  <label
+                    htmlFor="start-date"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    Start Date
+                  </label>
+                  <input
+                    type="date"
+                    id="start-date"
+                    value={startDate}
+                    onChange={handleStartDateChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+                    aria-label="Filter start date"
+                  />
+                </div>
+
+                {/* End Date */}
+                <div className="space-y-1">
+                  <label
+                    htmlFor="end-date"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    End Date
+                  </label>
+                  <input
+                    type="date"
+                    id="end-date"
+                    value={endDate}
+                    onChange={handleEndDateChange}
+                    min={startDate}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+                    aria-label="Filter end date"
+                  />
+                </div>
+
+                {/* Supplier Filter */}
+                <div className="space-y-1">
+                  <label
+                    htmlFor="supplier_id"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    Supplier
+                  </label>
+                  <Select
+                    id="supplier_id"
+                    showSearch
+                    value={supplier_id?._id || undefined}
+                    onChange={(value) => {
+                      const selectedSupplier = suppliersData?.data?.find(
+                        (s) => s._id === value
+                      );
+                      setSupplier_id(selectedSupplier || null);
+                    }}
+                    className="w-full"
+                    placeholder="Filter by supplier"
+                    optionFilterProp="children"
+                    allowClear
+                    size="middle"
+                  >
+                    {suppliersData?.data?.map((item: any) => (
+                      <Option key={item._id} value={item._id}>
+                        {item.name}
+                      </Option>
+                    ))}
+                  </Select>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          {/* Clear Filters Button */}
+          <div className="flex justify-end">
             <button
-              className={`${styles.primary_button} text-xs`}
-              onClick={() => setAdd(true)}
+              onClick={() => {
+                setSelectedStatus("All");
+                setStartDate("");
+                setEndDate("");
+                setSupplier_id(null);
+                setSearchTerm("");
+              }}
+              className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-md transition duration-200"
             >
-              <LiaPlusSquareSolid size={15} />
-              <span className="max-md:hidden">Request</span>
+              Clear All Filters
             </button>
           </div>
         </div>
@@ -920,6 +1091,9 @@ const PendingExpenseRequisitions = () => {
     sortOrder,
     project_id: "",
     status: JSON.stringify(["Pending"]),
+    supplier_id: "",
+    startDate: "",
+    endDate: "",
   });
 
   const handleChangePage = (page: any) => {
@@ -1155,6 +1329,9 @@ const DeniedExpenseRequisitions = () => {
     sortOrder,
     project_id: "",
     status: JSON.stringify(["Denied"]),
+    supplier_id: "",
+    startDate: "",
+    endDate: "",
   });
 
   const handleChangePage = (page: any) => {

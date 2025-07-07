@@ -23,7 +23,7 @@ export const expenseReceiveApi = inventorySlice.injectEndpoints({
         endDate,
         supplier_id
       }) => ({
-        url: `/catalog/expense-receive/fetch-all?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&supplier_id=${supplier_id}&created_by=${created_by}&&startDate=${startDate}&endDate=${endDate}`,
+        url: `/catalog/expense-receive/fetch-all?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&supplier_id=${supplier_id}&created_by=${created_by}&startDate=${startDate}&endDate=${endDate}`,
         method: "GET",
         credentials: "include",
       }),

@@ -49,7 +49,7 @@ const ExpenseReceiving = () => {
     created_by: "",
     startDate,
     endDate,
-    supplier_id: supplier_id._id || "",
+    supplier_id: supplier_id ? supplier_id._id : "",
   });
 
   const handleChangePage = (page: any) => {
@@ -204,8 +204,8 @@ const ExpenseReceiving = () => {
                 title="Export"
                 onClick={() =>
                   exportData2(
-                    `inventory/catalog/expense-receive/download-csv-report?startDate=${startDate}&endDate=${endDate}&supplier_id=${supplier_id?._id}`,
-                    `Expense_receiving_history_report_${startDate}_${startDate}_${supplier_id?.name}`,
+                    `inventory/catalog/expense-receive/download-csv-report?startDate=${startDate}&endDate=${endDate}&supplier_id=${supplier_id?._id|| ""}`,
+                    `Expense_receiving_history_report_${startDate}_${startDate}_${supplier_id?.name||""}`,
                     "csv"
                   )
                 }

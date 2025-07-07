@@ -217,8 +217,8 @@ const StockReceiving = () => {
                 title="Export"
                 onClick={() =>
                   exportData2(
-                    `inventory/catalog/delivery/download-csv-report?startDate=${startDate}&endDate=${endDate}&supplier_id=${supplier_id?._id}`,
-                    `Receiving_history_report_${startDate}_${startDate}_${supplier_id?.name}`,
+                    `inventory/catalog/delivery/download-csv-report?startDate=${startDate}&endDate=${endDate}&supplier_id=${supplier_id?._id||""}`,
+                    `Receiving_history_report_${startDate}_${startDate}_${supplier_id?.name||""}`,
                     "csv"
                   )
                 }

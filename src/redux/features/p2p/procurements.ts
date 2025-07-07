@@ -71,8 +71,11 @@ export const procumentApi = inventorySlice.injectEndpoints({
         scope,
         type,
         status,
+        startDate,
+        endDate,
+        supplier_id
       }) => ({
-        url: `catalog/purchase/order/fetch-all?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&scope=${scope}&type=${type}&status=${status}`,
+        url: `catalog/purchase/order/fetch-all?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&scope=${scope}&type=${type}&status=${status}&startDate=${startDate}&endDate=${endDate}&supplier_id=${supplier_id}`,
         method: "GET",
         credentials: "include",
       }),

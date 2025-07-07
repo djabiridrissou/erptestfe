@@ -586,6 +586,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
       searchTerm,
       sortField: "createdAt",
       sortOrder: "desc",
+      status: "Approved"
     },
     {
       refetchOnFocus: true,
@@ -929,9 +930,9 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                   <Option
                     key={i}
                     value={expense?._id}
-                    label={`${expense.description} - ${expense.code} `}
+                    label={`${expense.expense_req_no} ${expense.type} `}
                   >
-                    {expense.expense_req_no + " - " + expense.type}
+                    {`${expense.expense_req_no} - ${expense.type} ${expense.requireReceipt ?`**** ${expense.status}` : ""} `}
                   </Option>
                 ))}
             </Select>
