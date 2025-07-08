@@ -33,16 +33,19 @@ export const requisitionsApi = financeSlice.injectEndpoints({
         sortOrder,
         project_id,
         status,
+        startDate,
+        endDate,
+        supplier_id
       }) => ({
-        url: `/purchase/expense/fetch-all?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&project_id=${project_id}&status=${status}`,
+        url: `/purchase/expense/fetch-all?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&project_id=${project_id}&status=${status}&startDate=${startDate}&endDate=${endDate}&supplier_id=${supplier_id}`,
         method: "GET",
         credentials: "include",
       }),
     }),
 
     fetchRequisitionsWithoutInvoice: builder.query({
-      query: ({ page, limit, sortField, sortOrder }) => ({
-        url: `/purchase/expense/without-invoice?page=${page}&limit=${limit}&sortOrder=${sortOrder}&sortField=${sortField}}`,
+      query: ({ page, limit, sortField, sortOrder,status }) => ({
+        url: `/purchase/expense/without-invoice?page=${page}&limit=${limit}&sortOrder=${sortOrder}&sortField=${sortField}&status=${status}`,
         method: "GET",
         credentials: "include",
       }),

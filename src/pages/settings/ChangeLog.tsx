@@ -6,15 +6,25 @@ const ChangeLog = () => {
   return (
     <>
       <div className="pt-4 px-2 w-full  flex flex-wrap">
-        <div className="w-1/2 max-md:w-full mx-8">
+        <div className="w-[80%] max-md:w-full mx-8">
           <h1 className="underline text-xl mb-3 mt-6 font-medium">
-            CHANGES LOG
+            User Manual
           </h1>
           <div className=" bg-gray-100 p-4 overflow-y-auto">
             <div className="mb-8">
               <div>
                 <span className="text-sm text-green-600">Version 1.0.0</span>{" "}
-                <span>- 27th March 2024</span>
+                {/* <span>- 27th March 2024</span> */}
+                <div className="w-full" style={{ minHeight: "640px" }}>
+                  <iframe
+                    src="https://scribehow.com/embed/JODI_ERP__USER_MANUAL__HR__PAYROLL__PROJECT__EpgCmYcNRyy_wsVRUFfGqw?as=scrollable"
+                    width="100%"
+                    height="800"
+                    allow="fullscreen"
+                    style={{ border: 0, minHeight: "640px" }}
+                    title="JODI ERP User Manual"
+                  ></iframe>
+                </div>{" "}
                 <div className="text-sm mt-2">
                   <ul className="list-disc ml-6">
                     <li>

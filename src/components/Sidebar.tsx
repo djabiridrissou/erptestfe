@@ -611,7 +611,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
             {
               key: "change-log",
               icon: <TbReport size={17} />,
-              label: <Link to="/change-log">Changes Log</Link>,
+              label: <Link to="/change-log">Manual</Link>,
               className: "!text-base !text-white !font-medium",
             },
 
