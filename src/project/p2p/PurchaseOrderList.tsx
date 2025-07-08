@@ -391,13 +391,13 @@ const PurchaseOrderList = () => {
               <tr>
                 <th className={`${styles.th} border`}>No</th>
                 <th className={`${styles.wide_tb_th2} border`}>Request No.</th>
-                <th className={`${styles.wide_tb_th2} border`}>Type</th>
+                <th className={`${styles.th} border`}>Type</th>
                 <th className={`${styles.wide_tb_th2} border text-right`}>
                   Total Amount
                 </th>
                 <th className={`${styles.th} border font-extrabold`}>CY</th>
                 <th className={`${styles.wide_tb_th} border`}>Supplier</th>
-                <th className={`${styles.wide_tb_th} border`}>
+                <th className={`${styles.th} border`}>
                   Receipt Required
                 </th>
                 <th className={`${styles.wide_tb_th} border`}>Created By</th>
@@ -498,16 +498,17 @@ const PurchaseOrderList = () => {
 
                     <td
                       className={`${styles.td} border`}
-                      hidden={user.firstname !== "Calculus"}
                     >
                       <span className="flex items-center justify-center gap-4">
-                        <span
-                          className="border border-yellow-500 text-yellow-500 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer"
+                        <button
+                          className="border border-yellow-500 text-yellow-500 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer disabled:pointer-events-none disabled:border-yellow-200 disabled:text-yellow-200"
                           title="Edit"
                           onClick={() => handleEditPopUp(item)}
+                          disabled={item.status !== "Pending"}
+                          
                         >
                           <FaEdit size={14} className="" />
-                        </span>
+                        </button>
                       </span>
                     </td>
                   </tr>
