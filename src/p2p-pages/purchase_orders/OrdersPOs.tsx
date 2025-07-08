@@ -51,6 +51,9 @@ const OrdersPOs = () => {
     type: "Inventory",
     scope: "",
     status: JSON.stringify(["Pending"]),
+    startDate: "",
+    endDate: "",
+    supplier_id: ""
   });
 
   const { data: approved } = useFetchPurchaseOrdersQuery({
@@ -62,6 +65,9 @@ const OrdersPOs = () => {
     type: "Inventory",
     scope: "",
     status: JSON.stringify(["Delivered", "Undelivered", "Partially Received"]),
+    startDate: "",
+    endDate: "",
+    supplier_id: ""
   });
 
   const { data: rejected } = useFetchPurchaseOrdersQuery({
@@ -73,6 +79,9 @@ const OrdersPOs = () => {
     type: "Inventory",
     scope: "",
     status: JSON.stringify(["Rejected"]),
+    startDate: "",
+    endDate: "",
+    supplier_id: ""
   });
 
   const [activeTab, setActiveTab] = useState(
@@ -367,6 +376,10 @@ const CreatedOrderPOs = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortField, setSortField] = useState("createdAt");
   const [sortOrder, setSortOrder] = useState("desc");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [supplier_id, setSupplier_id] = useState<any>("");
+
 
   const handleViewDetails = async (order) => {
     setView(true);
@@ -396,6 +409,9 @@ const CreatedOrderPOs = () => {
     type: "Inventory",
     scope: "",
     status: "Pending",
+    supplier_id: supplier_id?._id || "",
+    startDate,
+    endDate,
   });
 
   return (
@@ -1019,6 +1035,16 @@ const RejectedOrderPOs = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortField, setSortField] = useState("createdAt");
   const [sortOrder, setSortOrder] = useState("desc");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [supplier_id, setSupplier_id] = useState<any>("");
+  const [selectedStatus, setSelectedStatus] = useState("Rejected");
+
+  const statusFilter =
+    selectedStatus === "All"
+      ? ["Delivered", "Undelivered", "Partially Received"]
+      : [selectedStatus];
+
 
   const handleViewDetails = async (order) => {
     setView(true);
@@ -1047,7 +1073,10 @@ const RejectedOrderPOs = () => {
     sortOrder,
     type: "Inventory",
     scope: "",
-    status: JSON.stringify(["Rejected"]),
+    status: JSON.stringify(statusFilter),
+    supplier_id: supplier_id?._id || "",
+    startDate: "",
+    endDate: "",
   });
 
   return (
