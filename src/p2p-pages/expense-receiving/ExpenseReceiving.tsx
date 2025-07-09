@@ -11,6 +11,7 @@ import ReceivedDetails from "./ExpenseReceivedDetails";
 import { MdDownload } from "react-icons/md";
 import { useFetchExpensReceivingLogQuery } from "@/redux/features/p2p/expense-receiving";
 import { useFetchSuppliersQuery } from "@/redux/features/finance/suppliers";
+import { PiExportBold } from "react-icons/pi";
 const { Option } = Select;
 
 const ExpenseReceiving = () => {
@@ -25,6 +26,12 @@ const ExpenseReceiving = () => {
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
   const [supplier_id, setSupplier_id] = useState<any>("");
+  const [selectedStatus, setSelectedStatus] = useState("All");
+
+  const statusFilter =
+    selectedStatus === "All"
+      ? ["Delivered", "Partially Received"]
+      : [selectedStatus];
 
   const { data: suppliersData } = useFetchSuppliersQuery({
     page: 1,
@@ -50,6 +57,7 @@ const ExpenseReceiving = () => {
     startDate,
     endDate,
     supplier_id: supplier_id ? supplier_id._id : "",
+    status: JSON.stringify(statusFilter),
   });
 
   const handleChangePage = (page: any) => {
@@ -84,140 +92,218 @@ const ExpenseReceiving = () => {
 
       <div className="bg-white mt-5 p-4">
         <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200 mb-6">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            {/* Left Section - Show entries */}
-            <div className="flex gap-1 items-center">
-              <span className="max-md:hidden">Show</span>
-              <select
-                name="limit"
-                id="limit"
-                value={limit}
-                onChange={(e) => setLimit(parseInt(e.target.value))}
-                className={`text-[14px] px-[1rem] py-[0.2rem] border border-gray-400 rounded-[0.25rem] shadow-md placeholder-[#8391a2] focus:ring-[0.3px] focus:ring-gray-300 focus:border-gray-500`}
-              >
-                <option value={25}>25</option>
-                <option value={50}>50</option>
-                <option value={100}>100</option>
-              </select>
-              <span className="max-md:hidden">entries</span>
-            </div>
-
-            {/* Center Section - Date & Supplier Filters */}
-            <div className="flex flex-col sm:flex-row gap-4">
-              {/* Start Date */}
-              <div className="flex flex-col gap-1">
-                <label
-                  htmlFor="start-date"
-                  className="text-sm font-medium text-gray-700"
+          <div className="space-y-4 p-4 bg-white rounded-lg shadow-sm">
+            {/* Top Row - Entries and Search */}
+            <div className="flex flex-col sm:flex-row justify-between gap-4">
+              {/* Entries per page */}
+              <div className="flex items-center gap-2 text-sm">
+                <span className="text-gray-700 whitespace-nowrap">Show</span>
+                <select
+                  name="limit"
+                  id="limit"
+                  value={limit}
+                  onChange={(e) => setLimit(parseInt(e.target.value))}
+                  className="px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
                 >
-                  Start Date
-                </label>
-                <input
-                  type="date"
-                  id="start-date"
-                  value={startDate}
-                  onChange={handleStartDateChange}
-                  className="px-3 py-1 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 ease-in-out"
-                  aria-label="Filter start date"
-                />
+                  <option value={25}>25</option>
+                  <option value={50}>50</option>
+                  <option value={100}>100</option>
+                </select>
+                <span className="text-gray-700 whitespace-nowrap">entries</span>
               </div>
 
-              {/* End Date */}
-              <div className="flex flex-col gap-1">
-                <label
-                  htmlFor="end-date"
-                  className="text-sm font-medium text-gray-700"
-                >
-                  End Date
-                </label>
-                <input
-                  type="date"
-                  id="end-date"
-                  value={endDate}
-                  onChange={handleEndDateChange}
-                  min={startDate}
-                  className="px-3 py-1 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 ease-in-out"
-                  aria-label="Filter end date"
-                />
-              </div>
-
-              {/* Supplier Filter */}
-              <div className="flex flex-col gap-1 min-w-[180px]">
-                <label
-                  htmlFor="supplier_id"
-                  className="text-sm font-medium text-gray-700"
-                >
-                  Supplier
-                </label>
-                <Select
-                  id="supplier_id"
-                  showSearch
-                  value={supplier_id?._id || undefined}
-                  onChange={(value) => {
-                    const selectedSupplier = suppliersData?.data?.find(
-                      (s) => s._id === value
-                    );
-                    setSupplier_id(selectedSupplier || null);
-                  }}
-                  className="w-full"
-                  placeholder="Filter by supplier"
-                  optionFilterProp="children"
-                  allowClear
-                  size="middle"
-                >
-                  {suppliersData?.data?.map((item: any) => (
-                    <Option key={item._id} value={item._id}>
-                      {item.name}
-                    </Option>
-                  ))}
-                </Select>
-              </div>
-            </div>
-
-            {/* Right Section - Search and Actions */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              {/* Search Input */}
-              <div className="relative min-w-0 flex-1 sm:w-64">
+              {/* Search */}
+              <div className="relative w-full sm:w-80">
                 <input
                   type="text"
-                  placeholder="Search records..."
+                  name="search"
+                  id="search"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-[#39afd1] focus:border-transparent transition duration-200`}
-                  aria-label="Search records"
+                  placeholder="Search..."
+                  className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-md shadow-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
                 />
                 <AiOutlineSearch
                   size={18}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none"
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"
                 />
               </div>
+              <div className="flex items-center gap-2">
+                <button
+                  className={`${styles.primary_button} !py-2 text-xs`}
+                  onClick={() => setAdd(true)}
+                >
+                  <LiaPlusSquareSolid size={15} />
+                  <span className="max-md:hidden">Receive Item</span>
+                </button>
+                <button
+                  className={styles.export_btn}
+                  title="Export"
+                  onClick={() =>
+                    exportData2(
+                      `inventory/catalog/expense-receive/download-csv-report?status=${JSON.stringify(
+                        statusFilter
+                      )}&startDate=${startDate}&endDate=${endDate}&supplier_id=${
+                        supplier_id?._id || ""
+                      }`,
+                      `Expense_receiving_history_report_${startDate}_${startDate}_${
+                        supplier_id?.name || ""
+                      }`,
+                      "csv"
+                    )
+                  }
+                >
+                  <MdDownload size={18} />
+                  <span className="max-md:hidden flex">Export</span>
+                </button>
+              </div>
+            </div>
 
+            {/* Advanced Filters - Collapsible for all screen sizes */}
+            <details className="bg-gray-50 rounded-lg border border-gray-200">
+              <summary className="px-4 py-3 cursor-pointer font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition duration-200 flex items-center justify-between">
+                <span className="flex items-center gap-2">
+                  <svg
+                    className="w-5 h-5 text-gray-600"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4"
+                    />
+                  </svg>
+                  Advanced Filters
+                </span>
+                <svg
+                  className="w-4 h-4 text-gray-400 transform transition-transform duration-200"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
+              </summary>
+
+              <div className="px-4 pb-4 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {/* Status Filter */}
+                  <div className="space-y-1">
+                    <label className="block text-sm font-medium text-gray-700">
+                      Status
+                    </label>
+                    <select
+                      value={selectedStatus}
+                      onChange={(e) => setSelectedStatus(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+                    >
+                      <option value="All">All Statuses</option>
+                      <option value="Delivered">Delivered</option>
+                      <option value="Partially Received">
+                        Partially Received
+                      </option>
+                    </select>
+                  </div>
+
+                  {/* Start Date */}
+                  <div className="space-y-1">
+                    <label
+                      htmlFor="start-date"
+                      className="block text-sm font-medium text-gray-700"
+                    >
+                      Start Date
+                    </label>
+                    <input
+                      type="date"
+                      id="start-date"
+                      value={startDate}
+                      onChange={handleStartDateChange}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+                      aria-label="Filter start date"
+                    />
+                  </div>
+
+                  {/* End Date */}
+                  <div className="space-y-1">
+                    <label
+                      htmlFor="end-date"
+                      className="block text-sm font-medium text-gray-700"
+                    >
+                      End Date
+                    </label>
+                    <input
+                      type="date"
+                      id="end-date"
+                      value={endDate}
+                      onChange={handleEndDateChange}
+                      min={startDate}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+                      aria-label="Filter end date"
+                    />
+                  </div>
+
+                  {/* Supplier Filter */}
+                  <div className="space-y-1">
+                    <label
+                      htmlFor="supplier_id"
+                      className="block text-sm font-medium text-gray-700"
+                    >
+                      Supplier
+                    </label>
+                    <Select
+                      id="supplier_id"
+                      showSearch
+                      value={supplier_id?._id || undefined}
+                      onChange={(value) => {
+                        const selectedSupplier = suppliersData?.data?.find(
+                          (s) => s._id === value
+                        );
+                        setSupplier_id(selectedSupplier || null);
+                      }}
+                      className="w-full"
+                      placeholder="Filter by supplier"
+                      optionFilterProp="children"
+                      allowClear
+                      size="middle"
+                    >
+                      {suppliersData?.data?.map((item: any) => (
+                        <Option key={item._id} value={item._id}>
+                          {item.name}
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            {/* Clear Filters Button */}
+            <div className="flex justify-end">
               <button
-                className={`${styles.primary_button} !py-2 text-xs`}
-                onClick={() => setAdd(true)}
+                onClick={() => {
+                  setSelectedStatus("All");
+                  setStartDate("");
+                  setEndDate("");
+                  setSupplier_id(null);
+                  setSearchTerm("");
+                }}
+                className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-md transition duration-200"
               >
-                <LiaPlusSquareSolid size={15} />
-                <span className="max-md:hidden">Receive Item</span>
-              </button>
-              <button
-                className={styles.export_btn}
-                title="Export"
-                onClick={() =>
-                  exportData2(
-                    `inventory/catalog/expense-receive/download-csv-report?startDate=${startDate}&endDate=${endDate}&supplier_id=${supplier_id?._id|| ""}`,
-                    `Expense_receiving_history_report_${startDate}_${startDate}_${supplier_id?.name||""}`,
-                    "csv"
-                  )
-                }
-              >
-                <MdDownload size={18} />
-                <span className="max-md:hidden flex">Export</span>
+                Clear All Filters
               </button>
             </div>
           </div>
 
           {/* Optional: Display current filters */}
-          {(startDate || endDate || searchTerm || supplier_id) && (
+          {(startDate || endDate || searchTerm) && (
             <div className="mt-4 pt-3 border-t border-gray-200">
               <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
                 <span className="font-medium">Active filters:</span>
@@ -255,6 +341,7 @@ const ExpenseReceiving = () => {
             </div>
           )}
         </div>
+
         <div className="max-h-[60vh] overflow-y-auto bg-white rounded-sm shadow-sm">
           <table className={`${styles.table} border-collapse`}>
             <thead className={`${styles.thead} text-xs`}>

@@ -2,7 +2,12 @@ import { FaFileDownload, FaTimesCircle, FaUserCircle } from "react-icons/fa";
 import { FiPlus } from "react-icons/fi";
 import { PiExportBold } from "react-icons/pi";
 import { useFetchPurchaseRequestsQuery } from "../../redux/features/catalog/requisitons";
-import { formatDate2, formatNumber } from "../../utils/helperFunction";
+import {
+  exportData2,
+  formatDate2,
+  formatDate4,
+  formatNumber,
+} from "../../utils/helperFunction";
 import { CiViewList } from "react-icons/ci";
 
 import { FaClipboardList, FaEdit } from "react-icons/fa";
@@ -24,6 +29,7 @@ import { company } from "../../utils/generalData";
 import GenerateExpensePO from "./GenerateExpensePO";
 import { useFetchSuppliersQuery } from "@/redux/features/finance/suppliers";
 import Swal from "sweetalert2";
+import { MdDownload } from "react-icons/md";
 const { Option } = Select;
 
 const ExpenseRequisitions = () => {
@@ -178,6 +184,7 @@ const AllExpenseRequisitions = ({ suppliersData }) => {
           "Delivered",
           "Undelivered",
           "Partially Received",
+          "Cancelled"
         ]
       : [selectedStatus];
 
@@ -280,6 +287,27 @@ const AllExpenseRequisitions = ({ suppliersData }) => {
                 className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"
               />
             </div>
+
+            <button
+              className={styles.export_btn}
+              title="Export"
+              onClick={() =>
+                exportData2(
+                  `finance/purchase/expense/download-csv-report?status=${JSON.stringify(
+                    statusFilter
+                  )}&startDate=${startDate}&endDate=${endDate}&supplier_id=${
+                    supplier_id?._id || ""
+                  }`,
+                  `expense_report_${startDate}_${startDate}_${
+                    supplier_id?.name || ""
+                  }`,
+                  "csv"
+                )
+              }
+            >
+              <MdDownload size={18} />
+              <span className="max-md:hidden flex">Export</span>
+            </button>
           </div>
 
           {/* Advanced Filters - Collapsible for all screen sizes */}
@@ -435,7 +463,7 @@ const AllExpenseRequisitions = ({ suppliersData }) => {
               <tr>
                 <th className={`${styles.th} border`}>No</th>
                 <th className={`${styles.wide_tb_th2} border`}>Request No.</th>
-                <th className={`${styles.wide_tb_th2} border`}>Type</th>
+                <th className={`${styles.th} border`}>Type</th>
                 <th className={`${styles.wide_tb_th2} border text-right`}>
                   Total Amount
                 </th>
@@ -709,6 +737,27 @@ const ApprovedExpenseRequisitions = ({ suppliersData }) => {
                 className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"
               />
             </div>
+
+            <button
+              className={styles.export_btn}
+              title="Export"
+              onClick={() =>
+                exportData2(
+                  `finance/purchase/expense/download-csv-report?status=${JSON.stringify(
+                    statusFilter
+                  )}&startDate=${startDate}&endDate=${endDate}&supplier_id=${
+                    supplier_id?._id || ""
+                  }`,
+                  `expense_report_${startDate}_${startDate}_${
+                    supplier_id?.name || ""
+                  }`,
+                  "csv"
+                )
+              }
+            >
+              <MdDownload size={18} />
+              <span className="max-md:hidden flex">Export</span>
+            </button>
           </div>
 
           {/* Advanced Filters - Collapsible for all screen sizes */}
@@ -1158,6 +1207,26 @@ const ApprovedForRecevingExpenseRequisitions = ({ suppliersData }) => {
                 className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"
               />
             </div>
+            <button
+              className={styles.export_btn}
+              title="Export"
+              onClick={() =>
+                exportData2(
+                  `finance/purchase/expense/download-csv-report?status=${JSON.stringify(
+                    statusFilter
+                  )}&startDate=${startDate}&endDate=${endDate}&supplier_id=${
+                    supplier_id?._id || ""
+                  }`,
+                  `expense_report_${startDate}_${startDate}_${
+                    supplier_id?.name || ""
+                  }`,
+                  "csv"
+                )
+              }
+            >
+              <MdDownload size={18} />
+              <span className="max-md:hidden flex">Export</span>
+            </button>
           </div>
 
           {/* Advanced Filters - Collapsible for all screen sizes */}
@@ -1309,7 +1378,7 @@ const ApprovedForRecevingExpenseRequisitions = ({ suppliersData }) => {
               <tr>
                 <th className={`${styles.th} border`}>No</th>
                 <th className={`${styles.wide_tb_th2} border`}>Request No.</th>
-                <th className={`${styles.wide_tb_th2} border`}>Type</th>
+                <th className={`${styles.th} border`}>Type</th>
                 <th className={`${styles.wide_tb_th2} border text-right`}>
                   Total Amount
                 </th>
@@ -1596,6 +1665,26 @@ const PendingExpenseRequisitions = ({ suppliersData }) => {
                 className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"
               />
             </div>
+            <button
+              className={styles.export_btn}
+              title="Export"
+              onClick={() =>
+                exportData2(
+                  `finance/purchase/expense/download-csv-report?status=${JSON.stringify(
+                    statusFilter
+                  )}&startDate=${startDate}&endDate=${endDate}&supplier_id=${
+                    supplier_id?._id || ""
+                  }`,
+                  `expense_report_${startDate}_${startDate}_${
+                    supplier_id?.name || ""
+                  }`,
+                  "csv"
+                )
+              }
+            >
+              <MdDownload size={18} />
+              <span className="max-md:hidden flex">Export</span>
+            </button>
           </div>
 
           {/* Advanced Filters - Collapsible for all screen sizes */}
@@ -1729,7 +1818,7 @@ const PendingExpenseRequisitions = ({ suppliersData }) => {
               <tr>
                 <th className={`${styles.th} border`}>No</th>
                 <th className={`${styles.wide_tb_th2} border`}>Request No.</th>
-                <th className={`${styles.wide_tb_th2} border`}>Type</th>
+                <th className={`${styles.th} border`}>Type</th>
                 <th className={`${styles.wide_tb_th2} border text-right`}>
                   Total Amount
                 </th>
@@ -1979,6 +2068,27 @@ const DeniedExpenseRequisitions = ({ suppliersData }) => {
                 className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"
               />
             </div>
+
+            <button
+              className={styles.export_btn}
+              title="Export"
+              onClick={() =>
+                exportData2(
+                  `finance/purchase/expense/download-csv-report?status=${JSON.stringify(
+                    statusFilter
+                  )}&startDate=${startDate}&endDate=${endDate}&supplier_id=${
+                    supplier_id?._id || ""
+                  }`,
+                  `expense_report_${startDate}_${startDate}_${
+                    supplier_id?.name || ""
+                  }`,
+                  "csv"
+                )
+              }
+            >
+              <MdDownload size={18} />
+              <span className="max-md:hidden flex">Export</span>
+            </button>
           </div>
 
           {/* Advanced Filters - Collapsible for all screen sizes */}
@@ -2112,7 +2222,7 @@ const DeniedExpenseRequisitions = ({ suppliersData }) => {
               <tr>
                 <th className={`${styles.th} border`}>No</th>
                 <th className={`${styles.wide_tb_th2} border`}>Request No.</th>
-                <th className={`${styles.wide_tb_th2} border`}>Type</th>
+                <th className={`${styles.th} border`}>Type</th>
                 <th className={`${styles.wide_tb_th2} border text-right`}>
                   Total Amount
                 </th>
@@ -2362,6 +2472,26 @@ const CancelledExpenseRequisitions = ({ suppliersData }) => {
                 className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"
               />
             </div>
+            <button
+              className={styles.export_btn}
+              title="Export"
+              onClick={() =>
+                exportData2(
+                  `finance/purchase/expense/download-csv-report?status=${JSON.stringify(
+                    statusFilter
+                  )}&startDate=${startDate}&endDate=${endDate}&supplier_id=${
+                    supplier_id?._id || ""
+                  }`,
+                  `expense_report_${startDate}_${startDate}_${
+                    supplier_id?.name || ""
+                  }`,
+                  "csv"
+                )
+              }
+            >
+              <MdDownload size={18} />
+              <span className="max-md:hidden flex">Export</span>
+            </button>
           </div>
 
           {/* Advanced Filters - Collapsible for all screen sizes */}
@@ -2495,16 +2625,21 @@ const CancelledExpenseRequisitions = ({ suppliersData }) => {
               <tr>
                 <th className={`${styles.th} border`}>No</th>
                 <th className={`${styles.wide_tb_th2} border`}>Request No.</th>
-                <th className={`${styles.wide_tb_th2} border`}>Type</th>
+                <th className={`${styles.th} border`}>Type</th>
                 <th className={`${styles.wide_tb_th2} border text-right`}>
                   Total Amount
                 </th>
                 <th className={`${styles.th} border font-extrabold`}>CY</th>
+                <th className={`${styles.wide_tb_th2} border`}>Supplier</th>
                 <th className={`${styles.wide_tb_th} border`}>
                   Receipt Required
                 </th>
                 <th className={`${styles.wide_tb_th} border`}>Created By</th>
                 <th className={`${styles.wide_tb_th2} border`}>Created At</th>
+                <th className={`${styles.wide_tb_th2} border`}>
+                  Cancelled Date
+                </th>
+                <th className={`${styles.wide_tb_th2} border`}>Reason</th>
                 <th className={`${styles.th} text-center border hidden`}>
                   Actions
                 </th>
@@ -2561,6 +2696,13 @@ const CancelledExpenseRequisitions = ({ suppliersData }) => {
                     >
                       {item?.currency}
                     </td>
+                    <td
+                      onClick={() => handleViewDetails(item)}
+                      className={`${styles.td} border truncate-25 font-mono bg-gray-500 text-white`}
+                      title={item?.supplier_id?.name}
+                    >
+                      {item?.supplier_id?.name}
+                    </td>
                     <td className={`${styles.td} border truncate-25`}>
                       {item.requireReceipt ? (
                         <span className="text-green-600 font-semibold">
@@ -2585,6 +2727,21 @@ const CancelledExpenseRequisitions = ({ suppliersData }) => {
                       {formatDate2(item?.createdAt)}
                     </td>
 
+                    <td
+                      onClick={() => handleViewDetails(item)}
+                      className={`${styles.td} border truncate-25`}
+                      title={item.updatedAt}
+                    >
+                      {formatDate4(item?.updatedAt)}
+                    </td>
+
+                    <td
+                      onClick={() => handleViewDetails(item)}
+                      className={`${styles.td} border truncate-25 font-mono`}
+                      title={item?.notes}
+                    >
+                      {item?.notes}
+                    </td>
                     <td className={`${styles.td} border hidden`}>
                       <span className="flex items-center justify-center gap-4">
                         <span

@@ -6,7 +6,11 @@ import { LiaPlusSquareSolid } from "react-icons/lia";
 import { styles } from "../../styles";
 import { PageTitle } from "../../utils/PageTitle";
 import { useDeleteStockItemMutation } from "../../redux/features/inventory/stock";
-import { formatDate2, formatNumber } from "../../utils/helperFunction";
+import {
+  exportData2,
+  formatDate2,
+  formatNumber,
+} from "../../utils/helperFunction";
 import Swal from "sweetalert2";
 import EditModal from "../../utils/EditModal";
 import EditStock from "../../Inventory_pages/stock/EditStock";
@@ -18,6 +22,7 @@ import EditExpenseRequest from "./EditExpenseRequest";
 import { RootState } from "@/redux/store";
 import { useSelector } from "react-redux";
 import { useFetchSuppliersQuery } from "@/redux/features/finance/suppliers";
+import { MdDownload } from "react-icons/md";
 const { Option } = Select;
 
 const PurchaseOrderList = () => {
@@ -216,6 +221,27 @@ const PurchaseOrderList = () => {
                 <LiaPlusSquareSolid size={15} />
                 <span className="max-md:hidden">Request</span>
               </button>
+
+              <button
+                className={styles.export_btn}
+                title="Export"
+                onClick={() =>
+                  exportData2(
+                    `finance/purchase/expense/download-csv-report?status=${JSON.stringify(
+                      statusFilter
+                    )}&startDate=${startDate}&endDate=${endDate}&supplier_id=${
+                      supplier_id?._id || ""
+                    }`,
+                    `expense_report_${startDate}_${startDate}_${
+                      supplier_id?.name || ""
+                    }`,
+                    "csv"
+                  )
+                }
+              >
+                <MdDownload size={18} />
+                <span className="max-md:hidden flex">Export</span>
+              </button>
             </div>
           </div>
 
@@ -295,8 +321,7 @@ const PurchaseOrderList = () => {
                       {expenseRequests?.totals?.partially_received})
                     </option>
                     <option value="Cancelled">
-                      Called (
-                      {expenseRequests?.totals?.cancelled})
+                      Called ({expenseRequests?.totals?.cancelled})
                     </option>
                   </select>
                 </div>
@@ -401,9 +426,7 @@ const PurchaseOrderList = () => {
                 </th>
                 <th className={`${styles.th} border font-extrabold`}>CY</th>
                 <th className={`${styles.wide_tb_th} border`}>Supplier</th>
-                <th className={`${styles.th} border`}>
-                  Receipt Required
-                </th>
+                <th className={`${styles.th} border`}>Receipt Required</th>
                 <th className={`${styles.wide_tb_th} border`}>Created By</th>
                 <th className={`${styles.wide_tb_th2} border`}>Created At</th>
                 <th
@@ -445,7 +468,9 @@ const PurchaseOrderList = () => {
                               "Partially Received",
                             ].includes(item.status)
                               ? "bg-green-800"
-                              : ["Denied", "Cancelled"].includes(item?.status) && "bg-red-600"
+                              : ["Denied", "Cancelled"].includes(
+                                  item?.status
+                                ) && "bg-red-600"
                           } bg-amber-400 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white `}
                         >
                           <FaClipboardList className="text-[12px]" />
@@ -500,16 +525,13 @@ const PurchaseOrderList = () => {
                       {formatDate2(item?.createdAt)}
                     </td>
 
-                    <td
-                      className={`${styles.td} border`}
-                    >
+                    <td className={`${styles.td} border`}>
                       <span className="flex items-center justify-center gap-4">
                         <button
                           className="border border-yellow-500 text-yellow-500 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer disabled:pointer-events-none disabled:border-yellow-200 disabled:text-yellow-200"
                           title="Edit"
                           onClick={() => handleEditPopUp(item)}
                           disabled={item.status !== "Pending"}
-                          
                         >
                           <FaEdit size={14} className="" />
                         </button>
