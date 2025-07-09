@@ -26,22 +26,11 @@ export const units = [
   { value: "mm", label: "Millimeters (mm)" },
 ];
 
-
-export const popularCurrencies = [
-  { code: "GHS", name: "Ghanaian Cedi", symbol: "₵" },
-  { code: "USD", name: "US Dollar", symbol: "$" },
-  { code: "EUR", name: "Euro", symbol: "€" },
-  { code: "GBP", name: "British Pound", symbol: "£" },
-  { code: "NGN", name: "Nigerian Naira", symbol: "₦" },
-  { code: "ZAR", name: "South African Rand", symbol: "R" },
-  { code: "CAD", name: "Canadian Dollar", symbol: "C$" },
-];
-
 export const company = {
-  name: "Jodi Drilling Services",
+  name: "Jodi Construction",
   address: "City Galleria Mall, 4th Fl-T15,Spintex Rd Accra, Gl-152-5922,",
   phone: "+233 303 400 369",
-  email: " info@jodidrilling.com",
+  email: " info@jodiconstruction.com",
 };
 
 
