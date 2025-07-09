@@ -22,9 +22,10 @@ export const issuancepi = inventorySlice.injectEndpoints({
         created_by,
         startDate,
         endDate,
-        supplier_id
+        supplier_id,
+        status,
       }) => ({
-        url: `/catalog/delivery/all?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&po_id=${po_id}&created_by=${created_by}&startDate=${startDate}&endDate=${endDate}&supplier_id=${supplier_id}`,
+        url: `/catalog/delivery/all?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&po_id=${po_id}&created_by=${created_by}&startDate=${startDate}&endDate=${endDate}&supplier_id=${supplier_id}&status=${status}`,
         method: "GET",
         credentials: "include",
       }),
