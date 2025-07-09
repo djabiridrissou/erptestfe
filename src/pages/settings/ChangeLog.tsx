@@ -7,14 +7,14 @@ const ChangeLog = () => {
     <>
       <div className="pt-4 px-2 w-full  flex flex-wrap">
         <div className="w-[80%] max-md:w-full mx-8">
-          <h1 className="underline text-xl mb-3 mt-6 font-medium">
+          <h1 className="underline text-xl mb-3 mt-6 font-medium mr-4">
             User Manual
           </h1>
           <div className=" bg-gray-100 p-4 overflow-y-auto">
             <div className="mb-8">
               <div>
                 <span className="text-sm text-green-600">Version 1.0.0</span>{" "}
-                <span>- 27th March 2024</span>
+                {/* <span>- 27th March 2024</span> */}
                 <a
                   href="/ERP_DOCUMENTATION.pdf"
                   download
