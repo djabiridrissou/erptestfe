@@ -73,6 +73,15 @@ export const requisitionsApi = financeSlice.injectEndpoints({
         credentials: "include",
       }),
     }),
+
+    cancelOtherPO: builder.mutation({
+      query: ({ id, valid, notes }) => ({
+        url: "purchase/expense/cancel",
+        method: "POST",
+        body: { id, valid, notes },
+        credentials: "include",
+      }),
+    }),
   }),
 });
 
@@ -83,4 +92,5 @@ export const {
   useFetchExpensePOsRequirignReceiptWithoutGRQuery,
   useValidateExpenseRequestMutation,
   useFetchRequisitionsWithoutInvoiceQuery,
+  useCancelOtherPOMutation
 } = requisitionsApi;

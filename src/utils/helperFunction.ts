@@ -28,7 +28,6 @@ export const exportData = async (route: string, file_name: string) => {
   }
 };
 
-
 export const exportData2 = async (
   route: string,
   file_name: string,
@@ -58,7 +57,11 @@ export const exportData2 = async (
     link.click();
   } catch (error) {
     console.error("Error during export:", error);
-    toast.error("Error during export");
+    const message =
+      error?.response?.status === 404
+        ? "No data  found"
+        : "Error during export";
+    toast.error(message);
   }
 };
 
@@ -161,7 +164,6 @@ export function formatDate3(dateString: string): string {
   return date.toLocaleDateString("en-US", options);
 }
 
-
 export function formatDate4(dateString: string): string {
   const date = new Date(dateString);
   const options: Intl.DateTimeFormatOptions = {
@@ -175,7 +177,6 @@ export function formatDate4(dateString: string): string {
   };
   return date.toLocaleString("en-US", options);
 }
-
 
 export function formatDateMonthYear(dateString: string): string {
   const date = new Date(dateString);
@@ -201,7 +202,7 @@ export const formatNumber = (numberString: any): string | undefined => {
 
     return parts.join(".");
   }
-  return undefined; 
+  return undefined;
 };
 
 export const monthMap = {
@@ -330,15 +331,13 @@ export const exportProjectsData = async (route: string, file_name: string) => {
   }
 };
 
-
-
 export function getSupplierNames(suppliers) {
   if (!suppliers || !Array.isArray(suppliers)) {
     return "";
   }
 
   return suppliers
-    .map(supplier => supplier.supplier_id?.name) 
-    .filter(name => name) 
+    .map((supplier) => supplier.supplier_id?.name)
+    .filter((name) => name)
     .join(", ");
 }
