@@ -13,10 +13,20 @@ import ReceivedDetails from "./ReceivedDetails";
 import { MdDownload } from "react-icons/md";
 import { useFetchSuppliersQuery } from "@/redux/features/finance/suppliers";
 import { PiExportBold } from "react-icons/pi";
+import { useSelector } from "react-redux";
+import { RootState } from "@/redux/store";
 const { Option } = Select;
 
 const StockReceiving = () => {
   PageTitle("Receive Logs | Inventory");
+
+  const { privileges } = useSelector((state: RootState) => state.auth);
+
+
+  const hasReceiveAccess = privileges?.includes("INVENTORY_RECEIVE_ITEMS_TO_STORES");
+
+
+  
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [view, setView] = useState(false);
@@ -145,6 +155,7 @@ const StockReceiving = () => {
                 <button
                   className={`${styles.primary_button} !py-2 text-xs`}
                   onClick={() => setAdd(true)}
+                  hidden={!hasReceiveAccess}
                 >
                   <LiaPlusSquareSolid size={15} />
                   <span className="max-md:hidden">Receive Item</span>
