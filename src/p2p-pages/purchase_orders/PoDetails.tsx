@@ -123,7 +123,7 @@ const PoDetails = ({ order, setOpen, refetch }) => {
         showConfirmButton: true,
       });
     }
-  }, [isSuccess, error, decisionData, refetch, setOpen]);
+  }, [isSuccess, error]);
 
   const renderActionFooter = () => {
     if (order.status !== "Pending") {
@@ -211,6 +211,10 @@ const PoDetails = ({ order, setOpen, refetch }) => {
                   label="Purchased By"
                   value={`${order?.created_by?.firstname} ${order?.created_by?.lastname}`}
                 />
+                 <DetailItem
+                  label="Action By"
+                  value={`${order?.updatedBy?.firstname} ${order?.updatedBy?.lastname}`}
+                />
                 <DetailItem label="Currency" value={order?.currency} />
                 <DetailItem
                   label="Due Date"
@@ -218,6 +222,9 @@ const PoDetails = ({ order, setOpen, refetch }) => {
                 />
                 {order?.status === "Rejected" && (
                   <DetailItem label="Rejection Note" value={order?.notes} />
+                )}
+                  {order?.status === "Cancelled" && (
+                  <DetailItem label="Cancellation Note" value={order?.notes} />
                 )}
               </div>
             </div>

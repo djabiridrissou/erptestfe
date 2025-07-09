@@ -294,6 +294,10 @@ const PurchaseOrderList = () => {
                       Partially Received (
                       {expenseRequests?.totals?.partially_received})
                     </option>
+                    <option value="Cancelled">
+                      Called (
+                      {expenseRequests?.totals?.cancelled})
+                    </option>
                   </select>
                 </div>
 
@@ -441,7 +445,7 @@ const PurchaseOrderList = () => {
                               "Partially Received",
                             ].includes(item.status)
                               ? "bg-green-800"
-                              : item?.status == "Denied" && "bg-red-600"
+                              : ["Denied", "Cancelled"].includes(item?.status) && "bg-red-600"
                           } bg-amber-400 px-3 py-1 text-[12px] font-semibold rounded flex gap-1 items-center justify-center text-white `}
                         >
                           <FaClipboardList className="text-[12px]" />

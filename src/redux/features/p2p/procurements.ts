@@ -90,6 +90,15 @@ export const procumentApi = inventorySlice.injectEndpoints({
       }),
     }),
 
+    cancelPO: builder.mutation({
+      query: ({ id, valid, notes }) => ({
+        url: "catalog/purchase/order/cancel",
+        method: "POST",
+        body: { id, valid, notes },
+        credentials: "include",
+      }),
+    }),
+
     fetchPOsWithoutGR: builder.query({
       query: ({
         page,
@@ -136,4 +145,5 @@ export const {
   useFetchRFQSuppliersQuery,
   useFetchRFQSuppliersProductsQuery,
   useValidatePOsMutation,
+  useCancelPOMutation
 } = procumentApi;

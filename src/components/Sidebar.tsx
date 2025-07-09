@@ -152,7 +152,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
             {
               key: "dashboard",
               icon: <IoMdHome size={17} />,
-              label: <Link to="/">Dashboard</Link>,
+              label: <Link to="/">DASHBOARD</Link>,
               className: "!text-base !text-white !font-medium",
             },
 
@@ -469,24 +469,6 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                 },
               
 
-                hasP2P_ExpenseRequestsAccess && {
-                  key: "p2p-expense-request",
-                  label: (
-                    <Link to="/procure-to-pay/expense-requests">
-                      Expense Requests
-                    </Link>
-                  ),
-                },
-
-                hasP2P_ExpenseReceivingAccess && {
-                  key: "p2p-expense-receiving",
-                  label: (
-                    <Link to="/procure-to-pay/expense-receiving">
-                      Expense Receiving
-                    </Link>
-                  ),
-                },
-
                 hasP2P_RFQAccess && {
                   key: "p2p-rfq",
                   label: (
@@ -501,6 +483,23 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                   label: (
                     <Link to="/procure-to-pay/purchase-orders">
                       Purchase Orders
+                    </Link>
+                  ),
+                },
+                hasP2P_ExpenseRequestsAccess && {
+                  key: "p2p-expense-request",
+                  label: (
+                    <Link to="/procure-to-pay/expense-requests">
+                      Expense Requests
+                    </Link>
+                  ),
+                },
+
+                hasP2P_ExpenseReceivingAccess && {
+                  key: "p2p-expense-receiving",
+                  label: (
+                    <Link to="/procure-to-pay/expense-receiving">
+                      Expense Receiving
                     </Link>
                   ),
                 },
@@ -611,7 +610,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
             {
               key: "change-log",
               icon: <TbReport size={17} />,
-              label: <Link to="/change-log">Manual</Link>,
+              label: <Link to="/change-log">MANUAL</Link>,
               className: "!text-base !text-white !font-medium",
             },
 
