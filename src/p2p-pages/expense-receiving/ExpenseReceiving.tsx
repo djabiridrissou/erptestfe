@@ -46,19 +46,24 @@ const ExpenseReceiving = () => {
     setGr(item);
   };
 
-  const { data: receivingLogData, refetch } = useFetchExpensReceivingLogQuery({
-    page,
-    limit,
-    searchTerm,
-    sortField: "createdAt",
-    sortOrder: "desc",
-    po_id: "",
-    created_by: "",
-    startDate,
-    endDate,
-    supplier_id: supplier_id ? supplier_id._id : "",
-    status: JSON.stringify(statusFilter),
-  });
+  const { data: receivingLogData, refetch } = useFetchExpensReceivingLogQuery(
+    {
+      page,
+      limit,
+      searchTerm,
+      sortField: "createdAt",
+      sortOrder: "desc",
+      po_id: "",
+      created_by: "",
+      startDate,
+      endDate,
+      supplier_id: supplier_id ? supplier_id._id : "",
+      status: JSON.stringify(statusFilter),
+    },
+    {
+      refetchOnMountOrArgChange: true,
+    }
+  );
 
   const handleChangePage = (page: any) => {
     setPage(page);

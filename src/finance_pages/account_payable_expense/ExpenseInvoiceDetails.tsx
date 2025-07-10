@@ -494,7 +494,7 @@ const ExpenseInvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                   <p className="text-sm flex bg-amber-50 justify-between">
                     <span className="font-bold text-black">Sub Total:</span>{" "}
                     <span className="font-extrabold">
-                      {formatNumber(invoice?.amount)}
+                      {formatNumber(invoice?.net_amount || invoice.amount)}
                     </span>{" "}
                   </p>
 
@@ -1059,8 +1059,7 @@ const ExpenseInvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                 )}
 
               {invoice?.req_id?.type === "Other" &&
-                invoice?.req_id?.otherDetails &&
-                invoice?.req_id?.otherDetails?.map((item, i) => (
+                invoice?.req_id?.otherDetails && (
                   <>
                     <div className="overflow-x-auto">
                       <table className="table-auto w-full border-collapse border border-gray-300">
@@ -1075,7 +1074,7 @@ const ExpenseInvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                               Order Description
                             </th>
                             <th className="border border-gray-300 px-4 py-2 text-right">
-                              Qty
+                              Qty Invoiced
                             </th>
                             <th className="border border-gray-300 px-4 py-2 text-left">
                               UOM
@@ -1092,46 +1091,84 @@ const ExpenseInvoiceDetails = ({ invoice, setOpen, type, refetch }: any) => {
                           </tr>
                         </thead>
                         <tbody className="text-xs">
-                          {invoice?.req_id?.otherDetails.map((item, index) => (
-                            <tr key={index}>
-                              <td className="border border-gray-300 px-4 py-2 font-bold">
-                                {`(${item?.cc_id?.code}) ${item?.cc_id?.description}`}
-                              </td>
-                              <td className="border border-gray-300 px-4 py-2">
-                                {item?.description}
-                              </td>
-                              <td className="border border-gray-300 px-4 py-2 text-right">
-                                {item?.quantity ?? "-"}
-                              </td>
-                              <td className="border border-gray-300 px-4 py-2 text-left">
-                                {item?.uom ?? "-"}
-                              </td>
-                              <td className="border border-gray-300 px-4 py-2 text-right">
-                                {formatNumber(item?.unit_price) ?? "-"}
-                              </td>
-                              <td className="border border-gray-300 px-4 py-2 text-right">
-                                {formatNumber(item?.amount)}
-                              </td>
-                              <td className="border border-gray-300 px-2 py-2 text-right">
-                                <span className="flex items-center justify-center">
-                                  <span
-                                    className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
-                                    title="View Document"
-                                    onClick={() =>
-                                      viewDocument(invoice?.req_id?._id)
-                                    }
-                                  >
-                                    <AiOutlineFilePdf size={14} /> Docs
-                                  </span>
-                                </span>
-                              </td>
-                            </tr>
-                          ))}
+                          {invoice?.items.length > 0 
+                            ? invoice?.items?.map((item, index) => (
+                                <tr key={index}>
+                                  <td className="border border-gray-300 px-4 py-2 font-bold">
+                                    {`(${item?.cc_id?.code}) ${item?.cc_id?.description}`}
+                                  </td>
+                                  <td className="border border-gray-300 px-4 py-2">
+                                    {item?.description}
+                                  </td>
+                                  <td className="border border-gray-300 px-4 py-2 text-right">
+                                    {item?.quantity_invoiced ?? "-"}
+                                  </td>
+                                  <td className="border border-gray-300 px-4 py-2">
+                                    {item?.uom}
+                                  </td>
+                                  <td className="border border-gray-300 px-4 py-2 text-right">
+                                    {formatNumber(item?.unit_price) ?? "-"}
+                                  </td>
+                                  <td className="border border-gray-300 px-4 py-2 text-right">
+                                    {formatNumber(item?.total_amount)}
+                                  </td>
+                                  <td className="border border-gray-300 px-2 py-2 text-right">
+                                    <span className="flex items-center justify-center">
+                                      <span
+                                        className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                                        title="View Document"
+                                        onClick={() =>
+                                          viewDocument(invoice?.req_id?._id)
+                                        }
+                                      >
+                                        <AiOutlineFilePdf size={14} /> Docs
+                                      </span>
+                                    </span>
+                                  </td>
+                                </tr>
+                              ))
+                            : invoice?.req_id?.otherDetails?.map(
+                                (item, index) => (
+                                  <tr key={index}>
+                                    <td className="border border-gray-300 px-4 py-2 font-bold">
+                                      {`(${item?.cc_id?.code}) ${item?.cc_id?.description}`}
+                                    </td>
+                                    <td className="border border-gray-300 px-4 py-2">
+                                      {item?.description}
+                                    </td>
+                                    <td className="border border-gray-300 px-4 py-2 text-right">
+                                      {item?.quantity ?? "-"}
+                                    </td>
+                                    <td className="border border-gray-300 px-4 py-2">
+                                      {item?.uom}
+                                    </td>
+                                    <td className="border border-gray-300 px-4 py-2 text-right">
+                                      {formatNumber(item?.unit_price) ?? "-"}
+                                    </td>
+                                    <td className="border border-gray-300 px-4 py-2 text-right">
+                                      {formatNumber(item?.amount)}
+                                    </td>
+                                    <td className="border border-gray-300 px-2 py-2 text-right">
+                                      <span className="flex items-center justify-center">
+                                        <span
+                                          className="border border-[#4caf50] text-[#4caf50] hover:text-[white] flex justify-center items-center px-3 rounded-full hover:bg-[#4caf50] transition-all duration-300 cursor-pointer"
+                                          title="View Document"
+                                          onClick={() =>
+                                            viewDocument(invoice?.req_id?._id)
+                                          }
+                                        >
+                                          <AiOutlineFilePdf size={14} /> Docs
+                                        </span>
+                                      </span>
+                                    </td>
+                                  </tr>
+                                )
+                              )}
                         </tbody>
                       </table>
                     </div>
                   </>
-                ))}
+                )}
 
               {type == "Verification" && (
                 <div className="flex justify-center mt-10">

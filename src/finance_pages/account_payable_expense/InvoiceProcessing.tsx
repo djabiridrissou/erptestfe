@@ -21,6 +21,8 @@ import {
 import ExpenseInvoiceDetails from "./ExpenseInvoiceDetails";
 import { useFetchWithholdingsQuery } from "../../redux/features/finance/witholdings";
 import { FaClipboardList } from "react-icons/fa";
+import CreateExpenseBill from "./CreateBill";
+
 
 type CalculationInput = {
   amount: any;
@@ -256,7 +258,11 @@ const InvoiceProcessing = () => {
 
   return (
     <>
-      {add && <CreateBill setOpen={setAdd} refetch={refetch} />}
+      {/* {add && <CreateBill setOpen={setAdd} refetch={refetch} />} */}
+
+      {add && <CreateExpenseBill setOpen={setAdd} refetch={refetch} />}
+
+      
 
       {view && (
         <ExpenseInvoiceDetails

@@ -1819,7 +1819,7 @@ const CreateCompensationRequest = ({
       const details = {
         cc_id: values.cc_id,
         id:
-          values.type === "Non Established Batch" || "Non Established Employee"
+          values.type === "Non Established Batch" || values.type === "Non Established Employee"
             ? "Non Established"
             : values.type,
         amount: values.amount,

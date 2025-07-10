@@ -1751,10 +1751,9 @@ const CreateCompensationRequest = ({
   setOpen,
   refetch,
   ratesData,
+  existingData,
 }: any) => {
   const [selectedEmployee, setSelectedEmployee] = useState<any>(null);
-
-  console.log("selectedEmployee", selectedEmployee);
 
   const { data: employeeList } = useEmployeeFullListQuery({});
 
@@ -1823,7 +1822,8 @@ const CreateCompensationRequest = ({
       const details = {
         cc_id: values.cc_id,
         id:
-          values.type === "Non Established Batch" || "Non Established Employee"
+          values.type === "Non Established Batch" ||
+          values.type === "Non Established Employee"
             ? "Non Established"
             : values.type,
         amount: values.amount,
@@ -2420,7 +2420,6 @@ const CreateOtherRequest = ({
       formData.append("supplier_id", values.supplier_id);
       formData.append("requireReceipt", values.requireReceipt ? "1" : "0");
 
-
       Swal.fire({
         title: "Submit Expense Request?",
         text: "You are about to make an expense request. This action cannot be undone.",
@@ -2784,9 +2783,9 @@ const CreateOtherRequest = ({
             />
 
             <p className="text-black text-xs mt-1  font-mono italic">
-             NB: Enable this if the items being requested must be physically
+              NB: Enable this if the items being requested must be physically
               received and confirmed before processing payment or marking the
-              request as complete. 
+              request as complete.
             </p>
           </div>
         </section>
