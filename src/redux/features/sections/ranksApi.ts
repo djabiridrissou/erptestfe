@@ -107,6 +107,14 @@ export const rankApi = apiSlice.injectEndpoints({
         credentials: "include" as const,
       }),
     }),
+
+    updateCedis: builder.mutation({
+      query: () => ({
+        url: `/grades/update-cedis`,
+        method: "POST",
+        credentials: "include" as const,
+      }),
+    }),
   }),
 });
 
@@ -117,4 +125,5 @@ export const {
   useRankUpdateMutation,
   useRankDeleteMutation,
   useResetAllowableLeaveDaysMutation,
+  useUpdateCedisMutation
 } = rankApi;

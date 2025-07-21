@@ -49,7 +49,7 @@ export const pmeApi = apiSlice.injectEndpoints({
         bonus_amount,
         bonus_amount_usd,
         daily_allowance_amount,
-        daily_allowance_amount_usd
+        daily_allowance_amount_usd,
       }) => ({
         url: "/pme/store",
         method: "POST",
@@ -76,7 +76,7 @@ export const pmeApi = apiSlice.injectEndpoints({
           bonus_amount,
           bonus_amount_usd,
           daily_allowance_amount,
-          daily_allowance_amount_usd
+          daily_allowance_amount_usd,
         },
         credentials: "include",
       }),
@@ -134,7 +134,7 @@ export const pmeApi = apiSlice.injectEndpoints({
           bonus_amount,
           bonus_amount_usd,
           daily_allowance_amount,
-          daily_allowance_amount_usd
+          daily_allowance_amount_usd,
         },
         credentials: "include",
       }),
@@ -146,6 +146,14 @@ export const pmeApi = apiSlice.injectEndpoints({
         credentials: "include",
       }),
     }),
+
+    updatePMECedis: builder.mutation({
+      query: () => ({
+        url: `/pme/update-cedis`,
+        method: "POST",
+        credentials: "include" as const,
+      }),
+    }),
   }),
 });
 
@@ -155,4 +163,5 @@ export const {
   usePmeStoreMutation,
   usePmeUpdateMutation,
   usePmeDeleteMutation,
+  useUpdatePMECedisMutation
 } = pmeApi;

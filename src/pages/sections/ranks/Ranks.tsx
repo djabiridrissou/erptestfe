@@ -15,8 +15,8 @@ import {
   useRankListQuery,
   useRankDeleteMutation,
   useResetAllowableLeaveDaysMutation,
+  useUpdateCedisMutation,
 } from "../../../redux/features/sections/ranksApi";
-import Loader from "../../../components/Loader";
 import Swal from "sweetalert2";
 import { formatNumber } from "../../../utils/helperFunction";
 
@@ -44,6 +44,15 @@ const Ranks = () => {
     resetLeaveDays,
     { data: resetData, isSuccess: isResetting, error: resetError },
   ] = useResetAllowableLeaveDaysMutation();
+
+  const [
+    recalculateCedisForGrade,
+    {
+      data: recalculatedData,
+      isSuccess: isRecalculatingSuccess,
+      error: recalculatingError,
+    },
+  ] = useUpdateCedisMutation();
 
   const {
     data: rankListData,
@@ -91,6 +100,30 @@ const Ranks = () => {
     }
   };
 
+  const handleRecalculateCedis = async () => {
+    const result = await Swal.fire({
+      title: "Recalculate GHS Salary",
+      text: "This will update GHS salaries using the current USD→GHS exchange rate. Continue?",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonColor: "#0000bb",
+      cancelButtonColor: "#6b6a66",
+      confirmButtonText: "Update",
+      cancelButtonText: "Cancel",
+    });
+
+    if (result.isConfirmed) {
+      try {
+        await recalculateCedisForGrade(undefined); // ✅ no argument
+        refetch(); // refresh the ranks table
+        Swal.fire("Updated!", "All GHS values have been updated.", "success");
+      } catch (err) {
+        console.error(err);
+        Swal.fire("Error", "Failed to update GHS values.", "error");
+      }
+    }
+  };
+
   useEffect(() => {
     if (isDeletingSuccess) {
       const message = `${deletedData?.message}` || "Completed";
@@ -114,7 +147,7 @@ const Ranks = () => {
         });
       }
     }
-  }, [isDeletingSuccess, deletionError, deletedData]);
+  }, [isDeletingSuccess, deletionError]);
 
   useEffect(() => {
     if (isResetting) {
@@ -139,7 +172,32 @@ const Ranks = () => {
         });
       }
     }
-  }, [isResetting, resetError, resetData]);
+  }, [isResetting, resetError]);
+
+  useEffect(() => {
+    if (isRecalculatingSuccess) {
+      const message =
+        recalculatedData?.message || "Cedi values updated successfully";
+      Swal.fire({
+        title: message,
+        icon: "success",
+        timer: 5000,
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      });
+    }
+
+    if (recalculatingError) {
+      const errorData = recalculatingError as any;
+      Swal.fire({
+        title: "Oops...",
+        text: errorData?.data?.error || "Failed to update GHS values.",
+        icon: "error",
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      });
+    }
+  }, [isRecalculatingSuccess, recalculatingError, recalculatedData]);
 
   const handleEditPopUp = (rank: any) => {
     setRank(rank);
@@ -220,6 +278,14 @@ const Ranks = () => {
               />
             </div>
             <div className="flex gap-5">
+              <button
+                className={`${styles.primary_button} bg-yellow-600 focus:ring-yellow-800 hover:bg-yellow-800`}
+                onClick={handleRecalculateCedis}
+                title="Recalculate salary values using current exchange rate"
+              >
+                <RxReset size={18} />
+                <span className="max-md:hidden">Recalculate Salary Values</span>
+              </button>
               <button
                 className={`${styles.primary_button}`}
                 onClick={() => setAdd(true)}
