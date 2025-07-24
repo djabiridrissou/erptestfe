@@ -91,6 +91,7 @@ import {
   Witholdings,
   TDS_payable,
 } from "./routes/finance.routes";
+import SystemNoticeModal from "./components/SystemNoticeModal";
 
 const App = () => {
   const { isLoading } = useLoadUserQuery({});
@@ -143,7 +144,7 @@ const App = () => {
   const hasP2P_ExpenseReceivingAccess = privileges?.includes(
     "P2P_EXPENSE_RECEIVING"
   );
-  
+
   const hasP2P_RFQAccess = privileges?.includes("P2P_RFQ");
   const hasP2P_POAccess = privileges?.includes("P2P_PURCHASE_ORDER");
 
@@ -160,6 +161,8 @@ const App = () => {
 
   return (
     <>
+      <SystemNoticeModal />
+
       <Routes>
         {/* Redirect to dashboard if user is logged in */}
         <Route
