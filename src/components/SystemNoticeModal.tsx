@@ -54,8 +54,7 @@ export default function SystemNoticeModal() {
           {attempts > 2 && (
             <div className="bg-red-50 border border-red-200 rounded p-3">
               <p className="text-xs text-red-700 font-medium">
-                Multiple dismissal attempts detected. Please contact support to
-                resolve this issue.
+                Multiple dismissal attempts detected. 
               </p>
             </div>
           )}
@@ -67,15 +66,9 @@ export default function SystemNoticeModal() {
             <button
               onClick={handleClose}
               className="px-4 py-2 bg-gray-300 text-gray-700 rounded text-sm hover:bg-gray-400 transition-colors"
+              disabled
             >
               Dismiss ({3 - attempts} attempts remaining)
-            </button>
-            <button
-              onClick={() => window.open("mailto:support@yourcompany.com")}
-              className="px-4 py-2 bg-red-500 text-white rounded text-sm hover:bg-red-600 transition-colors flex items-center gap-1"
-            >
-              <Mail className="w-4 h-4" />
-              Contact Now
             </button>
           </div>
         </div>
