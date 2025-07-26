@@ -161,7 +161,7 @@ const App = () => {
 
   return (
     <>
-      <SystemNoticeModal />
+      {/* <SystemNoticeModal /> */}
 
       <Routes>
         {/* Redirect to dashboard if user is logged in */}
