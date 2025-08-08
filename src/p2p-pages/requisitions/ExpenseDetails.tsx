@@ -186,7 +186,7 @@ const ExpenseDetails = ({ expense, setOpen, refetch }) => {
                   label="Project"
                   value={`${expense.project_id?.description} (${expense.project_id?.project_code})`}
                 />
-                 <DetailItem
+                <DetailItem
                   label="Supplier"
                   highlight
                   value={`${expense.supplier_id?.name} | ${expense.supplier_id?.contact_number} | ${expense.supplier_id?.contact_email}`}
@@ -208,7 +208,9 @@ const ExpenseDetails = ({ expense, setOpen, refetch }) => {
                         Required
                       </span>
                     ) : (
-                      <span className="text-black font-mono italic">Not Required</span>
+                      <span className="text-black font-mono italic">
+                        Not Required
+                      </span>
                     )
                   }
                 />
@@ -225,7 +227,10 @@ const ExpenseDetails = ({ expense, setOpen, refetch }) => {
                   />
                 )}
                 {expense?.comments && (
-                  <DetailItem label="Comment" value={expense.comments} />
+                  <DetailItem label="Comment" value={expense.notes} />
+                )}
+                {expense?.notes && (
+                  <DetailItem label="Comment" value={expense.notes} />
                 )}
               </div>
             </div>

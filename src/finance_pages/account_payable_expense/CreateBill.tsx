@@ -320,7 +320,6 @@ const CreateBill = ({ setOpen, refetch }) => {
     });
   };
 
-  console.log("selectedPO",selectedPO)
   const handleTogglePartialInvoice = () => {
     const newPartialState = !values.is_partial_invoice;  
     setFieldValue("is_partial_invoice", newPartialState);
@@ -503,7 +502,6 @@ const CreateBill = ({ setOpen, refetch }) => {
                   onChange={handleReqSelectionChange}
                   onSearch={(val) => setSearchTerm(val)}
                   optionFilterProp="label"
-                  filterOption={false}
                 >
                   {expenseData?.data.map((req) => (
                     <Option

@@ -531,7 +531,7 @@ const PurchaseOrderList = () => {
                           className="border border-yellow-500 text-yellow-500 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer disabled:pointer-events-none disabled:border-yellow-200 disabled:text-yellow-200"
                           title="Edit"
                           onClick={() => handleEditPopUp(item)}
-                          disabled={item.status !== "Pending"}
+                          // disabled={item.status !== "Pending"}
                         >
                           <FaEdit size={14} className="" />
                         </button>

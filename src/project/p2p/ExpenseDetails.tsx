@@ -232,6 +232,17 @@ const ExpenseDetails = ({ expense, setOpen, refetch }: any) => {
                     </span>
                   </p>
                   <p className="text-sm">
+                    <span className="font-semibold text-black">
+                      Updated By:
+                    </span>{" "}
+                    <span className="">
+                      {expense?.updated_by &&
+                        expense?.updated_by?.firstname +
+                          " " +
+                          expense?.updated_by?.lastname}{" "}
+                    </span>
+                  </p>
+                  <p className="text-sm">
                     <span className="font-semibold text-black">Action By:</span>{" "}
                     <span className="">
                       {expense?.validated_by &&
