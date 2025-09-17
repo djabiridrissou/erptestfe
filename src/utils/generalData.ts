@@ -60,8 +60,8 @@ export const deliveryAddresses = [
     value: "Sunyani - Terchire, Plot No. 94, HT-0663-7364 (Terchire Workshop Office)",
   },
   {
-    label: "Jodi Drilling Services , Kenyasi-Sunyani Rd, HQ-0055-9056 (Kenyasi Office)",
-    value: "Jodi Drilling Services , Kenyasi-Sunyani Rd, HQ-0055-9056 (Kenyasi Office)",
+    label: "Jodi Drilling Services LTD , Kenyasi-Sunyani Rd, HQ-0055-9056 (Kenyasi Office)",
+    value: "Jodi Drilling Services LTD, Kenyasi-Sunyani Rd, HQ-0055-9056 (Kenyasi Office)",
   },
   {
     label: "Other",
