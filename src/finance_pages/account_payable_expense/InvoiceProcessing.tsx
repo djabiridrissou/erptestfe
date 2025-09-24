@@ -23,7 +23,6 @@ import { useFetchWithholdingsQuery } from "../../redux/features/finance/witholdi
 import { FaClipboardList } from "react-icons/fa";
 import CreateExpenseBill from "./CreateBill";
 
-
 type CalculationInput = {
   amount: any;
   discount: any;
@@ -262,8 +261,6 @@ const InvoiceProcessing = () => {
 
       {add && <CreateExpenseBill setOpen={setAdd} refetch={refetch} />}
 
-      
-
       {view && (
         <ExpenseInvoiceDetails
           setOpen={setView}
@@ -325,6 +322,7 @@ const InvoiceProcessing = () => {
               <tr>
                 <th className={`${styles.th} border`}>#</th>
                 <th className={`${styles.wide_tb_th2} border`}>No</th>
+                <th className={`${styles.wide_tb_th} border`}>Inv. No</th>
                 <th className={`${styles.wide_tb_th} border`}>Due Date</th>
                 <th className={`${styles.wide_tb_th} border`}>Request No</th>
                 <th className={`${styles.wide_tb_th} border text-right`}>
@@ -364,6 +362,13 @@ const InvoiceProcessing = () => {
                           {item?.invoice_no}
                         </span>
                       </span>
+                    </td>
+
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item?.supplier_invoice_no}
+                    >
+                      {item?.supplier_invoice_no}
                     </td>
 
                     <td
@@ -599,7 +604,7 @@ const CreateBill = ({ setOpen, refetch }: any) => {
       searchTerm,
       sortField: "createdAt",
       sortOrder: "desc",
-      status: "Approved"
+      status: "Approved",
     },
     {
       refetchOnFocus: true,
@@ -945,7 +950,9 @@ const CreateBill = ({ setOpen, refetch }: any) => {
                     value={expense?._id}
                     label={`${expense.expense_req_no} ${expense.type} `}
                   >
-                    {`${expense.expense_req_no} - ${expense.type} ${expense.requireReceipt ?`**** ${expense.status}` : ""} `}
+                    {`${expense.expense_req_no} - ${expense.type} ${
+                      expense.requireReceipt ? `**** ${expense.status}` : ""
+                    } `}
                   </Option>
                 ))}
             </Select>

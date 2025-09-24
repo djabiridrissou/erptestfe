@@ -225,6 +225,7 @@ const PaidInvoices = () => {
               <tr>
                 <th className={styles.th}>#</th>
                 <th className={styles.th}>No</th>
+                <th className={`${styles.wide_tb_th} border`}>Inv. No</th>
                 <th className={`${styles.wide_tb_th} border`}>Payment Date</th>
                 <th className={`${styles.wide_tb_th} border`}>Paid Amount</th>
                 <th className={`${styles.th} border font-extrabold`}>CY</th>
@@ -254,6 +255,12 @@ const PaidInvoices = () => {
                       title={item.invoice_no}
                     >
                       {item?.invoice_no}
+                    </td>
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item?.supplier_invoice_no}
+                    >
+                      {item?.supplier_invoice_no}
                     </td>
                     <td
                       className={`${styles.td} border truncate-25`}

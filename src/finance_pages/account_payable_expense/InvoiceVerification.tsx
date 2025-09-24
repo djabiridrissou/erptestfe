@@ -274,6 +274,7 @@ const InvoiceVerification = () => {
               <tr>
                 <th className={`${styles.th} border`}>#</th>
                 <th className={`${styles.wide_tb_th2} border`}>No</th>
+                <th className={`${styles.wide_tb_th} border`}>Inv. No</th>
                 <th className={`${styles.wide_tb_th} border`}>Due Date</th>
                 <th className={`${styles.wide_tb_th} border`}>Request No</th>
                 <th className={`${styles.wide_tb_th} border text-right`}>Total Amount</th>
@@ -312,6 +313,13 @@ const InvoiceVerification = () => {
                         </span>
                       </span>{" "}
                     </td>
+                    <td
+                      className={`${styles.td} border truncate-25`}
+                      title={item?.supplier_invoice_no}
+                    >
+                      {item?.supplier_invoice_no}
+                    </td>
+
                     <td
                       className={`${styles.td} border truncate-25`}
                       title={item.due_date}
