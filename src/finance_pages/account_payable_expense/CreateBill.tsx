@@ -1349,7 +1349,7 @@ const CreateBill = ({ setOpen, refetch }) => {
             onClick={() => handleSubmit()}
             loading={isLoading}
             disabled={!selectedPO || isLoading}
-            className="!bg-[#99002E] hover:!bg-[#99001B]"
+            className="!bg-[#1F69B3] hover:!bg-[#0D47A1]"
           >
             Submit Bill
           </Button>

@@ -188,7 +188,7 @@ const LeaveForm = ({ open, onCancel, refetchLeaves, initialLeaveData }) => {
               type="primary"
               htmlType="submit"
               loading={isCreating || isUpdating}
-              className="bg-[#99002E] hover:!bg-[#99001B]"
+              className="bg-[#1F69B3] hover:!bg-[#0D47A1]"
             >
               {isEditing ? "Update Request" : "Submit Application"}
             </Button>
@@ -443,7 +443,7 @@ const LeaveSectionContent = ({ employee }: LeaveSectionProps) => {
         <Col>
           <Button
             type="primary"
-            className="bg-[#99002E] hover:!bg-[#99001B]"
+            className="bg-[#1F69B3] hover:!bg-[#0D47A1]"
             icon={<PlusOutlined />}
             onClick={handleAddNew}
           >

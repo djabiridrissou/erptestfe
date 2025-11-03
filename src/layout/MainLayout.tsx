@@ -49,7 +49,7 @@ const MainLayout = () => {
             <footer
               className={`absolute bottom-3 pl-2 text-xs dark:text-white transition-all duration-300`}
             >
-              © 2024, PANEOTECH{" "}
+              © 2024, UNCDF Digital Agriculture{" "}
             </footer>
 
             <div className="football-overlay"></div>

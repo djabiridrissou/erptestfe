@@ -139,7 +139,7 @@ const Login = () => {
         </div>
       </div>
       <p className="text-[11px] text-center m-[3px]">
-        © 2024, PANEOTECH
+        © 2024, UNCDF Digital Agriculture
       </p>
     </>
   );

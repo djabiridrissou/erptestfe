@@ -86,7 +86,7 @@ const PayNow = ({ invoice, setOpen, refetch }) => {
           cancelButtonColor: "#6b6a66",
           confirmButtonText: "Proceed Anyway",
           cancelButtonText: "Cancel",
-          confirmButtonColor: "#99002E",
+          confirmButtonColor: "#1F69B3",
           showConfirmButton: true,
         }).then((result) => {
           if (result.isConfirmed) proceedWithPayment();

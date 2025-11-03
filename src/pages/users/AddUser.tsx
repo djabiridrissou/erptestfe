@@ -449,7 +449,7 @@ const AddUser = ({ setOpen, refetch }) => {
           <button
             type="submit"
             onClick={() => handleSubmit()}
-            className="px-6 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#99002E] hover:bg-[#99001B] disabled:opacity-50"
+            className="px-6 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#1F69B3] hover:bg-[#0D47A1] disabled:opacity-50"
             disabled={isLoading}
           >
             {isLoading ? "Creating..." : "Create User"}

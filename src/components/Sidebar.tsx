@@ -132,7 +132,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
         collapsedWidth={56}
         collapsed={!sidebarOpen}
         trigger={null}
-        className="custom-sider h-screen overflow-hidden transition-all duration-500 !bg-[#660013] shadow-custom"
+        className="custom-sider h-screen overflow-hidden transition-all duration-500 !bg-[#1F5FA3] shadow-custom"
         style={{
           position: "fixed",
           height: "100vh",
@@ -141,11 +141,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
         <Menu
           theme="light"
           mode="inline"
-          className="sidebar flex flex-col mt-2 !bg-[#660013] "
+          className="sidebar flex flex-col mt-2 !bg-[#1F5FA3] "
           openKeys={openKeys}
           onOpenChange={handleOpenChange}
           style={{
-            backgroundColor: "#660013",
+            backgroundColor: "#1F5FA3",
           }}
           items={[
             // Dashboard
@@ -269,7 +269,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                 },
               ],
 
-              className: `${!hasHRAccess && "hidden"}`,
+              className: `!hidden`,
             },
 
             // Payroll
@@ -412,7 +412,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                   className: `${!hasPayrollReportAccess && "hidden"}`,
                 },
               ],
-              className: `${!hasPayrollAccess && "hidden"}`,
+              className: `!hidden`,
             },
 
             // Project Management
@@ -444,7 +444,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
               key: "asset",
               icon: <MdOutlineInventory size={17} />,
               label: <Link to="/assets-mgt">ASSET MGT</Link>,
-              className: `!text-base !text-white !font-medium`,
+              className: `!text-base !text-white !font-medium !hidden`,
             },
 
             //P2P

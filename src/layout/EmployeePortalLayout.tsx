@@ -52,7 +52,7 @@ const EmployeePortalLayout = () => {
             <Outlet />
           </div>
           <footer className="text-[11px]">
-            © 2024, PANEOTECH
+            © 2024, UNCDF Digital Agriculture
           </footer>
         </Layout>
       </div> */}

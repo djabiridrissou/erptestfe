@@ -44,7 +44,7 @@ h6 {
 }
 
 .custom-sider::-webkit-scrollbar-thumb {
-  background-color: #B00020 !important; 
+  background-color: #1976D2 !important; 
   border-radius: 5px !important;
 }
 
@@ -55,12 +55,12 @@ h6 {
 
 /* Override the default Ant Design styling and apply your custom background color when the menu item is active */
 .ant-menu-item-selected {
-  background-color: #B00020 !important; 
+  background-color: #1976D2 !important; 
   color: white !important;
 }
 
 .dark .ant-menu-item-selected {
-  background-color: #660014 !important; 
+  background-color: #1565C0 !important; 
   color: white !important;
 }
 
@@ -73,19 +73,19 @@ h6 {
 
 
 .ant-menu-item:hover {
-  background-color: #D32F2F !important; 
+  background-color: #1565C0 !important; 
   color: white !important;
 }
 
 .dark .ant-menu-item:hover {
-  background-color: #7F0014 !important;
+  background-color: #1565C0 !important;
 }
 
 
 /* Ant Design submenu override */
 .ant-menu-submenu-popup,
 .ant-menu-sub {
-  background-color: #99001B !important;
+  background-color: #0D47A1 !important;
 }
 .ant-menu-item,
 .ant-menu-title-content {

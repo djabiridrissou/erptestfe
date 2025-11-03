@@ -328,12 +328,12 @@ const Login = () => {
           <div className="py-6 bg-gray-50 border-t border-gray-200">
             <div className="text-center">
               <div className="flex items-center justify-center gap-2 mb-3">
-                <div className="bg-black text-white px-3 py-1 rounded text-sm font-bold">
+                <div className="bg-[#1F69B3] text-white px-3 py-1 rounded text-sm font-bold">
                   DEMO
                 </div>
-                <span className="text-gray-600 font-medium">Proposed by</span>
-                <div className="bg-black text-white px-4 py-1 rounded font-bold">
-                  PANEOTECH
+                <span className="text-gray-600 font-medium">Supported by</span>
+                <div className="bg-[#1F69B3] text-white px-4 py-1 rounded font-bold">
+                  UNCDF
                 </div>
               </div>
               <p className="text-gray-500 text-sm mb-1">

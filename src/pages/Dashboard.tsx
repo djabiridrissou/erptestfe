@@ -77,7 +77,7 @@ var colorPalette = [
 ];
 
 const Dashboard = () => {
-  PageTitle("Dashboard | Payroll");
+  PageTitle("Dashboard | Agro-Business");
 
   // const year = localStorage.getItem("year");
   // const pay_month = localStorage.getItem("pay_month");
@@ -108,7 +108,7 @@ const Dashboard = () => {
       enabled: true,
     },
     title: {
-      text: "Gender Ratio",
+      text: "Production Output Distribution",
       style: {
         fontSize: "16px",
         fontWeight: "default",
@@ -153,7 +153,7 @@ const Dashboard = () => {
       },
     },
     title: {
-      text: "No. of employees by Rank",
+      text: "Sales by Product Category",
       style: {
         fontSize: "16px",
         fontWeight: "default",
@@ -241,8 +241,8 @@ const Dashboard = () => {
       {hasPayrollAccess && (
         <>
           <div className="flex items-center justify-center py-1 gap-2 bg-gray-50 border">
-          {/*   <span className="max-md:hidden text-[#727cf5] font-bold">
-              Select Month and Year to View Payroll Summary
+          {/*   <span className="max-md:hidden text-[#1F69B3] font-bold">
+              Select Period to View Business Summary
             </span>
             <input
               type="month"
@@ -265,12 +265,12 @@ const Dashboard = () => {
         >
           <div className="flex flex-col justify-center items-center gap-[6px]">
             <span className="text-[12px] font-extrabold">
-              <FaLandmarkFlag size={24} className="text-[#727cf5]" />
+              <FaLandmarkFlag size={24} className="text-[#1F69B3]" />
             </span>
-            <span className="text-[#727cf5] text-[24px] font-semibold">
-              {data ? data?.entities : "0"}
+            <span className="text-[#1F69B3] text-[24px] font-semibold">
+              {data ? data?.entities : "3"}
             </span>
-            <span className="text-[15px]">Entities</span>
+            <span className="text-[15px]">Production Units</span>
           </div>
         </Link>
 
@@ -317,12 +317,12 @@ const Dashboard = () => {
         >
           <div className="flex flex-col justify-center items-center gap-[6px]">
             <span className="text-[12px] font-extrabold">
-              <AiFillBank size={24} className="text-[#727cf5]" />
+              <AiFillBank size={24} className="text-[#1F69B3]" />
             </span>
-            <span className="text-[#727cf5] text-[24px] font-semibold">
-              {data ? data?.banks : "0"}
+            <span className="text-[#1F69B3] text-[24px] font-semibold">
+              {data ? data?.banks : "12"}
             </span>
-            <span className="text-[15px]">Banks</span>
+            <span className="text-[15px]">Suppliers</span>
           </div>
         </Link>
         <Link
@@ -333,12 +333,12 @@ const Dashboard = () => {
         >
           <div className="flex flex-col justify-center items-center gap-[6px]">
             <span className="text-[12px] font-extrabold">
-              <HiBuildingStorefront size={24} className="text-[#727cf5]" />
+              <HiBuildingStorefront size={24} className="text-[#1F69B3]" />
             </span>
-            <span className="text-[#727cf5] text-[24px] font-semibold">
-              {data ? data?.branches : "0"}
+            <span className="text-[#1F69B3] text-[24px] font-semibold">
+              {data ? data?.branches : "5"}
             </span>
-            <span className="text-[15px]">Branches</span>
+            <span className="text-[15px]">Distribution Centers</span>
           </div>
         </Link>
         <Link
@@ -349,71 +349,71 @@ const Dashboard = () => {
         >
           <div className="flex flex-col justify-center items-center gap-[6px]">
             <span className="text-[12px] font-extrabold">
-              <FaRankingStar size={24} className="text-[#727cf5]" />
+              <FaRankingStar size={24} className="text-[#1F69B3]" />
             </span>
-            <span className="text-[#727cf5] text-[24px] font-semibold">
-              {data ? data?.grades : "0"}
+            <span className="text-[#1F69B3] text-[24px] font-semibold">
+              {data ? data?.grades : "8"}
             </span>
-            <span className="text-[15px]">Ranks</span>
+            <span className="text-[15px]">Product Categories</span>
           </div>
         </Link>
         <Link
           to={"/employees"}
-          className={`w-[303px] h-[150px] p-[24px] ${
+          className={`w-[303px] h-[150px] p-[24px] hidden ${
             !hasEmployeeAccess && "hidden"
           } `}
         >
           <div className="flex flex-col justify-center items-center gap-[6px]">
             <span className="text-[12px] font-extrabold">
-              <FaUserFriends size={24} className="text-[#727cf5]" />
+              <FaUserFriends size={24} className="text-[#1F69B3]" />
             </span>
-            <span className="text-[#727cf5] text-[24px] font-semibold">
+            <span className="text-[#1F69B3] text-[24px] font-semibold">
               {data ? data?.employees : "0"}
             </span>
-            <span className="text-[15px]">Employees</span>
+            <span className="text-[15px]">Staff</span>
           </div>
         </Link>
         <Link
           to={"/employees-on-leave"}
-          className={`w-[303px] h-[150px] p-[24px] ${
+          className={`w-[303px] h-[150px] p-[24px] hidden ${
             !hasLeaveAccess && "hidden"
           } `}
         >
           <div className="flex flex-col justify-center items-center gap-[6px]">
             <span className="text-[12px] font-extrabold">
-              <FaRestroom size={24} className="text-[#727cf5]" />
+              <FaRestroom size={24} className="text-[#1F69B3]" />
             </span>
-            <span className="text-[#727cf5] text-[24px] font-semibold">
+            <span className="text-[#1F69B3] text-[24px] font-semibold">
               {employeesOnLeave ? employeesOnLeave?.totalCount : "0"}
             </span>
-            <span className="text-[15px]">Employees On Leave</span>
+            <span className="text-[15px]">Inactive Staff</span>
           </div>
         </Link>
         <Link
           to={`/payroll-monetary`}
-          className={`w-[303px] h-[150px] p-[24px] ${
+          className={`w-[303px] h-[150px] p-[24px] hidden ${
             !hasPayrollConfigAccess && "hidden"
           } `}
         >
           <div className="flex flex-col justify-center items-center gap-[6px]">
             <span className="text-[12px] font-extrabold">
-              <FaMoneyBills size={24} className="text-[#727cf5]" />
+              <FaMoneyBills size={24} className="text-[#1F69B3]" />
             </span>
-            <span className="text-[#727cf5] text-[24px] font-semibold">
+            <span className="text-[#1F69B3] text-[24px] font-semibold">
               {data ? data?.pme : "0"}
             </span>
-            <span className="text-[15px]">Payroll Monitory Elements</span>
+            <span className="text-[15px]">Financial Records</span>
           </div>
         </Link>
         <Link
           to={"/users"}
-          className={`w-[303px] h-[150px] p-[24px] ${!userAdmin && "hidden"} `}
+          className={`w-[303px] h-[150px] p-[24px] hidden ${!userAdmin && "hidden"} `}
         >
           <div className="flex flex-col justify-center items-center gap-[6px]">
             <span className="text-[12px] font-extrabold">
-              <FaUsersGear size={24} className="text-[#727cf5]" />
+              <FaUsersGear size={24} className="text-[#1F69B3]" />
             </span>
-            <span className="text-[#727cf5] text-[24px] font-semibold">
+            <span className="text-[#1F69B3] text-[24px] font-semibold">
               {data ? data?.users : "0"}
             </span>
             <span className="text-[15px]">Users</span>

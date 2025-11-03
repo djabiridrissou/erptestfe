@@ -101,7 +101,7 @@ const ChangePasswordForm = () => {
         </Form.Item>
 
         <Form.Item>
-          <Button type="primary" className="bg-[#99002E] hover:!bg-[#99001B]" htmlType="submit" loading={isLoading}>
+          <Button type="primary" className="bg-[#1F69B3] hover:!bg-[#0D47A1]" htmlType="submit" loading={isLoading}>
             Update Password
           </Button>
         </Form.Item>
