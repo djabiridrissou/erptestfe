@@ -52,7 +52,7 @@ const EmployeePortalLayout = () => {
             <Outlet />
           </div>
           <footer className="text-[11px]">
-            © 2024, Calculus Solutions Limited
+            © 2024, PANEOTECH
           </footer>
         </Layout>
       </div> */}
@@ -74,7 +74,7 @@ const EmployeePortalLayout = () => {
             <footer
               className={`absolute bottom-3 pl-2 text-xs dark:text-white transition-all duration-300`}
             >
-              {/* © 2024, Calculus Solutions Limited{" "} */}
+              {/* © 2024, PANEOTECH{" "} */}
             </footer>
 
             <div className="football-overlay"></div>

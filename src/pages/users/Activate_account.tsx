@@ -116,7 +116,7 @@ const Activate_account = () => {
         </div>
       </div>
       <p className="text-[11px] text-center m-[3px]">
-        © 2024, Calculus Solutions Limited
+        © 2024, PANEOTECH
       </p>
     </>
   );
