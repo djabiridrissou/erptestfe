@@ -12,9 +12,7 @@ import {
   formatNumber,
 } from "../../utils/helperFunction";
 
-const TaxReportOnTestRunPage = () => {
-  PageTitle("Tax Report | Payroll");
-
+const TaxReportOnTestRunPage = ({currency}) => {
   const year1 = localStorage.getItem("year");
   const pay_month = localStorage.getItem("pay_month");
   // const forecast = localStorage.getItem("forecast");
@@ -35,6 +33,7 @@ const TaxReportOnTestRunPage = () => {
     month: pay_month,
     year: year1,
     forecast,
+    currency
   });
 
   const handleChangePage = (page: any) => {
@@ -63,11 +62,11 @@ const TaxReportOnTestRunPage = () => {
           </h1>
           <div>
             <button
-              className="flex items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
+              className={styles.export_btn}
               onClick={() =>
                 exportData(
-                  `reports/export-tax?forecast=${forecast}&year=${year1}&month=${pay_month}`,
-                  `Tax_report_${pay_month}_${year1}`
+                  `reports/export-tax?forecast=${forecast}&year=${year1}&month=${pay_month}&currency=${currency}`,
+                  `Tax_report_${pay_month}_${year1}_${currency}`
                 )
               }
             >
@@ -139,7 +138,16 @@ const TaxReportOnTestRunPage = () => {
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
-
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} `}
+                        onClick={() => handleSort("ghana_card_number")}
+                      >
+                        <span>Ghana Card No</span>
+                        {sortField === "ghana_card_number" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span}`}
@@ -296,6 +304,9 @@ const TaxReportOnTestRunPage = () => {
                         </td>
                         <td className={`${styles.td} border`}>
                           {employee.full_name}
+                        </td>
+                        <td className={`${styles.td} border`}>
+                          {employee?.ghana_card_number}
                         </td>
                         <td className={`${styles.td} border`}>
                           {employee.employment_type}

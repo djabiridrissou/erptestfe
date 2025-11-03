@@ -6,7 +6,7 @@ export const userApi = apiSlice.injectEndpoints({
       any,
       {
         page: number;
-        limit: any;
+        limit?: any;
         searchTerm: string;
         sortOrder: string;
         sortField: string;
@@ -26,73 +26,25 @@ export const userApi = apiSlice.injectEndpoints({
       }),
     }),
     userPrivileges: builder.query({
-      query: () => ({
-        url: `/users/privileges`,
+      query: ({ sortField, sortOrder }) => ({
+        url: `/users/privileges?sortOrder=${sortOrder}&sortField=${sortField}`,
         method: "GET",
         credentials: "include" as const,
       }),
     }),
     userStore: builder.mutation({
-      query: ({
-        firstname,
-        lastname,
-        other_names,
-        email,
-        phone,
-        type,
-        privilege_ids,
-        // password,
-      }) => ({
+      query: ({ payload }) => ({
         url: "/users/store",
         method: "POST",
-        body: {
-          firstname,
-          lastname,
-          other_names,
-          email,
-          type,
-          phone,
-          // password,
-          privilege_ids,
-        },
+        body: payload,
         credentials: "include" as const,
       }),
     }),
-    userUpdate: builder.mutation<
-      any,
-      {
-        idToEdit: string;
-        firstname: string;
-        lastname: string;
-        other_names: string;
-        email: string;
-        phone: string;
-        type: string;
-        privilege_ids: string;
-      }
-    >({
-      query: ({
-        idToEdit,
-        firstname,
-        lastname,
-        other_names,
-        email,
-        phone,
-        type,
-        privilege_ids,
-      }) => ({
+    userUpdate: builder.mutation({
+      query: ({ payload }) => ({
         url: `/users/update/`,
         method: "PATCH",
-        body: {
-          _id: idToEdit,
-          firstname,
-          lastname,
-          other_names,
-          email,
-          phone,
-          type,
-          privilege_ids,
-        },
+        body: payload,
         credentials: "include" as const,
       }),
     }),
@@ -188,3 +140,7 @@ export const {
   useUserRequestOTPResetMutation,
   useUserVerifyOTPResetMutation,
 } = userApi;
+
+
+
+

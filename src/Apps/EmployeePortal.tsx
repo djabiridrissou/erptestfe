@@ -19,6 +19,17 @@ import Rejected_overtime from "../employee_portal_pages/overtiime_mgt/ERejected_
 import EmployeeRequestOtpReset from "../employee_portal_pages/reset_password/EmployeeRequestOtpReset";
 import EmployeeSetNewPassword from "../employee_portal_pages/reset_password/EmployeeSetNewPassword";
 import EBatch_overtime from "../employee_portal_pages/overtiime_mgt/EBatch_overtime";
+import EProjects from "../employee_portal_pages/projects/EProjects";
+import EProjectDetails from "../employee_portal_pages/projects/EProjectDetails";
+import ETimelineMessages from "../employee_portal_pages/ETimelineMessages";
+
+// =====
+import ProfilePage from "../employee_portal_pages/pages/profile-page";
+import LeavePage from "../employee_portal_pages/pages/leave-page";
+import LeaveManagementPage from "../employee_portal_pages/pages/leave-management-page";
+import SettingsPage from "../employee_portal_pages/pages/settings-page";
+import AllStockRequistions from "@/employee_portal_pages/stock-requests/requisitions/AllStockRequistions";
+import ApproverAllStockRequistions from "@/employee_portal_pages/stock-requests/approver-requestions/ApproverAllStockRequistions";
 
 import { useSelector } from "react-redux";
 import { RootState } from "../redux/store";
@@ -85,7 +96,7 @@ const EmployeePortal = () => {
             employee ? <EmployeePortalLayout /> : <Navigate to="/employee" />
           }
         >
-          <Route index element={<DashboardEP />} />
+          <Route index element={<ProfilePage />} />
           <Route path="leave-history" element={<Leave />} />
           <Route path="notifications" element={<Notifications />} />
           <Route path="pending-leaves" element={<Pending_leaves />} />
@@ -96,6 +107,19 @@ const EmployeePortal = () => {
           <Route path="approved-overtime" element={<Approved_overtime />} />;
           <Route path="rejected-overtime" element={<Rejected_overtime />} />;
           <Route path="batch-overtime" element={<EBatch_overtime />} />;
+          <Route path="projects" element={<EProjects />} />;
+          <Route path="project/details/:id" element={<EProjectDetails />} />;
+          <Route path="messages" element={<ETimelineMessages />} />;
+          {/* new routes */}
+          <Route path="my-stock-requests" element={<AllStockRequistions />} />
+          <Route
+            path="stock-requests"
+            element={<ApproverAllStockRequistions />}
+          />
+          <Route path="profile" element={<ProfilePage />} />
+          <Route path="leave" element={<LeavePage />} />
+          <Route path="leave-management" element={<LeaveManagementPage />} />
+          <Route path="settings" element={<SettingsPage />} />
         </Route>
       </Routes>
     </>

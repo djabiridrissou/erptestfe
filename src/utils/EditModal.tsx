@@ -6,9 +6,10 @@ type Props = {
   Component: any;
   itemData: any;
   refetch?: any;
+  big?: boolean;
 };
 
-const EditModal: FC<Props> = ({ setOpen, Component, itemData, refetch }) => {
+const EditModal: FC<Props> = ({ setOpen, Component, itemData, refetch, big }) => {
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     // Check if the click occurred outside the Box
     if (e.target === e.currentTarget) {
@@ -18,11 +19,11 @@ const EditModal: FC<Props> = ({ setOpen, Component, itemData, refetch }) => {
 
   return (
     <div
-      className="fixed inset-0 z-[1000] flex items-center w-full mx-auto justify-center overflow-x-hidden bg-[#00000080] fade-in"
+      className="fixed inset-0 z-[1001] flex items-center w-full mx-auto justify-center overflow-x-hidden bg-[#00000080] fade-in"
       onClick={handleClose}
     >
-      <div className="absolute top-10 left-1/2 transform -translate-x-1/2 w-[550px] max-md:w-[300px] bg-white rounded-md shadow p-4 outline-none z-50 ">
-        <Component setOpen={setOpen} itemData={itemData} refetch={refetch} />
+      <div className={`absolute top-10 left-1/2 transform -translate-x-1/2 ${big ? `w-[800px]` : "w-[550px]"}  max-md:w-[300px] bg-white rounded-md shadow p-4 outline-none z-50`}>
+      <Component setOpen={setOpen} itemData={itemData} refetch={refetch} />
       </div>
     </div>
   );

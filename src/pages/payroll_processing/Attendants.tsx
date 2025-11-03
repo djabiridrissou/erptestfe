@@ -31,12 +31,13 @@ const Attendants = () => {
   const [sortField, setSortField] = useState("");
   const [sortOrder, setSortOrder] = useState("asc");
   const [selectedMonth, setSelectedMonth] = useState(getCurrentMonth());
+  const [exportAtt, setExportAtt] = useState(false);
+  const startDate = "2025-04-16";
+  const endDate = "2025-05-15";
 
   const { privileges } = useSelector((state: RootState) => state.auth);
 
-  const hasAttendanceUploadAccess = privileges?.includes(
-    "ATTENDANCE_UPLOAD_ACCESS"
-  );
+  const hasAttendanceUploadAccess = privileges?.includes("PAYROLL_TIMESHEET");
 
   let monthYear = selectedMonth.split("-");
   let year = monthYear[0];
@@ -151,10 +152,10 @@ const Attendants = () => {
 
   const calculateTotalHours = (days: any) => {
     const totalHours = days
-      ?.map((hour: any) => (hour > 0 ? hour : 0)) // Include only positive hours
-      ?.reduce((total: number, currentHour: number) => total + currentHour, 0); // Sum the hours
+      ?.map((hour: any) => (hour > 0 ? hour : 0)) 
+      ?.reduce((total: number, currentHour: number) => total + currentHour, 0); 
 
-    return totalHours || 0; // Return total or 0 if there are no hours
+    return totalHours || 0; 
   };
 
   const countAwardableHours = (clock_in, days_present) => {
@@ -184,6 +185,15 @@ const Attendants = () => {
           open={remove}
           setOpen={setRemove}
           Component={DeleteAttendanceEntry}
+          refetch={refetch}
+        />
+      )}
+
+      {exportAtt && (
+        <CustomModal
+          open={remove}
+          setOpen={setExportAtt}
+          Component={ExportAttendance}
           refetch={refetch}
         />
       )}
@@ -221,7 +231,7 @@ const Attendants = () => {
               <input
                 type="month"
                 id="month"
-                className={`${styles.input} text-[#6c757d] border-black border-[1px] !text-sm`}
+                className={`${styles.period_date_input}`}
                 value={selectedMonth}
                 onChange={handleDateChange}
               />
@@ -242,12 +252,19 @@ const Attendants = () => {
             {hasAttendanceUploadAccess && (
               <div className="flex items-center gap-2">
                 <button
-                  className="flex items-center justify-center gap-1 bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
+                  className="flex items-center justify-center gap-1 bg-[#39afd1] text-white py-[4px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
                   onClick={() => setAdd(true)}
                   disabled={!hasAttendanceUploadAccess}
                 >
                   <FaFile size={15} />
                   <span className="max-md:hidden">Load</span>
+                </button>
+                <button
+                  className="flex items-center justify-center gap-1 bg-[#39afd1] text-white py-[4px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
+                  onClick={() => setExportAtt(true)}
+                >
+                  <MdDownload size={18} />
+                  <span className="max-md:hidden flex">Export</span>
                 </button>
 
                 <button
@@ -262,7 +279,7 @@ const Attendants = () => {
               </div>
             )}
           </div>
-          <div className="table-wrapper max-h-[65vh] overflow-auto bg-white rounded-sm shadow-sm">
+          <div className="table-wrapper max-h-[65vh] overflow-auto bg-white shadow-sm">
             <div className="overflow-auto">
               <table className={`${styles.table}`}>
                 <thead className={`${styles.thead}`}>
@@ -564,8 +581,8 @@ const AwardHours = ({ isOpen, refetch, onClose, calendarData }) => {
   return (
     <Dialog open={isOpen} onClose={onClose}>
       <div className="fixed inset-0 bg-black/30" aria-hidden="true" />
-      <div className="fixed inset-0 flex items-center justify-center p-4">
-        <Dialog.Panel className="mx-auto max-w-md rounded bg-white p-6">
+      <div className="fixed inset-0 flex items-center justify-center">
+        <Dialog.Panel className="mx-auto max-w-md rounded bg-white p-6 max-h-[80vh] flex flex-col">
           <Dialog.Title className="text-lg font-medium leading-6 text-gray-900">
             Award Hours
           </Dialog.Title>
@@ -573,7 +590,9 @@ const AwardHours = ({ isOpen, refetch, onClose, calendarData }) => {
             Please enter the hours to award for the following days without
             clock-out.
           </Dialog.Description>
-          <div className="mt-4">
+
+          {/* Scrollable Content */}
+          <div className="mt-4 flex-grow overflow-y-auto px-5">
             <p className="text-black font-bold">
               Staff ID : {calendarData?.staff_id}
             </p>
@@ -600,6 +619,8 @@ const AwardHours = ({ isOpen, refetch, onClose, calendarData }) => {
                 </div>
               ))}
           </div>
+
+          {/* Footer */}
           <div className="mt-4 flex justify-end">
             <button
               className="mr-2 rounded-md bg-gray-300 px-4 py-2 text-sm text-gray-700"
@@ -617,6 +638,62 @@ const AwardHours = ({ isOpen, refetch, onClose, calendarData }) => {
         </Dialog.Panel>
       </div>
     </Dialog>
+
+    // <Dialog open={isOpen} onClose={onClose}>
+    //   <div className="fixed inset-0 bg-black/30" aria-hidden="true" />
+    //   <div className="fixed inset-0 flex items-center justify-center">
+    //     <Dialog.Panel className="mx-auto max-w-md rounded bg-white p-6">
+    //       <Dialog.Title className="text-lg font-medium leading-6 text-gray-900">
+    //         Award Hours
+    //       </Dialog.Title>
+    //       <Dialog.Description className="mt-2 text-sm text-gray-500">
+    //         Please enter the hours to award for the following days without
+    //         clock-out.
+    //       </Dialog.Description>
+    //       <div className="mt-4">
+    //         <p className="text-black font-bold">
+    //           Staff ID : {calendarData?.staff_id}
+    //         </p>
+    //         <br />
+    //         <br />
+    //         {daysWithClockInDetails.length > 0 &&
+    //           daysWithClockInDetails.map((entry, index) => (
+    //             <div
+    //               key={index}
+    //               className="flex items-center justify-between mb-4"
+    //             >
+    //               <div className="flex flex-col">
+    //                 <span className="text-gray-700">{entry.date}</span>
+    //                 <span className="text-gray-500">{entry.clockInTime}</span>
+    //               </div>
+    //               <input
+    //                 type="text" // Make sure this is text for flexibility in numeric parsing
+    //                 placeholder="Hours to Award"
+    //                 className="border border-gray-300 rounded px-2 py-1"
+    //                 style={{ width: "150px" }}
+    //                 value={hoursData[index]?.hours || ""} // Bind to the hours state
+    //                 onChange={(e) => handleHoursChange(index, e.target.value)} // Handle input change
+    //               />
+    //             </div>
+    //           ))}
+    //       </div>
+    //       <div className="mt-4 flex justify-end">
+    //         <button
+    //           className="mr-2 rounded-md bg-gray-300 px-4 py-2 text-sm text-gray-700"
+    //           onClick={onClose}
+    //         >
+    //           Cancel
+    //         </button>
+    //         <button
+    //           className="rounded-md bg-blue-600 px-4 py-2 text-sm text-white"
+    //           onClick={onSubmit}
+    //         >
+    //           Submit
+    //         </button>
+    //       </div>
+    //     </Dialog.Panel>
+    //   </div>
+    // </Dialog>
   );
 };
 
@@ -625,9 +702,10 @@ import "react-calendar/dist/Calendar.css";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import Swal from "sweetalert2";
-import { formatDate2, monthMap } from "../../utils/helperFunction";
+import { exportData, formatDate2, monthMap } from "../../utils/helperFunction";
 import { useSelector } from "react-redux";
 import { RootState } from "../../redux/store";
+import { MdDownload } from "react-icons/md";
 
 interface HighlightedCalendarProps {
   daysWithHours: { day: number; hours: number }[];
@@ -783,6 +861,116 @@ const DeleteAttendanceEntry = ({ setOpen, refetch }) => {
         <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
           <button type="submit" className={`${styles.small_btn} `}>
             {isLoading ? "Please wait" : "Remove"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};
+
+const ExportAttendance = ({ setOpen, refetch }) => {
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+
+  // Handle date changes
+  const handleStartDateChange = (e) => {
+    const selectedDate = e.target.value;
+    setStartDate(selectedDate);
+
+    // Ensure end date is not before start date
+    if (endDate && selectedDate > endDate) {
+      setEndDate("");
+    }
+  };
+
+  const handleEndDateChange = (e) => {
+    const selectedDate = e.target.value;
+    setEndDate(selectedDate);
+  };
+
+  const handleExport = async (e) => {
+    e.preventDefault();
+
+    try {
+      await exportData(
+        `hours/export-attendance?startDate=${startDate}&endDate=${endDate}`,
+        `Attendance_Report_${formatDate2(startDate)}-${formatDate2(endDate)}`
+      );
+
+      Swal.fire({
+        title: "Success!",
+        text: "Attendance report exported successfully.",
+        icon: "success",
+        confirmButtonColor: "#727cf5",
+        timer: 3000,
+      }).then(() => {
+        setOpen(false);
+        refetch();
+      });
+    } catch (err) {
+      Swal.fire({
+        title: "Error",
+        text: "Failed to export attendance report.",
+        icon: "error",
+        confirmButtonColor: "#727cf5",
+      });
+    }
+  };
+
+  return (
+    <div>
+      <div className="flex items-center justify-center fade-in">
+        <img src="/images/jodi-logo.png" alt="" />
+      </div>
+
+      <br />
+
+      <form className="space-y-4">
+        <div className="flex flex-col justify-center sm:flex-row gap-4">
+          <div className="flex flex-col gap-1  w-1/2">
+            <label
+              htmlFor="start-date"
+              className="text-sm font-medium text-gray-700"
+            >
+              Start Date
+            </label>
+            <input
+              type="date"
+              id="start-date"
+              value={startDate}
+              onChange={handleStartDateChange}
+              className={`px-3 py-1 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 ease-in-out`}
+              aria-label="Filter start date"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1 w-1/2">
+            <label
+              htmlFor="end-date"
+              className="text-sm font-medium text-gray-700"
+            >
+              End Date
+            </label>
+            <input
+              type="date"
+              id="end-date"
+              value={endDate}
+              onChange={handleEndDateChange}
+              min={startDate} 
+              className={`px-3 py-1 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 ease-in-out`}
+              aria-label="Filter end date"
+            />
+          </div>
+        </div>
+
+        <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
+          <button
+            type="submit"
+            className={`${styles.small_btn} flex items-center gap-2`}
+            onClick={handleExport}
+          >
+            <MdDownload size={18} />
+            {"Export"}
           </button>
         </div>
       </form>

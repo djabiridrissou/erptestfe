@@ -17,8 +17,27 @@ export const notificationApi = apiSlice.injectEndpoints({
         credentials: "include" as const,
       }),
     }),
+    markAllAsRead: builder.mutation({
+      query: ({ id }) => ({
+        url: `/users/read_all_notifications`,
+        method: "POST",
+        credentials: "include" as const,
+      }),
+    }),
+
+    deleteNotification: builder.mutation({
+      query: ({ id }) => ({
+        url: `/users/delete_notification/${id}`,
+        method: "GET",
+        credentials: "include" as const,
+      }),
+    }),
   }),
 });
 
-export const { useNotificationListQuery, useReadNotificationMutation } =
-  notificationApi;
+export const {
+  useNotificationListQuery,
+  useReadNotificationMutation,
+  useMarkAllAsReadMutation,
+  useDeleteNotificationMutation,
+} = notificationApi;

@@ -35,6 +35,7 @@ const authSlice = createSlice({
     userRegistration: (state, action: PayloadAction<{ token: string }>) => {
       state.token = action.payload.token;
     },
+
     userLogin: (
       state,
       action: PayloadAction<{

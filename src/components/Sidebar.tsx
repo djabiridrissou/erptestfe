@@ -4,6 +4,7 @@ const { Sider } = Layout;
 import {
   FaCalendarAlt,
   FaFileInvoiceDollar,
+  FaShoppingCart,
   FaUserFriends,
 } from "react-icons/fa";
 import { IoMdSettings, IoMdHome } from "react-icons/io";
@@ -13,17 +14,21 @@ import { FaSyncAlt } from "react-icons/fa";
 import { TbReport, TbSettingsBolt } from "react-icons/tb";
 import { AiFillBank } from "react-icons/ai";
 import { FaLandmarkFlag, FaMoneyBillTransfer } from "react-icons/fa6";
-import {
-  MdAccountBalance,
-  MdAssessment,
-  MdOutlineInventory,
-} from "react-icons/md";
+import { MdOutlineInventory } from "react-icons/md";
+import { TfiEmail } from "react-icons/tfi";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "../redux/store";
+import { useAllTimelineMessagesQuery } from "../redux/features/finance/projects";
 
 const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
+  // const { data: inboxData } = useAllTimelineMessagesQuery({
+  //   category: "inbox",
+  //   page: 1,
+  //   limit: 1,
+  // });
+
   const { privileges } = useSelector((state: RootState) => state.auth);
 
   const [openKeys, setOpenKeys] = useState([]);
@@ -47,10 +52,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
       }
     };
 
-    // Listen for resize events
     window.addEventListener("resize", handleResize);
 
-    // Clean up the event listener on component unmount
     return () => {
       window.removeEventListener("resize", handleResize);
     };
@@ -58,14 +61,64 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
 
   //assign privileges
   const hasHRAccess = privileges?.includes("HR_ACCESS");
+  const hasSectionAccess = privileges?.includes("HR_SECTION");
+  const hasEntitiesAccess = privileges?.includes("HR_ENTITIES");
+  const hasRankAccess = privileges?.includes("HR_RANK");
+  const hasBankAccess = privileges?.includes("HR_BANK");
+  const hasEmployeeAccess = privileges?.includes("HR_EMPLOYEE");
+  const hasLeaveAccess = privileges?.includes("HR_EMPLOYEE");
+  const hasHRCongfigAccess = privileges?.includes("HR_CONFIGURATION");
+
+  const hasSettingsAccess = privileges?.includes("SETTINGS_ACCESS");
+  const userAdmin = privileges?.includes("SETTINGS_USER_MANAGEMENT");
+  const hasBackupAccess = privileges?.includes("SETTINGS_BACKUP_RESTORE");
+
   const hasPayrollAccess = privileges?.includes("PAYROLL_ACCESS");
-  const hasFinalReportAccess = privileges?.includes("FINAL_REPORTS_ACCESS");
-  const hasPayrollProcessingAccess = privileges?.includes(
-    "PAYROLL_PROCESSING_ACCESS"
+  const hasPayrollConfigAccess = privileges?.includes("PAYROLL_CONFIGURATION");
+  const hasPayrollProcessingAccess = privileges?.includes("PAYROLL_PROCESSING");
+  const hasPayrollTimesheetAccess = privileges?.includes("PAYROLL_TIMESHEET");
+  const hasPayrollLeaveAccess = privileges?.includes(
+    "PAYROLL_LEAVE_ENCASHMENT"
   );
+  const hasPayrollOvertimeAccess = privileges?.includes("PAYROLL_OVERTIME");
+  const hasPayrollRunAccess = privileges?.includes("PAYROLL_RUN");
+  const hasPayrollTestRunAccess = privileges?.includes("PAYROLL_TEST_RUN");
+  const hasPayrollReportAccess = privileges?.includes("PAYROLL_REPORT");
+
   const hasInventoryAccess = privileges?.includes("INVENTORY_ACCESS");
-  const userAdmin = privileges?.includes("USERS_ADMINISTRATION");
-  const hasBackupAccess = privileges?.includes("BACKUP_ACCESS");
+  const hasProjectAccess = privileges?.includes("PROJECT_ACCESS");
+
+  const hasFinanceAccess = privileges?.includes("FINANCE_ACCESS");
+  const hasCOAAccess = privileges?.includes("FINANCE_COA");
+  const hasPurchaseAPAccess = privileges?.includes("FINANCE_PURCHASE_PAYABLE");
+  const hasExpenseAPAccess = privileges?.includes("FINANCE_EXPENSE_PAYABLE");
+  const hasTdsAPAccess = privileges?.includes("FINANCE_TDS_PAYABLE");
+  const hasBankCashbookAccess = privileges?.includes("FINANCE_BANK_CASHBOOK");
+  const hasRateCardAccess = privileges?.includes("FINANCE_RATE_CARD");
+
+  const hasP2PAccess = privileges?.includes("P2P_ACCESS");
+  const hasP2P_PurchaseRequestAccess = privileges?.includes(
+    "P2P_PURCHASE_REQUEST"
+  );
+  const hasP2P_ExpenseRequestsAccess = privileges?.includes(
+    "P2P_EXPENSE_REQUEST"
+  );
+
+  const hasP2P_ExpenseReceivingAccess = privileges?.includes(
+    "P2P_EXPENSE_RECEIVING"
+  );
+
+
+  
+
+  const hasP2P_RFQAccess = privileges?.includes("P2P_RFQ");
+  const hasP2P_POAccess = privileges?.includes("P2P_PURCHASE_ORDER");
+
+  const hasP2P_ReportAccess = privileges?.includes("P2P_REPORT");
+
+  const hasAssetAccess = privileges?.includes("ASSET_MANAGEMENT");
+
+  //old background hex #0B2230
 
   return (
     <Layout
@@ -74,32 +127,32 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
       }`}
     >
       <Sider
-        theme="dark"
-        width={256}
+        theme="light"
+        width={230}
         collapsedWidth={56}
         collapsed={!sidebarOpen}
         trigger={null}
-        className="custom-sider h-screen overflow-hidden transition-all duration-500 !bg-[#0B2230] shadow-custom"
+        className="custom-sider h-screen overflow-hidden transition-all duration-500 !bg-[#660013] shadow-custom"
         style={{
           position: "fixed",
           height: "100vh",
         }}
       >
         <Menu
-          theme="dark"
+          theme="light"
           mode="inline"
-          className="sidebar flex flex-col mt-2 !bg-[#0B2230]"
+          className="sidebar flex flex-col mt-2 !bg-[#660013] "
           openKeys={openKeys}
           onOpenChange={handleOpenChange}
           style={{
-            backgroundColor: "#0B2230",
+            backgroundColor: "#660013",
           }}
           items={[
             // Dashboard
             {
               key: "dashboard",
               icon: <IoMdHome size={17} />,
-              label: <Link to="/">Dashboard</Link>,
+              label: <Link to="/">DASHBOARD</Link>,
               className: "!text-base !text-white !font-medium",
             },
 
@@ -115,7 +168,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                   icon: <FaLandmarkFlag size={17} />,
                   label: "Sections",
                   children: [
-                    {
+                    hasEntitiesAccess && {
                       key: "entities",
                       label: <Link to="/entities">Entities</Link>,
                     },
@@ -127,11 +180,12 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                     //   key: "units",
                     //   label: <Link to="/units">Units</Link>,
                     // },
-                    {
+                    hasRankAccess && {
                       key: "ranks",
                       label: <Link to="/ranks">Ranks</Link>,
                     },
                   ],
+                  className: `${!hasSectionAccess && "!hidden"} `,
                 },
 
                 // Banks
@@ -149,6 +203,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                       label: <Link to="/branches">Bank Branches</Link>,
                     },
                   ],
+                  className: `${!hasBankAccess && "!hidden"} `,
                 },
 
                 // Employees
@@ -182,6 +237,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                       ),
                     },
                   ],
+                  className: `${!hasEmployeeAccess && "!hidden"} `,
                 },
 
                 // Leave
@@ -203,11 +259,13 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                       label: <Link to="/rejected-leaves">Rejected</Link>,
                     },
                   ],
+                  className: `${!hasLeaveAccess && "!hidden"} `,
                 },
 
                 {
                   key: "hr-config",
                   label: <Link to="/hr-config">Configuration</Link>,
+                  className: `${!hasHRCongfigAccess && "!hidden"} `,
                 },
               ],
 
@@ -218,7 +276,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
             {
               key: "payroll",
               icon: <FaMoneyBillTransfer size={17} />,
-              label: "Payroll",
+              label: "PAYROLL",
               children: [
                 // Configuration
                 {
@@ -243,6 +301,14 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                       ),
                     },
                     {
+                      key: "tax-relief",
+                      label: (
+                        <Link to="/tax-relief" title="Tax Relief">
+                          Tax Relief
+                        </Link>
+                      ),
+                    },
+                    {
                       key: "SSNIT/Other",
                       label: (
                         <Link to="/ssnit" title="SSNIT/Other">
@@ -259,6 +325,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                       ),
                     },
                   ],
+                  className: `${!hasPayrollConfigAccess && "hidden"}`,
                 },
 
                 // Payroll Processing
@@ -267,11 +334,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                   icon: <FaSyncAlt size={17} />,
                   label: "Processing",
                   children: [
-                    {
+                    hasPayrollTimesheetAccess && {
                       key: "attendants",
                       label: <Link to="/attendants">Attendance</Link>,
                     },
-                    {
+                    hasPayrollLeaveAccess && {
                       key: "outstanding-leave-pay",
                       label: (
                         <Link to="/outstanding-leave-pay">
@@ -280,22 +347,22 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                       ),
                     },
 
-                    {
+                    hasPayrollOvertimeAccess && {
                       key: "overtime",
                       label: <Link to="/pending-overtime">Overtime Mgt</Link>,
                     },
-                    {
+                    hasPayrollRunAccess && {
                       key: "payroll-run",
                       label: <Link to="/payroll-run">Payroll Run</Link>,
                     },
-                    {
+                    hasPayrollTestRunAccess && {
                       key: "payroll-test-run",
                       label: (
                         <Link to="/payroll-test-run">Payroll Test Run</Link>
                       ),
                     },
                   ],
-                  // className: `${!hasPayrollProcessingAccess && "hidden"}`,
+                  className: `${!hasPayrollProcessingAccess && "hidden"}`,
                 },
 
                 // Payroll Reports
@@ -342,113 +409,190 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                       label: <Link to="/ssnit-tier3-report">Tier 3</Link>,
                     },
                   ],
-                  className: `${!hasFinalReportAccess && "hidden"}`,
+                  className: `${!hasPayrollReportAccess && "hidden"}`,
                 },
               ],
               className: `${!hasPayrollAccess && "hidden"}`,
-            },
-
-            // Inventory
-            {
-              key: "inventory",
-              icon: <MdOutlineInventory size={17} />,
-              label: "Inventory",
-              children: [
-                {
-                  key: "categories",
-                  label: <Link to="/categories">Categories</Link>,
-                },
-                {
-                  key: "products",
-                  label: <Link to="/products">Products</Link>,
-                },
-                {
-                  key: "suppliers",
-                  label: <Link to="/suppliers">Suppliers</Link>,
-                },
-                {
-                  key: "orders",
-                  label: <Link to="/orders">Orders</Link>,
-                },
-                {
-                  key: "/inventory-reports",
-                  label: <Link to="/inventory-reports">Reports</Link>,
-                },
-              ],
-              className: `${!hasInventoryAccess && "hidden"}`,
             },
 
             // Project Management
             {
               key: "project-mgt",
               icon: <MdOutlineInventory size={17} />,
-              label: "Project Mgt",
+              label: "PROJECTS",
               children: [
                 {
-                  key: "planning",
-                  label: <Link to="/project-planning">Planning</Link>,
+                  key: "all",
+                  label: <Link to="/project/all">List</Link>,
                 },
+              ],
+              className: `${!hasProjectAccess && "!hidden"}`,
+            },
+
+            // Inventory
+            {
+              key: "inventory",
+              icon: <MdOutlineInventory size={17} />,
+              label: <Link to="/inventory">INVENTORY</Link>,
+              className: `!text-base !text-white !font-medium ${
+                !hasInventoryAccess && "!hidden"
+              }`,
+            },
+
+            // Asset Mget
+            {
+              key: "asset",
+              icon: <MdOutlineInventory size={17} />,
+              label: <Link to="/assets-mgt">ASSET MGT</Link>,
+              className: `!text-base !text-white !font-medium`,
+            },
+
+            //P2P
+            {
+              key: "procure-to-pay",
+              icon: <FaShoppingCart size={17} />,
+              label: "P-2-P",
+              children: [
+                //Purchase
                 {
-                  key: "allocation",
+                  key: "p2p-dashboard",
+                  label: <Link to="/procure-to-pay">Dashboard</Link>,
+                  className: "!hidden",
+                },
+                hasP2P_PurchaseRequestAccess && {
+                  key: "p2p-request",
                   label: (
-                    <Link to="/resource-allocation" title="Resource Allocation">
-                      Resource Allocation
+                    <Link to="/procure-to-pay/purchase-requests">
+                      Purchase Requests
                     </Link>
                   ),
                 },
-                {
-                  key: "Budgeting",
-                  label: <Link to="/budgeting">Budgeting</Link>,
+              
+
+                hasP2P_RFQAccess && {
+                  key: "p2p-rfq",
+                  label: (
+                    <Link to="/procure-to-pay/request-for-quotations">
+                      Request for Quotation
+                    </Link>
+                  ),
                 },
-                {
-                  key: "/project-reports",
-                  label: <Link to="/project-reports">Reports</Link>,
+
+                hasP2P_POAccess && {
+                  key: "p2p-po",
+                  label: (
+                    <Link to="/procure-to-pay/purchase-orders">
+                      Purchase Orders
+                    </Link>
+                  ),
+                },
+                hasP2P_ExpenseRequestsAccess && {
+                  key: "p2p-expense-request",
+                  label: (
+                    <Link to="/procure-to-pay/expense-requests">
+                      Expense Requests
+                    </Link>
+                  ),
+                },
+
+                hasP2P_ExpenseReceivingAccess && {
+                  key: "p2p-expense-receiving",
+                  label: (
+                    <Link to="/procure-to-pay/expense-receiving">
+                      Expense Receiving
+                    </Link>
+                  ),
                 },
               ],
-              className: "hidden",
+              className: `${!hasP2PAccess && "hidden"}`,
             },
 
             //finance and accounting module
             {
-              key: "finance",
+              key: "accounts",
               icon: <FaFileInvoiceDollar size={17} />,
-              label: "Finance",
+              label: "ACCOUNTS",
               children: [
+                // Configuration
                 {
-                  key: "chart-of-accounts",
-                  label: <Link to="/chart-of-accounts">Chart of Accounts</Link>,
+                  key: "finance-configurations",
+                  icon: <TbSettingsBolt size={17} />,
+                  label: "Configs",
+                  children: [
+                    hasCOAAccess && {
+                      key: "chart-of-accounts",
+                      label: (
+                        <Link to="/accounts/config/chart-of-accounts">
+                          Chart of Accounts
+                        </Link>
+                      ),
+                    },
+                    hasBankCashbookAccess && {
+                      key: "banks-cashbook",
+                      label: (
+                        <Link to="/accounts/config/bank-accounts">
+                          Bank Accounts
+                        </Link>
+                      ),
+                    },
+                    hasRateCardAccess && {
+                      key: "rates",
+                      label: (
+                        <Link to="/accounts/config/exchange-rates">
+                          Rate Card
+                        </Link>
+                      ),
+                    },
+                    hasRateCardAccess && {
+                      key: "withholding",
+                      label: (
+                        <Link to="/accounts/config/withholdings">
+                          TDS & Charges
+                        </Link>
+                      ),
+                    },
+                  ],
                 },
-                // {
-                //   key: "general-ledger",
-                //   label: <Link to="/general-ledger">General Ledger</Link>,
-                // },
-                // {
-                //   key: "accounts-payable",
-                //   label: <Link to="/accounts-payable">Accounts Payable</Link>,
-                // },
-                // {
-                //   key: "accounts-receivable",
-                //   label: (
-                //     <Link to="/accounts-receivable">Accounts Receivable</Link>
-                //   ),
-                // },
-                // {
-                //   key: "financial-reports",
-                //   label: (
-                //     <Link to="/financial-reports">Financial Reporting</Link>
-                //   ),
-                // },
+
+                hasPurchaseAPAccess && {
+                  key: "purchase-payable",
+                  label: (
+                    <Link to="/accounts/purchase-payable">
+                      Purchase Payable
+                    </Link>
+                  ),
+                },
+                hasExpenseAPAccess && {
+                  key: "expense-payable",
+                  label: (
+                    <Link to="/accounts/expense-payable">Expense Payable</Link>
+                  ),
+                },
+                {
+                  key: "general-ledger",
+                  label: (
+                    <Link to="/accounts/general-ledger">General Ledger</Link>
+                  ),
+                  className: "!hidden",
+                },
+                hasTdsAPAccess && {
+                  key: "tds-payable",
+                  label: <Link to="/accounts/tds-payable">TDS Payable</Link>,
+                },
+                {
+                  key: "financial-reports",
+                  label: <Link to="accounts/reports">Reports</Link>,
+                  className: "!hidden",
+                },
               ],
-              className: `${
-                import.meta.env.VITE_NODE_ENV !== "development" && "hidden"
-              }`,
+              className: `${!hasFinanceAccess && "hidden"}`,
             },
 
             // Settings
             {
               key: "settings",
               icon: <IoMdSettings size={17} />,
-              label: "Settings",
+              label: "SETTINGS",
               children: [
                 userAdmin && {
                   key: "users",
@@ -459,15 +603,31 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: any) => {
                   label: <Link to="/backup-restore">Backup & Restore</Link>,
                 },
               ],
+              className: `${!hasSettingsAccess && "hidden"}`,
             },
 
             // Logs
             {
               key: "change-log",
               icon: <TbReport size={17} />,
-              label: <Link to="/change-log">Changes Log</Link>,
+              label: <Link to="/change-log">MANUAL</Link>,
               className: "!text-base !text-white !font-medium",
             },
+
+            // // Messages
+            // {
+            //   key: "messages",
+            //   icon: <TfiEmail size={17} />,
+            //   label: (
+            //     <div className="relative">
+            //       <Link to="/messages">Messages</Link>
+            //       <span className="absolute text-[12px] bg-red-600 text-white top-0  left-20 w-5 h-5 rounded-full flex items-center justify-center">
+            //         {inboxData?.unreadMessagesCount || 0}
+            //       </span>
+            //     </div>
+            //   ),
+            //   className: "!text-base !text-white !font-medium hidden",
+            // },
           ]}
         />
       </Sider>

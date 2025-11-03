@@ -48,12 +48,22 @@ export const payrollRunApi = apiSlice.injectEndpoints({
     }),
 
     payrollRun: builder.mutation({
-      query: ({ year, pay_month, use_hourly }) => ({
+      query: ({
+        year,
+        pay_month,
+        remaining_days_in_month,
+        payroll_start_date,
+        payroll_end_date,
+        use_hourly,
+      }) => ({
         url: "/reports/run",
         method: "POST",
         body: {
           year,
           pay_month,
+          remaining_days_in_month,
+          payroll_start_date,
+          payroll_end_date,
           use_hourly,
         },
         credentials: "include" as const,

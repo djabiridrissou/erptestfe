@@ -15,8 +15,8 @@ import {
   useRankListQuery,
   useRankDeleteMutation,
   useResetAllowableLeaveDaysMutation,
+  useUpdateCedisMutation,
 } from "../../../redux/features/sections/ranksApi";
-import Loader from "../../../components/Loader";
 import Swal from "sweetalert2";
 import { formatNumber } from "../../../utils/helperFunction";
 
@@ -44,6 +44,15 @@ const Ranks = () => {
     resetLeaveDays,
     { data: resetData, isSuccess: isResetting, error: resetError },
   ] = useResetAllowableLeaveDaysMutation();
+
+  const [
+    recalculateCedisForGrade,
+    {
+      data: recalculatedData,
+      isSuccess: isRecalculatingSuccess,
+      error: recalculatingError,
+    },
+  ] = useUpdateCedisMutation();
 
   const {
     data: rankListData,
@@ -91,6 +100,30 @@ const Ranks = () => {
     }
   };
 
+  const handleRecalculateCedis = async () => {
+    const result = await Swal.fire({
+      title: "Recalculate GHS Salary",
+      text: "This will update GHS salaries using the current USD→GHS exchange rate. Continue?",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonColor: "#0000bb",
+      cancelButtonColor: "#6b6a66",
+      confirmButtonText: "Update",
+      cancelButtonText: "Cancel",
+    });
+
+    if (result.isConfirmed) {
+      try {
+        await recalculateCedisForGrade(undefined); // ✅ no argument
+        refetch(); // refresh the ranks table
+        Swal.fire("Updated!", "All GHS values have been updated.", "success");
+      } catch (err) {
+        console.error(err);
+        Swal.fire("Error", "Failed to update GHS values.", "error");
+      }
+    }
+  };
+
   useEffect(() => {
     if (isDeletingSuccess) {
       const message = `${deletedData?.message}` || "Completed";
@@ -114,7 +147,7 @@ const Ranks = () => {
         });
       }
     }
-  }, [isDeletingSuccess, deletionError, deletedData]);
+  }, [isDeletingSuccess, deletionError]);
 
   useEffect(() => {
     if (isResetting) {
@@ -139,7 +172,32 @@ const Ranks = () => {
         });
       }
     }
-  }, [isResetting, resetError, resetData]);
+  }, [isResetting, resetError]);
+
+  useEffect(() => {
+    if (isRecalculatingSuccess) {
+      const message =
+        recalculatedData?.message || "Cedi values updated successfully";
+      Swal.fire({
+        title: message,
+        icon: "success",
+        timer: 5000,
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      });
+    }
+
+    if (recalculatingError) {
+      const errorData = recalculatingError as any;
+      Swal.fire({
+        title: "Oops...",
+        text: errorData?.data?.error || "Failed to update GHS values.",
+        icon: "error",
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      });
+    }
+  }, [isRecalculatingSuccess, recalculatingError, recalculatedData]);
 
   const handleEditPopUp = (rank: any) => {
     setRank(rank);
@@ -166,6 +224,7 @@ const Ranks = () => {
           setOpen={setAdd}
           Component={AddRank}
           refetch={refetch}
+          big={true}
         />
       )}
       {edit && (
@@ -175,6 +234,7 @@ const Ranks = () => {
           Component={EditRank}
           itemData={rank}
           refetch={refetch}
+          big={true}
         />
       )}
       <div className="pt-4 px-2">
@@ -219,6 +279,14 @@ const Ranks = () => {
             </div>
             <div className="flex gap-5">
               <button
+                className={`${styles.primary_button} bg-yellow-600 focus:ring-yellow-800 hover:bg-yellow-800`}
+                onClick={handleRecalculateCedis}
+                title="Recalculate salary values using current exchange rate"
+              >
+                <RxReset size={18} />
+                <span className="max-md:hidden">Recalculate Salary Values</span>
+              </button>
+              <button
                 className={`${styles.primary_button}`}
                 onClick={() => setAdd(true)}
               >
@@ -242,8 +310,8 @@ const Ranks = () => {
             <table className={`${styles.table}`}>
               <thead className={`${styles.thead}`}>
                 <tr className="">
-                  <th className={`${styles.th}`}>No</th>
-                  <th className={`${styles.th}`}>
+                  <th className={`${styles.th} border`}>No</th>
+                  <th className={`${styles.th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("name")}
@@ -253,7 +321,7 @@ const Ranks = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.th}`}>
+                  <th className={`${styles.th} border`}>
                     <span
                       className={`${styles.sort_span} justify-end`}
                       onClick={() => handleSort("basic_salary")}
@@ -263,7 +331,7 @@ const Ranks = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.th}`}>
+                  <th className={`${styles.th} border`}>
                     <span
                       className={`${styles.sort_span} justify-end`}
                       onClick={() => handleSort("hourly_rate")}
@@ -273,8 +341,8 @@ const Ranks = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.th}`}>Allowances</th>
-                  <th className={`${styles.th}`}>Deduction</th>
+                  <th className={`${styles.th} border`}>Allowances</th>
+                  <th className={`${styles.th} border`}>Deduction</th>
                   {/* <th className={`${styles.th}`}>
                     <span
                       className={`${styles.sort_span}`}
@@ -285,7 +353,7 @@ const Ranks = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th> */}
-                  <th className={`${styles.th} !text-center`}>Action</th>
+                  <th className={`${styles.th} !text-center border`}>Action</th>
                 </tr>
               </thead>
               <tbody className="text-sm">
@@ -297,27 +365,49 @@ const Ranks = () => {
                         index % 2 === 0 ? "bg-white" : "bg-gray-50"
                       } hover:bg-gray-100`}
                     >
-                      <td className={`${styles.td}`}>
+                      <td className={`${styles.td} border`}>
                         {(page - 1) * limit + index + 1}
                       </td>
-                      <td className={`${styles.td}`}>{rank?.name}</td>
-                      <td className={`${styles.td} text-right`}>
-                        {formatNumber(rank?.basic_salary) || "0.00"}
+                      <td className={`${styles.td} border`}>{rank?.name}</td>
+                      <td
+                        className={`${styles.td} text-right border text-[11px]`}
+                      >
+                        <p className="flex flex-col">
+                          <span className="font-mono font-bold">
+                            <span className="font-mono">GHS</span>{" "}
+                            {formatNumber(rank?.basic_salary) || "0.00"}{" "}
+                          </span>
+                          <span className="font-mono text-red-600 font-bold">
+                            <span className="font-mono">USD</span>{" "}
+                            {formatNumber(rank?.basic_salary_usd) || "0.00"}{" "}
+                          </span>
+                        </p>
                       </td>
-                      <td className={`${styles.td} text-right`}>
-                        {formatNumber(rank?.hourly_rate) || "0.00"}
+                      <td
+                        className={`${styles.td} text-right border  text-[11px]`}
+                      >
+                        <p className="flex flex-col">
+                          <span className="font-mono font-bold">
+                            <span className="font-mono">GHS</span>{" "}
+                            {formatNumber(rank?.hourly_rate) || "0.00"}{" "}
+                          </span>
+                          <span className="font-mono text-red-600 font-bold">
+                            <span className="font-mono">USD</span>{" "}
+                            {formatNumber(rank?.hourly_rate_usd) || "0.00"}{" "}
+                          </span>
+                        </p>
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td className={`${styles.td} border`}>
                         {formatNames(rank?.allowance_names)}
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td className={`${styles.td} border`}>
                         {formatNames(rank?.deduction_names)}
                       </td>
-{/* 
+                      {/* 
                       <td className={`${styles.td}`}>
                         {rank?.allowable_leave_days}
                       </td> */}
-                      <td className={`${styles.td}`}>
+                      <td className={`${styles.td} border`}>
                         <span className="flex items-center justify-center gap-4">
                           <span
                             className="border border-yellow-500 text-yellow-500 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer"

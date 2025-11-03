@@ -245,9 +245,13 @@ const EBatch_overtime = () => {
                     <td className={`${styles.td} !text-center`}>
                       <span className="flex items-center justify-center gap-4">
                         <button
-                          className="border border-yellow-500 text-yellow-500 hover:text-white py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300"
+                          className="border border-yellow-500 text-yellow-500 hover:text-white py-[5px] px-3 rounded-full hover:bg-yellow-500 disabled:bg-yellow-100 disabled:pointer-events-none transition-all duration-300"
                           title="Edit"
                           onClick={() => handleEditPopUp(overtime)}
+                          disabled={
+                            overtime.status === "approved" ||
+                            overtime.status === "rejected"
+                          }
                         >
                           <FaEdit size={14} />
                         </button>

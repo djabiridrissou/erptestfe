@@ -1,0 +1,52 @@
+name: Deploy to VPS
+
+on:
+  push:
+    branches:
+      - prod_drilling
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Set up SSH agent
+        uses: webfactory/ssh-agent@v0.5.3
+        with:
+          ssh-private-key: ${{ secrets.SSH_KEY }}
+
+      - name: Deploy to VPS
+        run: |
+          ssh -o StrictHostKeyChecking=no root@159.223.135.127 << 'EOF'
+          export NVM_DIR="/root/.nvm"
+            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+            [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+            cd /home/jodi_drilling/jodi_fe
+            git checkout prod_drilling
+            git stash
+            git pull origin prod_drilling
+            echo "Creating .env.prod file"
+            rm -f .env.prod || true
+            touch .env.prod
+            echo NODE_ENV=${{ vars.NODE_ENV }} >> .env.prod
+            echo PORT=${{ vars.PORT_2 }} >> .env.prod
+            echo PORT=${{ vars.PORT_2 }} >> .env.prod
+            echo VITE_PUBLIC_SERVER_URI=${{ vars.VITE_PUBLIC_SERVER_URI_2 }} >> .env.prod
+            echo VITE_PUBLIC_SERVER_URI_FINANCE=${{ vars.VITE_PUBLIC_SERVER_URI_FINANCE_2 }} >> .env.prod
+            echo VITE_PUBLIC_SERVER_URI_HR=${{ vars.VITE_PUBLIC_SERVER_URI_HR_2 }} >> .env.prod
+            cp vite.config.ts.example vite.config.ts
+            cp .env.prod .env
+            rm /home/jodi_drilling/jodi_fe/public/images/jodi-logo.png
+            rm /home/jodi_drilling/jodi_fe/public/images/jodi-logo-no-bg.png
+            cp /home/jodi_drilling/jodi_fe/public/images/jodi-logo-drilling.png /home/jodi_drilling/jodi_fe/public/images/jodi-logo.png
+            cp /home/jodi_drilling/jodi_fe/public/images/jodi-logo-no-bg-drilling.png /home/jodi_drilling/jodi_fe/public/images/jodi-logo-no-bg.png
+            npm install
+            npm install dotenv
+            npm run build
+            npm run build:server
+            pm2 restart ecosystem.config.cjs --env production
+            pm2 save
+          EOF

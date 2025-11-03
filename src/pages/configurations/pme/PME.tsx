@@ -13,19 +13,15 @@ import EditModal from "../../../utils/EditModal";
 import {
   usePmeListQuery,
   usePmeDeleteMutation,
+  useUpdatePMECedisMutation,
 } from "../../../redux/features/configurations/pmeApi";
 import { styles } from "../../../styles";
 import Swal from "sweetalert2";
-
-function formatNumberToLocaleString(number: any) {
-  if (typeof number !== "number" || isNaN(number)) {
-    return null;
-  }
-  return number.toLocaleString(undefined, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-}
+import {
+  capitalizeFirstLetter,
+  formatNumber,
+} from "../../../utils/helperFunction";
+import { RxReset } from "react-icons/rx";
 
 const PME = () => {
   PageTitle("Payroll Monetary Element | Payroll");
@@ -49,6 +45,15 @@ const PME = () => {
     refetch,
   } = usePmeListQuery({ page, limit, searchTerm, sortField, sortOrder });
 
+  const [
+    recalculateCedisForGrade,
+    {
+      data: recalculatedData,
+      isSuccess: isRecalculatingSuccess,
+      error: recalculatingError,
+    },
+  ] = useUpdatePMECedisMutation();
+
   const handleChangePage = (page: any) => {
     setPage(page);
   };
@@ -68,6 +73,30 @@ const PME = () => {
     if (result.isConfirmed) {
       await deletePme(pme._id);
       refetch();
+    }
+  };
+
+  const handleRecalculateCedis = async () => {
+    const result = await Swal.fire({
+      title: "Recalculate GHS PMEs",
+      text: "This will update GHS PMEs using the current USD→GHS exchange rate. Continue?",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonColor: "#0000bb",
+      cancelButtonColor: "#6b6a66",
+      confirmButtonText: "Update",
+      cancelButtonText: "Cancel",
+    });
+
+    if (result.isConfirmed) {
+      try {
+        await recalculateCedisForGrade(undefined);
+        refetch();
+        Swal.fire("Updated!", "All GHS values have been updated.", "success");
+      } catch (err) {
+        console.error(err);
+        Swal.fire("Error", "Failed to update GHS values.", "error");
+      }
     }
   };
 
@@ -96,6 +125,31 @@ const PME = () => {
     }
   }, [isDeletingSuccess, deletionError, deletedData]);
 
+  useEffect(() => {
+    if (isRecalculatingSuccess) {
+      const message =
+        recalculatedData?.message || "Cedi values updated successfully";
+      Swal.fire({
+        title: message,
+        icon: "success",
+        timer: 5000,
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      });
+    }
+
+    if (recalculatingError) {
+      const errorData = recalculatingError as any;
+      Swal.fire({
+        title: "Oops...",
+        text: errorData?.data?.error || "Failed to update GHS values.",
+        icon: "error",
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      });
+    }
+  }, [isRecalculatingSuccess, recalculatingError, recalculatedData]);
+
   const handleEditPopUp = (pme: any) => {
     setPme(pme);
     setEdit(true);
@@ -122,6 +176,7 @@ const PME = () => {
           setOpen={setAdd}
           Component={AddPME}
           refetch={refetch}
+          big={true}
         />
       )}
       {edit && (
@@ -131,6 +186,7 @@ const PME = () => {
           Component={EditPME}
           itemData={pme}
           refetch={refetch}
+          big={true}
         />
       )}
       <div className="pt-4 px-2">
@@ -175,15 +231,26 @@ const PME = () => {
                 className="absolute right-3 top-[50%] transform -translate-y-1/2 text-gray-500"
               />
             </div>
-            <button
-              className={`${styles.primary_button}`}
-              onClick={() => setAdd(true)}
-            >
-              <LiaPlusSquareSolid size={18} />
-              <span className="ml-2 max-md:hidden font-medium">
-                New Payroll Monetary
-              </span>
-            </button>
+
+            <div className="flex gap-5">
+              <button
+                className={`${styles.primary_button} bg-yellow-600 focus:ring-yellow-800 hover:bg-yellow-800`}
+                onClick={handleRecalculateCedis}
+                title="Recalculate salary values using current exchange rate"
+              >
+                <RxReset size={18} />
+                <span className="max-md:hidden">Recalculate PME Values</span>
+              </button>
+              <button
+                className={`${styles.primary_button}`}
+                onClick={() => setAdd(true)}
+              >
+                <LiaPlusSquareSolid size={18} />
+                <span className="ml-2 max-md:hidden font-medium">
+                  New Payroll Monetary
+                </span>
+              </button>
+            </div>
           </div>
           <div className="table-wrapper max-h-[60vh] overflow-y-auto bg-white rounded-sm shadow-sm">
             <table className={`${styles.table}`}>
@@ -249,15 +316,59 @@ const PME = () => {
                         {(page - 1) * limit + index + 1}
                       </td>
                       <td className={`${styles.td}`}>{pme?.name}</td>
-                      <td className={`${styles.td}`}>{pme?.level}</td>
+                      <td className={`${styles.td}`}>
+                        {capitalizeFirstLetter(pme?.level) || ""}
+                      </td>
                       <td className={`${styles.td}`}>{pme?.type}</td>
-                      <td className={`${styles.td} text-right`}>
+                      <td className={`${styles.td} text-right text-[11px]`}>
                         {pme?.bonus_amount ? (
-                          formatNumberToLocaleString(pme?.bonus_amount)
+                          <p className="flex flex-col">
+                            <span className="font-mono font-bold">
+                              <span className="font-mono">GHS</span>{" "}
+                              {formatNumber(pme?.bonus_amount) || "0.00"}
+                            </span>
+                            <span className="font-mono text-red-600 font-bold">
+                              <span className="font-mono">USD</span>{" "}
+                              {formatNumber(pme?.bonus_amount_usd) || "0.00"}{" "}
+                            </span>
+                          </p>
+                        ) : pme?.daily_allowance_amount ? (
+                          <p className="flex flex-col">
+                            <span className="font-mono font-bold">
+                              <span className="font-mono">GHS</span>{" "}
+                              {formatNumber(pme?.daily_allowance_amount) ||
+                                "0.00"}
+                            </span>
+                            <span className="font-mono text-red-600 font-bold">
+                              <span className="font-mono">USD</span>{" "}
+                              {formatNumber(pme?.daily_allowance_amount_usd) ||
+                                "0.00"}{" "}
+                            </span>
+                          </p>
                         ) : pme?.deduction_amount ? (
-                          formatNumberToLocaleString(pme?.deduction_amount)
+                          <p className="flex flex-col">
+                            <span className="font-mono font-bold">
+                              <span className="font-mono">GHS</span>{" "}
+                              {formatNumber(pme?.deduction_amount) || "0.00"}
+                            </span>
+                            <span className="font-mono text-red-600 font-bold">
+                              <span className="font-mono">USD</span>{" "}
+                              {formatNumber(pme?.deduction_amount_usd) ||
+                                "0.00"}{" "}
+                            </span>
+                          </p>
                         ) : pme?.allowance_amount ? (
-                          formatNumberToLocaleString(pme?.allowance_amount)
+                          <p className="flex flex-col">
+                            <span className="font-mono font-bold">
+                              <span className="font-mono">GHS</span>{" "}
+                              {formatNumber(pme?.allowance_amount) || "0.00"}
+                            </span>
+                            <span className="font-mono text-red-600 font-bold">
+                              <span className="font-mono">USD</span>{" "}
+                              {formatNumber(pme?.allowance_amount_usd) ||
+                                "0.00"}{" "}
+                            </span>
+                          </p>
                         ) : pme?.allowance_percentage &&
                           pme?.allowance_percentage_to == "salary" ? (
                           <span>

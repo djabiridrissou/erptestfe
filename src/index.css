@@ -17,6 +17,9 @@ body {
   font-family: "Nunito", sans-serif;
 }
 
+
+
+
 span,
 table,
 p,
@@ -29,6 +32,7 @@ h6 {
   font-family: "Nunito", sans-serif;
 }
 
+
 /* sidebar css starts */
 .custom-sider {
   overflow-y: auto;
@@ -40,29 +44,56 @@ h6 {
 }
 
 .custom-sider::-webkit-scrollbar-thumb {
-  background-color: #0b2230 !important;
+  background-color: #B00020 !important; 
   border-radius: 5px !important;
 }
 
+/* Submenu background in dark mode */
 .dark .custom-sider .ant-menu-submenu-open .ant-menu-sub {
-  background-color: #061a25 !important;
+  background-color: #4C0C15 !important;
 }
 
-/*  override the default Ant Design styling and apply your custom background color when the menu item is active. */
+/* Override the default Ant Design styling and apply your custom background color when the menu item is active */
 .ant-menu-item-selected {
-  background-color: #000 !important;
-  /* color: white !important; */
+  background-color: #B00020 !important; 
+  color: white !important;
 }
 
 .dark .ant-menu-item-selected {
-  background-color: #061a25 !important;
+  background-color: #660014 !important; 
+  color: white !important;
 }
 
+/* Submenu title styling */
 .ant-menu-submenu-title {
-  font-size: 1rem !important; /* Equivalent to text-lg */
-  color: white !important;
+  font-size: 1rem !important; 
+  color: #FFFFFF !important;
   font-weight: 500 !important;
 }
+
+
+.ant-menu-item:hover {
+  background-color: #D32F2F !important; 
+  color: white !important;
+}
+
+.dark .ant-menu-item:hover {
+  background-color: #7F0014 !important;
+}
+
+
+/* Ant Design submenu override */
+.ant-menu-submenu-popup,
+.ant-menu-sub {
+  background-color: #99001B !important;
+}
+.ant-menu-item,
+.ant-menu-title-content {
+  color: white !important;
+}
+
+
+/* sidebar css ends */
 
 .highlight {
   background-color: yellow;
@@ -72,7 +103,6 @@ h6 {
   background-color: #48bdff;
 }
 
-/* sidebar css ends */
 
 select {
   appearance: none;
@@ -94,6 +124,16 @@ textarea {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+
+.truncate-60 {
+  max-width: 60ch;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
 }
 
 .fade-in {
@@ -281,3 +321,119 @@ textarea {
   font-size: 1rem;
   color: #333;
 }
+
+/* Custom scrollbar styles */
+.scrollbar-thin::-webkit-scrollbar {
+  height: 3px; /* Makes scrollbar thin */
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background-color: #d97706; /* Amber 500 */
+  border-radius: 2px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background-color: #e5e7eb; /* Gray 200 */
+}
+
+
+
+.swal-custom-popup {
+  z-index: 10000000 !important; /* Ensures it's higher than all other elements */
+}
+
+
+
+
+/* Overall filter section layout */
+.filter-section {
+  padding: 20px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+}
+
+/* Header for the filter section */
+.filter-header {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 15px;
+}
+
+/* Group the filters for alignment */
+.filters {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+/* Container for each filter dropdown */
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-width: 180px;
+}
+
+/* Label styling */
+.filter-label {
+  font-size: 14px;
+  color: #555;
+  font-weight: 500;
+}
+
+/* Styling for the select dropdowns */
+.filter-select {
+  padding: 8px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: #f7f7f7;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: border-color 0.3s ease;
+}
+
+/* Hover and focus effect for select */
+.filter-select:hover,
+.filter-select:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 5px rgba(0, 123, 255, 0.25);
+}
+
+/* Apply button style */
+.apply-filters {
+  padding: 8px 15px;
+  font-size: 14px;
+  font-weight: bold;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.apply-filters:hover {
+  background-color: #0056b3;
+}
+
+/* Space out the buttons from the filters */
+.apply-filters {
+  margin-top: 20px;
+}
+
+.swal-custom-popup {
+  background: white !important; /* Fully visible white background */
+  opacity: 1 !important; /* Ensure full opacity */
+  z-index: 99999 !important; /* Keep it on top */
+  border-radius: 10px; /* Optional: Improve appearance */
+  padding: 20px;
+}
+
+.swal2-container {
+  z-index: 99999 !important; /* Ensures nothing covers it */
+}
+

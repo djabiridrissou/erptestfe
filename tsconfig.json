@@ -16,7 +16,12 @@
 
     /* Linting */
     "strict": false, // Disable strict mode
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+
+    "baseUrl": "src",
+    "paths": {
+      "@/*": ["./*"]
+    }
   },
   "include": ["src", "src/server.ts"],
   "references": [{ "path": "./tsconfig.node.json" }]

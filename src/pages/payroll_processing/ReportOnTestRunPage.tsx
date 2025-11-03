@@ -12,7 +12,6 @@ import { SiMinutemailer } from "react-icons/si";
 import { BsSendFill } from "react-icons/bs";
 import { useSummaryPayReportQuery } from "../../redux/features/reports/summaryPayApi";
 import { useEmailPaySlipMutation } from "../../redux/features/reports/emailServiceApi";
-import { useViewPaySlipQuery } from "../../redux/features/reports/paySlipApi";
 import {
   capitalizeFirstLetter,
   exportData,
@@ -20,15 +19,31 @@ import {
 } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
 import axios from "axios";
+import { exportErrorDataToExcel, exportErrorDataToPDF } from "@/utils/payslip.service";
 
-const ReportOnTestRunPage = () => {
-  PageTitle("Payslip Report | Payroll");
+const monthNameToNumber = {
+  January: "01",
+  February: "02",
+  March: "03",
+  April: "04",
+  May: "05",
+  June: "06",
+  July: "07",
+  August: "08",
+  September: "09",
+  October: "10",
+  November: "11",
+  December: "12",
+};
+
+const ReportOnTestRunPage = ({currency}) => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
   const [sortField, setSortField] = useState("full_name");
   const [sortOrder, setSortOrder] = useState("asc");
   const [forecast, setForecast] = useState("1");
+  const [loading, setLoading] = useState(false);
 
   const year1 = localStorage.getItem("year");
   const pay_month = localStorage.getItem("pay_month");
@@ -42,6 +57,7 @@ const ReportOnTestRunPage = () => {
     month: pay_month,
     year: year1,
     forecast,
+    currency,
   });
 
   const handleChangePage = (page: any) => {
@@ -86,6 +102,7 @@ const ReportOnTestRunPage = () => {
         month: pay_month,
         is_single: 0,
         forecast,
+        currency: currency,
       });
     }
   };
@@ -109,21 +126,52 @@ const ReportOnTestRunPage = () => {
         is_single: 1,
         forecast,
         staff_id: employee?.staff_id,
+        currency: currency,
       });
     }
   };
 
   useEffect(() => {
     if (isSendingSuccess) {
-      const message = `${sentData?.message}` || "Completed";
+      const emailFailures = sentData?.data || [];
+      const smsFailures = sentData?.smsResponse?.failedData || [];
+  
+      const emailFailureList = emailFailures.length
+        ? `<strong>Email Failures (${emailFailures.length}):</strong><ul style="text-align:left;">${emailFailures
+            .map(
+              (item: any) =>
+                `<li>${item.full_name} (${item.employee_number}) – ${item.error_message}</li>`
+            )
+            .join("")}</ul>`
+        : "";
+  
+      const smsFailureList = smsFailures.length
+        ? `<strong>SMS Failures (${smsFailures.length}):</strong><ul style="text-align:left;">${smsFailures
+            .map(
+              (item: any) =>
+                `<li>${item.full_name} (${item.employee_number}) – ${item.error_message}</li>`
+            )
+            .join("")}</ul>`
+        : "";
+  
+      const hasFailures = emailFailures.length > 0 || smsFailures.length > 0;
+  
       Swal.fire({
-        title: message,
-        icon: "success",
-        timer: 5000,
+        title: hasFailures ? "Completed with some issues" : sentData?.message || "Completed",
+        html: `${emailFailureList}${smsFailureList}`,
+        icon: hasFailures ? "warning" : "success",
+        confirmButtonText: "OK",
+        showDenyButton: hasFailures,
+        denyButtonText: "Download Report",
+        denyButtonColor: "#99002E",
         confirmButtonColor: "#727cf5",
-        showConfirmButton: true,
+      }).then((result) => {
+        if (result.isDenied) {
+          exportErrorDataToPDF(emailFailures, smsFailures);
+        }
       });
     }
+  
     if (isSendingError) {
       if ("data" in isSendingError) {
         const errorData = isSendingError as any;
@@ -136,19 +184,52 @@ const ReportOnTestRunPage = () => {
         });
       }
     }
-  }, [isSendingSuccess, isSendingError, sentData]);
+  }, [isSendingSuccess, isSendingError]);
+  
+// ========================================
+
 
   useEffect(() => {
     if (individualSuccess) {
-      const message = `${individualData?.message}` || "Completed";
+      const emailFailures = individualData?.data || [];
+      const smsFailures = individualData?.smsResponse?.failedData || [];
+  
+      const emailFailureList = emailFailures.length
+        ? `<strong>Email Failures (${emailFailures.length}):</strong><ul style="text-align:left;">${emailFailures
+            .map(
+              (item: any) =>
+                `<li>${item.full_name} (${item.employee_number}) – ${item.error_message}</li>`
+            )
+            .join("")}</ul>`
+        : "";
+  
+      const smsFailureList = smsFailures.length
+        ? `<strong>SMS Failures (${smsFailures.length}):</strong><ul style="text-align:left;">${smsFailures
+            .map(
+              (item: any) =>
+                `<li>${item.full_name} (${item.employee_number}) – ${item.error_message}</li>`
+            )
+            .join("")}</ul>`
+        : "";
+  
+      const hasFailures = emailFailures.length > 0 || smsFailures.length > 0;
+  
       Swal.fire({
-        title: message,
-        icon: "success",
-        timer: 5000,
+        title: hasFailures ? "Completed with some issues" : sentData?.message || "Completed",
+        html: `${emailFailureList}${smsFailureList}`,
+        icon: hasFailures ? "warning" : "success",
+        confirmButtonText: "OK",
+        showDenyButton: hasFailures,
+        denyButtonText: "Download Report",
+        denyButtonColor: "#99002E",
         confirmButtonColor: "#727cf5",
-        showConfirmButton: true,
+      }).then((result) => {
+        if (result.isDenied) {
+          exportErrorDataToPDF(emailFailures, smsFailures); 
+        }
       });
     }
+  
     if (individualError) {
       if ("data" in individualError) {
         const errorData = individualError as any;
@@ -162,7 +243,7 @@ const ReportOnTestRunPage = () => {
       }
     }
   }, [individualSuccess, individualError]);
-
+  
   const handleSort = (field: any) => {
     if (field === sortField) {
       setSortOrder(sortOrder === "asc" ? "desc" : "asc");
@@ -171,6 +252,90 @@ const ReportOnTestRunPage = () => {
       setSortOrder("asc");
     }
   };
+
+  // const handleViewPaySlip = async (employee: any) => {
+  //   try {
+  //     const response = await axios.get(
+  //       `${import.meta.env.VITE_PUBLIC_SERVER_URI}/reports/view-pay-slip-pdf`,
+  //       {
+  //         params: {
+  //           month: pay_month,
+  //           year: year1,
+  //           forecast,
+  //           staff_id: employee?.staff_id,
+  //         },
+  //         withCredentials: true,
+  //       }
+  //     );
+
+  //     // Open the document in a pop-up window
+  //     const documentUrl = response?.data?.document_url;
+  //     if (documentUrl) {
+  //       window.open(
+  //         documentUrl,
+  //         "PaySlipPopup",
+  //         "width=800,height=600,scrollbars=yes,resizable=yes"
+  //       );
+  //     } else {
+  //       alert("Pay slip not available");
+  //     }
+  //   } catch (error) {
+  //     Swal.fire({
+  //       title: "Oops...",
+  //       text: error?.response?.data?.error
+  //         ? error?.response?.data?.error
+  //         : "Something went wrong!",
+  //       icon: "error",
+  //       confirmButtonColor: "#727cf5",
+  //       showConfirmButton: true,
+  //     });
+  //     console.error("Failed to fetch pay slip:", error);
+  //   }
+  // };
+
+  // const handleViewPaySlip = async (employee: any) => {
+  //   try {
+  //     const response = await axios.get(
+  //       `${import.meta.env.VITE_PUBLIC_SERVER_URI}/reports/view-pay-slip-pdf`,
+  //       {
+  //         params: {
+  //           month: pay_month,
+  //           year: year1,
+  //           forecast,
+  //           staff_id: employee?.staff_id,
+  //         },
+  //         withCredentials: true,
+  //       }
+  //     );
+
+  //     // Open the document in a new tab
+  //     const file = response?.data?.file;
+  //     if (file) {
+  //       // Open the PDF file in a new tab
+  //       const newTab = window.open(file, "_blank");
+
+  //       // If the tab was successfully opened, reload it after a short delay
+  //       if (newTab) {
+  //         setTimeout(() => {
+  //           newTab.location.reload(); // Force the tab to reload after opening
+  //         }, 500); // Adjust delay as needed
+  //       }
+  //     } else {
+  //       alert("Pay slip not available");
+  //     }
+  //   } catch (error) {
+  //     Swal.fire({
+  //       title: "Oops...",
+  //       text: error?.response?.data?.error
+  //         ? error?.response?.data?.error
+  //         : "Something went wrong!",
+  //       icon: "error",
+  //       confirmButtonColor: "#727cf5",
+  //       showConfirmButton: true,
+  //     });
+  //     console.error("Failed to fetch pay slip:", error);
+  //   }
+  // };
 
   const handleViewPaySlip = async (employee: any) => {
     try {
@@ -182,16 +347,33 @@ const ReportOnTestRunPage = () => {
             year: year1,
             forecast,
             staff_id: employee?.staff_id,
+            currency,
+            startDate: `${monthNameToNumber[pay_month]}/${year1}`,
+            endDate: `${monthNameToNumber[pay_month]}/${year1}`,
           },
           withCredentials: true,
         }
       );
 
-      // Open the document in a pop-up window
-      const documentUrl = response?.data?.document_url;
-      if (documentUrl) {
+      const fileBase64 = response?.data?.file;
+
+      if (fileBase64) {
+        // Convert base64 string to binary data
+        const byteCharacters = atob(fileBase64.split(",")[1]); // Strip the data URL part
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+          byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+
+        // Create a Blob from the binary data
+        const blob = new Blob([byteArray], { type: "application/pdf" });
+
+        // Create a URL for the Blob and open it in a new tab
+        const blobUrl = URL.createObjectURL(blob);
+        // window.open(blobUrl, "_blank");
         window.open(
-          documentUrl,
+          blobUrl,
           "PaySlipPopup",
           "width=800,height=600,scrollbars=yes,resizable=yes"
         );
@@ -212,12 +394,71 @@ const ReportOnTestRunPage = () => {
     }
   };
 
-  if (individualLoading || emailsLoading) {
+  const handleViewAllPaySlips = async (employee: any) => {
+    setLoading(true); // Show loader
+    try {
+      const response = await axios.get(
+        `${import.meta.env.VITE_PUBLIC_SERVER_URI}/reports//bulk-payslip`,
+        {
+          params: {
+            month: pay_month,
+            year: year1,
+            forecast,
+            startDate: `${monthNameToNumber[pay_month]}/${year1}`,
+            endDate: `${monthNameToNumber[pay_month]}/${year1}`,
+            currency
+          },
+          withCredentials: true,
+        }
+      );
+
+      const fileBase64 = response?.data?.file;
+
+      if (fileBase64) {
+        // Convert base64 string to binary data
+        const byteCharacters = atob(fileBase64.split(",")[1]); // Strip the data URL part
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+          byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+
+        // Create a Blob from the binary data
+        const blob = new Blob([byteArray], { type: "application/pdf" });
+
+        // Create a URL for the Blob and open it in a new tab
+        const blobUrl = URL.createObjectURL(blob);
+        // window.open(blobUrl, "_blank");
+        window.open(
+          blobUrl,
+          "PaySlipPopup",
+          "width=800,height=900,scrollbars=yes,resizable=yes"
+        );
+      } else {
+        alert("Pay slip not available");
+      }
+    } catch (error) {
+      Swal.fire({
+        title: "Oops...",
+        text: error?.response?.data?.error
+          ? error?.response?.data?.error
+          : "Something went wrong!",
+        icon: "error",
+        confirmButtonColor: "#727cf5",
+        showConfirmButton: true,
+      });
+      console.error("Failed to fetch pay slip:", error);
+    } finally {
+      setLoading(false); // Hide loader
+    }
+  };
+
+  if (individualLoading || emailsLoading || loading) {
     return (
       <div className="email_loader-overlay">
         <div className="email_loader">
           <div className="email_spinner"></div>
-          <p>Sending email...</p>
+          <p>Please Wait...</p>
         </div>
       </div>
     );
@@ -231,13 +472,22 @@ const ReportOnTestRunPage = () => {
             Summary Pay Report | {pay_month + " " + year1}
           </h1>
           <div className="flex gap-x-4">
+            
             <button
-              className="flex items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
+              className={styles.export_btn}
+              title="Export"
+              onClick={() => handleViewAllPaySlips("")}
+            >
+              <AiOutlineFilePdf size={18} />
+              <span className="max-md:hidden flex">View All Payslips</span>
+            </button>
+            <button
+              className={styles.export_btn}
               title="Export"
               onClick={() =>
                 exportData(
-                  `reports/export-bank-summary?forecast=${forecast}&year=${year1}&month=${pay_month}`,
-                  `Summary_pay_report_${pay_month}_${year1}`
+                  `reports/export-bank-summary?forecast=${forecast}&year=${year1}&month=${pay_month}&currency=${currency}`,
+                  `Summary_pay_report_${pay_month}_${year1}_${currency}`
                 )
               }
             >
@@ -245,7 +495,7 @@ const ReportOnTestRunPage = () => {
               <span className="max-md:hidden flex">Export</span>
             </button>
             <button
-              className="flex items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
+              className={styles.export_btn}
               onClick={handleEmailButtonClick}
               title="Email Payslips"
             >
@@ -327,14 +577,24 @@ const ReportOnTestRunPage = () => {
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
-
-                    <th className={`${styles.wide_tb_th} hidden`}>
+                 
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} `}
+                        onClick={() => handleSort("ghana_card_number")}
+                      >
+                        <span>Ghana Card No</span>
+                        {sortField === "ghana_card_number" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
+                    <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span}`}
-                        onClick={() => handleSort("department")}
+                        onClick={() => handleSort("entity")}
                       >
-                        <span>Department</span>
-                        {sortField === "department" &&
+                        <span>Entity</span>
+                        {sortField === "entity" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
@@ -361,6 +621,16 @@ const ReportOnTestRunPage = () => {
                       </span>
                     </th>
 
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span}`}
+                        onClick={() => handleSort("days_present")}
+                      >
+                        <span>Days Present</span>
+                        {sortField === "days_present" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span} justify-end`}
@@ -405,6 +675,19 @@ const ReportOnTestRunPage = () => {
                       </span>
                     </th>
 
+                    
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} justify-end`}
+                        onClick={() => handleSort("overtime_amount")}
+                      >
+                        <span>Overtime Amount</span>
+                        {sortField === "overtime_amount" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
+
+
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span} justify-end`}
@@ -415,7 +698,16 @@ const ReportOnTestRunPage = () => {
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
-
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} justify-end`}
+                        onClick={() => handleSort("bonus_amount")}
+                      >
+                        <span>Bonus</span>
+                        {sortField === "bonus_amount" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span} justify-end`}
@@ -434,7 +726,7 @@ const ReportOnTestRunPage = () => {
                           handleSort("employee_ssnit_contribution")
                         }
                       >
-                        <span>Tier 2</span>
+                        <span>SSF</span>
                         {sortField === "employee_ssnit_contribution" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
@@ -451,6 +743,18 @@ const ReportOnTestRunPage = () => {
                       </span>
                     </th>
 
+                    
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} justify-end`}
+                        onClick={() => handleSort("total_exemptions")}
+                      >
+                        <span>Total Exemptions</span>
+                        {sortField === "total_exemptions" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
+
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span} justify-end`}
@@ -458,6 +762,16 @@ const ReportOnTestRunPage = () => {
                       >
                         <span>Welfare</span>
                         {sortField === "welfare" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} justify-end`}
+                        onClick={() => handleSort("other_deductions")}
+                      >
+                        <span>Other Deductions</span>
+                        {sortField === "other_deductions" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
@@ -540,11 +854,14 @@ const ReportOnTestRunPage = () => {
                         <td className={`${styles.td} border`}>
                           {employee.full_name}
                         </td>
-                        <td className={`${styles.td} border`}>
+                        <td className={`${styles.td} border truncate-25`}>
                           {employee.grade}
                         </td>
-                        <td className="text-center border hidden">
-                          {employee.department}
+                        <td className={`${styles.td} border`}>
+                          {employee?.ghana_card_number}
+                        </td>
+                        <td className="text-center border">
+                          {employee?.entity}
                         </td>
                         <td className="text-center border hidden">
                           {employee.unit}
@@ -553,6 +870,9 @@ const ReportOnTestRunPage = () => {
                           {employee?.pay_month &&
                             capitalizeFirstLetter(employee?.pay_month)}{" "}
                           {employee?.year}
+                        </td>
+                        <td className={`${styles.td} border`}>
+                          {employee.days_present ?? "-"}
                         </td>
                         <td className="text-right border">
                           {formatNumber(employee?.hourly_rate) || "0.00"}
@@ -567,7 +887,13 @@ const ReportOnTestRunPage = () => {
                           {formatNumber(employee?.basic_salary) || "0.00"}
                         </td>
                         <td className="text-right border">
+                          {formatNumber(employee?.overtime_amount) || "0.00"}
+                        </td>
+                        <td className="text-right border">
                           {formatNumber(employee?.total_allowances) || "0.00"}
+                        </td>
+                        <td className="text-right border">
+                          {formatNumber(employee?.bonus_amount) || "0.00"}
                         </td>
                         <td className="text-right border">
                           {formatNumber(employee?.total_earnings) || "0.00"}
@@ -581,7 +907,13 @@ const ReportOnTestRunPage = () => {
                           {formatNumber(employee?.tier_3) || "0.00"}
                         </td>
                         <td className="text-right border">
+                          {formatNumber(employee?.total_exemptions) || "0.00"}
+                        </td>
+                        <td className="text-right border">
                           {formatNumber(employee?.welfare) || "0.00"}
+                        </td>
+                        <td className="text-right border">
+                          {formatNumber(employee?.other_deductions) || "0.00"}
                         </td>
                         <td className="text-right border">
                           {formatNumber(employee?.total_reliefs) || "0.00"}
@@ -599,7 +931,7 @@ const ReportOnTestRunPage = () => {
                           {formatNumber(employee?.net_amount) || "0.00"}
                         </td>
 
-                        <td className="text-center p-[10px]">
+                        <td className="text-center p-[10px] border">
                           <span className="flex items-center justify-center gap-4">
                             <span
                               className=" border border-[#f43f5e] text-[#f43f5e] hover:text-[#6c757d] hidden justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#f43f5e] transition-all duration-300 cursor-pointer"
@@ -610,7 +942,7 @@ const ReportOnTestRunPage = () => {
                             </span>
                             <span
                               className="border border-[#39afd1] text-[#39afd1] hover:text-[white] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#39afd1] transition-all duration-300 cursor-pointer"
-                              title="Delete"
+                              title="Send Payslip"
                               onClick={() =>
                                 handleIndividualEmailButtonClick(employee)
                               }

@@ -7,6 +7,8 @@ import { AiOutlineSearch } from "react-icons/ai";
 import { useSummaryPayReportQuery } from "../../redux/features/reports/summaryPayApi";
 import { exportData, formatNumber } from "../../utils/helperFunction";
 import DashboardSummarizedReports from "../../components/DashboardSummarizedReports";
+import { popularCurrencies } from "@/utils/generalData";
+import { ChevronDown } from "lucide-react";
 
 const getCurrentMonth = () => {
   const currentDate = new Date();
@@ -24,6 +26,18 @@ const SummaryPayReport = () => {
   const [sortField, setSortField] = useState("full_name");
   const [sortOrder, setSortOrder] = useState("asc");
   const [forecast, setForecast] = useState("0");
+
+  const [selectedCurrency, setSelectedCurrency] = useState("GHS");
+  const [isOpen, setIsOpen] = useState(false);
+
+  const handleCurrencySelect = (currencyCode) => {
+    setSelectedCurrency(currencyCode);
+    setIsOpen(false);
+  };
+
+  const selectedCurrencyData = popularCurrencies.find(
+    (curr) => curr.code === selectedCurrency
+  );
 
   let monthYear = selectedMonth.split("-");
   let year = monthYear[0];
@@ -76,6 +90,7 @@ const SummaryPayReport = () => {
     month,
     year,
     forecast,
+    currency: selectedCurrencyData.code,
   });
 
   const handleDateChange = (e: any) => {
@@ -98,8 +113,84 @@ const SummaryPayReport = () => {
   return (
     <>
       <div className="pt-4 px-2">
-        <h1 className="text-[18px] mb-3 font-medium">Summary Pay Report</h1>
-        <DashboardSummarizedReports year={year} pay_month={month} />
+        <div className="flex justify-between">
+          <h1 className="text-[18px] mb-3 font-medium">Summary Pay Report</h1>
+
+          <div className="flex gap-2 items-center">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Report Currency
+            </label>
+            <div className="relative">
+              <button
+                type="button"
+                className="relative w-full bg-white border border-gray-300 rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 sm:text-sm hover:border-gray-400 transition-colors"
+                onClick={() => setIsOpen(!isOpen)}
+              >
+                <span className="flex items-center">
+                  <span className="font-medium text-gray-900 mr-2">
+                    {selectedCurrencyData?.symbol}
+                  </span>
+                  <span className="block truncate">
+                    {selectedCurrencyData?.code} - {selectedCurrencyData?.name}
+                  </span>
+                </span>
+                <span className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
+                  <ChevronDown
+                    className={`h-4 w-4 text-gray-400 transition-transform duration-200 ${
+                      isOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </span>
+              </button>
+
+              {isOpen && (
+                <div className="absolute z-10 mt-1 w-full bg-white shadow-lg max-h-60 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm">
+                  {popularCurrencies.map((currency) => (
+                    <div
+                      key={currency.code}
+                      className={`cursor-pointer select-none relative py-2 pl-3 pr-9 hover:bg-blue-50 ${
+                        selectedCurrency === currency.code
+                          ? "bg-blue-50 text-blue-900"
+                          : "text-gray-900"
+                      }`}
+                      onClick={() => handleCurrencySelect(currency.code)}
+                    >
+                      <div className="flex items-center">
+                        <span className="font-medium mr-2 text-gray-600">
+                          {currency.symbol}
+                        </span>
+                        <span className="block truncate">
+                          {currency.code} - {currency.name}
+                        </span>
+                      </div>
+                      {selectedCurrency === currency.code && (
+                        <span className="absolute inset-y-0 right-0 flex items-center pr-4">
+                          <svg
+                            className="h-4 w-4 text-blue-600"
+                            fill="currentColor"
+                            viewBox="0 0 20 20"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <DashboardSummarizedReports
+          year={year}
+          pay_month={month}
+          currency={selectedCurrencyData.code}
+        />
         <br />
         <div className="flex justify-between items-center w-full p-4 bg-white rounded-md">
           <div className="flex items-center gap-1">
@@ -107,19 +198,19 @@ const SummaryPayReport = () => {
             <input
               type="month"
               id="month"
-              className={`${styles.input} text-[#6c757d] border-black border-[1px]`}
+              className={`${styles.period_date_input}`}
               value={selectedMonth}
               onChange={handleDateChange}
             />
           </div>
           <div>
             <button
-              className="flex items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
+              className={styles.export_btn}
               title="Export"
               onClick={() =>
                 exportData(
-                  `reports/export-bank-summary?forecast=${forecast}&year=${year}&month=${month}`,
-                  `Summary_pay_report_${month}_${year}`
+                  `reports/export-bank-summary?forecast=${forecast}&year=${year}&month=${month}&currency=${selectedCurrencyData.code}`,
+                  `Summary_pay_report_${month}_${year}_${selectedCurrencyData.code}`
                 )
               }
             >
@@ -191,7 +282,6 @@ const SummaryPayReport = () => {
                       </span>
                     </th>
 
-                    {/* Repeat the same structure for other headers */}
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span}`}
@@ -203,13 +293,24 @@ const SummaryPayReport = () => {
                       </span>
                     </th>
 
-                    <th className={`${styles.wide_tb_th} hidden`}>
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} `}
+                        onClick={() => handleSort("ghana_card_number")}
+                      >
+                        <span>Ghana Card No</span>
+                        {sortField === "ghana_card_number" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
+
+                    <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span}`}
-                        onClick={() => handleSort("department")}
+                        onClick={() => handleSort("entity")}
                       >
-                        <span>Department</span>
-                        {sortField === "department" &&
+                        <span>Entity</span>
+                        {sortField === "entity" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
@@ -279,7 +380,16 @@ const SummaryPayReport = () => {
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
-
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} justify-end`}
+                        onClick={() => handleSort("overtime_amount")}
+                      >
+                        <span>Overtime Amount</span>
+                        {sortField === "overtime_amount" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span} justify-end`}
@@ -290,7 +400,16 @@ const SummaryPayReport = () => {
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
-
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} justify-end`}
+                        onClick={() => handleSort("bonus_amount")}
+                      >
+                        <span>Bonus</span>
+                        {sortField === "bonus_amount" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span} justify-end`}
@@ -309,7 +428,7 @@ const SummaryPayReport = () => {
                           handleSort("employee_ssnit_contribution")
                         }
                       >
-                        <span>Tier 2</span>
+                        <span>SSF</span>
                         {sortField === "employee_ssnit_contribution" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
@@ -329,10 +448,32 @@ const SummaryPayReport = () => {
                     <th className={`${styles.wide_tb_th}`}>
                       <span
                         className={`${styles.sort_span} justify-end`}
+                        onClick={() => handleSort("total_exemptions")}
+                      >
+                        <span>Total Exemptions</span>
+                        {sortField === "total_exemptions" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
+
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} justify-end`}
                         onClick={() => handleSort("welfare")}
                       >
                         <span>Welfare</span>
                         {sortField === "welfare" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
+
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} justify-end`}
+                        onClick={() => handleSort("other_deductions")}
+                      >
+                        <span>Other Deductions</span>
+                        {sortField === "other_deductions" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
@@ -409,11 +550,14 @@ const SummaryPayReport = () => {
                         <td className={`${styles.td} border`}>
                           {employee.full_name}
                         </td>
-                        <td className={`${styles.td} border`}>
+                        <td className={`${styles.td} border truncate-25`}>
                           {employee.grade}
                         </td>
-                        <td className="text-center border hidden">
-                          {employee.department}
+                        <td className={`${styles.td} border`}>
+                          {employee?.ghana_card_number}
+                        </td>
+                        <td className="text-center border">
+                          {employee.entity}
                         </td>
                         <td className="text-center border hidden">
                           {employee.unit}
@@ -434,7 +578,13 @@ const SummaryPayReport = () => {
                           {formatNumber(employee?.basic_salary) || "0.00"}
                         </td>
                         <td className="text-right border">
+                          {formatNumber(employee?.overtime_amount) || "0.00"}
+                        </td>
+                        <td className="text-right border">
                           {formatNumber(employee?.total_allowances) || "0.00"}
+                        </td>
+                        <td className="text-right border">
+                          {formatNumber(employee?.bonus_amount) || "0.00"}
                         </td>
                         <td className="text-right border">
                           {formatNumber(employee?.total_earnings) || "0.00"}
@@ -448,7 +598,13 @@ const SummaryPayReport = () => {
                           {formatNumber(employee?.tier_3) || "0.00"}
                         </td>
                         <td className="text-right border">
+                          {formatNumber(employee?.total_exemptions) || "0.00"}
+                        </td>
+                        <td className="text-right border">
                           {formatNumber(employee?.welfare) || "0.00"}
+                        </td>
+                        <td className="text-right border">
+                          {formatNumber(employee?.other_deductions) || "0.00"}
                         </td>
                         <td className="text-right border">
                           {formatNumber(employee?.total_reliefs) || "0.00"}

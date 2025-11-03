@@ -7,6 +7,8 @@ import * as Yup from "yup";
 import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
 import { Link, useNavigate } from "react-router-dom";
 import { useEmployeeLoginMutation } from "../redux/features/employee-portal-api/authApi";
+import { EyeInvisibleOutlined, EyeTwoTone } from "@ant-design/icons";
+import { Input } from "antd";
 
 const schema = Yup.object().shape({
   staff_id: Yup.string().required("Staff ID is required"),
@@ -16,13 +18,8 @@ const schema = Yup.object().shape({
 const Login = () => {
   PageTitle("Login | Employee");
 
-  const [passwordVisible, setPasswordVisible] = useState(false);
   const [login, { isSuccess, error, data }] = useEmployeeLoginMutation();
   const navigate = useNavigate();
-
-  const visible = {
-    display: passwordVisible ? "block" : "none",
-  };
 
   const formik = useFormik({
     initialValues: { staff_id: "", password: "" },
@@ -60,7 +57,7 @@ const Login = () => {
         <div className="sm:mx-auto sm:w-full sm:max-w-sm flex flex-col justify-center items-center">
           <p className="text-xl text-[#000] font-semibold">
             {" "}
-            Welcome to JODI Construction{" "}
+            Welcome to JODI Drilling Services{" "}
           </p>
           <p className="text-xl text-[#000] font-semibold">Employee Portal</p>
         </div>
@@ -95,34 +92,18 @@ const Login = () => {
                 <label htmlFor="password" className={`${styles.label}`}>
                   Password
                 </label>
-                <input
-                  type={!passwordVisible ? "password" : "text"}
+                <Input.Password
+                  id="password"
                   name="password"
+                  className={`${styles.input}`}
+                  style={{ backgroundColor: "rgba(255, 255, 255, 0.75)" }}
+                  placeholder="Enter Your Password"
+                  iconRender={(visible: any) =>
+                    visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />
+                  }
                   value={values.password}
                   onChange={handleChange}
-                  id="password"
-                  placeholder="Enter your password"
-                  className={`${
-                    errors.password &&
-                    touched.password &&
-                    "border-red-500 fade-in"
-                  }  ${styles.input}`}
                 />
-                {!passwordVisible ? (
-                  <AiOutlineEyeInvisible
-                    style={visible}
-                    className="absolute bottom-[10px] right-2 z-1 cursor-pointer"
-                    size={20}
-                    onClick={() => setPasswordVisible(true)}
-                  />
-                ) : (
-                  <AiOutlineEye
-                    style={visible}
-                    className="absolute bottom-[10px] right-2 z-1 cursor-pointer"
-                    size={20}
-                    onClick={() => setPasswordVisible(false)}
-                  />
-                )}
                 {errors.password && touched.password && (
                   <span className="text-red-500 pt-2 block fade-in">
                     {errors.password}

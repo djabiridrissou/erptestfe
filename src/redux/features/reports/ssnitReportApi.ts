@@ -13,6 +13,7 @@ export const ssnitReportApi = apiSlice.injectEndpoints({
         month: string;
         year: string;
         forecast: number | string;
+        currency: string
       }
     >({
       query: ({
@@ -24,8 +25,9 @@ export const ssnitReportApi = apiSlice.injectEndpoints({
         month,
         year,
         forecast,
+        currency
       }) => ({
-        url: `/reports/reports-tier1?month=${month}&year=${year}&forecast=${forecast}&page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}`,
+        url: `/reports/reports-tier1?month=${month}&year=${year}&forecast=${forecast}&page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&currency=${currency}`,
         method: "GET",
         credentials: "include" as const,
       }),
@@ -41,6 +43,7 @@ export const ssnitReportApi = apiSlice.injectEndpoints({
         month: string;
         year: string;
         forecast: number | string;
+        currency: string
       }
     >({
       query: ({
@@ -52,8 +55,9 @@ export const ssnitReportApi = apiSlice.injectEndpoints({
         month,
         year,
         forecast,
+        currency
       }) => ({
-        url: `/reports/reports-tier2?month=${month}&year=${year}&forecast=${forecast}&page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}`,
+        url: `/reports/reports-tier2?month=${month}&year=${year}&forecast=${forecast}&page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&currency=${currency}`,
         method: "GET",
         credentials: "include" as const,
       }),
@@ -69,6 +73,7 @@ export const ssnitReportApi = apiSlice.injectEndpoints({
         month: string;
         year: string;
         forecast: number | string;
+        currency: string
       }
     >({
       query: ({
@@ -80,8 +85,9 @@ export const ssnitReportApi = apiSlice.injectEndpoints({
         month,
         year,
         forecast,
+        currency
       }) => ({
-        url: `/reports/reports-tier3?month=${month}&year=${year}&forecast=${forecast}&page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}`,
+        url: `/reports/reports-tier3?month=${month}&year=${year}&forecast=${forecast}&page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&currency=${currency}`,
         method: "GET",
         credentials: "include" as const,
       }),

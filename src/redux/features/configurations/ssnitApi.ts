@@ -66,6 +66,26 @@ export const ssnitApi = apiSlice.injectEndpoints({
         credentials: "include",
       }),
     }),
+
+
+    contributionCeiling: builder.query({
+      query: () => ({
+        url: `configs/contribution_ceiling`,
+        method: "GET",
+        credentials: "include" as const,
+      }),
+    }),
+    contributionCeilingUpdate: builder.mutation({
+      query: ({ contribution_ceiling }) => ({
+        url: "/configs/contribution_ceiling",
+        method: "PATCH",
+        body: { contribution_ceiling },
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+      }),
+    }),
   }),
 });
 
@@ -80,4 +100,8 @@ export const {
   useSsnitTier2ListQuery,
   useSsnitTier1UpdateMutation,
   useSsnitTier2UpdateMutation,
+
+  //ceiling
+  useContributionCeilingQuery,
+  useContributionCeilingUpdateMutation
 } = ssnitApi;

@@ -8,13 +8,14 @@ import toast from "react-hot-toast";
 import { useEffect } from "react";
 import { RootState } from "../redux/store";
 import { useSelector } from "react-redux";
-import { MdOutlineNotificationsNone, MdOutlinePassword } from "react-icons/md";
+import { MdOutlineAdminPanelSettings, MdOutlineNotificationsNone, MdOutlinePassword } from "react-icons/md";
 import { useNotificationListQuery } from "../redux/features/users/notificationApi";
 import { formatDistanceToNow } from "date-fns";
 
 const Nav = ({ changPsd, setChangePsd }: any) => {
   const navigate = useNavigate();
   const { user } = useSelector((state: RootState) => state.auth) as any;
+
 
   const [logout, { data, isSuccess, error }] = useLogoutMutation();
 
@@ -84,7 +85,8 @@ const Nav = ({ changPsd, setChangePsd }: any) => {
     <>
       <nav className="header-nav ms-auto mr-4 text-primary-black dark:text-white">
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-4 mr-5">
+          <div className="flex items-center gap-8 mr-5">
+            {/* timelines notifications */}
             <Menu as="div" className="relative">
               <MenuButton className="relative focus:outline-none">
                 <MdOutlineNotificationsNone size={30} />
@@ -131,6 +133,16 @@ const Nav = ({ changPsd, setChangePsd }: any) => {
                 </div>
               </MenuItems>
             </Menu>
+
+            <Link
+              to="/employee"
+              className="flex items-center gap-2 text-sm font-medium text-primary-black dark:text-white hover:text-blue-600 transition"
+              title="Go to Staff Portal"
+              hidden={!user.ref_staff}
+            >
+              <MdOutlineAdminPanelSettings size={24} />
+              <span className="hidden md:inline">My Staff Portal</span>
+            </Link>
 
             <Dropdown overlay={menu}>
               <a

@@ -12,8 +12,7 @@ import {
   formatNumber,
 } from "../../utils/helperFunction";
 
-const SsnitReport2OnTestRunPage = () => {
-  PageTitle("Tier 1 Report | Payroll");
+const SsnitReport2OnTestRunPage = ({currency}) => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [searchTerm, setSearchTerm] = useState("");
@@ -35,6 +34,7 @@ const SsnitReport2OnTestRunPage = () => {
       month: pay_month,
       year: year1,
       forecast,
+      currency,
     });
 
   const handleChangePage = (page: any) => {
@@ -63,11 +63,11 @@ const SsnitReport2OnTestRunPage = () => {
           </h1>
           <div>
             <button
-              className="flex items-center justify-center bg-[#39afd1] text-white py-[7.2px] px-[14.4px] max-md:px-[10px] shadow-md rounded-sm focus:ring-2 focus:ring-[#39afd1] hover:bg-[#2c8eae] transition-all duration-300"
+              className={styles.export_btn}
               onClick={() =>
                 exportData(
-                  `reports/export-ssnit-tiers?forecast=${forecast}&year=${year1}&month=${pay_month}&tier=2`,
-                  `Tier2_report_${pay_month}_${year1}`
+                  `reports/export-ssnit-tiers?forecast=${forecast}&year=${year1}&month=${pay_month}&tier=2&currency=${currency}`,
+                  `Tier2_report_${pay_month}_${year1}_${currency}`
                 )
               }
             >
@@ -146,7 +146,7 @@ const SsnitReport2OnTestRunPage = () => {
                         onClick={() => handleSort("pay_period")}
                       >
                         <span>Pay Period</span>
-                        {sortField === "pay_period" &&
+                        {sortField === "pay_month" &&
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
@@ -194,6 +194,16 @@ const SsnitReport2OnTestRunPage = () => {
                           (sortOrder === "asc" ? "↑" : "↓")}
                       </span>
                     </th>
+                    <th className={`${styles.wide_tb_th}`}>
+                      <span
+                        className={`${styles.sort_span} `}
+                        onClick={() => handleSort("ghana_card_number")}
+                      >
+                        <span>Ghana Card No</span>
+                        {sortField === "ghana_card_number" &&
+                          (sortOrder === "asc" ? "↑" : "↓")}
+                      </span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="text-sm">
@@ -229,6 +239,9 @@ const SsnitReport2OnTestRunPage = () => {
                         <td className="text-right border">
                           {formatNumber(employee?.tier_2_contribution) ||
                             "0.00"}
+                        </td>
+                        <td className={`${styles.td} border`}>
+                          {employee?.ghana_card_number}
                         </td>
                       </tr>
                     ))

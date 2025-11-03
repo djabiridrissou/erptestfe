@@ -103,7 +103,7 @@ const LoadEmployees = ({ setOpen, refetch }: any) => {
             onChange={(event: any) => {
               setFieldValue("doc", event.currentTarget.files[0]);
             }}
-            accept=".xlsx, .csv"
+            accept=".xlsx, .csv, .xls"
             className={`w-full text-[14px] bg-transparent border rounded  text-[#6c757d] px-2 py-[6px] outline-none mt-[4px]`}
           />
           {errors.doc && touched.doc && (
@@ -113,7 +113,11 @@ const LoadEmployees = ({ setOpen, refetch }: any) => {
           )}
         </div>
         <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
-          <button type="submit" className={`${styles.small_btn} `}>
+          <button
+            type="submit"
+            className={`${styles.small_btn} `}
+            disabled={isLoading}
+          >
             {isLoading ? "Importing" : "Import"}
           </button>
         </div>

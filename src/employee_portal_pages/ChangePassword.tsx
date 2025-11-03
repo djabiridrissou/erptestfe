@@ -10,10 +10,19 @@ import {
   useEmployeeLogoutMutation,
   useEmployeeChangePasswordMutation,
 } from "../redux/features/employee-portal-api/authApi";
+import PasswordStrengthIndicator from "../utils/PasswordStrengthIndicator";
+const passwordRules =
+  /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[^a-zA-Z0-9])(?!.*\s).{8,}$/;
 
 const schema = Yup.object().shape({
   old_password: Yup.string().required("Old password is required").min(8),
-  new_password: Yup.string().required("Password is required").min(8),
+  new_password: Yup.string()
+    .required("Password is required")
+    .min(8, "Password must be at least 8 characters")
+    .matches(
+      passwordRules,
+      "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character"
+    ),
   confirm_password: Yup.string()
     .oneOf([Yup.ref("new_password"), ""], "Passwords must match!")
     .required("Confirm password is required!"),
@@ -117,7 +126,7 @@ const ChangePassword = () => {
               name="new_password"
               className={`${styles.input}`}
               style={{ backgroundColor: "rgba(255, 255, 255, 0.75)" }}
-              placeholder="Enter New  Password"
+              placeholder="Enter New Password"
               iconRender={(visible: any) =>
                 visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />
               }
@@ -129,7 +138,11 @@ const ChangePassword = () => {
                 {errors.new_password}
               </span>
             )}
+
+            {/* Add Password Strength Indicator */}
+            <PasswordStrengthIndicator password={values.new_password} />
           </div>
+
           <div className="w-full mb-3">
             <label htmlFor="password" className={`${styles.label} !mb-4`}>
               Confirm New Password

@@ -168,23 +168,12 @@ const Users = () => {
   // }
   return (
     <>
-      {add && (
-        <CustomModal
-          open={add}
-          setOpen={setAdd}
-          Component={AddUser}
-          refetch={refetch}
-        />
-      )}
-      {edit && (
-        <EditModal
-          open={edit}
-          setOpen={setEdit}
-          Component={EditUser}
-          itemData={user}
-          refetch={refetch}
-        />
-      )}
+      
+
+      {add && <AddUser setOpen={setAdd} refetch={refetch} />}
+
+      {edit && <EditUser setOpen={setEdit} itemData={user} refetch={refetch} />}
+
       <div className="pt-4 px-2">
         <h1 className="text-[18px] mb-3 font-medium">User & Privileges</h1>
 
@@ -234,7 +223,7 @@ const Users = () => {
               <thead className={`${styles.thead}`}>
                 <tr className="">
                   <th className={`${styles.th}`}>No</th>
-                  <th className={`${styles.th}`}>
+                  <th className={`${styles.wide_tb_th2}`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("firstname")}
@@ -244,7 +233,7 @@ const Users = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.th}`}>
+                  <th className={`${styles.wide_tb_th2}`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("lastname")}
@@ -254,7 +243,7 @@ const Users = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.th}`}>
+                  <th className={`${styles.wide_tb_th2}`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("other_names")}
@@ -264,7 +253,7 @@ const Users = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.th}`}>
+                  <th className={`${styles.wide_tb_th2}`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("email")}
@@ -274,7 +263,7 @@ const Users = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.th}`}>
+                  <th className={`${styles.wide_tb_th2}`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("phone")}
@@ -284,7 +273,7 @@ const Users = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.th}`}>
+                  <th className={`${styles.wide_tb_th2}`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("type")}
@@ -294,9 +283,10 @@ const Users = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.th}`}>
+                  {/* <th className={`${styles.wide_tb_th2}`}>
                     <span className={`${styles.sort_span}`}>Status</span>
-                  </th>
+                  </th> */}
+                  <th className={`${styles.wide_tb_th}`}>Ref Staff</th>
                   <th className="text-center p-[15px]">Action</th>
                 </tr>
               </thead>
@@ -318,9 +308,33 @@ const Users = () => {
                       <td className={`${styles.td}`}>{user?.email}</td>
                       <td className={`${styles.td}`}>{user?.phone}</td>
                       <td className={`${styles.td}`}>{user?.type}</td>
-                      <td className={`${styles.td}`}>
+                      {/* <td className={`${styles.td}`}>
                         {user?.enabled ? "Enabled" : "Disabled"}
+                      </td> */}
+
+                      <td className={`${styles.td}`}>
+                        <div className="flex cursor-pointer items-center rounded-lg transition-colors hover:bg-slate-50">
+                          {/* Info */}
+                          <div
+                            className="flex-1"
+                            hidden={!user?.ref_staff?.staff_id}
+                          >
+                            <p className="font-semibold text-slate-800 text-xs">
+                              {user?.ref_staff?.firstname}{" "}
+                              {user?.ref_staff?.lastname}
+                              {user?.ref_staff?.is_head && (
+                                <span className="ml-2 inline-block rounded bg-green-100 px-2 py-0.5 text-[10px] font-semibold text-green-600">
+                                  HOD
+                                </span>
+                              )}
+                            </p>
+                            <p className="text-xs text-slate-500">
+                              ID: {user?.ref_staff?.staff_id}
+                            </p>
+                          </div>
+                        </div>
                       </td>
+
                       <td className="text-center p-[10px]">
                         <span className="flex items-center justify-center gap-4">
                           <span
@@ -330,30 +344,45 @@ const Users = () => {
                           >
                             <FaEdit size={14} className="" />
                           </span>
+
                           {user?.enabled ? (
-                            <span
-                              className="border border-yellow-500 text-yellow-500 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer"
-                              title="Disable User"
-                              onClick={() => handleDisableButtonClick(user)}
-                            >
-                              <FaUserLock size={14} className="" />
-                            </span>
+                            // ENABLED - Option to disable
+                            <div className="flex items-center gap-2">
+                              <span
+                                className="border border-red-500 text-red-500 hover:text-white flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-red-500 transition-all duration-300 cursor-pointer"
+                                title="Disable User"
+                                onClick={() => handleDisableButtonClick(user)}
+                              >
+                                <FaUserLock size={14} />
+                              </span>
+                              <span className="text-xs px-2 py-1 rounded-full bg-green-100 text-green-700">
+                                Active
+                              </span>
+                            </div>
                           ) : (
-                            <span
-                              className="border border-green-500 text-green-500 hover:text-white flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-green-500 transition-all duration-300 cursor-pointer"
-                              title="Enable User"
-                              onClick={() => handleEnableButtonClick(user)}
-                            >
-                              <FaUserCheck size={14} className="" />
-                            </span>
+                            // DISABLED - Option to enable
+                            <div className="flex items-center gap-2">
+                              <span
+                                className="border border-green-500 text-green-500 hover:text-white flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-green-500 transition-all duration-300 cursor-pointer"
+                                title="Enable User"
+                                onClick={() => handleEnableButtonClick(user)}
+                              >
+                                <FaUserCheck size={14} />
+                              </span>
+                              <span className="text-xs px-2 py-1 rounded-full bg-red-100 text-red-700">
+                                Disabled
+                              </span>
+                            </div>
                           )}
-                          <span
-                            className="border border-[#f43f5e] text-[#f43f5e] hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#f43f5e] transition-all duration-300 cursor-pointer"
+
+                          <button
+                            className="border border-[#f43f5e] text-[#f43f5e] hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-[#f43f5e] transition-all duration-300 cursor-pointer disabled:cursor-not-allowed disabled:bg-red-100 disabled:text-red-300"
                             title="Delete"
                             onClick={() => handleDeleteButtonClick(user)}
+                            // disabled
                           >
                             <AiFillDelete size={14} />
-                          </span>
+                          </button>
                         </span>
                       </td>
                     </tr>

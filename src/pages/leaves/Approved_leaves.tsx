@@ -12,7 +12,7 @@ import {
   useRejectedLeavesQuery,
 } from "../../redux/features/users/leaveApi";
 import Loader from "../../components/Loader";
-import { formatDate } from "../../utils/helperFunction";
+import { capitalizeFirstLetter, formatDate } from "../../utils/helperFunction";
 import { FaEdit } from "react-icons/fa";
 
 const Approved_leaves = () => {
@@ -171,7 +171,7 @@ const Approved_leaves = () => {
                       </td>
                       <td className={`${styles.td}`}>{leave?.leave_name}</td>
                       <td className={`${styles.td}`}>
-                        {leave?.type === "paid" ? "With pay" : "Without pay"}
+                        {capitalizeFirstLetter(leave?.type) || ""}
                       </td>
                       <td className={`${styles.td}`}>
                         {formatDate(leave?.created_at)}

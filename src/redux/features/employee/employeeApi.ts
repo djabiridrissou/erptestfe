@@ -10,10 +10,13 @@ export const employeeApi = apiSlice.injectEndpoints({
         searchTerm: string;
         sortOrder: string;
         sortField: string;
+        status?: string
+        consultant?: string
+        subcontractor?: string
       }
     >({
-      query: ({ page, limit, searchTerm, sortField, sortOrder }) => ({
-        url: `/employees/list?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}`,
+      query: ({ page, limit, searchTerm, sortField, sortOrder, status,consultant ,subcontractor}) => ({
+        url: `/employees/list?page=${page}&limit=${limit}&searchQuery=${searchTerm}&sortOrder=${sortOrder}&sortField=${sortField}&status=${status}&consultant=${consultant}&subcontractor=${subcontractor}`,
         method: "GET",
         credentials: "include",
       }),
@@ -82,7 +85,9 @@ export const employeeApi = apiSlice.injectEndpoints({
         ghana_post,
         personnal_pme_ids,
         status,
+        wage_type,
         is_head,
+        subcontractor,
         consultant,
         is_tax_payer,
         is_ssnit_payer,
@@ -153,7 +158,9 @@ export const employeeApi = apiSlice.injectEndpoints({
         formData.append("ghana_post", ghana_post);
         formData.append("personnal_pme_ids", JSON.stringify(personnal_pme_ids));
         formData.append("status", status);
+        formData.append("wage_type", wage_type);
         formData.append("is_head", is_head);
+        formData.append("subcontractor", subcontractor);
         formData.append("consultant", consultant);
         formData.append("is_tax_payer", is_tax_payer);
         formData.append("is_ssnit_payer", is_ssnit_payer);
@@ -249,7 +256,11 @@ export const employeeApi = apiSlice.injectEndpoints({
         ghana_post,
         personnal_pme_ids,
         status,
+        wage_type,
+        basic_salary,
+        hourly_rate,
         is_head,
+        subcontractor,
         consultant,
         is_tax_payer,
         is_ssnit_payer,
@@ -266,6 +277,7 @@ export const employeeApi = apiSlice.injectEndpoints({
         marital_status,
         hometown,
         allowable_leave_days,
+        remaining_leave_days,
 
         //other
         academic_qualifications,
@@ -321,11 +333,15 @@ export const employeeApi = apiSlice.injectEndpoints({
         formData.append("ghana_post", ghana_post);
         formData.append("personnal_pme_ids", JSON.stringify(personnal_pme_ids));
         formData.append("status", status);
+        formData.append("wage_type", wage_type);
+        formData.append("hourly_rate", hourly_rate);
+        formData.append("basic_salary", basic_salary);
         formData.append("is_head", is_head);
+        formData.append("subcontractor", subcontractor);
         formData.append("consultant", consultant);
         formData.append("is_tax_payer", is_tax_payer);
         formData.append("is_ssnit_payer", is_ssnit_payer);
-        formData.append("exemptions", JSON.stringify(exemptions));
+        formData.append("tax_exemptions", JSON.stringify(exemptions));
 
         //added
         formData.append("entity_id", entity_id);
@@ -338,6 +354,7 @@ export const employeeApi = apiSlice.injectEndpoints({
         formData.append("marital_status", marital_status);
         formData.append("hometown", hometown);
         formData.append("allowable_leave_days", allowable_leave_days);
+        formData.append("remaining_leave_days", remaining_leave_days);
 
         //other
         formData.append(

@@ -1,6 +1,6 @@
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { useSetSegmentRuleMutation } from "../../redux/features/finance/chart_of_accounts";
+import { useSetSegmentRuleMutation } from "../../redux/features/accounts/chart_of_accounts";
 import { styles } from "../../styles";
 import Swal from "sweetalert2";
 import { useEffect } from "react";

@@ -9,7 +9,6 @@ import { FaEdit } from "react-icons/fa";
 import { AiFillDelete } from "react-icons/ai";
 import { Pagination } from "antd";
 import { AiOutlineSearch } from "react-icons/ai";
-import Loader from "../../components/Loader";
 import {
   useBankListQuery,
   useBankDeleteMutation,
@@ -100,7 +99,6 @@ const Banks = () => {
     }
   };
 
-
   // if (isBankListLoading) {
   //   return <Loader />;
   // }
@@ -176,8 +174,8 @@ const Banks = () => {
             <table className={`${styles.table}`}>
               <thead className={`${styles.thead}`}>
                 <tr className="">
-                  <th className={`${styles.th}`}>No</th>
-                  <th className={`${styles.th}`}>
+                  <th className={`${styles.th} border`}>No</th>
+                  <th className={`${styles.th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("name")}
@@ -187,7 +185,7 @@ const Banks = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.th} !text-center`}>Action</th>
+                  <th className={`${styles.th} !text-center border`}>Action</th>
                 </tr>
               </thead>
               <tbody className="text-sm">
@@ -199,11 +197,11 @@ const Banks = () => {
                         index % 2 === 0 ? "bg-white" : "bg-gray-50"
                       } hover:bg-gray-100`}
                     >
-                      <td className={`${styles.td}`}>
+                      <td className={`${styles.td} border`}>
                         {(page - 1) * limit + index + 1}
                       </td>
-                      <td className={`${styles.td}`}>{bank?.name}</td>
-                      <td className={`${styles.td}`}>
+                      <td className={`${styles.td} border`}>{bank?.name}</td>
+                      <td className={`${styles.td} border`}>
                         <span className="flex items-center justify-center gap-4">
                           <span
                             className="border border-yellow-500 text-yellow-500 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer"

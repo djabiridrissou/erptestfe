@@ -19,10 +19,12 @@ import {
   capitalizeFirstLetter,
   exportData,
   formatDate2,
+  formatNumber,
 } from "../../utils/helperFunction";
 import Swal from "sweetalert2";
 import { MdCastForEducation } from "react-icons/md";
 import Qualifications from "./Qualifications";
+import { useStatusFullListQuery } from "../../redux/features/configurations/statusApi";
 
 const ListEmployees = () => {
   PageTitle("Employees List | HR");
@@ -35,6 +37,11 @@ const ListEmployees = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortField, setSortField] = useState("");
   const [sortOrder, setSortOrder] = useState("asc");
+  const [status, setStatus] = useState("");
+  const [consultant, setConsultant] = useState("");
+  const [subcontractor, setSubcontractor] = useState("");
+
+  const { data: statusList } = useStatusFullListQuery({});
 
   const [
     deleteEmployee,
@@ -45,7 +52,16 @@ const ListEmployees = () => {
     data: employeeListData,
     isLoading: isEmployeeListLoading,
     refetch,
-  } = useEmployeeListQuery({ page, limit, searchTerm, sortField, sortOrder });
+  } = useEmployeeListQuery({
+    page,
+    limit,
+    searchTerm,
+    sortField,
+    sortOrder,
+    status,
+    consultant: consultant, // Convert string to boolean
+    subcontractor: subcontractor,
+  });
 
   const handleChangePage = (page: any) => {
     setPage(page);
@@ -92,7 +108,7 @@ const ListEmployees = () => {
         });
       }
     }
-  }, [isDeletingSuccess, deletionError, deletedData]);
+  }, [isDeletingSuccess, deletionError]);
 
   //view qualifications
   const handleViewQualification = (employee: any) => {
@@ -112,6 +128,11 @@ const ListEmployees = () => {
       setSortField(field);
       setSortOrder("asc");
     }
+  };
+
+  // Handle filter changes
+  const handleFilterChange = () => {
+    refetch(); // Refetch data with new filters
   };
 
   // if (isEmployeeListLoading) {
@@ -141,6 +162,70 @@ const ListEmployees = () => {
       <div className="pt-4 px-2">
         <h1 className="text-[18px] mb-3 font-medium">Employees List</h1>
 
+        {/* Filter Section */}
+        <div className="filter-section hidden">
+          <h4 className="filter-header">Filter Employees</h4>
+
+          <div className="filters">
+            {/* Status Dropdown */}
+            <div className="filter-group">
+              <label className="filter-label">
+                Status:
+                <select
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value)}
+                  className="filter-select"
+                >
+                  <option value="">All</option>
+                  {statusList?.data &&
+                    statusList.data.map((status, i) => (
+                      <option key={i} value={status.id}>
+                        {status.name}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            </div>
+
+            {/* Consultant Dropdown */}
+            <div className="filter-group">
+              <label className="filter-label">
+                Consultant:
+                <select
+                  value={consultant}
+                  onChange={(e) => setConsultant(e.target.value)}
+                  className="filter-select"
+                >
+                  <option value="">All</option>
+                  <option value="true">Yes</option>
+                </select>
+              </label>
+            </div>
+
+            {/* Subcontractor Dropdown */}
+            <div className="filter-group">
+              <label className="filter-label">
+                Subcontractor:
+                <select
+                  value={subcontractor}
+                  onChange={(e) => setSubcontractor(e.target.value)}
+                  className="filter-select"
+                >
+                  <option value="">All</option>
+                  <option value="true">Yes</option>
+                </select>
+              </label>
+            </div>
+
+            {/* Apply Filters Button */}
+            <div className="filter-group">
+              <button className="apply-filters" onClick={handleFilterChange}>
+                Apply Filters
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div className="bg-white p-4">
           <div className="flex justify-between mb-2 max-sm:flex-wrap gap-2">
             <div className="flex gap-2 items-center">
@@ -161,6 +246,26 @@ const ListEmployees = () => {
               <span className="max-md:hidden text-gray-700 font-medium">
                 entries
               </span>
+            </div>
+
+            {/* Status Dropdown */}
+            <div className="">
+              <label className="">
+                Status:
+                <select
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value)}
+                  className={`${styles.limit_select}`}
+                >
+                  <option value="">All</option>
+                  {statusList?.data &&
+                    statusList.data.map((status, i) => (
+                      <option key={i} value={status.id}>
+                        {status.name}
+                      </option>
+                    ))}
+                </select>
+              </label>
             </div>
 
             <div className="flex relative w-[25%] max-md:w-[55%]">
@@ -209,8 +314,8 @@ const ListEmployees = () => {
             <table className={`${styles.table}`}>
               <thead className={`${styles.thead}`}>
                 <tr className="">
-                  <th className={`${styles.th}`}>No</th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.th} border`}>No</th>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("staff_id")}
@@ -220,7 +325,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("lastname")}
@@ -230,7 +335,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("firstname")}
@@ -240,7 +345,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("other_names")}
@@ -250,7 +355,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("date_of_birth")}
@@ -261,7 +366,7 @@ const ListEmployees = () => {
                     </span>
                   </th>
 
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("gender")}
@@ -272,7 +377,7 @@ const ListEmployees = () => {
                     </span>
                   </th>
 
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("marital_status")}
@@ -282,7 +387,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("phone_number_1")}
@@ -292,14 +397,14 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span className={`${styles.sort_span}`}>
                       Qualifications
                       {sortField === "qualifications" &&
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("email")}
@@ -310,7 +415,7 @@ const ListEmployees = () => {
                     </span>
                   </th>
 
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("personal_email")}
@@ -321,7 +426,7 @@ const ListEmployees = () => {
                     </span>
                   </th>
 
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("ghana_card_number")}
@@ -332,7 +437,7 @@ const ListEmployees = () => {
                     </span>
                   </th>
 
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("ssnit_number")}
@@ -342,7 +447,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("ssnit_tier2_number")}
@@ -352,7 +457,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("ssnit_tier3_number")}
@@ -362,7 +467,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("tin_number")}
@@ -372,7 +477,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("bank")}
@@ -382,7 +487,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")} */}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("bank_branch")}
@@ -392,7 +497,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")} */}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("bank_account_number")}
@@ -402,7 +507,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("bank_account_name")}
@@ -412,7 +517,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("nok_name")}
@@ -422,7 +527,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("nok_relationship")}
@@ -435,7 +540,7 @@ const ListEmployees = () => {
                     </span>
                   </th>
 
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("nok_phone")}
@@ -445,7 +550,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("nok_email")}
@@ -455,7 +560,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("emergency_contact_name")}
@@ -465,7 +570,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("emergency_contact_name")}
@@ -475,7 +580,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() =>
@@ -487,7 +592,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("country")}
@@ -497,13 +602,13 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span className={`${styles.sort_span}`}>Entity</span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span className={`${styles.sort_span}`}>Designation</span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("gra_employment_type")}
@@ -513,7 +618,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")} */}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("gra_position")}
@@ -523,7 +628,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")} */}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("residency")}
@@ -533,7 +638,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")} */}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("hire_start_date")}
@@ -544,7 +649,7 @@ const ListEmployees = () => {
                     </span>
                   </th>
 
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("hire_end_date")}
@@ -554,7 +659,7 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("grade")}
@@ -564,8 +669,28 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
+                  <th className={`${styles.wide_tb_th} border`}>
+                    <span
+                      className={`${styles.sort_span} justify-end`}
+                      onClick={() => handleSort("hourly_rate")}
+                    >
+                      Hourly Rate
+                      {sortField === "hourly_rate" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
+                  <th className={`${styles.wide_tb_th} border`}>
+                    <span
+                      className={`${styles.sort_span} justify-end`}
+                      onClick={() => handleSort("basic_salary")}
+                    >
+                      Monthly Salary
+                      {sortField === "basic_salary" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
 
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span
                       className={`${styles.sort_span}`}
                       onClick={() => handleSort("status")}
@@ -575,14 +700,24 @@ const ListEmployees = () => {
                         (sortOrder === "asc" ? "↑" : "↓")}
                     </span>
                   </th>
+                  <th className={`${styles.wide_tb_th} border`}>
+                    <span
+                      className={`${styles.sort_span}`}
+                      onClick={() => handleSort("wage_type")}
+                    >
+                      Wage Type
+                      {sortField === "wage_type" &&
+                        (sortOrder === "asc" ? "↑" : "↓")}
+                    </span>
+                  </th>
 
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span className={`${styles.sort_span}`}>
                       Allowable Leave Days
                     </span>
                   </th>
 
-                  <th className={`${styles.wide_tb_th}`}>
+                  <th className={`${styles.wide_tb_th} border`}>
                     <span className={`${styles.sort_span}`}>
                       Rem. Leave Days
                     </span>
@@ -598,32 +733,95 @@ const ListEmployees = () => {
                     <tr
                       key={i}
                       className={`${
-                        i % 2 === 0 ? "bg-white" : "bg-gray-50"
-                      } hover:bg-gray-100 ${
+                        i % 2 === 0
+                          ? `${
+                              employee.status === "Separated"
+                                ? "bg-red-200"
+                                : "bg-white"
+                            }`
+                          : "bg-gray-50"
+                      } hover:bg-gray-100 hover:cursor-pointer ${
                         employee.status === "Separated" &&
                         "bg-red-200 hover:bg-red-100"
                       }`}
+                      // onClick={() => navigate(`/edit-employee/${employee._id}`)}
+                      title="Click edit employee"
                     >
-                      <td className={`${styles.td}`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {(page - 1) * limit + i + 1}
                       </td>
-                      <td className={`${styles.td}`}>{employee.staff_id}</td>
-                      <td className={`${styles.td}`}>{employee.lastname}</td>
-                      <td className={`${styles.td}`}>{employee.firstname}</td>
-                      <td className={`${styles.td}`}>{employee.other_names}</td>
-                      <td className={`${styles.td}`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.staff_id}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.lastname}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.firstname}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.other_names}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee?.date_of_birth &&
                           formatDate2(employee?.date_of_birth)}
                       </td>
-                      <td className={`${styles.td}`}>{employee.gender}</td>
-                      <td className={`${styles.td}`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.gender}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.marital_status &&
                           capitalizeFirstLetter(employee.marital_status)}
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.phone_number_1}
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td className={`${styles.td} border`}>
                         <span className="flex gap-4">
                           <span
                             className="border border-[#1E3A8A] text-[#1E3A8A] hover:text-[#fff] flex items-center py-[5px] px-3 rounded-full hover:bg-[#1E3A8A] transition-all duration-300 cursor-pointer"
@@ -634,82 +832,273 @@ const ListEmployees = () => {
                           </span>
                         </span>
                       </td>
-                      <td className={`${styles.td}`}>{employee.email}</td>
-                      <td className={`${styles.td}`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.email}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.personal_email}
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.ghana_card_number}
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.ssnit_number}
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.ssnit_tier2_number}
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.ssnit_tier3_number}
                       </td>
-                      <td className={`${styles.td}`}>{employee.tin_number}</td>
-                      <td className={`${styles.td}`}>{employee.bank}</td>
-                      <td className={`${styles.td}`}>{employee.bank_branch}</td>
-                      <td className={`${styles.td}`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.tin_number}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.bank}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.bank_branch}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.bank_account_number}
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.bank_account_name}
                       </td>
-                      <td className={`${styles.td}`}>{employee.nok_name}</td>
-                      <td className={`${styles.td}`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.nok_name}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.nok_relationship}
                       </td>
-                      <td className={`${styles.td}`}>{employee.nok_phone}</td>
-                      <td className={`${styles.td}`}>{employee.nok_email}</td>
-                      <td className={`${styles.td}`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.nok_phone || employee.nok_phone_number}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.nok_email}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.emergency_contact_name}
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.emergency_contact_number}
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {capitalizeFirstLetter(
                           employee.emergency_contact_relationship
                         ) || ""}
                       </td>
-                      <td className={`${styles.td}`}>{employee.country}</td>
-                      <td className={`${styles.td}`}>{employee.entity}</td>
-                      <td className={`${styles.td}`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.country}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.entity}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {capitalizeFirstLetter(employee?.entity_designation) ||
                           ""}
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.gra_employment_type &&
                           capitalizeFirstLetter(employee.gra_employment_type)}
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.gra_position &&
                           capitalizeFirstLetter(employee.gra_position)}
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.gra_resident ? "Resident" : "Non-Resident"}
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.hire_start_date &&
                           formatDate2(employee.hire_start_date)}
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.hire_end_date &&
                           formatDate2(employee?.hire_end_date)}
                       </td>
-                      <td className={`${styles.td}`}>{employee.grade}</td>
-                      <td className={`${styles.td}`}>{employee.status}</td>
-                      <td className={`${styles.td}`}>
+                      <td
+                        className={`${styles.td} border truncate-25`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.grade}
+                      </td>
+                      <td
+                        className={`${styles.td} border text-right`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {formatNumber(employee.hourly_rate) || "0.00"}
+                      </td>
+                      <td
+                        className={`${styles.td} border text-right`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {formatNumber(employee.basic_salary) || "0.00"}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
+                        {employee.status}
+                      </td>
+                      <td className={`${styles.td} border`}>
+                        {capitalizeFirstLetter(employee.wage_type)}
+                      </td>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.allowable_leave_days}
                       </td>
-                      <td className={`${styles.td}`}>
+                      <td
+                        className={`${styles.td} border`}
+                        onClick={() =>
+                          navigate(`/edit-employee/${employee._id}`)
+                        }
+                      >
                         {employee.remaining_leave_days}
                       </td>
-                      <td className="text-center p-[10px]">
+                      <td className="text-center border">
                         <span className="flex items-center justify-center gap-4">
                           <span
                             className="border border-yellow-500 text-yellow-500 hover:text-[#6c757d] flex justify-center items-center py-[5px] px-3 rounded-full hover:bg-yellow-500 transition-all duration-300 cursor-pointer"

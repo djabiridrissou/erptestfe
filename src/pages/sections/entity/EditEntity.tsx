@@ -203,7 +203,7 @@ const EditEntity = ({ setOpen, itemData, refetch }: any) => {
           <>
             <div>
               <label htmlFor="min" className={`${styles.label}`}>
-                COA Code From
+                Cost Center Code From
               </label>
               <input
                 type="number"
@@ -221,7 +221,7 @@ const EditEntity = ({ setOpen, itemData, refetch }: any) => {
             </div>
             <div>
               <label htmlFor="max" className={`${styles.label}`}>
-                COA Code To
+                Cost Center Code To
               </label>
               <input
                 type="number"
@@ -298,7 +298,11 @@ const EditEntity = ({ setOpen, itemData, refetch }: any) => {
         </div> */}
 
         <div className="w-full text-center mt-5 flex justify-center item-center text-[14px]">
-          <button type="submit" className={`${styles.small_btn}`}>
+          <button
+            type="submit"
+            className={`${styles.small_btn}`}
+            disabled={isLoading}
+          >
             {isLoading ? "Please wait" : "Submit"}
           </button>
         </div>
